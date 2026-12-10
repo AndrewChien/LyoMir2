@@ -6,21 +6,9 @@
 </br>
 3、因版权问题，配套测试用的资源文件放在QQ群，群号：1063081017，测试完成后请及时删除以免版权纠纷。
 </br>
-</br>
-</br>
-</br>
-</br>
 
 <img src='https://github.com/AndrewChien/Blog/blob/master/source/lyom2.png'/></br>
 <img src='https://github.com/AndrewChien/Blog/blob/master/source/lyom2-1.png'/></br>
 <img src='https://github.com/AndrewChien/Blog/blob/master/source/lyom2-2.png'/></br>
 <img src='https://github.com/AndrewChien/Blog/blob/master/source/lyom2-3.png'/></br>
 ---
-
-# 群服及技术交流
-
-&emsp;&emsp;我创建了一个交流QQ群，欢迎感兴趣的小伙伴们的加入~</br>
-
-<img src='https://github.com/AndrewChien/Blog/blob/master/source/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20251001092845_152_18.jpg'/></br>
-
-&emsp;&emsp;</br>
