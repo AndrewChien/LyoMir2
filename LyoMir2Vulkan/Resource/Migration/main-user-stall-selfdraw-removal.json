@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性替换游戏内查看他人摆摊窗口 DWUserStall 的 C# 临时自绘路径。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只覆盖 DWUserStall；后续记录已阶段迁移自己的摆摊设置、摆摊价格窗口和 DGridStore 基础拖拽入口，但仓库、交易、寄售、HUD 和其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖查看他人摊位的基础显示、选中、购买确认和关闭；后续记录已阶段迁移自己的摆摊设置、定价、DGridStore 基础上架/下架入口和等待项核心状态，但摊位格内换位和完整事件顺序仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:934-939",
+      "rule": "g_WStall=80，g_WStallPrice=81，g_PStallPrice0=82，g_PStallPrice1=83，g_StallBot0=84，g_StallBot1=85。"
+    },
+    {
+      "source": "MirClient/FState.pas:3631-3638",
+      "rule": "DWUserStall.SetImgIndex(g_opui, g_WStall)，Left=100，Top=280。"
+    },
+    {
+      "source": "MirClient/FState.pas:3663-3674",
+      "rule": "DGridUserStall 左上 28,55，尺寸 38*5+2 x 35*2+2；DBUserStallBuy 使用 WMain2[275] 于 120,143；DBUserStallClose 使用 WMain[64] 于 239,1。"
+    },
+    {
+      "source": "MirClient/FState.pas:17274-17447",
+      "rule": "DGridUserStallGridPaint 使用 GetWBagItemImg 绘制物品图标；数量输出坐标为 Rect.Left+33-TextWidth(Dura), Rect.Top+20；reserve[3] 光效和选中态 WMain3[616]。"
+    },
+    {
+      "source": "MirClient/FState.pas:21980-22000",
+      "rule": "DWUserStallDirectPaint 绘制 WLib.Images[FaceIndex]，摊位名在 Left+30,Top+36 以 clSilver/clBlack 输出。"
+    },
+    {
+      "source": "MirClient/FState.pas:27871-27910",
+      "rule": "DBUserStallBuyClick 对 NeedIdentify=4/5 弹 DMessageDlg([mbOk,mbCancel])；取消清 uSelIdx；确认调用 SendBuyItem；关闭按钮隐藏 DWUserStall。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 中新增 DWUserStall 分支：要求 NewopUI/opUI[80]、WMain2[275] 和 WMain[64] 可用；绘制固定 100,280 窗口、28,55 的 5x2 物品格、120,143 购买按钮、239,1 关闭按钮；资源缺失时清空热区并返回未绘制。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "他人摊位物品图标按 Items/Items2/ShineItems 解析，缺图不再画 _whiteTexture 占位；数量按旧右对齐位置输出白色；选中态使用 WMain3[616]；reserve[3] 光效按旧 DGridUserStallGridPaint 分支绘制。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryHitTestUserStallSlot/Button/Panel 改用本轮绘制产生的旧窗口和按钮热区，不再使用临时 8,8 面板布局。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "UserStallButton.Buy 在 NeedIdentify=4/5 时先弹旧 DMessageDlg DialogSize=1 阶段布局确认，取消时清空选择，确认后发送购买。"
+    },
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增 TryGetSelectedItem 和 ClearSelection，以支撑旧 DBUserStallBuyClick 的购买确认与取消清选中行为。"
+    }
+  ],
+  "resourcePolicy": {
+    "requiresLegacyResources": [
+      "NewopUI/opUI[80]",
+      "WMain2[275]",
+      "WMain[64]"
+    ],
+    "optionalLegacyResources": [
+      "WMain3[616] selected overlay",
+      "ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems reserve[3] effects"
+    ],
+    "fallbackBehavior": "关键旧资源缺失或尚未解码时不显示 DWUserStall，不建立面板/按钮热区，不退回 _whiteTexture 临时面板。"
+  },
+  "notCompleted": [
+    "自己的摆摊设置窗口 DWHeroStore、价格窗口 DWStoreItemPrice、底栏摆摊按钮 DBotStore、DGridStore 基础拖拽入口和等待项核心状态已由后续记录阶段迁移，但摊位格内换位和完整旧控件状态仍未迁移。",
+    "旧 TDGrid 完整事件、真实透明命中、滚轮、双击、右键和事件冒泡尚未接入。",
+    "DBUserStallBuy/Close 的旧 TDButton hover/down/disabled、点击音和透明真实命中尚未完整迁移。",
+    "物品提示仍使用当前 BuildItemTooltipText 简化路径，不是旧 GetMouseItemInfoHint 全量迁移。",
+    "购买确认只阶段性接入旧 DMessageDlg 资源框；阻塞式 ShowModal、HideAllControls/RestoreHideControls 和完整按钮状态仍未迁移。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "warnings": 2,
+    "errors": 0
+  }
+}

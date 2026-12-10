@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移游戏主界面底栏商城入口 DButtonShop 为真实 MirLegacyButton 控件宿主。",
+  "status": "main_bottom_mall_toggle_legacy_button_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "底栏商城按钮改为真实 LegacyButton，命中、捕获、点击音和打开路径按旧端。"
+    ],
+    "checked": true,
+    "reason": "商城入口 DButtonShop 已由真实 MirLegacyButton/MirLegacyUiManager 驱动，绘制、透明命中、鼠标捕获、MouseMove 按下态、MouseUp 同按钮释放、150ms ClickInv、csNorm 点击音和打开/关闭商城路径均接入实际调用。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2528-2530,16754-16770",
+      "summary": "DButtonShop 使用 WMain3[297]，Left=SCREENWIDTH-47，Top=203；点击后切换 DGameShop.Visible，首次打开请求分类 0。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "525-526",
+      "summary": "DButtonShop 绑定 ClickCount=csNorm 与 OnClickSound=DLoginNewClickSound。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1485,1499-1516,1529-1562",
+      "summary": "TDButton 以真实控件处理透明命中、捕获、Downed 按下态、MouseUp 同控件触发、ClickInv 节流和点击音。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增 LegacyMallButtonControlSpec/BuildButtonControlSpec，锁定 DButtonShop 的 Face/Move/Down 图、150ms ClickInv、csNorm 点击音和透明命中需求。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增商城入口 MirLegacyButton/MirLegacyUiManager；底栏绘制时同步坐标、尺寸和 HitMask，输入事件改由 LegacyButton MouseDown/MouseMove/MouseUp 驱动，Clicked 事件进入原商城开关路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展商城按钮规则测试，覆盖入口真实 LegacyButton host spec。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选底栏商城按钮真实 LegacyButton 迁移项。"
+    }
+  ],
+  "coveredState": [
+    "DButtonShop 仍按 SCREENWIDTH-47、Top=203 和资源 WMain3[297] 同步。",
+    "按钮命中使用真实 MirLegacyButton 的 HitMask，不再由入口手写 Rect/opaque 判断承担。",
+    "MouseDown 后由 LegacyButton 捕获鼠标，MouseMove 由控件更新 Downed，MouseUp 同按钮释放才触发 Clicked。",
+    "点击音由 MirLegacyButton.ClickSoundRequested 触发，业务开关由 MirLegacyButton.Clicked 进入 HandleMallToggleButtonClick。",
+    "150ms ClickInv 由 MirLegacyButton.ClickInv 维护，节流期仍消费本次 MouseUp。"
+  ],
+  "notCompleted": [
+    "本轮只完成商城入口 DButtonShop；底栏状态、背包、技能、设置等其它按钮仍按根计划保持未勾选。",
+    "商城窗口内部完整旧控件树、遮挡冒泡、商品格选中态完整绘制和服务端失败弹框全量审查仍由其它商城待办跟踪。"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 商城窗口 DGameShop 的 _whiteTexture 背景、按钮缺失和选择高亮 fallback，只在旧 WMain3[298..306] 与 WMain[64/387/388] 资源可用时绘制窗口；后续阶段已补按钮 DirectPaint Downed/Tag=1 可视状态和页码文字。",
+  "status": "main_mall_window_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用商城 DGameShop 的主背景、关闭按钮、分类按钮、分页按钮、购买/赠送/关闭按钮和商品选择高亮 fallback；后续已阶段接入购买/赠送的旧 DMessageDlg 前置弹框链，并阶段补齐 DGridShop1/DGridShop2 基础绘制、左侧说明区、商品展示特效和选择音、入口按钮位置和首次打开请求顺序，以及商城内按钮 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发、150ms ClickInv、已确认点击音、DirectPaint Downed/Tag=1 可视状态、页码文字、有点击业务按钮透明真实命中和商城 TDGrid 右键同格选择/无 MouseMove/双击/滚轮专属业务边界；旧控件树遮挡冒泡、DButtonShopEffect 无业务捕获消费、商品格选中态完整绘制、服务端失败弹框全量审查、旧字体度量和 Main.cs 中其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawMallUi 不再要求 _whiteTexture；改为要求旧 WMain3[298..306] 与 WMain[64/387/388] 均可用；资源不可用时返回 false 并清空热区；删除临时背景和分类/商品选择高亮块。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充商城窗口自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-mall-window-selfdraw-removal.md",
+      "summary": "新增商城窗口自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-mall-window-selfdraw-removal.json",
+      "summary": "新增商城窗口自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DGameShop 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DGameShop 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1984-1990",
+      "rules": [
+        "DGameShop.SetImgIndex(g_WMain3Images, 298)",
+        "DGameShop.Left = 0, Top = 0",
+        "DGameShopClose.SetImgIndex(g_WMainImages, 64)",
+        "DGameShopClose.Left = 606, Top = 5"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 使用 WMain3[298] 绘制商城背景，使用 WMain[64] 绘制关闭按钮并建立热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1991-2020",
+      "rules": [
+        "DButtonShop1..5 使用 WMain3[299..303]，位置为 177+58*index,14",
+        "DButtonShop6/7/8 使用 WMain3[304/305/306]，位置为 329/387/445,365",
+        "DButtonShop9/10 使用 WMain[388/387]，位置为 197,349 和 287,349"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 要求这些按钮资源全部可用后才绘制商城窗口并建立热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2022-2030",
+      "rules": [
+        "DGridShop1 Left=180 Top=58 Width=328 Height=266",
+        "DGridShop2 Left=518 Top=66 Width=88 Height=320"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 沿用主商品格和热销格坐标建立商品点击热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16515-16530",
+      "rules": [
+        "DGameShopDirectPaint 绘制 WLib.Images[FaceIndex] 背景",
+        "有商品时在 Left+230, Top+351 输出页码"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 不再绘制临时背景；后续 main-mall-button-directpaint-state 已接入旧页码文字，按 _mallPage 和当前分类商品数量计算。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16837-16879, 16921-16960",
+      "rules": [
+        "DGridShop1GridPaint 和 DGridShop2GridPaint 在已选商品时使用 clRed 文本",
+        "未选商品使用 clWhite 文本"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 移除 _whiteTexture 选择块，商品选中时改用红色文字。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16774-16803, 16881-16917, 16964-16981",
+      "rules": [
+        "分类切换清空商品选择并请求 CM_GETSHOPITEM",
+        "主格/热销格选择记录商品索引",
+        "翻页清空 g_ClickShopItem.sItemName"
+      ],
+      "newImplementation": "新端继续使用现有 _mallSelectedClass/_mallSelectedItemClass/_mallSelectedItemIndex、TryRequestMallItems 和页码逻辑。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "商城窗口不再要求 _whiteTexture 才进入绘制。",
+    "商城背景缺失时不再绘制 _whiteTexture 动态深色面板。",
+    "分类、分页、购买、赠送和关闭按钮资源缺失时不再部分显示并建立热区。",
+    "分类按钮不再绘制 _whiteTexture 白色描边高亮。",
+    "主商品格和热销格不再绘制 _whiteTexture 选中/悬停高亮块，选中状态改为旧端文字变红。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DButtonShop1Click 的五个分类按钮 tag 可视状态、商城按钮 Downed 叠绘与有点击业务按钮透明真实命中已在后续阶段接入；但旧控件树遮挡冒泡、DButtonShopEffect 无业务捕获消费和入口完整控件树仍未完整迁移。",
+    "DButtonShopEffectDirectPaint 的 Effect[380] 空态、Shape1/Shape2 帧序和 300ms 轮播节奏已在后续阶段接入；但 Effect 资源偏移、旧绘制模式和所有异常组合仍未全量审查。",
+    "商品说明区 DGridShop1.Left - 156, Top + 198 的 sExplain 后续分段逐行绘制已在后续阶段接入；但旧字体度量、裁剪和完整 tooltip/提示系统仍未完整迁移。",
+    "DGridShop1/DGridShop2 的旧 2x5/1x5 行列、基础绘制、选择音、翻页清选中、MouseDown/MouseUp 同格触发、右键同格选择和无 MouseMove/双击/滚轮专属业务边界已在后续阶段接入；旧源码已确认商城 TDGrid 本身无贴图透明像素分支，但商品格选中态完整绘制和完整事件冒泡仍未完整迁移。",
+    "购买/赠送确认已在后续阶段接入旧 DMessageDlg DialogSize=1 前置弹框链；完整 ShowModal、ViewDlgEdit、IME、服务端失败弹框全量审查和所有商城异常组合尚未迁移。",
+    "商城入口按钮 DButtonShop 的 WMain3[297]、绝对 Top=203、首次打开分类 0 请求顺序、ClickCount=csNorm 点击音、g_Button_Shop 客户端消费、Downed 叠绘和透明命中已在后续阶段接入；但 C# 服务端按钮集合写包和事件遮挡仍未完整迁移。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "已阶段补齐商城按钮 DirectPaint 的 Downed/Tag=1 可视状态并确认无 hover/disabled 图片分支，且已阶段补齐有点击业务按钮透明命中；商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界已核准；尚未完整迁移商品格选中态完整绘制、DButtonShopEffect 无业务捕获消费、旧字体度量和商品展示异常组合；已确认点击音只覆盖现有按钮入口。",
+    "尚未完整迁移服务端失败弹框全量审查、C# 服务端按钮集合写包和底栏统一控件树。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

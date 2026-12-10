@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "status": "monster_simple_dress_partial",
+  "scope": "阶段性接入旧客户端基础页第 12 项怪物简装：旧 key 为 Setup.EffectBKGSound，但旧 Actor.pas 实际使用它切换普通怪物 race/appearance 简装。",
+  "todoStatus": {
+    "rootPlanItem": "设置/商城/排行/邮件/组队/好友等现有新客户端窗口逐一映射旧客户端/服务端源码来源；旧客户端没有的功能必须单独标注，不得混入旧窗口源码等价迁移逻辑。",
+    "checked": false,
+    "reason": "本轮只补基础页第 12 项怪物简装的配置读写、设置页勾选项和普通怪物资源选择规则；背景音乐独立开关、其它设置项、Actor 全量表现和完整设置页保存流程仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:264-304,3583",
+      "rule": "g_caGeneral[12] = '怪物简装'；g_gcGeneral[12] 默认 false；Setup.EffectBKGSound 读写该布尔值。"
+    },
+    {
+      "source": "MirClient/FState.pas:23198-23231",
+      "rule": "DWGameConfig 基础页统一绘制 g_ptGeneral[12]。"
+    },
+    {
+      "source": "MirClient/Actor.pas:1795,2444,2724",
+      "rule": "g_gcGeneral[12] 开启时，非 race=50 怪物使用 GetRaceByPM(18,27) / GetMonImg(27)；race=50 保持原样。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterSimpleDressRules.cs",
+      "summary": "新增旧简装规则，固化默认关闭、race 18、appearance 27 和 race 50 保持原样。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "设置页补出怪物简装勾选项，读取/写回 lscfg.ini [Setup] EffectBKGSound，并在普通怪物绘制入口按旧规则替换 race / appearance。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMonsterSimpleDressFollowsOldGeneralOption，覆盖启用/关闭、race 50、商人和人形分支。"
+    }
+  ],
+  "notCompleted": [
+    "这不是背景音乐独立开关；旧开放/关闭 BGM 的主体逻辑仍不在本轮范围。",
+    "普通怪物完整资源选择链、特殊怪物分支和 Actor 全量表现仍未完整迁移。",
+    "设置窗口其余基础项、保护项、技能页和完整保存流程仍未完成。"
+  ]
+}

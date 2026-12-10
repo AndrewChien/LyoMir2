@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 g_gcGeneral[9] AutoFixItem 自动修理的触发、修复神水查找、使用入口、耗尽中心提示和基础设置页开关。",
+  "status": "main_game_dura_warning_auto_repair_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "当前覆盖 AutoFixItem 自动修理入口和候选规则，并已由主使用链路补入 EatItem/HeroEatItem 的 5 秒等待清理和主包失败原槽返包；旧 EatItem/HeroEatItem 对自动修理的完整堆叠物扣减、多回包交错、设置窗口完整控件树和中心消息真实字体栅格仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5787-5790",
+      "summary": "DuraWarning 或 AutoFixItem 任一开启，且距离 m_dwDuraWarningTick 严格超过 60 秒时进入耐久检查。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5804-5833",
+      "summary": "玩家自动修理从 MAXBAGITEM-1 到 0 查找 g_ItemArr；候选要求 NeedIdentify<4、名称非空、StdMode=2、Shape=9、Dura>0；找到 EatItem，找不到中心提示修复神水用完。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5847-5874",
+      "summary": "英雄自动修理从 MAXBAGITEM-1 到 0 查找 g_HeroItemArr；候选要求名称非空、StdMode=2、Shape=9、Dura>0，不检查 NeedIdentify；找到 HeroEatItem，找不到英雄前缀中心提示。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "4011-4013, 4280-4282",
+      "summary": "EatItem/HeroEatItem 再次进入时若 g_EatingItem 非空且距离 g_dwEatTime/g_dwHeroEatTime 严格超过 5 秒，只清空 g_EatingItem.S.Name。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10889-10898",
+      "summary": "玩家 SM_EAT_FAIL 匹配 g_EatingItem.MakeIndex 时调用 AddItemBag(g_EatingItem, m_nEatRetIdx)，因此自动修理使用失败也优先回到原修复神水格。"
+    },
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "1290",
+      "summary": "旧 MAXBAGITEM=46，因此自动修理扫描 45..0，不包含新端 46..51 扩展格。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "242-303,3570",
+      "summary": "g_ptGeneral[9] 是自动修理设置项，坐标 275,70,347,86，默认开启；Basic/AutoFixItem 读入 g_gcGeneral[9]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "23964",
+      "summary": "保存设置时写回 Basic/AutoFixItem。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDuraWarningRules.cs",
+      "summary": "新增 TryFindRepairWater、IsRepairWater 和 BuildRepairWaterEmptyText，集中修复神水扫描、候选判断和耗尽提示文本。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TickDuraWarning 在 DuraWarning 或 AutoFixItem 任一开启时运行；低耐久时显示中心提示并按 AutoFixItem 尝试 BagUseSystem.TryEatAsync。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _autoFixItem 状态、设置页 g_ptGeneral[9] 坐标的 自动修理 开关和点击保存分支。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 增加 AutoFixItem，默认 true，读取/写回 Basic/AutoFixItem。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展耐久规则测试，覆盖玩家/英雄修复神水查找差异、旧 46 槽边界、错误候选跳过和耗尽提示。"
+    },
+    {
+      "file": "MirClient.Core/Systems/InventoryPendingSystem.cs",
+      "summary": "吃药 pending 按旧 g_dwEatTime/g_dwHeroEatTime 使用 5 秒严格大于清理门槛，超时只清等待态不自动返包；自动修理经 BagUseSystem 使用同一等待门槛，玩家使用失败时按原槽优先返包。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD/文字大项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "AutoFixItem 关闭时不执行自动修理，开启时可在 DuraWarning 关闭的情况下独立触发耐久检查。",
+    "玩家修复神水扫描顺序为 45..0，且要求 NeedIdentify<4。",
+    "英雄修复神水扫描顺序为 45..0，且不检查 NeedIdentify。",
+    "修复神水候选必须名称非空、StdMode=2、Shape=9、Dura>0。",
+    "新端扩展背包 46..51 不参与自动修理扫描。",
+    "修复神水耗尽中心消息使用旧玩家/英雄文本、clLime/clBlack 和 10 秒。",
+    "设置页基础页补入 自动修理 开关并读写 Basic/AutoFixItem。",
+    "自动修理触发的 EatItem/HeroEatItem pending 已复用旧 5 秒等待清理语义，超时不自动 AddItemBag/HeroAddItemBag。",
+    "玩家自动修理使用失败时，修复神水会按旧 m_nEatRetIdx 原槽优先返包。"
+  ],
+  "notCompleted": [
+    "旧 EatItem/HeroEatItem 的 5 秒等待清理和玩家失败原槽返包已由主使用链路接入；自动修理相关的完整堆叠物扣减、英雄失败细节和多回包交错仍未完整复原。",
+    "多件低耐久装备同时触发时的服务端回包、pending 阻塞和堆叠物数量刷新仍依赖现有 BagUseSystem。",
+    "旧 DWGameConfig 全控件树、g_HintGeneral[9] 提示文本、真实复选框 hover/声音/命中仍未完整迁移。",
+    "中心消息真实字体栅格、描边和像素级绘制仍未完整等价。"
+  ]
+}

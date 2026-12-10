@@ -1,0 +1,25 @@
+@page "/modules/operations"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+
+<PageTitle>旧页面已取消</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>旧页面已取消</h1>
+        <div class="muted">GM 单人后台不再维护额外流程页面。</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/gm">GM 工具</a>
+        <a href="/modules/services">服务控制</a>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>直接执行</h2>
+        <span class="status status-ok">GM 模式</span>
+    </div>
+    <div class="surface-body">
+        <div class="muted">所有操作回到对应功能页直接执行，重要动作由页面给出简短提示。</div>
+    </div>
+</div>

@@ -1,0 +1,737 @@
+{
+  "SchemaVersion": 1,
+  "SourceRevision": "1.0.0\u002Bf1f7fd3eb61aee381f1ef6089da15b38ee070dba",
+  "StartedAtUtc": "2026-07-13T20:37:52.1496245+00:00",
+  "CompletedAtUtc": "2026-07-13T20:38:15.3499+00:00",
+  "Environment": {
+    "CapturedAtUtc": "2026-07-13T20:37:52.1501785+00:00",
+    "MachineName": "DESKTOP-CFPCBVO",
+    "ProcessorName": "Intel(R) Core(TM) i9-9900 CPU @ 3.10GHz",
+    "LogicalProcessorCount": 16,
+    "NumaNodeCount": 1,
+    "TotalAvailableMemoryBytes": 68631302144,
+    "SystemDrive": "C:\\",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "OsArchitecture": "X64",
+    "Framework": ".NET 8.0.28",
+    "RuntimeArchitecture": "X64",
+    "ServerGc": false,
+    "DynamicCodeSupported": true,
+    "BuildConfiguration": "Release",
+    "ReadyToRun": null,
+    "TieredCompilation": null,
+    "DynamicPgo": null,
+    "EntryAssemblyVersion": "1.0.0.0"
+  },
+  "Options": {
+    "EntityCounts": [
+      100000,
+      200000,
+      300000,
+      400000
+    ],
+    "PlayerCounts": [
+      10000,
+      20000,
+      30000,
+      40000,
+      50000
+    ],
+    "RobotCounts": [
+      1000,
+      5000,
+      10000
+    ],
+    "MemoryCounts": [
+      256,
+      1024,
+      4096
+    ],
+    "ScenarioTicks": 256,
+    "ScenarioTrials": 3,
+    "ScenarioSeed": 20260714,
+    "TickP99LimitMilliseconds": 20,
+    "RobotDecisionIntervalMilliseconds": 50,
+    "RobotDecisionP99LimitMilliseconds": 1,
+    "RobotDecisionsPerTier": 2,
+    "RobotTimeoutSeconds": 180,
+    "CpuBudgetFraction": 0.7,
+    "MemoryBudgetFraction": 0.65,
+    "MemorySlopeSafetyFactor": 1.15,
+    "ManagedLinearityTolerance": 0.15,
+    "OutputPath": ".\\Performance\\Results\\capacity-model-20260714.json"
+  },
+  "Policy": {
+    "TickP99LimitMilliseconds": 20,
+    "RobotDecisionIntervalMilliseconds": 50,
+    "RobotDecisionP99LimitMilliseconds": 1,
+    "CpuBudgetFraction": 0.7,
+    "MemoryBudgetFraction": 0.65,
+    "MemorySlopeSafetyFactor": 1.15,
+    "ManagedLinearityTolerance": 0.15
+  },
+  "CpuProfiles": [
+    {
+      "Id": "entity-ai",
+      "Name": "Monster AI entity proxy",
+      "EvidenceKind": "DeterministicSyntheticCpuProxy",
+      "CapacityUnit": "entities/core",
+      "ValidatedCapacityPerCore": 400000,
+      "PlanningCapacityPerCore": 280000,
+      "IsLowerBound": true,
+      "Passed": true,
+      "Tiers": [
+        {
+          "ActorCount": 100000,
+          "WorstTickP99Milliseconds": 1.7892,
+          "WorstTickP999Milliseconds": 2.1111,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 1.7325,
+              "TickP999Milliseconds": 1.8922,
+              "ElapsedMilliseconds": 334.2874,
+              "OperationsPerSecond": 76580810.40446036,
+              "CpuPercent": 6.134784769034071,
+              "AllocatedBytes": 1640048,
+              "Gen2Collections": 0,
+              "StateHash": 6943783197945553008
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 1.7892,
+              "TickP999Milliseconds": 2.1111,
+              "ElapsedMilliseconds": 357.7287,
+              "OperationsPerSecond": 71562611.55451044,
+              "CpuPercent": 6.278763068213425,
+              "AllocatedBytes": 1640048,
+              "Gen2Collections": 0,
+              "StateHash": 6943783197945553008
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 1.6929,
+              "TickP999Milliseconds": 1.7983,
+              "ElapsedMilliseconds": 317.3615,
+              "OperationsPerSecond": 80665109.03181387,
+              "CpuPercent": 6.769685358810064,
+              "AllocatedBytes": 1649360,
+              "Gen2Collections": 1,
+              "StateHash": 6943783197945553008
+            }
+          ]
+        },
+        {
+          "ActorCount": 200000,
+          "WorstTickP99Milliseconds": 3.6349,
+          "WorstTickP999Milliseconds": 4.0801,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 3.6349,
+              "TickP999Milliseconds": 4.0801,
+              "ElapsedMilliseconds": 659.3024,
+              "OperationsPerSecond": 77657839.55890347,
+              "CpuPercent": 6.2210641126135755,
+              "AllocatedBytes": 3280048,
+              "Gen2Collections": 0,
+              "StateHash": 12878843066971166221
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 3.1367,
+              "TickP999Milliseconds": 3.5438,
+              "ElapsedMilliseconds": 612.3077,
+              "OperationsPerSecond": 83618089.4017828,
+              "CpuPercent": 6.379553939955353,
+              "AllocatedBytes": 3287616,
+              "Gen2Collections": 1,
+              "StateHash": 12878843066971166221
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 3.1935,
+              "TickP999Milliseconds": 3.2475,
+              "ElapsedMilliseconds": 631.5282,
+              "OperationsPerSecond": 81073180.89675172,
+              "CpuPercent": 6.185392829647196,
+              "AllocatedBytes": 3282288,
+              "Gen2Collections": 0,
+              "StateHash": 12878843066971166221
+            }
+          ]
+        },
+        {
+          "ActorCount": 300000,
+          "WorstTickP99Milliseconds": 6.1614,
+          "WorstTickP999Milliseconds": 6.4087,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 5.5369,
+              "TickP999Milliseconds": 6.4087,
+              "ElapsedMilliseconds": 947.7516,
+              "OperationsPerSecond": 81033891.15882263,
+              "CpuPercent": 6.285435181539128,
+              "AllocatedBytes": 4917392,
+              "Gen2Collections": 1,
+              "StateHash": 6401866429691944735
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 4.7247,
+              "TickP999Milliseconds": 5.2244,
+              "ElapsedMilliseconds": 946.315,
+              "OperationsPerSecond": 81156908.6403576,
+              "CpuPercent": 6.191780749539001,
+              "AllocatedBytes": 4923432,
+              "Gen2Collections": 1,
+              "StateHash": 6401866429691944735
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 6.1614,
+              "TickP999Milliseconds": 6.3086,
+              "ElapsedMilliseconds": 1015.6316,
+              "OperationsPerSecond": 75617970.13799098,
+              "CpuPercent": 6.346112606185156,
+              "AllocatedBytes": 4919928,
+              "Gen2Collections": 1,
+              "StateHash": 6401866429691944735
+            }
+          ]
+        },
+        {
+          "ActorCount": 400000,
+          "WorstTickP99Milliseconds": 6.1191,
+          "WorstTickP999Milliseconds": 7.4605,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 5.4212,
+              "TickP999Milliseconds": 5.6471,
+              "ElapsedMilliseconds": 1139.5163,
+              "OperationsPerSecond": 89862689.98521566,
+              "CpuPercent": 6.256080979271644,
+              "AllocatedBytes": 6552048,
+              "Gen2Collections": 1,
+              "StateHash": 8463994164039386596
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 5.2847,
+              "TickP999Milliseconds": 5.7641,
+              "ElapsedMilliseconds": 1122.1008,
+              "OperationsPerSecond": 91257398.62229846,
+              "CpuPercent": 6.266148281865587,
+              "AllocatedBytes": 6562912,
+              "Gen2Collections": 1,
+              "StateHash": 8463994164039386596
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 6.1191,
+              "TickP999Milliseconds": 7.4605,
+              "ElapsedMilliseconds": 1146.2631,
+              "OperationsPerSecond": 89333766.39272432,
+              "CpuPercent": 6.304453576146697,
+              "AllocatedBytes": 6557416,
+              "Gen2Collections": 1,
+              "StateHash": 8463994164039386596
+            }
+          ]
+        }
+      ],
+      "Limitations": [
+        "This profile executes Performance.LoadTests scenario S2; it does not instantiate the full production world.",
+        "The planning value applies the configured CPU budget fraction to the highest contiguous passing tier."
+      ]
+    },
+    {
+      "Id": "player-world",
+      "Name": "Player movement and visibility proxy",
+      "EvidenceKind": "DeterministicSyntheticCpuProxy",
+      "CapacityUnit": "players/core",
+      "ValidatedCapacityPerCore": 50000,
+      "PlanningCapacityPerCore": 35000,
+      "IsLowerBound": true,
+      "Passed": true,
+      "Tiers": [
+        {
+          "ActorCount": 10000,
+          "WorstTickP99Milliseconds": 1.1034,
+          "WorstTickP999Milliseconds": 1.2676,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 0.6706,
+              "TickP999Milliseconds": 0.8281,
+              "ElapsedMilliseconds": 128.2986,
+              "OperationsPerSecond": 75153407.75347508,
+              "CpuPercent": 6.089310405569507,
+              "AllocatedBytes": 1126040,
+              "Gen2Collections": 0,
+              "StateHash": 16457688624559949278
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 1.0316,
+              "TickP999Milliseconds": 1.0699,
+              "ElapsedMilliseconds": 140.442,
+              "OperationsPerSecond": 68655224.22067472,
+              "CpuPercent": 5.5627946056023125,
+              "AllocatedBytes": 1128624,
+              "Gen2Collections": 0,
+              "StateHash": 16457688624559949278
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 1.1034,
+              "TickP999Milliseconds": 1.2676,
+              "ElapsedMilliseconds": 143.7654,
+              "OperationsPerSecond": 67068133.222597376,
+              "CpuPercent": 6.792750550549716,
+              "AllocatedBytes": 1128624,
+              "Gen2Collections": 0,
+              "StateHash": 16457688624559949278
+            }
+          ]
+        },
+        {
+          "ActorCount": 20000,
+          "WorstTickP99Milliseconds": 2.4217,
+          "WorstTickP999Milliseconds": 2.5804,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 2.4217,
+              "TickP999Milliseconds": 2.5804,
+              "ElapsedMilliseconds": 298.1966,
+              "OperationsPerSecond": 96143946.64459622,
+              "CpuPercent": 6.549789635428439,
+              "AllocatedBytes": 1208624,
+              "Gen2Collections": 0,
+              "StateHash": 2845536816628015897
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 2.1418,
+              "TickP999Milliseconds": 2.2407,
+              "ElapsedMilliseconds": 273.5879,
+              "OperationsPerSecond": 104791907.82925707,
+              "CpuPercent": 6.4250374376937,
+              "AllocatedBytes": 1206008,
+              "Gen2Collections": 1,
+              "StateHash": 2845536816628015897
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 2.1063,
+              "TickP999Milliseconds": 2.5168,
+              "ElapsedMilliseconds": 280.5135,
+              "OperationsPerSecond": 102204699.59556313,
+              "CpuPercent": 6.26640963803881,
+              "AllocatedBytes": 1208624,
+              "Gen2Collections": 0,
+              "StateHash": 2845536816628015897
+            }
+          ]
+        },
+        {
+          "ActorCount": 30000,
+          "WorstTickP99Milliseconds": 3.203,
+          "WorstTickP999Milliseconds": 3.4394,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 3.0698,
+              "TickP999Milliseconds": 3.2843,
+              "ElapsedMilliseconds": 419.1982,
+              "OperationsPerSecond": 135829516.92063564,
+              "CpuPercent": 6.289909522512262,
+              "AllocatedBytes": 1288624,
+              "Gen2Collections": 0,
+              "StateHash": 1851913707952810681
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 3.1973,
+              "TickP999Milliseconds": 3.4394,
+              "ElapsedMilliseconds": 414.2471,
+              "OperationsPerSecond": 137452957.42565247,
+              "CpuPercent": 6.129342848748972,
+              "AllocatedBytes": 1288624,
+              "Gen2Collections": 0,
+              "StateHash": 1851913707952810681
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 3.203,
+              "TickP999Milliseconds": 3.2952,
+              "ElapsedMilliseconds": 433.0818,
+              "OperationsPerSecond": 131475137.02954037,
+              "CpuPercent": 6.313761049298308,
+              "AllocatedBytes": 1288328,
+              "Gen2Collections": 1,
+              "StateHash": 1851913707952810681
+            }
+          ]
+        },
+        {
+          "ActorCount": 40000,
+          "WorstTickP99Milliseconds": 4.2149,
+          "WorstTickP999Milliseconds": 4.4278,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 4.0572,
+              "TickP999Milliseconds": 4.0959,
+              "ElapsedMilliseconds": 564.1414,
+              "OperationsPerSecond": 167815654.0186556,
+              "CpuPercent": 6.2318152860258085,
+              "AllocatedBytes": 1368624,
+              "Gen2Collections": 0,
+              "StateHash": 6123778052116161720
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 4.0897,
+              "TickP999Milliseconds": 4.176,
+              "ElapsedMilliseconds": 552.3373,
+              "OperationsPerSecond": 171402072.61034152,
+              "CpuPercent": 6.364996533820909,
+              "AllocatedBytes": 1368624,
+              "Gen2Collections": 0,
+              "StateHash": 6123778052116161720
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 4.2149,
+              "TickP999Milliseconds": 4.4278,
+              "ElapsedMilliseconds": 557.9282,
+              "OperationsPerSecond": 169684482.69866982,
+              "CpuPercent": 5.95114658122676,
+              "AllocatedBytes": 1368624,
+              "Gen2Collections": 0,
+              "StateHash": 6123778052116161720
+            }
+          ]
+        },
+        {
+          "ActorCount": 50000,
+          "WorstTickP99Milliseconds": 5.1484,
+          "WorstTickP999Milliseconds": 5.7561,
+          "StateHashStable": true,
+          "Passed": true,
+          "FailedChecks": [],
+          "Trials": [
+            {
+              "Trial": 1,
+              "TickP99Milliseconds": 5.1484,
+              "TickP999Milliseconds": 5.7561,
+              "ElapsedMilliseconds": 702.2366,
+              "OperationsPerSecond": 201645516.62502354,
+              "CpuPercent": 6.25790687924839,
+              "AllocatedBytes": 1449096,
+              "Gen2Collections": 1,
+              "StateHash": 14242332812759113950
+            },
+            {
+              "Trial": 2,
+              "TickP99Milliseconds": 4.2101,
+              "TickP999Milliseconds": 4.8991,
+              "ElapsedMilliseconds": 665.9954,
+              "OperationsPerSecond": 212618378.44525653,
+              "CpuPercent": 6.3051768075274985,
+              "AllocatedBytes": 1448624,
+              "Gen2Collections": 0,
+              "StateHash": 14242332812759113950
+            },
+            {
+              "Trial": 3,
+              "TickP99Milliseconds": 4.9032,
+              "TickP999Milliseconds": 4.97,
+              "ElapsedMilliseconds": 688.5731,
+              "OperationsPerSecond": 205646810.774339,
+              "CpuPercent": 6.240259748747082,
+              "AllocatedBytes": 1448624,
+              "Gen2Collections": 0,
+              "StateHash": 14242332812759113950
+            }
+          ]
+        }
+      ],
+      "Limitations": [
+        "This profile executes Performance.LoadTests scenario S1; it does not instantiate the full production world.",
+        "The planning value applies the configured CPU budget fraction to the highest contiguous passing tier."
+      ]
+    }
+  ],
+  "RobotProfile": {
+    "Id": "robot-decision",
+    "Name": "Robot.Core decision and ProtocolRobotFleetScheduler",
+    "EvidenceKind": "ProductionRobotCoreAndFleetScheduler",
+    "TargetDecisionsPerSecondPerRobot": 20,
+    "ConservativeDecisionsPerSecondPerCore": 40631.82978723403,
+    "PlanningCapacityPerCore": 1422,
+    "MaximumValidatedConcurrentRobots": 10000,
+    "ConcurrentCapacityIsLowerBound": true,
+    "Passed": true,
+    "Tiers": [
+      {
+        "RobotCount": 1000,
+        "DecisionsPerSecond": 9576.84580656154,
+        "DecisionLatencyP99Milliseconds": 0.0023,
+        "CpuPercent": 1.0125285257636507,
+        "CpuCoreEquivalents": 0.1620045641221841,
+        "DecisionsPerSecondPerCore": 59114.666666666664,
+        "PeakQueueDepth": 999,
+        "QueueCapacity": 1000,
+        "SchedulerTimerCount": 1,
+        "Passed": true,
+        "FailedChecks": []
+      },
+      {
+        "RobotCount": 5000,
+        "DecisionsPerSecond": 10708.711009064074,
+        "DecisionLatencyP99Milliseconds": 0.0027,
+        "CpuPercent": 1.601702661517947,
+        "CpuCoreEquivalents": 0.2562724258428715,
+        "DecisionsPerSecondPerCore": 41786.434782608696,
+        "PeakQueueDepth": 4999,
+        "QueueCapacity": 5000,
+        "SchedulerTimerCount": 1,
+        "Passed": true,
+        "FailedChecks": []
+      },
+      {
+        "RobotCount": 10000,
+        "DecisionsPerSecond": 9970.317263855446,
+        "DecisionLatencyP99Milliseconds": 0.0022,
+        "CpuPercent": 1.533637131908711,
+        "CpuCoreEquivalents": 0.24538194110539377,
+        "DecisionsPerSecondPerCore": 40631.82978723403,
+        "PeakQueueDepth": 9999,
+        "QueueCapacity": 10000,
+        "SchedulerTimerCount": 1,
+        "Passed": true,
+        "FailedChecks": []
+      }
+    ],
+    "Limitations": [
+      "The profile executes the production Robot.Core decision runtime and fleet scheduler without real gateway sockets.",
+      "Planning robots/core is CPU throughput at the configured decision frequency; maximum validated concurrent robots is a separate structural lower bound."
+    ]
+  },
+  "MemoryProfiles": [
+    {
+      "Id": "human-player-empty",
+      "Name": "Empty TPlayObject retained session",
+      "EvidenceKind": "ProductionGameSvrType",
+      "ManagedBytesPerSessionSlope": 53727.838255494506,
+      "PrivateBytesPerSessionSlope": 56991.296703296706,
+      "MaximumManagedRelativeDeviation": 0.0001396947048158386,
+      "MaximumPrivateRelativeDeviation": 0.25155952094478273,
+      "PlanningBytesPerSession": 82028,
+      "PlanningSessionsPerGiB": 8508,
+      "FixedProcessPrivateBytes": 9703424,
+      "Passed": true,
+      "Samples": [
+        {
+          "SessionCount": 256,
+          "ManagedBytesBefore": 257432,
+          "ManagedBytesAfter": 14013680,
+          "ManagedDeltaBytes": 13756248,
+          "PrivateBytesBefore": 9703424,
+          "PrivateBytesAfter": 27963392,
+          "PrivateDeltaBytes": 18259968,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 12,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 1024,
+          "ManagedBytesBefore": 257440,
+          "ManagedBytesAfter": 55276128,
+          "ManagedDeltaBytes": 55018688,
+          "PrivateBytesBefore": 9715712,
+          "PrivateBytesAfter": 70307840,
+          "PrivateDeltaBytes": 60592128,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 13,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 4096,
+          "ManagedBytesBefore": 257440,
+          "ManagedBytesAfter": 220326200,
+          "ManagedDeltaBytes": 220068760,
+          "PrivateBytesBefore": 9670656,
+          "PrivateBytesAfter": 242319360,
+          "PrivateDeltaBytes": 232648704,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 13,
+          "Passed": true,
+          "Failure": null
+        }
+      ],
+      "Limitations": [
+        "Does not populate inventory, visibility, scripts, network buffers, or map references."
+      ]
+    },
+    {
+      "Id": "in-process-robot-empty",
+      "Name": "Empty RobotPlayObject retained session",
+      "EvidenceKind": "ProductionGameSvrRobotType",
+      "ManagedBytesPerSessionSlope": 55183.81707875458,
+      "PrivateBytesPerSessionSlope": 56844.42490842491,
+      "MaximumManagedRelativeDeviation": 0.00012903096636566287,
+      "MaximumPrivateRelativeDeviation": 0.3071466572087249,
+      "PlanningBytesPerSession": 85450,
+      "PlanningSessionsPerGiB": 8167,
+      "FixedProcessPrivateBytes": 9895936,
+      "Passed": true,
+      "Samples": [
+        {
+          "SessionCount": 256,
+          "ManagedBytesBefore": 257472,
+          "ManagedBytesAfter": 14386352,
+          "ManagedDeltaBytes": 14128880,
+          "PrivateBytesBefore": 9814016,
+          "PrivateBytesAfter": 28835840,
+          "PrivateDeltaBytes": 19021824,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 12,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 1024,
+          "ManagedBytesBefore": 257480,
+          "ManagedBytesAfter": 56767088,
+          "ManagedDeltaBytes": 56509608,
+          "PrivateBytesBefore": 9928704,
+          "PrivateBytesAfter": 67731456,
+          "PrivateDeltaBytes": 57802752,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 13,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 4096,
+          "ManagedBytesBefore": 257480,
+          "ManagedBytesAfter": 226289936,
+          "ManagedDeltaBytes": 226032456,
+          "PrivateBytesBefore": 9895936,
+          "PrivateBytesAfter": 242552832,
+          "PrivateDeltaBytes": 232656896,
+          "ThreadCountBefore": 12,
+          "ThreadCountAfter": 13,
+          "Passed": true,
+          "Failure": null
+        }
+      ],
+      "Limitations": [
+        "Includes the TPlayObject base and RobotPlayObject fields but no populated world or inventory state."
+      ]
+    },
+    {
+      "Id": "protocol-robot-logic-session",
+      "Name": "Robot.Core runtime and fleet registration",
+      "EvidenceKind": "ProductionRobotCoreAndFleetRegistration",
+      "ManagedBytesPerSessionSlope": 1084.5584935897436,
+      "PrivateBytesPerSessionSlope": 2266.3736263736264,
+      "MaximumManagedRelativeDeviation": 0.027463024434644493,
+      "MaximumPrivateRelativeDeviation": 0.3378200155159038,
+      "PlanningBytesPerSession": 3487,
+      "PlanningSessionsPerGiB": 200152,
+      "FixedProcessPrivateBytes": 7213056,
+      "Passed": true,
+      "Samples": [
+        {
+          "SessionCount": 256,
+          "ManagedBytesBefore": 140096,
+          "ManagedBytesAfter": 425368,
+          "ManagedDeltaBytes": 285272,
+          "PrivateBytesBefore": 7217152,
+          "PrivateBytesAfter": 7634944,
+          "PrivateDeltaBytes": 417792,
+          "ThreadCountBefore": 8,
+          "ThreadCountAfter": 8,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 1024,
+          "ManagedBytesBefore": 140096,
+          "ManagedBytesAfter": 1253800,
+          "ManagedDeltaBytes": 1113704,
+          "PrivateBytesBefore": 7184384,
+          "PrivateBytesAfter": 10289152,
+          "PrivateDeltaBytes": 3104768,
+          "ThreadCountBefore": 8,
+          "ThreadCountAfter": 8,
+          "Passed": true,
+          "Failure": null
+        },
+        {
+          "SessionCount": 4096,
+          "ManagedBytesBefore": 140096,
+          "ManagedBytesAfter": 4581192,
+          "ManagedDeltaBytes": 4441096,
+          "PrivateBytesBefore": 7213056,
+          "PrivateBytesAfter": 16310272,
+          "PrivateDeltaBytes": 9097216,
+          "ThreadCountBefore": 8,
+          "ThreadCountAfter": 8,
+          "Passed": true,
+          "Failure": null
+        }
+      ],
+      "Limitations": [
+        "Does not include a live Socket, gateway receive/send buffers, TLS, or remote GameSvr player state."
+      ]
+    }
+  ],
+  "OperationalFormulas": [
+    "GameSvrCoreRequirement = ActiveMonsters / EntityPlanningPerCore \u002B TotalPlayers / PlayerPlanningPerCore \u002B InProcessAiPlayers / RobotPlanningPerCore",
+    "RobotSvrCoreRequirement = ProtocolRobotCount / RobotPlanningPerCore",
+    "GameSvrSessionBytes = FixedGameSvrBytes \u002B HumanPlayers * HumanPlanningBytes \u002B InProcessAiPlayers * InProcessRobotPlanningBytes",
+    "RobotSvrSessionBytes = FixedRobotSvrBytes \u002B ProtocolRobotCount * ProtocolRobotPlanningBytes",
+    "PlanningSessionsPerGiB = floor(1 GiB * MemoryBudgetFraction / PlanningBytesPerSession)"
+  ],
+  "GlobalLimitations": [
+    "S1 and S2 are deterministic CPU workload proxies, not a full GameSvr map, network, script, or database process.",
+    "Memory profiles measure empty retained session objects; populated inventory, visibility, scripts, sockets, TLS, kernel buffers, and database caches require production canary calibration.",
+    "Per-core coefficients are machine-local Release measurements and must not be copied across CPU, runtime, GC mode, or deployment topology without rerunning the model.",
+    "A highest passing tier is reported as a lower bound; it is not rewritten as an exact saturation ceiling."
+  ],
+  "Passed": true
+}

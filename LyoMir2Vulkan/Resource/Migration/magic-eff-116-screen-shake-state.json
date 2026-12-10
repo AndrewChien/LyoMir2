@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入 magiceff.pas 中 m_nMagEffectNo=116 爆炸第 5 帧的旧屏幕震动子集：SetScrShake_X(4)、SetScrShake_Y(2)、Basic/ShakeScreen 门控、TShakeScreen.GetShakeRect 递减序列和对象层等效偏移。后续已另行阶段性接入 117 mtExplosion 第 4 帧震动，见 Resource/Migration/magic-eff-117-screen-shake-state.json；部分 Actor 帧屏幕震动来源也已另行阶段性接入，见 Resource/Migration/actor-frame-shake-state.json。",
+  "status": "magic_eff_116_screen_shake_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "基于旧源码审查 MirClient.Audio 的播放、循环和释放语义，确保触发顺序等价；不以实际播放延迟听感作为完成条件。",
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 116 第 5 帧屏幕震动子集、117 mtExplosion 第 4 帧震动子集、部分 Actor 帧屏幕震动子集和设置开关。其它震动来源、完整 m_ObjSurface 源矩形裁剪、死亡灰度叠加顺序、完整 MagicEff/Actor 特殊类和完整音频链仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/magiceff.pas:1277-1287,1307-1318",
+      "rule": "m_nMagEffectNo=116 第 5 帧在 MagOwner <> nil 时调用 PlaySoundEx 后执行 SetScrShake_X(4) 和 SetScrShake_Y(2)。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:136-154,266-357",
+      "rule": "TShakeScreen 的 X/Y 状态独立；已在震动或 g_gcGeneral[10]=false 时忽略新请求；GetShakeRect 只在 tick - dwShakeTick > dwShakeTime 时推进，dwShakeTime 默认 0。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1891-1895",
+      "rule": "死亡灰度后调用 GetShakeRect(tick)，以返回源矩形绘制 m_ObjSurface。"
+    },
+    {
+      "source": "MirClient/MShare.pas:242-304,302",
+      "rule": "g_ptGeneral[10]/g_caGeneral[10] 是屏幕震动，g_gcGeneral[10] 默认 True。"
+    },
+    {
+      "source": "MirClient/MShare.pas:3571; MirClient/FState.pas:23965",
+      "rule": "启动和保存时读写 Basic/ShakeScreen。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyScreenShakeRules.cs",
+      "summary": "新增旧 TShakeScreen 递减序列、同 tick 不推进、活动中忽略新请求和 g_gcGeneral[10] 禁用门控规则。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicEffFrameSoundRules.cs",
+      "summary": "116 第 5 帧新增 LegacyScreenShakeDecision，输出 X=4、Y=2。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 新增 ShakeScreen，按旧 Basic/ShakeScreen 读写并默认开启。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "116 爆炸第 5 帧按实例去重触发震动；对象层绘制坐标应用旧源矩形偏移的等效反向位移；设置页基础页新增 g_ptGeneral[10] 屏幕震动开关。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyScreenShakeFollowsOldShakeRectSequence，并扩展 116 第 5 帧测试覆盖震动决策。"
+    }
+  ],
+  "implementedRules": {
+    "frameDecision": "effectNumber=116 且 frame=5 时返回 X=4、Y=2 的震动决策；其它帧不触发。",
+    "ownerGate": "运行时触发要求 ShakeScreen 开启且 OwnerActorId 可解析，贴近旧 MagOwner <> nil 分支。",
+    "dedupe": "每个 MagicEff 实例使用独立 shake key 去重，避免同一爆炸帧重复触发。",
+    "axisSequence": "X/Y 独立推进；同 tick 不推进；X=4 序列为 4,3,2,1,0,3,2,1,0,2,1,0,1；Y=2 序列为 2,1,0,1。",
+    "activeRequest": "轴正在震动时忽略新的同轴请求。",
+    "config": "Basic/ShakeScreen 默认 true，关闭时清空当前震动状态。",
+    "rendering": "角色、飞行魔法、普通特效、地图魔法、受击特效、地图事件和掉落物对象层应用 -Left/-Top 等效偏移。"
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyScreenShakeFollowsOldShakeRectSequence"
+    ],
+    "expanded": [
+      "LegacyMagicEff116FrameSoundFollowsOldPlaySoundEx"
+    ],
+    "expectedPassedChecks": 236
+  },
+  "notCompleted": [
+    "m_nMagEffectNo=117 第 4 帧屏幕震动已另行阶段性接入；部分 THumActor 和 TGhostShipMonster 帧震动也已另行阶段性接入。",
+    "AxeMon/HumanActor/Actor2 中可直接判定的部分帧震动已另行阶段性接入；旧同帧普通特效/文件音、AxeMon/HerbActor 其它特殊类和完整 Actor 状态机尚未迁移。",
+    "旧 m_ObjSurface 源矩形裁剪、边界像素和死亡灰度与震动叠加顺序尚未做截图或像素验证。",
+    "静态地图底图、瓦片层与旧 m_ObjSurface 合成后的全画面偏移仍未完整等价验证。",
+    "完整 MagicEff/Actor 特殊类、完整音频链和所有屏幕震动来源仍未迁移。"
+  ]
+}

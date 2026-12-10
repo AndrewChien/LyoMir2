@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 任务物品选择与绑定/解绑装备对话的 _whiteTexture 临时矩形 fallback，改为复用旧 DSellDlg 的 WMain[392/393/64] 资源路径，并阶段补齐 dmItemDlg/dmBindItem/dmUnBindItem 的基础 Spot 槽位移动、交换、取消恢复、拖回主包裹、叠加物数量输入、确认 500ms 冷却和服务端回包同步语义。",
+  "status": "main_item_bind_spotdlg_selfdraw_basic_drag_and_ok_cooldown_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用任务物品选择与绑定/解绑装备两个 DSellDlg 复用分支的临时面板 fallback，并阶段覆盖普通物品基础槽位移动、交换、取消恢复、拖回主包裹、叠加物数量输入、确认 500ms 冷却和回包同步；dmExchangeBook 已另行阶段接入旧 DSellDlg 资源、基础槽位和协议闭环，dmStorage 已另行阶段接入基础存取状态，但 DSellDlgSpotClick 的完整阻塞式 DMessageDlg 事件循环、完整 CancelItemMoving、全局 g_MovingItem 极端组合、旧字体、按钮状态、点击音、提示文本、dmExchangeBook/dmStorage 完整时序、dmMaketSell，以及 Main.cs 中其它窗口自绘仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawItemDialogUi/TryDrawBindDialogUi 只使用 WMain[392/393/64] 绘制旧 DSellDlg，并新增确认、关闭、槽位、面板热区；接入 ItemDialog/BindDialog/SpotDialogBag 拖拽来源，支持槽内拿起、放回、交换、取消恢复、拖回主包裹和叠加物放入空槽时的旧 DialogSize=1 数量输入。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ItemDialogSystem.cs",
+      "summary": "新增任务物品 Spot 槽拿起、放入、交换、取消恢复、叠加物按数量拆分放入、已选物品更新/删除/数量变更同步，保持 dmItemDlg 发送后不预清槽位；本轮补回 DSellDlgOkClick 的 500ms NPC_CILCK_INVTIME 确认冷却。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BindDialogSystem.cs",
+      "summary": "新增绑定/解绑 Spot 槽拿起、放入、交换、取消恢复、叠加物按数量拆分放入、等待物品更新/删除/数量变更同步和服务端结果返包；Close(restoreSelectedItem:true) 会恢复等待服务端中的 WaitingItem；本轮补回确认发送前的 500ms 冷却和等待态重复发送屏蔽。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryPlaceMainBagItemInSlot，用于 Spot 槽拖回主包裹固定格时落格或换手，并保持包裹索引重建；RestoreBagItem 对叠加物按旧 AddItemBag 语义允许同名同 MakeIndex 合并数量。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展任务物品和绑定/解绑 Spot 槽选择、关闭返包、槽内拖拽、交换、叠加物数量拆分、确认 500ms 冷却、回包同步和服务端结果返包测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充任务物品选择与绑定/解绑装备 Spot 对话自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-item-bind-spotdlg-selfdraw-removal.md",
+      "summary": "新增物品/绑定 Spot 对话自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-item-bind-spotdlg-selfdraw-removal.json",
+      "summary": "新增物品/绑定 Spot 对话自绘替换的机器可读记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "13471-13478",
+      "rules": [
+        "ClientGetSendItemDlg 设置 SpotDlgStr",
+        "SpotDlgMode 设置为 dmItemDlg",
+        "调用 ShowShopSellDlg"
+      ],
+      "newImplementation": "Main.TryDrawItemDialogUi 使用旧 DSellDlg 背景、按钮、槽位，并以当前 ItemDialogSystem 的 Prompt 作为标题文本。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "13480-13494",
+      "rules": [
+        "ClientGetSendBindItem 设置 SpotDlgMode=dmBindItem",
+        "ClientGetSendUnBindItem 设置 SpotDlgMode=dmUnBindItem",
+        "两者均调用 ShowShopSellDlg"
+      ],
+      "newImplementation": "Main.TryDrawBindDialogUi 使用旧 DSellDlg 背景、按钮、槽位，并区分绑定装备/解除绑定装备标题。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2688-2702",
+      "rules": [
+        "DSellDlg 使用 g_WMainImages[392]",
+        "DSellDlgOk 使用 g_WMainImages[393]，Left=85 Top=150",
+        "DSellDlgClose 使用 g_WMainImages[64]，Left=115 Top=0",
+        "DSellDlgSpot 位于 27,67，尺寸 61x52"
+      ],
+      "newImplementation": "TryDrawClassicSpotDialog 统一使用 WMain[392/393/64]，确认/关闭/槽位坐标与旧控件局部坐标一致。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11920-11930",
+      "rules": [
+        "ShowShopSellDlg 设置 DSellDlg.Left=260 Top=176",
+        "DItemBag.Left=420 Top=60 并显示"
+      ],
+      "newImplementation": "TryDrawClassicSpotDialog 以 260,176 为窗口基准；消息入口仍打开当前新客户端包裹。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12585-12612",
+      "rules": [
+        "DSellDlgDirectPaint 绘制 FaceIndex 背景",
+        "dmItemDlg 标题为 SpotDlgStr",
+        "dmBindItem 标题为 绑定装备",
+        "dmUnBindItem 标题为 解除绑定装备",
+        "标题绘制在 Left+8 Top+6"
+      ],
+      "newImplementation": "TryDrawClassicSpotDialog 在 panelX+8、panelY+6 绘制当前提示或绑定/解绑标题。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12848-12870, 12895",
+      "rules": [
+        "GetTickCount < LastestClickTime 时直接退出",
+        "DSellDlgOkClick 对 dmBindItem 发送 SendBindItem idx=0",
+        "对 dmUnBindItem 发送 SendBindItem idx=1",
+        "对 dmItemDlg 发送 SendSelectItem",
+        "成功发送后 LastestClickTime := GetTickCount + NPC_CILCK_INVTIME"
+      ],
+      "newImplementation": "确认热区分别调用 BindDialogSystem.TrySendSelect 与 ItemDialogSystem.TrySendSelect，保持当前协议发送路径；系统层按旧 NPC_CILCK_INVTIME=500ms 门控重复确认，节流点击不刷新 LastSendMs 也不改变可见槽/等待态。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12585-12700",
+      "rules": [
+        "DSellDlgSpotClick 通过 g_MovingItem.Index=-99 表示从 DSellDlgSpot 拿起的物品",
+        "普通物品可从主包裹放入 Spot 槽",
+        "Spot 槽已有物品时换手",
+        "取消移动会恢复到原槽或返包",
+        "叠加物放入空槽时弹 DMessageDlg 数量输入",
+        "确认后 g_SellDlgItem.Dura 为输入数量，剩余数量通过 AddItemBag 回包"
+      ],
+      "newImplementation": "Main 接入 ItemDialog/BindDialog/SpotDialogBag 拖拽来源；ItemDialogSystem 与 BindDialogSystem 负责槽位放入/取出/交换/取消恢复和叠加物指定数量入槽，MirWorldState.TryPlaceMainBagItemInSlot 负责拖回主包裹固定格落格或换手，RestoreBagItem 对叠加剩余按 AddItemBag 合并。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7325-7345, 9188-9201",
+      "rules": [
+        "SendBindItem/SendSelectItem 发送 makeIndex 与名称",
+        "SM_ITEMDLGSELECT 根据 param/recog 清槽或关闭",
+        "SM_QUERYBINDITEM 结果回写绑定标记并返包"
+      ],
+      "newImplementation": "ItemDialogSystem.TrySendSelect 保持发送后槽内不预清；HandleServerSelect 根据 param=255 清槽、recog=0 关闭；BindDialogSystem.TrySendSelect 预清可见槽到 WaitingItem，HandleServerResult 写回 Binded 并 RestoreBagItem。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "任务物品选择对话不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "绑定/解绑装备对话不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "两个对话不再使用 C# 动态宽高、多行帮助说明和临时按钮矩形作为外观。",
+    "旧 WMain[392] 不可用或尚未解码时，不再建立不可见热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DSellDlgSpotClick 的普通物品移出、放回、交换、取消恢复、拖回主包裹和叠加数量输入已阶段覆盖；确认 500ms 冷却已阶段覆盖；阻塞式 DMessageDlg 事件循环、g_boQueryPrice、全局移动物极端组合和完整 CancelItemMoving 尚未完整迁移。",
+    "DSellDlgOk/Close 尚未接入 MirLegacyButton 状态、透明命中和点击音。",
+    "标题、数量、等待提示仍使用当前 Vulkan 文本路径，旧字体和颜色未完整接入。",
+    "物品提示仍使用 BuildItemTooltipText 简化路径。",
+    "dmExchangeBook 已另行阶段接入旧 DSellDlg 资源、基础槽位移出/返包、查询/确定协议和回包同步；dmStorage 已另行阶段接入基础存取状态；但完整 DSellDlgSpotClick 数量输入、g_MovingItem 数据级状态和成功/失败完整时序仍未迁移；dmMaketSell 仍未迁移到等价 Spot 对话分支。",
+    "Main.cs 中仓库、交易、寄售、摆摊、行会、任务、宝箱、书籍、商城、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未迁移旧 DSellDlgSpotClick 全量移动物品状态机；当前只覆盖普通物品基础移动语义和叠加物数量输入阶段路径。",
+    "LastestClickTime/NPC_CILCK_INVTIME 确认冷却已阶段迁移；其它 Spot 点击冷却和全局极端组合仍未完整迁移。",
+    "尚未迁移 s_glass_button_click 和物品点击音。",
+    "尚未新增渲染语义测试验证 WMain[392/393/64] 与坐标规则。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

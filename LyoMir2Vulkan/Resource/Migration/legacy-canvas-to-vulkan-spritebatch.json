@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "建立旧 TCustomCanvasHelper 到新 VulkanSpriteBatch 的绘制语义映射入口，补齐 PNG texture 遇到 beBlend 降级 Normal 的特殊分支，并记录仍需迁移的矩形自绘替代风险。",
+  "status": "mapping_api_partial",
+  "todoStatus": {
+    "rootPlanItem": "建立旧 TCustomCanvas 到新 VulkanSpriteBatch 的绘制语义映射，禁止用矩形填充替代旧贴图窗口。",
+    "checked": false,
+    "reason": "本轮只新增兼容映射 API 和风险清单；Main.cs 系列仍存在大量 _whiteTexture 矩形绘制、手动 SetBlendMode 和自绘窗口，尚未完成调用点迁移，也没有禁止继续用矩形替代旧贴图的机制。"
+  },
+  "oldSourceReferences": [
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "33-60, 218-650",
+      "rules": [
+        "TransparentBlendingEff[False]=TBlendingEffect.None, TransparentBlendingEff[True]=TBlendingEffect.Normal。",
+        "DrawAlpha 使用 IntColorAlpha(alpha) 与指定 TBlendingEffect。",
+        "DrawBlend 固定 beBlend；DrawBlendAdd 固定 beSrcColorAdd。",
+        "DrawBlendEffect 只接受 Ord(None)..Ord(beBright)，非法值回退 beBlend。",
+        "Texture.ISPNGTexture 且 Effect=beBlend 时旧客户端降级为 Normal。",
+        "DrawColor/DrawColorAlpha 使用 Win32 TColor 转 PXL IntColor。",
+        "DrawInRect 先按 ClipRect 裁剪目标与源矩形。",
+        "HorFillDraw/VerFillDraw/StretchDraw/DrawTiled 支持边缘补绘、拉伸和平铺。",
+        "Texture.ISPNGTexture 且 Effect=beBlend 时旧客户端降级为 Normal。"
+      ]
+    },
+    {
+      "file": "SceneUI/PXL/Source/PXL.Canvas.pas",
+      "lines": "25-65",
+      "rules": [
+        "TBlendingEffect 枚举顺序必须保留：Unknown=0, None=1, Normal=2, Shadow=3, Add=4, Multiply=5, InverseMultiply=6, SourceColor=7, SourceColorAdd=8, beGrayscale=9, beSrcColorAdd=10, beBlend=11, beBright=12, fxBlend=13, fxAnti=14。"
+      ]
+    }
+  ],
+  "newApi": {
+    "files": [
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.LegacyCanvas.cs",
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.Legacy.cs",
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.cs"
+    ],
+    "types": [
+      "LegacyCanvasBlendEffect"
+    ],
+    "methods": [
+      "LegacyCanvasBlendEffectFromOrdinal",
+      "LegacyCanvasSpriteEffect",
+      "LegacyIntColorToColor4",
+      "LegacyColorRefToColor4",
+      "DrawLegacyCanvas",
+      "DrawLegacyCanvasTransparent",
+      "DrawLegacyCanvasAlpha",
+      "DrawLegacyCanvasBlend",
+      "DrawLegacyCanvasBlendAdd",
+      "DrawLegacyCanvasBlendEffect",
+      "DrawLegacyCanvasColor",
+      "DrawLegacyCanvasColorAlpha",
+      "DrawLegacyCanvasInRect",
+      "DrawLegacyCanvasStretch",
+      "DrawLegacyCanvasTiled",
+      "DrawLegacyCanvasHorFill",
+      "DrawLegacyCanvasVerFill"
+    ]
+  },
+  "mapping": [
+    {
+      "legacy": "Draw(X,Y,Texture,Transparent)",
+      "new": "DrawLegacyCanvasTransparent"
+    },
+    {
+      "legacy": "Draw(X,Y,Texture,Effect) / Draw(SrcRect,DstRect,Texture,Color,Effect)",
+      "new": "DrawLegacyCanvas"
+    },
+    {
+      "legacy": "DrawAlpha",
+      "new": "DrawLegacyCanvasAlpha"
+    },
+    {
+      "legacy": "DrawBlend",
+      "new": "DrawLegacyCanvasBlend；若 VulkanTexture2D.IsLegacyPngTexture 为 true，则按旧源码降级为 Normal"
+    },
+    {
+      "legacy": "DrawBlendAdd",
+      "new": "DrawLegacyCanvasBlendAdd"
+    },
+    {
+      "legacy": "DrawBlendEffect",
+      "new": "DrawLegacyCanvasBlendEffect"
+    },
+    {
+      "legacy": "DrawColor / DrawColorAlpha",
+      "new": "DrawLegacyCanvasColor / DrawLegacyCanvasColorAlpha"
+    },
+    {
+      "legacy": "DrawInRect",
+      "new": "DrawLegacyCanvasInRect"
+    },
+    {
+      "legacy": "StretchDraw / DrawTiled / HorFillDraw / VerFillDraw",
+      "new": "DrawLegacyCanvasStretch / DrawLegacyCanvasTiled / DrawLegacyCanvasHorFill / DrawLegacyCanvasVerFill"
+    }
+  ],
+  "currentSelfDrawRisk": [
+    {
+      "file": "MirClient/Main.cs",
+      "whiteTextureRefs": 213,
+      "whiteTextureDraws": 155,
+      "setBlendModeCalls": 34
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "whiteTextureRefs": 33,
+      "whiteTextureDraws": 30,
+      "setBlendModeCalls": 0
+    },
+    {
+      "file": "MirClient/Main.LoginUi.Classic.cs",
+      "whiteTextureRefs": 9,
+      "whiteTextureDraws": 6,
+      "setBlendModeCalls": 0
+    }
+  ],
+  "notCompleted": [
+    "尚未把 Main.cs 系列的手动 SetBlendMode 调用改为 DrawLegacyCanvas* / DrawLegacy*。",
+    "尚未逐个窗口替换 _whiteTexture 矩形背景、边框、按钮、槽位和列表底图。",
+    "尚未建立禁止新旧窗口继续用矩形填充替代旧贴图的机制。",
+    "尚未映射 TextOut、BoldTextOut、ShadowTextOut 等旧字体度量与文字绘制方法。",
+    "尚未对旧 Canvas 映射做旧客户端截图或像素级校准。"
+  ],
+  "codeChangesThisRound": [
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanTexture2D.cs",
+      "summary": "新增 IsLegacyPngTexture 标记，对应旧 TCustomBaseTexture.ISPNGTexture。"
+    },
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanSpriteBatch.Legacy.cs",
+      "summary": "DrawLegacy/DrawLegacyStretched 统一调用 ResolveLegacyTextureEffect，复刻 PNG texture beBlend 降级 Normal 分支。"
+    },
+    {
+      "file": "MirClient.Assets/PackData/PackDataImage.cs",
+      "summary": "新增 IsRealPng 元数据，用于 PackData gtRealPng 创建 GPU 纹理时保留 PNG texture 语义。"
+    }
+  ]
+}

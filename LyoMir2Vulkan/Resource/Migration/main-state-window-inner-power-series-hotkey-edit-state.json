@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 内功连击页快捷设置中的 DxEditSSkill 释放连击自定义热键录入、保存、显示和运行时触发。",
+  "status": "main_state_window_inner_power_series_hotkey_edit_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 DxEditSSkill 释放连击自定义热键的阶段录入、保存、显示和触发；后续其它 1..7 行的阶段录入和触发见 main-state-window-hotkey-custom-actions-state。完整 TDEdit、系统级注册/冲突、完整设置页控件树、英雄独立 DHStateWin、他人状态窗、完整内功页和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacySettingsHotkeyPageRules.cs",
+      "summary": "新增旧热键整数位规则、清空键、可录入键、构造/拆分/格式化和精确匹配 helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "设置页第 4 页为 DxEditSSkill 自定义格建立点击焦点；处理 Back/Delete 清空、Tab/A-Z 录入、配置保存和游戏内 UseHotkey + SerieSkill 触发。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 SettingsHotkeyCaptureRulesFollowLegacyTEditHotkey，覆盖 Ctrl+D 位布局、显示、清空键、Tab/A-Z 录入和聊天可见时的修饰键门控。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 释放连击自定义热键编辑阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3523-3585",
+      "rules": [
+        "TDxCustomEdit.SetOfHotKey 设置 FHotKey 并用 HotKeyToText 更新 Caption。",
+        "IsHotKey 输入框 Back/Delete 清空热键；Tab 或字母键生成热键。"
+      ],
+      "newImplementation": "Main.cs 仅对 DxEditSSkill 行阶段接入焦点、Back/Delete 清空和 Tab/A-Z 录入。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "2453-2591",
+      "rules": [
+        "GetHotKey 使用 Ctrl=$4000、Shift=$2000、Alt=$8000、Win=$10000 位布局。",
+        "SeparateHotKey 拆分修饰键和低 8 位虚拟键。",
+        "HotKeyToText 按 Ctrl、Shift、Alt、Win 顺序拼接显示文本。"
+      ],
+      "newImplementation": "LegacySettingsHotkeyPageRules 固化同位布局、拆分、显示顺序和精确匹配 helper。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "2422-2590",
+      "rules": [
+        "g_gcHotkey[0] 开启时比较各自定义 HotKey。",
+        "DxEditSSkill.HotKey 匹配后调用 SendFireSerieSkill 并退出。"
+      ],
+      "newImplementation": "TryHandleLegacyCustomHotkey 在 UseHotkey=true 且 SerieSkill 匹配时调用 SeriesSkillSystem.TryFireSeriesSkill。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "2590-2638",
+      "rules": [
+        "默认 Ctrl+D 仍调用 SendFireSerieSkill。"
+      ],
+      "newImplementation": "Main.cs 保留已有默认 Ctrl+D 释放连击分支，自定义热键只新增匹配入口。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24050-24057",
+      "rules": [
+        "SaveGameConfig 写回 [Hotkey] SerieSkill。"
+      ],
+      "newImplementation": "录入后调用 TrySaveClientSetForCurrentCharacter，经 ClientSetIni.SaveHotkeys 写回同名键。"
+    }
+  ],
+  "newTests": [
+    "SettingsHotkeyCaptureRulesFollowLegacyTEditHotkey"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 382
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "本记录只描述 DxEditSSkill 释放连击单行；其它 1..7 行的阶段录入和运行时触发已由 main-state-window-hotkey-custom-actions-state 继续推进，但完整 TDEdit 和系统级注册/冲突仍未完成。",
+    "旧 TDEdit 输入框背景、DirectPaint、光标、选区、IME、提示菜单、禁用态、父子焦点、透明命中和完整事件冒泡仍未完成。",
+    "系统级 RegisterHotKey/UnregisterHotKey、HotKeyProc/IsRegisteredHotKey 冲突链路未完整接入；当前只做客户端内部精确匹配。",
+    "当前格式化覆盖 Tab 与 A-Z 阶段子集；完整 HotKeyToText(True) 的本地键名、扩展键名、键盘布局和 GetKeyNameText 行为未完整迁移。",
+    "设置页第 4 页仍是阶段自绘文字和基础热区；完整 TDWindow/TDButton/TDEdit 控件树、hover/down/disabled、点击音、旧 hint、透明像素命中仍未完整迁移。",
+    "英雄独立 DHStateWin、他人状态窗、完整内功技能/经络/连击列表和截图级像素对照仍未完成。"
+  ]
+}

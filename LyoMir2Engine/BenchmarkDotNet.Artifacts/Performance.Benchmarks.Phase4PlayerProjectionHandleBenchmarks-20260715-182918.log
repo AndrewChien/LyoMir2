@@ -1,0 +1,7 @@
+// Validating benchmarks:
+// Benchmark Phase4PlayerProjectionHandleBenchmarks.EntityIdRead: Job-YZJABG(IterationCount=8, LaunchCount=1, WarmupCount=3)
+//    * Benchmarked method `EntityIdRead` is within a sealed class, Declaring type must be unsealed.
+
+// Benchmark Phase4PlayerProjectionHandleBenchmarks.StableHandleRead: Job-YZJABG(IterationCount=8, LaunchCount=1, WarmupCount=3)
+//    * Benchmarked method `StableHandleRead` is within a sealed class, Declaring type must be unsealed.
+

@@ -1,0 +1,210 @@
+{
+    "generatedAt":  "2026-05-26",
+    "encodingNote":  "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+    "scope":  "阶段性对齐旧 TSoundMgr.PlaySound/PlaySoundEx/PlayBKGSound/SilenceSound/Execute/GainPanVolume 中可直接落地的播放语义：同名普通音效 New=True 风格 Tick 延迟重播、同 sample 最多 4 通道与 BASS_SAMPLE_OVER_VOL 最低音量覆盖子集、普通 SFX FNewList 待加载队列逆序加载和单轮 11 项边界、文件型与 ID 型 BGM FBackGround.New 单槽 pending、停止后按旧每超过 100ms 最多 16 项扫描并保留到 8 秒缓存释放、SilenceSound 停止但保留 source 槽位、旧空间音量/声像公式、旧 PlaySoundEx 最终回到 g_MySelf 作为听者的空间结果、旧 BASS_SampleLoad 失败后解码 MPEG stream 的 MP3/MP2/MP1 引擎加载路径，BGList.lst 解析/加载数据层，缺失列表、缺失声音和加载失败声音的下载请求回调和去重子集，下载完成后的旧 .lst 列表重载数据层，以及 magiceff.pas 中飞行 MagicEff 撞击普通 PlaySound 子集、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播子集、m_nMagEffectNo=116 第 5 帧 PlaySoundEx 运行时触发、116 爆炸贴图帧段规则和同帧屏幕震动子集。",
+    "rootPlanItems":  [
+                          {
+                              "item":  "基于旧源码审查 MirClient.Audio 的播放、循环和释放语义，确保触发顺序等价；不以实际播放延迟听感作为完成条件。",
+                              "checked":  false,
+                              "reason":  "本轮覆盖普通音效同名刷新并以 New=True 风格延迟到 Tick 重播、同 sample 最多 4 通道与 BASS_SAMPLE_OVER_VOL 最低音量覆盖子集、普通 SFX FNewList 待加载队列逆序处理和单轮 11 项边界、文件型与 ID 型 BGM FBackGround.New 单槽 pending、8 秒释放、SilenceSound 保留槽位、活动列表 100ms/16 项扫描、PlaySoundEx 最终空间计算与音频管理器入口、飞行 MagicEff 撞击普通 PlaySound 子集、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播子集、116 第 5 帧运行时触发子集、116 第 5 帧屏幕震动子集、MP3/MP2/MP1 到 PCM16 的引擎层解码路径、BGList.lst 解析/加载数据层、缺失列表/缺失声音/加载失败声音下载请求回调和大小写不敏感去重子集，以及下载完成后的旧 .lst 重载数据层；真实资源覆盖、旧加载线程完整调度、真实下载协议、特殊地图 BGList 实际播放选择、116/117 以外屏幕震动、其它 magiceff.pas 特定帧、完整 MagicEff/Actor 特殊类和 OpenAL/BASS 设备层延迟仍未完整对齐。"
+                          }
+                      ],
+    "legacyEvidence":  [
+                           {
+                               "source":  "MirClient/SoundUtil.pas:779-797",
+                               "rule":  "GainPanVolume 使用 Round(Sqrt(...)) 距离、Dir * Round(100 * Sin(pi * Distance / 28)) 声像并夹取到 [-100,100]，音量为 Round(Cos(pi * Distance / 32) * FVolume)，没有显式音量下限。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:856-921",
+                               "rule":  "PlaySoundEx 先按显式 TX/TY 计算一次空间值，但写回已有活动项或创建新活动项时再次调用 GainPanVolume(X,Y,nValue)，最终回到 g_MySelf 作为听者。"
+                           },
+                           {
+                               "source":  "MirClient/magiceff.pas:1210-1217",
+                               "rule":  "飞行 MagicEff 撞击后若 TargetActor <> nil 或 m_nMagEffectNo in [75,108,111]，设置固定爆炸段并立即调用 PlaySound(m_nMagicExplosionSound, mx, my)。"
+                           },
+                           {
+                               "source":  "MirClient/magiceff.pas:1846-1849",
+                               "rule":  "TExploBujaukEffect.DrawEff 中 m_nMagEffectNo=0075 且 curframe=1 时连续两次播放 Wav\\M39-2.wav。"
+                           },
+                           {
+                               "source":  "MirClient/magiceff.pas:1277-1287,1307-1318",
+                               "rule":  "m_nMagEffectNo=116 特效第 5 帧通过 PlaySoundEx(m_nMagicExplosionSound, mx, my, ownerX, ownerY, False) 播放爆炸音并设置屏幕震动；curframe >= 6 改用 2150 + curframe - 6。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:2343-2353; MirClient/Actor.pas:2918-2921",
+                               "rule":  "116 爆炸段使用 Magic8Images2、MagExplosionBase=2060+(Dir16 div 2)*10、ExplosionFrame=16、NextFrameTime=80；爆炸音 ID 为 10000 + MagicSerial * 10 + 2。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:925-980",
+                               "rule":  "PlaySound(FileName) 先查活动 FList 中同名声音，存在时刷新 Tick/Pan/Val 并置 New=True，不追加第二个同名活动项。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:1005-1054",
+                               "rule":  "Execute 从 FNewList.Count - 1 downto 0 逆序处理 pending 音效；每项处理后 Inc(ii)，ii > 10 才 Break，真实单轮上限为 11 项。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:941-949,992-996",
+                               "rule":  "Loop=True 且 X=Y=-1 使用单独 FBackGround 背景槽，PlayBKGSound 调用 PlaySound(FileName, -1, -1, True)。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:1005-1102",
+                               "rule":  "Execute 对 New=True 活动声音重新 PlayEx；停止但未超过 8 秒的声音保留，超过 8 秒才释放。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:525-548,1245",
+                               "rule":  "TEffect.PlayEx 每次从头播放；BASS_SampleLoad 使用最大通道数 4 和 BASS_SAMPLE_OVER_VOL。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:997-1002",
+                               "rule":  "SilenceSound 只调用 BASS_Stop then BASS_Start，旧代码没有在这里清空 FList 或 FBackGround。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:1233-1274",
+                               "rule":  "TEffect.Load 先 BASS_SampleLoad，失败后用 BASS_StreamCreateFile(..., BASS_STREAM_DECODE) 解码文件，再把解码后的 PCM 创建为 sample。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:679-688,925-980,1037-1040,1133,1165",
+                               "rule":  "文件不存在时调用 AddDownloadSoundFile；存在但加载失败时加入大小写不敏感的 FSendRequestList 去重后再请求；列表文件缺失时调用普通下载回调；Important=false。"
+                           },
+                           {
+                               "source":  "MirClient/SoundUtil.pas:1137-1165",
+                               "rule":  "LoadBGMusicList 按 \u0027:\u0027、空格和 Tab 分隔地图名与音乐文件名，缺失时走 AddDownLoadFile。"
+                           },
+                           {
+                               "source":  "MirClient/uLocalMessageer.pas:260-271",
+                               "rule":  "下载完成的 .lst 文件名包含 91 时调用 LoadBGMusicList(AFileName)，其它 .lst 调用 LoadSoundList(AFileName)。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:1289-1293",
+                               "rule":  "初始化时加载 sound2.lst/sound.lst 后调用 LoadBGMusicList(\u0027.\\wav\\BGList.lst\u0027)。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:11982-11997; MirClient/FState.pas:4048-4053",
+                               "rule":  "地图音乐和部分窗口关闭恢复路径使用 Music/\u003cg_nLastMapMusic\u003e.mp3 循环播放。"
+                           }
+                       ],
+    "changedFiles":  [
+                         {
+                             "file":  "MirClient.Audio/MirClient.Audio.csproj",
+                             "summary":  "引入 NLayer，用于纯托管 MPEG audio 解码，不引入 NAudio 兼容层。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/IMirAudioEngine.cs",
+                             "summary":  "新增音频引擎接口，便于测试 MirSoundManager 调度语义而不启动真实 OpenAL 设备。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/OpenALAudioEngine.cs",
+                             "summary":  "实现 IMirAudioEngine，生产路径继续使用 OpenAL，并通过 AudioFile 加载 WAV 或 MPEG 解码后的 PCM 数据。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/AudioPcmData.cs",
+                             "summary":  "新增 WAV/MPEG 共用 PCM 数据结构，统一 OpenAL BufferFormat、采样率和 PCM 字节。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/AudioFile.cs",
+                             "summary":  "新增统一音频加载入口，先尝试 WAV，随后对 .mp3/.mp2/.mp1 尝试 MPEG 解码。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MpegAudioFile.cs",
+                             "summary":  "新增基于 NLayer 的 MPEG audio 解码器，把 MP3/MP2/MP1 解码为 Mono16/Stereo16 PCM。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MirBgMusicList.cs",
+                             "summary":  "新增旧 BGList.lst 解析器，保留旧分隔符和大小写不敏感地图名查询；新增 Append 以保留旧 LoadBGMusicList 多次调用追加数据层语义。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MirSoundList.cs",
+                             "summary":  "新增旧 LoadSoundList 分隔符解析入口和 Count/Merge，支持冒号、空格、Tab 分隔并用于下载后声音列表合并。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MirSoundManager.cs",
+                             "summary":  "普通音效按文件路径复用旧 FList 活动项，同名活动音效请求先记录 New=True 风格待重播状态，Tick 中再更新音量/声像并重播；每个活动 sample 懒创建最多 4 个 OpenAL source，已停止通道优先复用，4 个通道都忙时按 BASS_SAMPLE_OVER_VOL 覆盖当前最低音量通道；首次普通 SFX 进入 pending 队列，Tick 按旧逆序与 ii > 10 的 11 项边界加载播放；活动列表按旧每超过 100ms 最多 16 项节奏清理，停止后保留到 8 秒超时释放；文件型与 ID 型 BGM 请求先写入 FBackGround.New 风格的单槽 pending，Tick 中加载播放，同文件或同 ID 重复请求处理后复用背景 source 并重启；SilenceSound 停止但保留背景槽和活动音效槽；缺失列表文件触发普通下载请求，缺失声音文件触发音效下载请求，加载失败请求按旧 FSendRequestList 语义去重；存在 BGList.lst 时加载旧背景音乐列表；ReloadLegacyListFile 按旧 uLocalMessageer 分流下载后的 .lst，普通列表合并到 sound list，BGList.lst 或文件名包含 91 的列表追加到 BGList，失败保留旧表并按原文件名请求下载；新增 PlaySfxByIdEx 使用旧 PlaySoundEx 最终空间结果播放普通音效。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/SoundUtil.cs",
+                             "summary":  "GainPanVolume 改为旧端四舍五入距离、三角函数声像/音量公式，保留旧端无显式音量 clamp 的模型；新增 ResolvePlaySoundExSpatial 固化旧 PlaySoundEx 先算 TX/TY、最终回到 g_MySelf 的差异。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+                             "summary":  "测试项目增加 MirClient.Audio 引用。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                            "summary":  "新增 LegacySoundUtilGainPanVolumeFollowsOldFormula、LegacySoundUtilPlaySoundExKeepsOldListenerFallback、LegacyMagicEff116FrameSoundFollowsOldPlaySoundEx、LegacyMagicEffCrashSoundFollowsOldShiftPlaySound、LegacyExploBujaukFrameSoundFollowsOldDrawEffect、MirSoundManagerPlaySoundExUsesOldFinalSpatial、MirSoundManagerFollowsOldPendingLoadQueueSemantics、MirSoundManagerFollowsOldPlaybackRefreshSemantics、MirSoundManagerFollowsOldBassSampleChannelLimit、MirSoundManagerFollowsOldSilenceAndCacheScanSemantics、MirSoundManagerBgmIdUsesOldPendingBackgroundSlot、MirSoundManagerAcceptsLegacyMp3BgmPath、MirSoundManagerLoadsLegacyBgMusicList、MirSoundManagerRequestsLegacyDownloadsForMissingAndFailedSounds 与 MirSoundManagerReloadsLegacyListFilesAfterDownloads，覆盖旧空间公式、PlaySoundEx 最终空间结果、飞行 MagicEff 撞击普通 PlaySound、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播、116 第 5 帧运行时触发、普通 SFX pending 队列、同名音效刷新后 Tick 延迟重播、同 sample 最多 4 通道与最低音量覆盖、8 秒释放、文件型与 ID 型 BGM FBackGround.New 请求先 pending、Tick 后背景槽播放/重启、SilenceSound 保槽、活动列表 100ms/16 项扫描、Music/\u003cid\u003e.mp3 路径进入引擎并单槽重启、BGList.lst 解析/加载、下载后 .lst 列表重载，以及缺失列表、缺失声音和加载失败声音下载请求。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/MagicEffFrameSoundRules.cs",
+                            "summary":  "新增飞行 MagicEff 撞击普通 PlaySound 规则，覆盖 TargetActor <> nil 与特效号 75/108/111 的旧分支；新增 75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播文件音规则；保留 116 第 5 帧 PlaySoundEx 和屏幕震动规则，输出旧爆炸音 ID、目标格声源、MagOwner 当前格 TX/TY、SetScrShake_X(4) 与 SetScrShake_Y(2)。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyScreenShakeRules.cs",
+                             "summary":  "新增旧 TShakeScreen 递减序列、同 tick 不推进、活动中忽略新请求和 g_gcGeneral[10] 禁用门控规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/MagicEffInstance.cs",
+                             "summary":  "MagicEffInstance 保留 OwnerActorId 和 MagicExplosionSoundId，供旧 MagOwner 与爆炸音运行时查找。"
+                         },
+                         {
+                             "file":  "MirClient.Core/World/MirWorldState.cs",
+                             "summary":  "飞行 MagicEff 生成时按旧公式携带 MagOwner 和 m_nMagicExplosionSound = 10000 + MagicSerial * 10 + 2。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/MagicEffExplosionAtlas.cs",
+                             "summary":  "补入 116 爆炸段 Magic8Images2、16 帧、80ms、前 6 帧方向基址和后 10 帧 2150 段。"
+                         },
+                         {
+                             "file":  "MirClient/Main.cs",
+                            "summary":  "渲染爆炸段时按实例去重触发旧撞击普通 PlaySound 子集；继续按实例去重触发 75/mtExploBujauk 第 1 帧固定文件音、116 第 5 帧 PlaySfxByIdEx 和屏幕震动子集，并清理已触发 key，避免同一特效重复触发。"
+                         }
+                     ],
+    "implementedRules":  {
+                             "duplicateNormalSound":  "同一文件路径的活动普通音效复用旧 FList 活动项，PlaySound 请求只记录待重播 volume/pan 和 New=True 风格标记，Tick 中再选择 sample channel 播放，不追加无限活动项。",
+                             "sampleChannelLimit":  "同一个活动 sample 懒创建最多 4 个 OpenAL source；已停止通道优先复用，4 个通道都忙时按 BASS_SAMPLE_OVER_VOL 覆盖当前记录音量最低的通道。",
+                             "pendingSfxQueue":  "首次普通 SFX 不立即创建 source，而是进入 pending 队列；Tick 从队尾向队头处理，按旧 Inc(ii); if ii > 10 的实际边界每轮最多 11 项，加载成功后加入活动列表并播放。",
+                             "stoppedNormalSoundRelease":  "普通音效停止后保留到 lastActiveMs 超过 8000ms 才删除 source。",
+                             "backgroundLoop":  "Loop=True 文件音与 PlayBgmById 解析出的旧 sound id 背景音都先写入单一 BGM pending 槽；Tick 处理后创建或复用背景 source，同文件或同 ID 重复请求处理后 restart。",
+                             "defaultBgmFade":  "BgmFadeMs 默认 0；pending 背景槽处理时即时设置音量并播放，贴近旧 PlayBKGSound 后台线程 PlayEx 子集。",
+                             "gainPanVolume":  "distance=Round(Sqrt(dx^2+dy^2)); pan=Clamp(dir*Round(100*Sin(pi*distance/28)),-100,100)/100; volume=Round(Cos(pi*distance/32)*100)/100。",
+                             "playSoundExSpatial":  "PlaySoundEx 先按显式 TX/TY 得到初算空间值，但最终写入活动项时复用 GainPanVolume(X,Y,nValue)，因此新端 PlaySfxByIdEx 使用声源与 listener/g_MySelf 的最终音量和声像。",
+                             "silenceSoundPreservesSources":  "SilenceSound 停止当前 BGM 和活动 SFX source，但不删除或清空背景槽/FList 对应的新端 source；后续同名播放复用并 restart。",
+                             "activeListCacheScan":  "活动普通音效清理按旧 Execute 节奏：nowMs 与上次扫描差值必须大于 100ms，每次最多处理 16 项，并把仍播放或未超时的条目移到队尾。",
+                             "mpegDecode":  "AudioFile 先按 WAV 解析，若扩展名为 .mp3/.mp2/.mp1 则用 NLayer 解码为 16 位 PCM 后提交 OpenAL；当前支持 1/2 声道。",
+                             "downloadRequests":  "sound.lst/BGList.lst 列表文件缺失时触发 DownloadFileRequested(fileName, false)；声音文件不存在时触发 DownloadSoundFileRequested(fileName, false)；存在但解码或创建 source 失败时按大小写不敏感集合去重后只请求一次，贴近旧 FSendRequestList。",
+                             "bgMusicList":  "存在 BGList.lst 时按旧 \u0027:\u0027、空格、Tab 分隔规则读取地图名和音乐文件名，并提供大小写不敏感查询；当前尚未把特殊地图播放选择接到运行时。",
+                             "downloadedListReload":  "ReloadLegacyListFile 按旧 uLocalMessageer.pas 下载完成分流处理 .lst：sound.lst/sound2.lst 和普通 .lst 合并到 sound list；BGList.lst 或文件名包含 91 的 .lst 追加到 BGList；失败时不清空旧表并按原始文件名触发 DownloadFileRequested(fileName, false)。",
+                             "magicEffCrashPlaySoundRuntime":  "飞行 MagicEff 进入爆炸段时，若 TargetActorId 非 0 或特效号为 75/108/111，按旧 Shift 分支播放 m_nMagicExplosionSound，并用爆炸目标格作为普通 PlaySound 声源；同一实例用 crash key 去重。",
+                             "magicEff75FrameFileSoundRuntime":  "MagicEff 75/mtExploBujauk 在第 1 帧按旧 TExploBujaukEffect.DrawEff 连续播放两次 Wav\\M39-2.wav；同一实例用 frame sound key 去重，且不要求 OwnerActorId 可解析。",
+                             "magicEff116PlaySoundExRuntime":  "MagicEff 116 保留 OwnerActorId 和 MagicExplosionSoundId，在爆炸第 5 帧按旧 PlaySoundEx 触发 10000 + MagicSerial * 10 + 2，并按旧 2060+(Dir16 div 2)*10 与 2150 后段解析爆炸贴图。",
+                             "magicEff116ScreenShakeRuntime":  "MagicEff 116 爆炸第 5 帧在 MagOwner 可解析且 Basic/ShakeScreen 开启时触发 SetScrShake_X(4) 和 SetScrShake_Y(2)，对象层按旧 GetShakeRect 源矩形偏移等效为反向屏幕坐标位移。"
+                         },
+    "tests":  {
+                  "project":  "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+                  "added":  [
+                                "LegacySoundUtilGainPanVolumeFollowsOldFormula",
+                                "LegacySoundUtilPlaySoundExKeepsOldListenerFallback",
+                                "LegacyMagicEff116FrameSoundFollowsOldPlaySoundEx",
+                                "LegacyMagicEffCrashSoundFollowsOldShiftPlaySound",
+                                "LegacyExploBujaukFrameSoundFollowsOldDrawEffect",
+                                "LegacyScreenShakeFollowsOldShakeRectSequence",
+                                "MirSoundManagerPlaySoundExUsesOldFinalSpatial",
+                                "MirSoundManagerFollowsOldPendingLoadQueueSemantics",
+                                "MirSoundManagerFollowsOldPlaybackRefreshSemantics",
+                                "MirSoundManagerFollowsOldBassSampleChannelLimit",
+                                "MirSoundManagerFollowsOldSilenceAndCacheScanSemantics",
+                                "MirSoundManagerBgmIdUsesOldPendingBackgroundSlot",
+                                "MirSoundManagerAcceptsLegacyMp3BgmPath",
+                                "MirSoundManagerLoadsLegacyBgMusicList",
+                                "MirSoundManagerRequestsLegacyDownloadsForMissingAndFailedSounds",
+                                "MirSoundManagerReloadsLegacyListFilesAfterDownloads"
+                            ],
+                  "expectedPassedChecks":  276
+              },
+    "notCompleted":  [
+                         "MPEG 文件解码入口已阶段接入，但真实资源库中的 MP3/WAV 覆盖、损坏文件处理和与 BASS stream/sample 细节完全一致仍未完成。",
+                         "缺失列表、缺失声音、加载失败下载请求和下载后 .lst 重载数据层已阶段覆盖，普通 SFX pending 队列也已阶段覆盖逆序处理和单轮 11 项边界，文件型与 ID 型 BGM FBackGround.New 单槽 pending、同名活动音效 New=True 风格 Tick 延迟重播已阶段覆盖；但真实下载协议和旧加载线程完整调度仍未完整模拟。",
+                         "BGList.lst 解析、查询和下载后追加重载已阶段接入，但特殊地图何时按列表覆盖 SM_MAPDESCRIPTION 数字 MP3 仍未接入。",
+                         "已阶段覆盖 BASS sample 最大 4 通道、BASS_SAMPLE_OVER_VOL 最低音量覆盖和已停止通道优先复用；但真实 BASS channel 状态、覆盖并列时的底层选择、OpenAL 设备层延迟和真实混音听感仍未完整对齐。",
+                         "真实 BASS 全局 stop/start 与 OpenAL 设备层、底层 channel 状态和延迟差异仍未完整对齐。",
+                         "PlaySoundEx 最终空间计算、音频管理器入口、飞行 MagicEff 撞击普通 PlaySound 子集、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播子集和 magiceff.pas 中 m_nMagEffectNo=116 第 5 帧 PlaySoundEx 运行时触发已阶段接入；同帧旧屏幕震动 g_ShakeScreen.SetScrShake_X/Y 子集也已阶段接入。m_nMagEffectNo=117 第 4 帧屏幕震动、其它 SetScrShake_X/Y 来源、其它魔法特效帧、完整 MagicEff/Actor 特殊类和完整音频链仍未迁移。"
+                     ]
+}

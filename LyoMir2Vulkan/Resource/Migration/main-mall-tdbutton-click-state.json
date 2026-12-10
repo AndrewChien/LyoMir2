@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 内 DButtonShop1..10 与 DGameShopClose 的旧 TDButton 点击时序、150ms ClickInv 和已确认点击音类别。",
+  "status": "main_mall_tdbutton_click_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城按钮 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发、150ms ClickInv 和已确认点击音类别；后续已补 DirectPaint 可推导的 down/tag 可视状态并确认无 hover/disabled 图片分支，后续也已补有点击业务按钮透明像素命中，并核准商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界；但遮挡冒泡、DButtonShopEffect 无业务捕获消费、商品格选中态完整绘制和商城完整窗口仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1516",
+      "rules": [
+        "TDButton.MouseDown 在 150ms ClickInv 内只消费事件。",
+        "未节流时设置 Downed=True 并 SetDCapture(self)。"
+      ],
+      "newImplementation": "Main.TryPressMallButton 设置 _mallButtonCaptured/_mallButtonPressed，节流时设置 _mallButtonThrottled 并消费本次按下。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1485",
+      "rules": [
+        "捕获中的 MouseMove 按 InRange 让 Downed 在移出/移回时切换。"
+      ],
+      "newImplementation": "Main.UpdateMallButtonPressed 在鼠标移动时仅当仍位于同一商城按钮内才保留 pressed。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1562",
+      "rules": [
+        "TDButton.MouseUp 释放捕获。",
+        "只有 Downed=True 且释放仍在按钮范围内才更新 ClickInv、请求点击音并触发 OnClick。"
+      ],
+      "newImplementation": "Main.TryReleaseMallButtonAsync 只有 pressed 与 releaseInside 同时成立才播放旧点击音并调用 HandleMallButtonClickAsync。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1988-2020",
+      "rules": [
+        "DGameShopClose 使用 WMain[64] at 606,5。",
+        "DButtonShop1..5 使用 WMain3[299..303] at 177+58*i,14。",
+        "DButtonShop6/7/8 使用 WMain3[304/305/306] at 329/387/445,365。",
+        "DButtonShop9/10 使用 WMain[388/387] at 197/287,349。"
+      ],
+      "newImplementation": "LegacyMallWindowRules 固化这些按钮资源、坐标和 58px 步进；Main.TryDrawMallUi 用同一规则建立按钮热区，并在后续 DirectPaint 阶段按 down/tag 条件叠绘按钮面；后续透明命中阶段改为读取旧 WMain/WMain3 不透明像素。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "513-550",
+      "rules": [
+        "DGameShopClose、DButtonShop1..8 绑定 ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DButtonShop9/10 绑定 ClickCount=csGlass 且 OnClickSound=DLoginNewClickSound。",
+        "DButtonShopEffect 未绑定 OnClick 或 OnClickSound，本轮保持无按钮点击音。"
+      ],
+      "newImplementation": "LegacyMallWindowRules.GetButtonClickSound 固化商城入口、关闭、分类、购买、赠送、底部关闭为 Normal，上一页/下一页为 Glass，Effect/None 为 None。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16774-16833, 16905-16919",
+      "rules": [
+        "分类、购买、赠送、关闭和翻页业务都由按钮 OnClick 回调触发。"
+      ],
+      "newImplementation": "Main.HandleMallButtonClickAsync 保留已迁移业务逻辑，但改为 MouseUp 同按钮释放后触发。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城按钮坐标、资源、TDButton 点击规则和旧点击音类别。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "商城按钮改为捕获、移出/移回、释放同按钮触发、150ms 节流，并在业务前播放旧点击音。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城按钮资源、ClickInv 和点击音规则断言。"
+    }
+  ],
+  "coveredState": [
+    "商城窗口关闭按钮和 DButtonShop1..10 不再在 MouseDown 直接执行业务。",
+    "按钮 MouseDown 后移出再 MouseUp 不触发业务。",
+    "按钮 MouseDown 后移出再移回，MouseUp 在同按钮内才触发业务。",
+    "同按钮 150ms 内重复按下会被节流消费。",
+    "DGameShopClose、DButtonShop1..8 成功释放后播放 csNorm=103；DButtonShop9/10 成功释放后播放 csGlass=105。",
+    "DButtonShopEffect 未挂旧点击回调和点击音，新端不建立按钮点击入口。",
+    "关闭商城或重连准备会清空按钮捕获状态。"
+  ],
+  "notCompleted": [
+    "旧 TDButton DirectPaint 可推导的 down/tag 可视状态和有点击业务按钮透明像素命中已在后续阶段接入，并确认这些商城按钮无 hover/disabled 图片分支；但完整控件树仍未完整迁移。",
+    "DButtonShopEffect 旧端无点击业务，本轮仍未宣称其无业务鼠标捕获消费完整迁移。",
+    "商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界已由后续阶段核准；商品格选中态完整绘制、旧字体度量、入口端到端可见性和服务端失败弹框全量审查仍未完成。"
+  ]
+}

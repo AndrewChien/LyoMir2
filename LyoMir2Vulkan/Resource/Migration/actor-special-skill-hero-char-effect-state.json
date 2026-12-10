@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 THumActor.RunFrameAction 中 m_boSSkill 在 SM_SPELL 特定 EffectNumber 的 frame=1 创建 THeroCharEffect(g_cboEffect,3990,15,70,Self) 的子集。",
+  "status": "actor_special_skill_hero_char_effect_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集；EffectNumber=111 m_boNewMagic/bss 早触发子集已由后续 actor-human-new-magic-trigger-state 阶段覆盖，但完整施法链、声音时机、其它 THeroCharEffect 调用点和特殊 Actor 类仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/HumanActor.pas:658-749",
+      "rule": "SM_SPELL 中 EffectNumber=104..110,112..114 设置 m_boSSkill=True；111 只设置 m_boNewMagic=True。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:635-726",
+      "rule": "非主角人形 Actor 的同源 SM_SPELL 分支。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1115-1121",
+      "rule": "RunFrameAction 在 m_boSSkill 且 frame=1 时清标记，创建 THeroCharEffect(g_cboEffect,3990,15,70,Self)。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:1036-1042",
+      "rule": "非主角人形 Actor 的同源 m_boSSkill 触发分支。"
+    },
+    {
+      "source": "MirClient/magiceff.pas:2078-2118",
+      "rule": "THeroCharEffect 绑定目标 Actor，按严格大于 NextFrameTime 推进，DrawBlend 半格偏移绘制。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "action": "SM_SPELL",
+      "effectNumbers": [104, 105, 106, 107, 108, 109, 110, 112, 113, 114],
+      "triggerFrame": 1,
+      "archive": "CboEffect",
+      "startIndex": 3990,
+      "frames": 15,
+      "frameTimeMs": 70,
+      "targetBinding": "self actor id"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameHeroCharEffectRules.cs",
+      "summary": "新增旧 m_boSSkill EffectNumber 集合并复用旧 ActMagic_104..114 帧表，保留第 1 帧触发决策。"
+    },
+    {
+      "file": "MirClient.Core/Effects/LegacyHeroCharEffect.cs",
+      "summary": "新增 g_cboEffect,3990,15,70 的旧 THeroCharEffect 原型。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Play 逻辑帧遍历人形 SM_SPELL actor，按 action start/effect number/frame 去重创建旧角色绑定特效。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyActorSpecialSkillHeroCharEffectFollowsOldRunFrameAction 行为测试；后续 actor-free-list-delete-time-state 阶段修正删除后绑定特效通过释放池快照继续到自身时长结束。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyActorSpecialSkillHeroCharEffectFollowsOldRunFrameAction"
+    ],
+    "expectedPassedChecks": 249
+  },
+  "notCompleted": [
+    "EffectNumber=111 的 m_boNewMagic/bss 早触发子集已由后续阶段覆盖，但完整施法表现仍未完整迁移。",
+    "完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法链、声音时机、飞行/地图/角色绑定特效组合顺序仍未完整迁移。",
+    "其它 THeroCharEffect 调用点和完整 THeroCharEffect 类型仍未完整迁移。",
+    "actor 删除后的可映射释放池快照已由后续 actor-free-list-delete-time-state 覆盖；完整 Delphi 对象指针身份和同 recog id 复用并存仍未复刻。",
+    "AxeMon.pas、HerbActor.pas 和其它特殊 Actor 类逐帧特效/声音/震动分支仍未完整覆盖。"
+  ]
+}

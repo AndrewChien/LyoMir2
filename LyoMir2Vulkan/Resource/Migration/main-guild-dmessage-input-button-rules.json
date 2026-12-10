@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段修正行会添加成员、开除成员、取消联盟输入弹框的 DMessageDlg [mbOk, mbAbort] 按钮语义。",
+  "status": "main_guild_dmessage_input_buttons_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "行会窗口：公告、成员列表、职位、申请/退出/编辑、联盟/取消联盟、战争/取消战争、专用 Memo、滚动、链接命令、按钮状态、服务端结果提示。"
+    ],
+    "checked": false,
+    "reason": "本轮只修正三处行会输入弹框的可见按钮集合；行会主窗口、成员列表、公告/职位编辑、服务端回包、完整 ViewDlgEdit/ShowModal 仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15696-15701",
+      "summary": "DGDAddMemClick 使用 DMessageDlg('请输入想加入' + Guild + '的人物名称：', [mbOk, mbAbort])，输入非空后 SendGuildAddMem(DlgEditText)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15703-15708",
+      "summary": "DGDDelMemClick 使用 DMessageDlg('请输入想要开除的人物名称：', [mbOk, mbAbort])，输入非空后 SendGuildDelMem(DlgEditText)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15730-15735",
+      "summary": "DGDBreakAllyClick 使用 DMessageDlg('请输入您想取消结盟的行会的名字：', [mbOk, mbAbort])，输入非空后发送 @取消联盟。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4749-4778",
+      "summary": "DMessageDlg 只为 mbCancel/mbNo/mbYes/mbOk 生成按钮；mbAbort 只设置 ViewDlgEdit := True 并显示 DxDlgEdit。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "PromptGuildAddMemberAsync、PromptGuildDeleteMemberAsync、PromptGuildBreakAllyAsync 的按钮集合从 OkCancelAbort 改为 Ok，继续使用 LegacyDMessageClassic1。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DMessageDlg、DxDlgEdit 和行会窗口迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "行会添加成员输入只显示旧 Ok 按钮。",
+    "行会开除成员输入只显示旧 Ok 按钮。",
+    "行会取消联盟输入只显示旧 Ok 按钮。",
+    "三处仍使用 DialogSize=1 对应的 LegacyDMessageClassic1 布局。",
+    "mbAbort 不再被误迁移为可见 Cancel/Abort 按钮。"
+  ],
+  "notCompleted": [
+    "GuildSystem.TryAddMemberAsync / TryDeleteMemberAsync 仍会 Trim 名字；旧端发送 DlgEditText 原文，本轮未声明完整等价。",
+    "行会公告和职位多行编辑使用独立 DGuildEditNotice 语义，本轮未改动。",
+    "行会主窗口、成员列表窗口、滚动、按钮贴图、点击音、透明命中、服务端回包和聊天页联动仍未完整迁移。",
+    "完整 ViewDlgEdit 输入框、IME、右键菜单、焦点恢复和阻塞式 ShowModal 仍未完整迁移。"
+  ]
+}

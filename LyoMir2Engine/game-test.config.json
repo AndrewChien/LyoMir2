@@ -1,0 +1,183 @@
+{
+  "configVersion": 1,
+  "name": "lyomir2-performance-and-mysql-validation",
+  "artifactRoot": "${RepoRoot}\\.game-test\\artifacts",
+  "publishRoot": "${RepoRoot}\\.game-test\\publish",
+  "environment": {
+    "DOTNET_TieredCompilation": "0",
+    "DOTNET_ReadyToRun": "0"
+  },
+  "steps": [
+    {
+      "id": "build-load-tests",
+      "kind": "command",
+      "file": "dotnet",
+      "arguments": [
+        "publish",
+        "tests/Performance/LoadTests/Performance.LoadTests.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-o",
+        "${PublishRoot}\\load-tests\\release\\windows-x64"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "timeoutSeconds": 900
+    },
+    {
+      "id": "gateway-network-pressure",
+      "kind": "command",
+      "file": "${PublishRoot}\\load-tests\\release\\windows-x64\\Performance.LoadTests.exe",
+      "arguments": [
+        "--gateway-network-pressure",
+        "--connections",
+        "1000",
+        "--messages-per-connection",
+        "64",
+        "--payload-bytes",
+        "256",
+        "--trials",
+        "3",
+        "--seed",
+        "20260719",
+        "--timeout-seconds",
+        "30",
+        "--output",
+        "${RunRoot}\\gateway-network-pressure.json"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "build-load-tests"
+      ],
+      "timeoutSeconds": 900
+    },
+    {
+      "id": "build-db-migrator",
+      "kind": "command",
+      "file": "dotnet",
+      "arguments": [
+        "publish",
+        "src/DBMigrator/DBMigrator.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-o",
+        "${PublishRoot}\\db-migrator\\release\\windows-x64"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "timeoutSeconds": 900
+    },
+    {
+      "id": "mysql-cleanup-before",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--cleanup-temp-mysql-databases-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "build-db-migrator"
+      ],
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "mysql-empty-schema",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--validate-empty-schema-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build",
+        "--db-type",
+        "MySql",
+        "--temp-dir",
+        "${RunRoot}\\mysql-temp"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "mysql-cleanup-before"
+      ],
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "mysql-migration-roundtrip",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--validate-db-migration-roundtrip-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build",
+        "--db-type",
+        "MySql",
+        "--temp-dir",
+        "${RunRoot}\\mysql-temp"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "mysql-cleanup-after"
+      ],
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "mysql-play-data-roundtrip",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--validate-play-data-roundtrip-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build",
+        "--db-type",
+        "MySql",
+        "--temp-dir",
+        "${RunRoot}\\mysql-temp"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "mysql-empty-schema"
+      ],
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "mysql-resilience",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--validate-db-resilience-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build",
+        "--db-type",
+        "MySql",
+        "--temp-dir",
+        "${RunRoot}\\mysql-temp"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "mysql-play-data-roundtrip"
+      ],
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "mysql-cleanup-after",
+      "kind": "command",
+      "file": "${PublishRoot}\\db-migrator\\release\\windows-x64\\DBMigrator.exe",
+      "arguments": [
+        "--cleanup-temp-mysql-databases-and-exit",
+        "--runtime-dir",
+        "G:\\DotnetGames\\LyoMir2\\Build"
+      ],
+      "workingDirectory": "${RepoRoot}",
+      "dependsOn": [
+        "mysql-resilience"
+      ],
+      "timeoutSeconds": 120
+    }
+  ]
+}

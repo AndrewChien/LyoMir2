@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "完成商人出售、叠加出售、修理和仓库存入失败提示迁移：服务端失败回包不再把文案塞进 DSellDlg/DSellDlgSpot 的临时 Status，统一在回包层按旧端 DMessageDlg 或 AddChatBoardString 输出。",
+  "status": "main_merchant_sell_storage_failure_messages_completed",
+  "todoStatus": {
+    "rootPlanItem": "商人出售、修理、仓库存入失败提示统一走旧 DMessage 或聊天板，不保留临时 Status 文案。",
+    "checked": true,
+    "reason": "SM_USERSELLITEM_FAIL、SM_USERSELLCOUNTITEM_FAIL、SM_USERREPAIRITEM_FAIL 已在 MirMerchantMessageHandlers 中显示旧 DMessage 文案；SM_STORAGE_FULL/SM_STORAGE_FAIL 已在 MirStorageMessageHandlers 中显示旧 DMessage 或部分成功聊天板。MerchantSellDialogSystem 与 StorageSystem 失败路径只恢复等待物品并清空 Status。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "11038-11044",
+      "summary": "SM_USERSELLITEM_FAIL 恢复 g_SellDlgItemSellWait 后调用 DMessageDlg('此物品不能出售', [mbOk])。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "11082-11088",
+      "summary": "SM_USERSELLCOUNTITEM_FAIL 恢复等待物品后同样调用 DMessageDlg('此物品不能出售', [mbOk])。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "11111-11118",
+      "summary": "SM_USERREPAIRITEM_FAIL 恢复等待物品后调用 DMessageDlg('您不能修理此物品', [mbOk])。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "11159-11188",
+      "summary": "SM_STORAGE_FULL 显示满仓 DMessage；SM_STORAGE_FAIL code=2 显示重叠上限 DMessage；code=3 走 DScreen.AddChatBoardString('成功寄存 ... 个', clBlue, clWhite)；其它失败显示 '您不能寄存物品'。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMerchantBuyResultRules.cs",
+      "summary": "新增 LegacyMerchantSellResultRules 与 LegacyStorageResultRules，集中旧出售/修理/仓库存入失败文案和部分成功聊天板颜色。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MerchantSellDialogSystem.cs",
+      "summary": "HandleSellFail、HandleSellCountFail、HandleRepairFail 和发送异常恢复路径不再写失败 Status，只恢复等待物品和清门控。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StorageSystem.cs",
+      "summary": "HandleStorageFull、HandleStorageFail 和发送异常恢复路径不再写失败或部分成功 Status，只维护等待物品恢复、剩余叠加数量和门控状态。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "出售、叠加出售、修理失败回包调用旧 DMessage 文案规则并保留诊断日志。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirStorageMessageHandlers.cs",
+      "summary": "仓库存入失败回包捕获等待物品，按旧规则显示 DMessage 或 clBlue/clWhite 聊天板部分成功提示。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "仓库回包注册删除临时 AddChatLine(_storageSystem.Status) 路径，改为传入旧 DMessage 和 LegacyChatBoard 回调。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增出售/修理失败 DMessage 测试和仓库存入失败 DMessage/聊天板测试，并调整系统状态测试为失败后 Status 为空。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选商人出售、修理、仓库存入失败提示迁移待办。"
+    }
+  ],
+  "coveredState": [
+    "出售失败恢复等待物品，并显示旧 DMessage 文案“此物品不能出售”。",
+    "叠加出售失败恢复等待物品，并显示同一个旧出售失败 DMessage 文案。",
+    "修理失败恢复等待物品，并显示旧 DMessage 文案“您不能修理此物品”。",
+    "仓库满仓恢复等待物品，并显示旧 DMessage 文案“您的个人仓库已经满了，不能再保管任何东西了”。",
+    "仓库存入重叠上限失败恢复等待物品，并显示旧 DMessage 文案“寄存物品失败,同类单个物品最高重叠数量是 9999”。",
+    "仓库存入部分成功恢复剩余叠加数量，并用旧 clBlue/clWhite 聊天板输出“成功寄存 ... 个”。",
+    "上述失败/部分成功路径均不再保留 DSellDlg Status 临时提示文案。"
+  ],
+  "notCompleted": [
+    "仓库取回失败和满包提示沿用现有处理，本记录只覆盖仓库存入失败提示待办。",
+    "购买、制药、市场、摆摊、绑定、鉴定等其它服务端失败提示按各自待办继续推进。",
+    "完整 DMessageDlg 控件树、阻塞式 ShowModal 和全部按钮状态仍按 DMessage/Legacy 控件基础待办继续迁移。"
+  ],
+  "verification": [
+    "dotnet run --project .\\MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "dotnet build .\\LyoMir2Client.sln -c Release",
+    "git diff --check",
+    "Get-Content .\\Resource\\Migration\\main-merchant-sell-storage-failure-message-state.json -Encoding UTF8 | ConvertFrom-Json"
+  ]
+}

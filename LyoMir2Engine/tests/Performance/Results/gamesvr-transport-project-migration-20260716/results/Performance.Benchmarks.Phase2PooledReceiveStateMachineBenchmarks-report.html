@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Performance.Benchmarks.Phase2PooledReceiveStateMachineBenchmarks-20260716-172136</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8875/25H2/2025Update/HudsonValley2)
+Intel Core i9-9900 CPU 3.10GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.100-preview.5.26302.115
+  [Host]    : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+  MediumRun : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code>Job=MediumRun  IterationCount=15  LaunchCount=2
+WarmupCount=10
+</code></pre>
+
+<table>
+<thead><tr><th>Method                            </th><th>Mean </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>PooledBorrowedStateMachine</td><td>715.6 ns</td><td>70.92 ns</td><td>101.7 ns</td><td>0.03</td><td>0.01</td><td>-</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>LegacyOwnedDatagramAndExactFragmentMerge</td><td>23,078.0 ns</td><td>4,276.13 ns</td><td>6,267.9 ns</td><td>1.07</td><td>0.41</td><td>20.5383</td><td>0.7324</td><td>171816 B</td><td>1.00</td>
+</tr></tbody></table>
+</body>
+</html>

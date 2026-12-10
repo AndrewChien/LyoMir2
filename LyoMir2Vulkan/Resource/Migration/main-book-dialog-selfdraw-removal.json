@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 书籍窗口 DWBookBkgnd 的 _whiteTexture 临时矩形 fallback，只在旧 NewopUI/opUI 书籍资源可用时绘制窗口、页面图和按钮。",
+  "status": "main_book_dialog_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用书籍窗口 DWBookBkgnd 的临时面板、文字按钮和图片面板 fallback；按钮 down 态、旧 TDButton 事件顺序、点击音、透明真实命中、拖动置顶和 Main.cs 中其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawBookUi 不再要求 _whiteTexture；改为读取旧 NewopUI/opUI 书籍资源；资源不可用时返回 false；删除临时说明文字、标题条、动态面板、文字按钮和图片面板 fallback。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充书籍窗口自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-book-dialog-selfdraw-removal.md",
+      "summary": "新增书籍窗口自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-book-dialog-selfdraw-removal.json",
+      "summary": "新增书籍窗口自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DWBookBkgnd 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DWBookBkgnd 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3453-3455",
+      "rules": [
+        "DWBookBkgnd.Left = (SCREENWIDTH - 528) div 2",
+        "DWBookBkgnd.Top = (SCREENHEIGHT - 371 - 200) div 2"
+      ],
+      "newImplementation": "Main.TryDrawBookUi 按旧固定名义尺寸 528x571 居中偏上放置书籍窗口。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24072-24106",
+      "rules": [
+        "g_nBookPath = 1 时绘制 g_opui[g_sBookBkgnd]",
+        "g_nBookPath = 1 时页面图为 g_opui[(g_nBookPath * 10 + g_nBookPage + 1) + 100]",
+        "g_nBookPath <> 1 时页面图为 g_opui[(g_nBookPath * 10 + g_nBookPage) + 100]"
+      ],
+      "newImplementation": "Main.TryDrawBookUi 使用 NewopUI/opUI[70] 作为 path=1 背景，并按旧公式读取页面图；其它 path 直接绘制旧页面图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24110-24138",
+      "rules": [
+        "DBBookClose normal 使用 g_opui[71]",
+        "DBBookClose down 使用 g_opui[72]",
+        "path=1 相对位置为 506,2",
+        "path<>1 相对位置为 524,3"
+      ],
+      "newImplementation": "Main.TryDrawBookUi 使用 NewopUI/opUI[71] 绘制关闭按钮并建立旧相对位置热区；down 态仍待迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24140-24153",
+      "rules": [
+        "DBBookPage 相对位置 40,30",
+        "页面图来自 g_opui[(g_nBookPath * 10 + g_nBookPage + 1) + 100]"
+      ],
+      "newImplementation": "path=1 时页面图按 40,30 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24156-24186",
+      "rules": [
+        "page<>4 时 DBBookPrior normal/down 使用 g_opui[75/76]，位置 310,286",
+        "page=4 时 DBBookPrior 变为确认按钮 normal/down 使用 g_opui[100/101]，位置 325,286"
+      ],
+      "newImplementation": "Main.TryDrawBookUi 使用 NewopUI/opUI[75] 绘制上一页按钮，使用 NewopUI/opUI[100] 绘制第 4 页确认按钮；down 态仍待迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24713-24728",
+      "rules": [
+        "DBBookNext normal/down 使用 g_opui[73/74]",
+        "DBBookNext 相对位置 375,286"
+      ],
+      "newImplementation": "Main.TryDrawBookUi 使用 NewopUI/opUI[73] 绘制下一页按钮并建立旧相对位置热区；down 态仍待迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24776-24803",
+      "rules": [
+        "DBBookPriorClick 在 path=1,page=4 时关闭窗口并发送 CM_MERCHANTDLGSELECT + g_sBookLabel",
+        "DBBookPriorClick 在 page>0 时 Dec(g_nBookPage)",
+        "DBBookNextClick 在 page<4 时 Inc(g_nBookPage)"
+      ],
+      "newImplementation": "保留现有 BookSystem.TryPrevPage/TryNextPage/ConfirmAsync 协议入口；旧 TDButton down/up 事件顺序仍待迁移。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "书籍窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "书籍窗口不再显示 C# 临时路径、页码、商人 ID、标签、Esc/PageUp/PageDown/Enter 说明文本。",
+    "书籍窗口不再使用 C# 文字按钮替代旧关闭、上一页、下一页和确认按钮贴图。",
+    "path<>1 图片书页不再创建动态缩放面板和临时关闭按钮，直接按旧页面图绘制。",
+    "旧 NewopUI/opUI 页面、背景或按钮资源不可用时不建立可见书籍面板和点击热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "关闭、上一页、下一页、确认按钮的 down 态 72/74/76/101 尚未接入鼠标按下/释放状态。",
+    "旧 TDButton 的点击音、按下捕获、释放触发、透明真实命中和控件 z-order 尚未完整迁移。",
+    "path<>1 页面来源和打开条件仍需继续对照服务端协议覆盖。",
+    "书籍窗口关闭、Esc、右键、拖动、置顶和场景切换清理仍是阶段性实现。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移书籍窗口按钮 down 态、点击音和旧 TDButton 事件顺序。",
+    "尚未完整迁移书籍窗口透明真实命中、拖动置顶和 UI 控件树接入。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

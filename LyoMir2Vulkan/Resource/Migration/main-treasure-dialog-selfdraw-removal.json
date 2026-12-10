@@ -1,0 +1,166 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 宝物鉴定/更换 DWTI 窗口的 _whiteTexture 临时矩形 fallback，改为旧 g_Wui/WMain2/WMain3 资源路径；后续阶段已把旧 SendMerchantDlgSelect 的 @@TreasureIdentify 本地命令接入任务/NPC 命令链；本轮继续阶段迁移旧 g_TIItems 槽位物品状态、自动材料、槽内拿起/放回/交换、回包同步和结果动画索引。",
+  "status": "main_treasure_dialog_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前阶段覆盖宝物鉴定/更换 DWTI 的旧资源绘制、基础热区、槽位主包裹移出/返包、自动放入卷轴/幸运符、槽内拿起/放回/合法交换、回包同步和成功失败动画索引；全局 g_MovingItem.Index 数据级精确来源、非法物品完整 CancelItemMoving、按钮状态、透明命中、音效、旧字体和 Main.cs 中其它自绘窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawTreasureDialogUi 只使用 ui1/Wui[880,883,885,922,924]、WMain2[590]、WMain3[233] 绘制 DWTI，并新增关闭、页签、槽位、主/副按钮热区；槽位改为绘制 TreasureDialogSystem.SelectedItem0/1，补叠加数量、结果动画、包裹点击物品音和 ItemDragSource.Treasure 槽内拖拽入口；后续阶段已在 legacy SendMerchantDlgSelect 入口处理 @@TreasureIdentify。"
+    },
+    {
+      "file": "MirClient.Core/Systems/TreasureDialogSystem.cs",
+      "summary": "槽位改为保存 ClientItem，阶段覆盖主包裹移出/返包、鉴定卷轴/幸运符自动选择、槽内拿起/放回/合法交换、发送前校验、服务器结果提示、成功/失败动画索引和已选槽位回包同步。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirTreasureMessageHandlers.cs",
+      "summary": "SM_TreasureIdentify/SM_ExchangeItem 新增窗口回调，保留聊天提示并驱动 DWTI 状态恢复。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "现有 SM_UPDATEITEM/SM_DELITEM/SM_COUNTERITEMCHANGE 离包槽位回调由 Main.cs 同时路由到 DWTI 与 DWSP。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加 DWTI 选中移出/关闭返包、切页返包、自动幸运符、更新/删除/数量同步、槽内拖拽恢复/交换和非法更换拒绝的 core 行为测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充宝物鉴定 DWTI 自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-treasure-dialog-selfdraw-removal.md",
+      "summary": "新增宝物鉴定 DWTI 自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-treasure-dialog-selfdraw-removal.json",
+      "summary": "新增宝物鉴定 DWTI 自绘替换的机器可读记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7218-7221",
+      "rules": [
+        "NPC 命令 @@TreasureIdentify 调用 FrmDlg.OpenDBTI"
+      ],
+      "newImplementation": "legacy SendMerchantDlgSelect 入口已阶段调用 TreasureDialogSystem.Open；TryDrawTreasureDialogUi 使用旧资源绘制 DWTI。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1814-1855",
+      "rules": [
+        "DWTI 使用 g_Wui[880]",
+        "窗口 Left=(SCREENWIDTH-491) div 2 Top=(SCREENHEIGHT-279) div 2",
+        "DBTIClose 使用 g_WMain3Images[233] at 470,3",
+        "DBTIpag1..4 使用 g_WMain2Images[590] at 32,164+23*n",
+        "DBTIbtn1/2 使用 g_WMain2Images[590] at 325,184/207",
+        "DBTIItem1/2 初始使用 g_Wui[883] at 192,188 / 255,188"
+      ],
+      "newImplementation": "Main.TryDrawTreasureDialogUi 按旧局部坐标绘制背景、关闭、页签、按钮和槽位。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21817-21833",
+      "rules": [
+        "DWTIDirectPaint 绘制 WLib.Images[FaceIndex]",
+        "g_tiHintStr1 绘制于 Left+133 Top+50",
+        "g_tiHintStr2 绘制于 Left+133 Top+120"
+      ],
+      "newImplementation": "阶段性在 panelX+133/panelY+50 与 panelY+120 附近绘制当前提示和状态文本。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27485-27507",
+      "rules": [
+        "OpenDBTI 首次打开调用 DBTIpag1Click 并显示 DWTI",
+        "CloseDBTI 隐藏窗口并把 g_TIItems[0..1] 退回包裹"
+      ],
+      "newImplementation": "TreasureDialogSystem.Close、ClearSlot 和 SetMode 阶段性把 SelectedItem0/1 返还主包裹。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27533-27567",
+      "rules": [
+        "DBTIbtn1 在 tag=1 发送 CM_TreasureIdentify series=0",
+        "DBTIbtn1 在 tag=2 发送 CM_ExchangeItem",
+        "DBTIbtn2 在 tag=1 发送 CM_TreasureIdentify series=1"
+      ],
+      "newImplementation": "主按钮热区调用 TrySendPrimary，副按钮热区调用 TrySendSecondary。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27676-27710",
+      "rules": [
+        "DBTIItem1DirectPaint 绘制槽位底图",
+        "按 GetWBagItemImg 居中绘制槽内物品图标",
+        "叠加物品绘制 Dura 数量"
+      ],
+      "newImplementation": "槽位底图使用旧 ui1/Wui 资源，物品图标按 Items/Items2/ShineItems 解析居中绘制，数量文字仍走当前文本路径。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/MShare.pas",
+      "lines": "27574-27675;4490-4565",
+      "rules": [
+        "DBTIItem1Click 把包裹物品移入 g_TIItems",
+        "AutoPutOntiBooks 自动选择 StdMode=56 且 Shape=EvaTimes+1 的卷轴",
+        "AutoPutOntiCharms 自动选择 StdMode=41 Shape=30 的幸运符"
+      ],
+      "newImplementation": "TreasureDialogSystem.HandleBagClick 阶段性按物品类型移入 SelectedItem0/1，并从主包裹移出；鉴定页和更换页分别自动查找匹配卷轴或幸运符；TryTakeSlotItem、TryPlaceDraggedItem 和 RestoreDraggedItem 阶段覆盖槽内拿起、放回、合法互换和取消拖拽回槽/返包。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27741-27834",
+      "rules": [
+        "页签 1 设置鉴定模式并使用 g_Wui[922/924]",
+        "页签 2 设置更换模式并使用 g_Wui[883]",
+        "页签 3/4 隐藏按钮槽位并显示说明文本"
+      ],
+      "newImplementation": "页签 1/2 切换 Identify/Exchange；页签 3/4 只阶段性清空选择，完整说明页未迁移。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "4329-4444",
+      "rules": [
+        "GetTIHintString1/2 根据槽内物品和鉴定次数设置提示与按钮标题"
+      ],
+      "newImplementation": "TreasureDialogSystem 阶段性迁移 GetTIHintString1/2 的基础提示、按钮标题文本和服务器结果提示分支。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "8198-8315",
+      "rules": [
+        "SM_ExchangeItem 按 recog 更新 g_tiOKShow2/g_tiFailShow2 和 GetTIHintString2",
+        "SM_TreasureIdentify 按 recog/param 更新 g_tiOKShow/g_tiFailShow 和 GetTIHintString1"
+      ],
+      "newImplementation": "MirTreasureMessageHandlers 回调 TreasureDialogSystem.HandleTreasureIdentifyResult/HandleExchangeItemResult，阶段性写回状态文本和 g_Wui[940/970/1000/1030] 动画索引。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "宝物鉴定/更换窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "宝物鉴定/更换窗口不再使用 C# 动态宽高和键盘说明文本作为窗口外观。",
+    "旧 DWTI 背景不可用时不建立可见面板热区。",
+    "关闭、页签、槽位、确认按钮热区来自旧资源实际尺寸。"
+  ],
+  "remainingSelfDrawPaths": [
+    "g_TIItems 与 g_ItemArr 的主包裹移出/返包、自动放入卷轴/幸运符、回包同步、槽内点击拿起/放回/交换已阶段接入；全局 g_MovingItem.Index 数据级精确来源、旧阻塞取消路径和全窗口联动仍未完整迁移。",
+    "非法物品现在阶段性提示并不放入槽位，但旧 CancelItemMoving 的全局返包分支、阻塞提示框和控件状态恢复仍未完整迁移。",
+    "DBTIbtn1/DBTIbtn2 的旧按钮状态、禁用状态、透明命中和点击音尚未接入 MirLegacyButton。",
+    "DWTIDirectPaint2 的 g_Wui[940..1030] 成功/失败动画索引已阶段接入，但第 14 帧 UnionHitShield/warpower-up 音效尚未迁移。",
+    "页签 3/4 的完整说明页、g_tiHintStr2 换行裁剪和旧字体 BoldTextOutZ 尚未完整迁移。",
+    "物品提示仍使用 BuildItemTooltipText 简化路径。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移旧 g_TIItems 与全局 g_MovingItem.Index 的数据级精确互换状态、旧阻塞 CancelItemMoving 全分支和全窗口联动。",
+    "尚未迁移旧按钮 disabled/normal 状态、透明真实命中和点击音。",
+    "尚未迁移成功/失败动画音效。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

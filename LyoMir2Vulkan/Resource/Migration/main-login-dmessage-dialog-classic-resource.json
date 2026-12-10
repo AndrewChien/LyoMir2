@@ -1,0 +1,211 @@
+{
+  "generatedAt": "2026-05-28",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 classic 登录/选角 modal 的旧 DMessageDlg 基础资源框、按钮贴图和基础按下触发规则，接入 SM_PLAYDICE 的 DialogSize=0 骰子弹框，把游戏内丢金币、交易金币数量输入和 SM_QUERYVALUE 接入 DialogSize=1 旧资源框、输入框标记和按钮，并补齐 classic DMessage 正文白字黑底影、反斜杠分行、14px 行距和普通单行 DxDlgEdit 文本矩形裁剪。",
+  "status": "partial",
+  "todoStatus": {
+    "rootPlanItem": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+    "checked": false,
+    "reason": "本轮覆盖登录/选角 modal 的 DialogSize=1 和公告 DialogSize=2 基础资源框与按钮贴图，阶段覆盖按钮 FaceIndex+1 按下态、鼠标捕获/释放、MouseUp 同按钮区域触发和 150ms ClickInv 节流，并接入 SM_PLAYDICE 的 DialogSize=0 WMain[381] 骰子弹框、Items[376..] 骰子图和延迟关闭后发送 CM_MERCHANTDLGSELECT；本轮继续把丢金币、交易金币数量输入和 SM_QUERYVALUE mode 0/1/2 接入 DialogSize=1 的 WMain[360] 背景、旧按钮贴图、旧 DxDlgEdit 坐标、HiByte 最大长度和 mode 1 数字过滤，并补齐 DMsgDlgDirectPaint 正文白字、黑色底影、反斜杠分行、14px 行距以及普通单行 DxDlgEdit 文本矩形裁剪；mbAbort 已纠正为显示输入框标记，不再误画第三个按钮。TDButton hover/disabled/透明命中/点击音、ViewDlgEdit 完整焦点、DxDlgEdit 完整控件/IME、阻塞式 ShowModal、旧 FontManager 度量和游戏内其它 DMessageDlg 调用仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:4599-4656,4688-4698,4792-4798,4867-4886; ClMain.pas:11600-11616",
+      "summary": "DialogSize=0 使用 WMain[381]，名义尺寸 188x105，消息坐标 39,38，按钮起点 90,36；SM_PLAYDICE 填充 m_Dice 点数后打开 DMessageDlg('', [])，骰子图使用 GetWBagItemImg(nPlayPoint+376-1)，弹框关闭后发送 SendMerchantDlgSelect。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4688-4708",
+      "summary": "DialogSize=1 使用 WMain[360]，名义尺寸 452x179，消息坐标 39,38，按钮起点 XBase=330、ly=126。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4709-4718",
+      "summary": "DialogSize=2 使用 WMain[380]，名义尺寸 256x359，消息坐标 23,20，按钮起点 lx=90、ly=305。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3793-3800,4750-4769,4854-4863",
+      "summary": "Ok/Yes/Cancel/No 分别使用 WMain[361/363/365/367]，按钮从右向左按 Cancel、No、Yes、Ok 顺序每 92 像素排列；按下态使用 FaceIndex+1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4829-4849",
+      "summary": "Enter 触发可见 Ok 或 Yes，Esc 触发可见 Cancel 或 No。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4867-4898",
+      "summary": "DMsgDlgDirectPaint 以 GetValidStr3(Str, data, ['\\']) 拆分消息；非空段 BoldTextOut(clWhite, clBlack)，每段后 ly += 14，空段不画但仍推进行距。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1538-1542,4326-4341,13960-13977",
+      "summary": "DxDlgEdit 位于 40,80,375,18；丢金币与交易金币数量输入都使用 DialogSize=1。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3813-3819",
+      "summary": "透明 TDxCustomEdit.DirectPaint 将文字纹理从 nl-FStartTextX 输出，并用 DrawInRect 限定到 nl,nt,nl+Width-1,nt+Height-1 输入框矩形。"
+    },
+    {
+      "source": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:4738-4805; ClMain.pas:8794-8820",
+      "summary": "DMessageDlg 中 mbAbort 用于设置 ViewDlgEdit=True，不是可见按钮；SM_QUERYVALUE 用 LoByte(msg.param) 选择 mode，HiByte(msg.param) 作为 DxDlgEdit.MaxLength，mode 1 设置 NomberOnly，mode 2 使用无输入确认框。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "新增 LegacyDMessageDialogLayout/LegacyDMessageButton，并将 classic 登录/选角默认 modal 布局解析为 Classic1。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Classic modal 只在 WMain[360/380] 背景可用时绘制；按钮使用 WMain[361/363/365/367]，缺按钮贴图时不再画 _whiteTexture 按钮 fallback。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Classic modal 文本和点击只在当帧旧背景资源真正绘制成功后生效，避免缺资源时残留文字或隐形按钮。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 DialogSize=0/1/2 文本布局与正文规则，记录默认 12px 字号、14px 行距、白字、黑色底影和反斜杠分行。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Classic modal 与 legacy text prompt 的正文改为按规则逐行输出，先绘制黑色 +1,+1 底影再绘制白色正文，空段只推进行距。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Classic modal 按钮 MouseDown 只记录按下结果并捕获鼠标，绘制时对按下按钮改用 FaceIndex+1；MouseUp 释放捕获，且仍位于同一按钮区域时才触发 DialogResult。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "为 Ok/Yes/Cancel/No 分别保存旧 ClickInv，按 GetTickCount-ClickInv<=150 在 MouseDown/MouseUp 阶段节流：过快点击不进入按下态，MouseUp 同按钮命中时清零节流且不触发结果。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "新增 LegacyDMessageClassic1 text prompt 布局，游戏内金币数量输入使用 WMain[360] 背景、WMain[361] 确定按钮、旧 FaceIndex+1 按下态和 DxDlgEdit 坐标。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 的 OkCancelAbort 不再把 mbAbort 误映射为可见 Abort/No 按钮，只绘制取消与确定；UiTextInput 增加 numberOnly 阶段过滤。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 的普通单行输入文本通过 DrawTextInRect 绘制，按旧 DrawInRect 语义裁剪在输入框矩形内。"
+    },
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanTextRenderer.cs",
+      "summary": "新增带 scissor 的文本绘制入口，绘制后恢复原裁剪状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "丢金币数量输入与交易金币数量输入传入 LegacyDMessageClassic1，不再使用新端通用输入弹框背景和文字按钮。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_QUERYVALUE mode 0/1 使用 LegacyDMessageClassic1 输入框、HiByte 最大长度和 trimWhitespace=false，mode 1 开启数字过滤；mode 2 使用无输入 classic 确认框并在确定后发送空 CM_QUERYVAL。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "SM_QUERYVALUE 解析修正为 Mode=LoByte(param)、MaxLength=HiByte(param)，旧端未处理的其它 mode 不进入 QueryValuePending。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "登录 UI 可见时将左键 MouseUp 转交给 classic modal，用于补齐旧 TDButton.MouseUp 才触发点击的事件顺序。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMiscMessageHandlers.cs",
+      "summary": "SM_PLAYDICE 解包后把 merchantId、命令文本、骰子数量和 10 个点数传给 UI 层，不再输出临时聊天骰子提示。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 LegacyPlayDiceDialog，绘制 DialogSize=0 的 WMain[381] 背景和 Items[376..] 骰子图，沿用旧 m_Dice 帧节奏、最终点数停留时间和图片偏移；弹框显示期间阻断底层鼠标/键盘/滚轮，动画结束或超时后才发送 CM_MERCHANTDLGSELECT。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DMessageDlg 阶段迁移范围和未完成边界，根计划保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.md",
+      "summary": "记录游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的旧源码依据和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.json",
+      "summary": "同步游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DMessageDlg 资源选择审查条目和剩余风险。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DMessageDlg 资源选择审查条目和剩余风险。"
+    }
+  ],
+  "resourceRules": {
+    "classic0": {
+      "background": "WMain[381]",
+      "nominalSize": "188x105",
+      "message": "39,38",
+      "buttonBase": "90,36",
+      "businessConnected": true,
+      "businessFlow": "SM_PLAYDICE"
+    },
+    "classic1": {
+      "background": "WMain[360]",
+      "nominalSize": "452x179",
+      "message": "39,38",
+      "text": {
+        "fontSizeDip": 12,
+        "lineHeight": 14,
+        "foreground": "clWhite",
+        "shadow": "clBlack",
+        "splitDelimiter": "\\",
+        "emptySegment": "不绘制文字但仍占用一行 14px 行距。"
+      },
+      "buttonBase": "330,126",
+      "businessConnected": true,
+      "gameTextPromptConnected": [
+        "丢金币数量输入",
+        "交易金币数量输入",
+        "SM_QUERYVALUE mode 0/1"
+      ],
+      "inputRect": "DxDlgEdit 40,80,375,18",
+      "inputTextClip": "透明 DirectPaint 文字从 Left-FStartTextX 绘制，但裁剪到 DxDlgEdit 输入框矩形。",
+      "queryValueConnected": {
+        "mode0": "[mbOk, mbCancel, mbAbort], editable text prompt",
+        "mode1": "[mbOk, mbCancel, mbAbort], number-only editable text prompt",
+        "mode2": "[mbOk, mbCancel], confirm dialog without visible input",
+        "maxLength": "HiByte(param)"
+      }
+    },
+    "classic2": {
+      "background": "WMain[380]",
+      "nominalSize": "256x359",
+      "message": "23,20",
+      "buttonBase": "90,305",
+      "businessConnected": true
+    },
+    "buttons": {
+      "ok": "WMain[361]",
+      "yes": "WMain[363]",
+      "cancel": "WMain[365]",
+      "no": "WMain[367]",
+      "downState": "FaceIndex+1",
+      "trigger": "MouseDown 捕获并绘制按下态，MouseUp 仍在同一按钮区域才触发 DialogResult。",
+      "clickThrottle": "Ok/Yes/Cancel/No 分别保存 ClickInv；GetTickCount-ClickInv<=150 时 MouseDown 不进入 Downed，MouseUp 同按钮命中时清零 ClickInv 且不触发结果。",
+      "stepX": -92
+    }
+  },
+  "notCompleted": [
+    "已阶段覆盖 classic modal 按钮 FaceIndex+1 按下态、MouseUp 同按钮区域触发、鼠标捕获/释放和 150ms ClickInv 节流；但 TDButton hover、disabled、透明真实命中和点击音仍未完整迁移。",
+    "已阶段覆盖 classic DMessageDlg 正文 BoldTextOut(clWhite, clBlack) 的白字、黑色底影、反斜杠分行、空段占行和 14px 行距；但尚未证明旧 FontManager.Default 字体度量、GDI/PXL 栅格、完整描边厚度和裁剪完全一致。",
+    "游戏内丢金币、交易金币数量输入和 SM_QUERYVALUE mode 0/1 已阶段性接入 DialogSize=1 的 WMain[360] 背景、旧按钮贴图和旧 DxDlgEdit 坐标；SM_QUERYVALUE mode 1 已阶段性数字过滤，HiByte(param) 已作为最大长度；普通单行输入框已阶段覆盖透明 DirectPaint 的横向滚动、文本矩形裁剪、选区和光标；但 ViewDlgEdit 完整焦点、DxDlgEdit 完整控件、IME、旧 Win32 输入框绘制和旧 NomberOnly 的全部输入语义仍未迁移。",
+    "SM_PLAYDICE 已阶段接入 DialogSize=0 骰子弹框、骰子图和延迟关闭后发送 CM_MERCHANTDLGSELECT；但该实现仍不是旧 DMsgDlg.ShowModal 的阻塞式事件循环，也尚未复原 HideAllControls/RestoreHideControls、拖动、置顶和遮挡等完整旧弹框行为。",
+    "游戏内背包金币拆分、商城确认、交易/摆摊/任务等其它 DMessageDlg 调用仍未全面迁移。"
+  ]
+}

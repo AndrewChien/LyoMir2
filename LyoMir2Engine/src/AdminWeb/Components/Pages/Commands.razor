@@ -1,0 +1,391 @@
+@page "/modules/commands"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject IAdminFeatureCatalogService CatalogService
+@inject HttpClient Http
+
+<PageTitle>GM 命令</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>GM 命令</h1>
+        <div class="muted">@statusText</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+@if (catalog is null)
+{
+    <AdminStatePanel Message="正在加载命令目录。" />
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">命令总数</div>
+            <div class="metric-value">@FormatNumber(catalog.Summary.CommandCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前筛选</div>
+            <div class="metric-value">@FormatNumber(FilteredCommands.Count)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">目录生成</div>
+            <div class="metric-value">@catalog.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>当前状态</h2>
+            <span class="status status-ok">已接入</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">命令目录自动从已发布清单读取；执行时会自动补齐 @@ 前缀，并把结果回显执行结果。</div>
+            <div class="toolbar">
+                <input class="text-input" @bind="commandFilter" @bind:event="oninput" placeholder="按命令名、说明、能力、类名或来源筛选" />
+                <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新清单</button>
+            </div>
+        </div>
+    </div>
+
+    <AuthorizeView Policy="@AdminPermissionNames.GmCommandExecute">
+        <Authorized>
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>命令执行</h2>
+                    <span class="muted">GM 直接执行</span>
+                </div>
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field field-wide">
+                            <span>命令行</span>
+                            <input class="text-input" @bind="commandLine" @bind:event="oninput" placeholder="例如 @@KickRebotsPlay all" disabled="@isExecutingCommand" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="RequestExecuteCommandChallengeAsync" disabled="@isExecutingCommand">执行命令</button>
+                        <button class="secondary-button" @onclick="ClearCommandLine" disabled="@isExecutingCommand">清空</button>
+                    </div>
+                    <div class="muted">从下方目录点“填入”可自动带出命令名；是否携带参数由你按实际业务补齐。</div>
+
+                    @if (selectedCommand is not null)
+                    {
+                        <div class="notice warning">
+                            <div>已选命令：@selectedCommand.Name</div>
+                            <div class="muted">@FormatCommandDescription(selectedCommand)</div>
+                        </div>
+                    }
+
+                    @if (lastCommandResult is not null)
+                    {
+                        <div class="@GetCommandResultNoticeClass(lastCommandResult)">
+                            <div>@BuildCommandResultHeadline(lastCommandResult)</div>
+                            <div class="muted">命令名：@FormatEmpty(lastCommandResult.CommandName)；受理：@(lastCommandResult.Accepted ? "是" : "否")；成功：@(lastCommandResult.Success ? "是" : "否")。</div>
+                            @if (!string.IsNullOrWhiteSpace(lastCommandResult.Reason))
+                            {
+                                <div class="muted">@lastCommandResult.Reason</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(lastCommandResult.Output))
+                            {
+                                <div class="preview-block">@lastCommandResult.Output</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>命令执行</h2>
+                    <span class="muted">需要登录</span>
+                </div>
+                <div class="surface-body">
+                    <div class="muted">请先登录 GM 后台。</div>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>命令目录</h2>
+            <span class="muted">@FormatNumber(FilteredCommands.Count) / @FormatNumber(catalog.Summary.CommandCount)</span>
+        </div>
+        <div class="surface-body">
+            @if (FilteredCommands.Count == 0)
+            {
+                <AdminStatePanel Message="当前没有匹配的命令。" />
+            }
+            else
+            {
+                <CommandTable Items="@FilteredCommands" OnPickCommand="FillCommandLineAsync" />
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private AdminFeatureCatalogDto? catalog;
+    private string statusText = "读取中";
+    private string commandFilter = string.Empty;
+    private string commandLine = string.Empty;
+    private GameServerAdminCommandResultDto? lastCommandResult;
+    private AdminCommandDto? selectedCommand;
+    private bool isBusy;
+    private bool isExecutingCommand;
+    private string? error;
+    private string? notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        try
+        {
+            catalog = await CatalogService.GenerateAsync();
+            statusText = "清单生成于 " + catalog.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+        }
+        catch (Exception ex)
+        {
+            catalog = null;
+            statusText = "读取失败";
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private IReadOnlyList<AdminCommandDto> FilteredCommands =>
+        catalog is null
+            ? Array.Empty<AdminCommandDto>()
+            : catalog.Commands
+                .Where(MatchesCommandFilter)
+                .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.SourcePath, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.LineNumber)
+                .ToArray();
+
+    private bool MatchesCommandFilter(AdminCommandDto item)
+    {
+        var keyword = commandFilter?.Trim();
+        if (string.IsNullOrWhiteSpace(keyword))
+        {
+            return true;
+        }
+
+        return Contains(item.Name, keyword)
+            || Contains(item.Description, keyword)
+            || Contains(item.HelpExpression, keyword)
+            || Contains(item.MinimumPermission, keyword)
+            || Contains(item.MaximumPermission, keyword)
+            || Contains(item.ClassName, keyword)
+            || Contains(item.SourcePath, keyword);
+    }
+
+    private async Task FillCommandLineAsync(AdminCommandDto command)
+    {
+        selectedCommand = command;
+        commandLine = NormalizeCommandLine("@" + command.Name);
+        notice = "已填入命令：" + command.Name + "，请补齐参数后执行。";
+        error = null;
+        await Task.CompletedTask;
+    }
+
+    private void ClearCommandLine()
+    {
+        commandLine = string.Empty;
+        selectedCommand = null;
+        lastCommandResult = null;
+        notice = null;
+        error = null;
+    }
+
+    private async Task RequestExecuteCommandChallengeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(commandLine))
+        {
+            error = "请先输入命令。";
+            return;
+        }
+
+        isExecutingCommand = true;
+        error = null;
+        notice = null;
+        try
+        {
+            commandLine = NormalizeCommandLine(commandLine);
+            await ConfirmExecuteCommandAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isExecutingCommand = false;
+        }
+    }
+
+    private async Task ConfirmExecuteCommandAsync()
+    {
+        isExecutingCommand = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/gm/commands/execute");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new GameServerAdminCommandRequestDto
+            {
+                CommandLine = NormalizeCommandLine(commandLine)
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "GM 命令执行失败。");
+            }
+
+            lastCommandResult = await response.Content.ReadFromJsonAsync<GameServerAdminCommandResultDto>()
+                ?? throw new InvalidOperationException("未收到命令执行结果。");
+            notice = BuildCommandNotice(lastCommandResult);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isExecutingCommand = false;
+        }
+    }
+
+    private static string BuildCommandNotice(GameServerAdminCommandResultDto result)
+    {
+        if (!result.Success)
+        {
+            return string.IsNullOrWhiteSpace(result.Reason)
+                ? "命令执行未被运行端接受。"
+                : result.Reason;
+        }
+
+        return string.IsNullOrWhiteSpace(result.Output)
+            ? "命令已执行：" + FormatEmpty(result.CommandName)
+            : result.Output;
+    }
+
+    private static string BuildCommandResultHeadline(GameServerAdminCommandResultDto result)
+    {
+        return result.Success ? "命令执行完成" : "命令执行未完成";
+    }
+
+    private static string GetCommandResultNoticeClass(GameServerAdminCommandResultDto result)
+    {
+        return result.Success ? "notice ok" : "notice warning";
+    }
+
+    private static string FormatCommandDescription(AdminCommandDto command)
+    {
+        var segments = new List<string>();
+        if (!string.IsNullOrWhiteSpace(command.Description))
+        {
+            segments.Add(command.Description.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(command.HelpExpression))
+        {
+            segments.Add("帮助：" + command.HelpExpression.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(command.ClassName))
+        {
+            segments.Add("类：" + command.ClassName.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(command.SourcePath))
+        {
+            segments.Add("来源：" + command.SourcePath.Trim() + ":" + command.LineNumber);
+        }
+
+        if (segments.Count == 0)
+        {
+            return command.Name;
+        }
+
+        return string.Join("；", segments);
+    }
+
+    private static string BuildGmCommandTarget(string? commandLine)
+    {
+        var normalized = NormalizeCommandLine(commandLine);
+        return "GameSvr:Command:" + normalized;
+    }
+
+    private static string NormalizeCommandLine(string? value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return string.Empty;
+        }
+
+        return normalized.StartsWith('@') ? normalized : "@" + normalized;
+    }
+
+    private static bool Contains(string? source, string keyword)
+    {
+        return !string.IsNullOrWhiteSpace(source)
+            && source.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FormatNumber(int? value)
+    {
+        return value.HasValue ? value.Value.ToString() : "0";
+    }
+
+    private static string FormatEmpty(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+}

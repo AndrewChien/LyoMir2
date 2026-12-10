@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 DWHeroStore 内 DxEditStoreName 的基础窗口内输入路径，替代临时 PromptTextAsync 作为摊位名主流程。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖自己的摊位名基础输入、旧默认名和开摊前提交；完整 TDEdit、TDGrid、提示确认和服务端回包仍未完整迁移。"
+    },
+    {
+      "item": "所有 UI 控件必须具备旧客户端 TDControl/TDButton/TDCheckBox/输入框/网格控件的状态。",
+      "checked": false,
+      "reason": "本轮只用现有 UiTextInput 阶段承接 DxEditStoreName 基础输入；旧 TDEdit DirectPaint、选区、IME、右键菜单、完整焦点恢复和真实控件树仍未完成。"
+    },
+    {
+      "item": "增加 UI 命中测试：按钮真实区域、透明区域穿透、拖动边界、焦点切换、滚轮滚动。",
+      "checked": false,
+      "reason": "本轮新增摊位名默认规则测试；尚未覆盖真实窗口焦点切换、IME、鼠标定位、选区和资源级透明命中。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:3638-3641",
+      "rule": "DxEditStoreName 位于 DWHeroStore 内，Left=30, Top=36, Width=181, Height=16, MaxLength=28。"
+    },
+    {
+      "source": "MirClient/FState.pas:9148-9161",
+      "rule": "DBotStoreClick 打开自己的摊位窗口时，非营业写入 Format('[%s]的摊位', [frmMain.m_sCharName])，营业写入当前摊位名。"
+    },
+    {
+      "source": "MirClient/FState.pas:27302-27340",
+      "rule": "DBStoreBuyClick 开摊时从 DxEditStoreName.Text 写入 StallName 并发送摊位信息。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStallWindowRules.cs",
+      "summary": "新增 NameEditMaxGbkBytes=28 和 GetDefaultStallName。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增摊位名 UiTextInput，接入底栏/Alt+S 打开初始化、名称区聚焦、键盘输入、提交/失焦、开摊前提交和窗口内光标绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicStallNameRulesFollowLegacyDefaults。"
+    }
+  ],
+  "covered": [
+    "DxEditStoreName 28 GBK 字节限制。",
+    "非营业打开 DWHeroStore 时默认名为 [角色名]的摊位，角色名为空时为 []的摊位。",
+    "营业打开时同步当前 StallSystem.Name。",
+    "点击名称区聚焦后支持字符输入、退格、粘贴、Enter/Tab 提交和 Escape 失焦。",
+    "开摊、收摊、关闭、打开定价窗、摊位格点击和面板空白点击会提交或清理名称焦点。",
+    "名称输入在旧窗口内绘制文本和闪烁光标。"
+  ],
+  "newTests": [
+    "ClassicStallNameRulesFollowLegacyDefaults"
+  ],
+  "notCompleted": [
+    "旧 TDEdit DirectPaint 背景/边框/选区/鼠标定位/键盘导航/IME/右键菜单/焦点恢复仍未完整迁移。",
+    "DxEditStoreItemPrice 仍未迁移完整旧 TDEdit。",
+    "旧 TDGrid 异常回滚、完整事件链、右键、双击、滚轮和旧提示系统仍未完整迁移；旧源码中摊位移动物放回不按释放格指定落点。",
+    "摆摊完整服务端回包、阻塞式确认弹框和异常回滚仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 296,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release",
+    "buildResult": "passed",
+    "warnings": 0,
+    "errors": 0
+  }
+}

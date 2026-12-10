@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 SendMerchantDlgSelect 中 @@ExchangeBook 打开的 dmExchangeBook 装备兑换卷轴碎片窗口，覆盖旧 DSellDlg 资源绘制、主包裹物品移出/关闭返包、槽内拿起/放回/交换、可叠加物数量输入和剩余返包、g_boQueryPrice/g_dwQueryPriceTime 严格超过 500ms 后查询 CM_MERCHANTQUERYEXCHGBOOK 以及换物重置、确定发送 CM_ExchangeBook 后预清槽进入等待项、SM_SENDBOOKCNT 报价文案、SM_USEREXCHGITEM_FAIL 失败返包、SM_DELITEM/SM_COUNTERITEMCHANGE 成功回包清等待项以及已选槽位/等待项的阶段回包同步。",
+  "status": "main_exchange_book_dialog_partial",
+  "todoStatus": {
+    "rootPlanItem": "基于旧客户端/服务端源码实现任务窗口：任务列表、任务详情、追踪、可接/已接/完成状态、NPC 对话联动。",
+    "checked": false,
+    "reason": "当前只阶段接入 NPC/任务命令链里的 @@ExchangeBook 与 dmExchangeBook 基础窗口，并补齐空槽可叠加物数量输入、严格超过 500ms 的查询 pending/换物重置、发送后等待项预清、失败返包和删除/数量变化成功回包收口；任务追踪、可接/已接/完成状态、NPC 对话完整时序、旧 DSellDlgSpotClick 完整阻塞式 DMessageDlg 事件循环、完整 CancelItemMoving、真实 TDButton 状态、成功/失败全时序和其它本地命令仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/ExchangeBookDialogSystem.cs",
+      "summary": "新增并扩展 dmExchangeBook 状态系统，维护商人 id、选中物品、等待项、状态文本、主包裹移出/返包、槽内拿起/放回/交换、可叠加物数量拆分、严格超过 500ms 的查询 pending/换物重置、确定兑换发送预清槽、失败返包和删除/数量变化成功回包清等待项。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "SM_SENDBOOKCNT 与 SM_USEREXCHGITEM_FAIL 新增窗口回调，驱动装备兑换窗口报价和失败状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryDrawExchangeBookDialogUi，复用旧 DSellDlg 的 WMain[392/393/64] 资源绘制窗口；接入 ItemDragSource.ExchangeBook、鼠标点击/拖放、可叠加物数量输入、关闭/确定按钮、主包裹点击选物、等待期包裹侧操作阻断、互斥窗口关闭和 @@ExchangeBook 命令入口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加装备兑换窗口选物移出/关闭返包、槽内拖拽恢复/交换、可叠加物数量拆分、严格超过 500ms 查询边界、换物重置、物品更新/删除/数量变化同步、发送等待项、失败返包和删除/数量变化成功回包收口的 core 行为测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 @@ExchangeBook 阶段范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-mission-dialog-selfdraw-removal.md",
+      "summary": "同步任务命令链中 @@ExchangeBook 已阶段接入与仍未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-mission-dialog-selfdraw-removal.json",
+      "summary": "同步任务命令链中 @@ExchangeBook 已阶段接入与仍未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7222-7227",
+      "rules": [
+        "@@ExchangeBook 显示商人说明",
+        "调用 ClientGetSendUserExchgBook(g_nCurMerchant)"
+      ],
+      "newImplementation": "Main.HandleLegacyMerchantLocalCommandAsync 打开 ExchangeBookDialogSystem，显示旧资源 Spot 窗口，并返回 command + \\r 继续发送商人选择命令。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "13467-13472",
+      "rules": [
+        "ClientGetSendUserExchgBook 关闭当前 DSellDlg",
+        "写入 g_nCurMerchant",
+        "SpotDlgMode 设置为 dmExchangeBook",
+        "调用 ShowShopSellDlg"
+      ],
+      "newImplementation": "ExchangeBookDialogSystem.Open 使用 MissionMerchantId 作为旧最近商人上下文；Main.cs 打开前关闭互斥 Spot/TI/SP 窗口并显示主包裹。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2688-2702,11920-11930",
+      "rules": [
+        "DSellDlg 使用 g_WMainImages[392]",
+        "DSellDlgOk 使用 g_WMainImages[393]，Left=85 Top=150",
+        "DSellDlgClose 使用 g_WMainImages[64]，Left=115 Top=0",
+        "DSellDlgSpot 位于 27,67，尺寸 61x52",
+        "ShowShopSellDlg 设置 DSellDlg.Left=260 Top=176"
+      ],
+      "newImplementation": "Main.TryDrawExchangeBookDialogUi 复用 TryDrawClassicSpotDialog，按旧 DSellDlg 资源和坐标绘制背景、确认、关闭和单物品槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12585-12612",
+      "rules": [
+        "dmExchangeBook 且 g_sSellPriceStr 为空时 actionname 为 请放上装备",
+        "标题在 Left+8 Top+6 绘制"
+      ],
+      "newImplementation": "TryDrawExchangeBookDialogUi 在空槽或状态为空时显示 请放上装备，报价/失败后使用 ExchangeBookDialogSystem.Status 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12620-12704",
+      "rules": [
+        "DSellDlgSpotClick 从槽位拿起 g_SellDlgItem 时设置 g_MovingItem.Index=-99",
+        "移动物品可放回空槽或与 g_SellDlgItem 互换",
+        "重叠物会弹 DMessageDlg 输入数量并把剩余 AddItemBag 回包",
+        "放入后设置 g_boQueryPrice=True 和 g_dwQueryPriceTime"
+      ],
+      "newImplementation": "ExchangeBookDialogSystem.TryTakeSlotItem、TryPlaceDraggedItem、TryPlaceDraggedStackItem 和 RestoreDraggedItem 阶段覆盖槽内拿起、放回、交换、可叠加物按输入数量入槽、剩余数量返包和取消拖拽恢复，并在放入或换入后进入查询 pending，等待逻辑帧严格超过 500ms 后发送查询。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7264-7271,15221-15239",
+      "rules": [
+        "SendQueryExchgBook 发送 CM_MERCHANTQUERYEXCHGBOOK",
+        "参数为 merchant、LoWord(MakeIndex)、HiWord(MakeIndex)、0",
+        "body 为物品名",
+        "DSellDlgSpotClick 放入物品后设置 g_boQueryPrice/g_dwQueryPriceTime",
+        "逻辑帧在 GetTickCount - g_dwQueryPriceTime > 500 后按 dmExchangeBook 分支触发"
+      ],
+      "newImplementation": "ExchangeBookDialogSystem.Tick 在放入或换入物品严格超过 500ms 后发送 CM_MERCHANTQUERYEXCHGBOOK，参数和 body 对齐旧端；同一物品只发送一次，换物后清旧报价并重新计时。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:12848-12895; ClMain.pas:7294-7302",
+      "rules": [
+        "DSellDlgOkClick 在 dmExchangeBook 分支发送 SendExchgBook",
+        "SendExchgBook 发送 CM_ExchangeBook",
+        "参数为 merchant、LoWord(MakeIndex)、HiWord(MakeIndex)、Dura",
+        "body 为物品名",
+        "发送后把 g_SellDlgItem 移入 g_SellDlgItemSellWait 并清空可见槽"
+      ],
+      "newImplementation": "ExchangeBookDialogSystem.TrySendExchange 使用相同 merchant、MakeIndex 高低位、Dura 和物品名发送 CM_ExchangeBook，并将 SelectedItem 移入 WaitingItem 后清空可见槽。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11011-11037",
+      "rules": [
+        "SM_SENDBOOKCNT 在槽内有物品时更新 g_sSellPriceStr",
+        "正数报价按是否可重叠乘以 Dura",
+        "0/-1/-2/-3 显示不可兑换原因"
+      ],
+      "newImplementation": "MirMerchantMessageHandlers 将 SM_SENDBOOKCNT 回调到 ExchangeBookDialogSystem.HandleBookCountQuote，按旧正数报价乘以可叠加物 Dura，并复刻 0/-1/-2/-3 不可兑换文案。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11052-11066",
+      "rules": [
+        "SM_USEREXCHGITEM_FAIL 设置 LastestClickTime",
+        "恢复等待项",
+        "按 Recog 显示失败提示"
+      ],
+      "newImplementation": "MirMerchantMessageHandlers 将 SM_USEREXCHGITEM_FAIL 回调到 ExchangeBookDialogSystem.HandleExchangeFail，按旧失败码文本恢复 WaitingItem 到主包裹并清等待项。"
+    },
+    {
+      "file": "MirClient/ClMain.pas; MirClient/ClFunc.pas",
+      "lines": "ClMain.pas:12070-12215; ClFunc.pas:1910-2025",
+      "rules": [
+        "ClientGetUpdateItem 会同步 g_SellDlgItem",
+        "ClientGetDelItem 会清理 g_SellDlgItem",
+        "ChangeItemCount 会同步离包槽位和主包裹叠加物 Dura"
+      ],
+      "newImplementation": "Main.cs 将 SM_UPDATEITEM、SM_DELITEM、SM_COUNTERITEMCHANGE 路由到 ExchangeBookDialogSystem；SM_UPDATEITEM 同步已选离包槽位和等待项，SM_DELITEM/SM_COUNTERITEMCHANGE 命中等待项时清理 WaitingItem，并让普通背包回包完成成功收口。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "@@ExchangeBook 不再只是日志标记或仅保留普通协议发送形态。",
+    "兑换窗口背景、确认按钮、关闭按钮和槽位不使用 _whiteTexture 临时矩形替代。",
+    "WMain[392/393/64] 资源不可用时不建立不可见窗口热区，不退回 C# 动态面板。",
+    "选中物品不再留在主包裹格中重复显示，阶段按旧离包槽位语义移出并在关闭/取消时恢复。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DSellDlgSpotClick 的可叠加物数量输入已阶段接入 dmExchangeBook 空槽路径；完整阻塞式 DMessageDlg 事件循环、跨窗口遮挡/恢复、非法输入边界和全局移动物极端组合尚未完整迁移。",
+    "旧全局 g_MovingItem.Index=-99 与 g_SellDlgItem 的数据级精确来源、跨窗口 CancelItemMoving 全分支和非法移动物品回包尚未完整迁移。",
+    "服务端成功兑换后的删除/数量变化回包收口已阶段覆盖；成功/失败全时序、未知服务端组合、动作冷却和对话关闭联动仍未完整迁移。",
+    "DSellDlgOk/Close 仍未接入完整 TDButton down/hover/disabled、透明像素命中、150ms 点击冷却和旧点击音。",
+    "标题、报价、数量和物品提示仍使用当前 Vulkan 文本路径，旧字体、阴影、GetMouseItemInfoHint 全量文本和音效仍未完整迁移。",
+    "dmStorage 已由 Resource/Migration/main-storage-dialog-classic-state.md 阶段接入基础存取状态，但 dmMaketSell 和统一 DSellDlg 全分支状态机仍需按旧端继续拆分迁移；Main 自绘清理大项保持未勾选。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移旧 DSellDlgSpotClick 的完整阻塞式 DMessageDlg 事件循环和完整移动物品状态机。",
+    "尚未完整迁移 dmExchangeBook 的成功/失败完整时序、未知服务端组合和所有动作冷却/关闭联动。",
+    "尚未完整迁移 DSellDlgOk/Close 的 TDButton 状态、透明命中、点击音和 150ms 点击冷却。",
+    "尚未完成任务窗口/NPC 对话联动大项和所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 经典交易窗口 DDGrid 与交易中主背包 DItemGrid 的 TDGrid MouseDown/MouseUp 同格触发、我方 DDGrid 空白格和控件区域 MouseDown 捕获、基础交易物品 add/del 协议入口、部分可重叠物数量处理、旧交易动作阻塞释放，以及后续 DDGrid/DDRGrid 基础提示锚点、拖拽中屏蔽、RowHeight=32 绘制/普通命中、Height=33*2 控件消费边界、交易格图标旧 -1/+1 偏移和交易格右键捕获/释放语义；后续失败回包记录继续补齐 pending 来源槽、add OK 服务端 MakeIndex/Count 应用和 add FAIL 重叠失败旧提示。",
+  "status": "main_deal_window_classic_grid_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典交易格 MouseDown 捕获、MouseUp 同格触发、我方 DDGrid 空白格和控件区域 MouseDown 捕获、交易格右键捕获/释放、交易格图标旧 -1/+1 偏移、基础本方交易物品拿起/放入/取回入口、部分可重叠物数量输入、add/del 4000ms 阻塞释放、基础提示坐标、拖拽中屏蔽，以及 DDGrid/DDRGrid 的 RowHeight=32 绘制/普通命中和 Height=33*2 控件消费边界；后续失败回包记录已补 add FAIL 重叠失败提示，交易确认锁定记录已阶段接入确认发送成功后的锁定标记、4000ms 阻塞和移动交易物回填，pending rollback 记录已阶段接入 add/del 发包前预清和失败恢复，拖拽原格视觉和数据清槽记录已阶段接入拿起本方交易物后的来源格隐藏、固定 10 槽和 -20..-29 取消恢复；后续已阶段接入远端交易数组同名可重叠合并、非重叠重复清理、固定 20 槽空洞保留和 add 扫描顺序；但旧 TDGrid 控件树、透明真实命中、hover/selected 完整绘制、鼠标冒泡/遮挡顺序、CancelItemMoving 其它来源、旧 GetMouseItemInfoHint 全量文本和套装提示仍未完整迁移。旧源码已确认 20 槽只是远端内部数组容量，DDGrid/DDRGrid 只可见 5x2 格。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicDealGrid、交易格捕获状态、ItemDragSource.Deal 和交易物品拖拽 helper；交易中主背包命中改用经典背包坐标；MouseDown 捕获、MouseUp 同格释放后执行交易物品 add/del 或交易金币分支；后续将双方交易格基础提示锚点改为旧 Left + ACol * 36、Top + (ARow + 1) * 34 并在拖拽中屏蔽；后续继续按旧 RowHeight=32 修正交易格格位、普通命中和 33*2 控件消费边界；本轮补双方交易格图标旧 -1/+1 偏移和 DDGrid/DDRGrid 右键捕获/释放，右键不捕获交易中主背包格。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ClassicDealGridHitTest.cs",
+      "summary": "后续新增经典交易格命中 helper；本轮继续新增交易格图标旧偏移矩形 helper。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "TrySendAddItemAsync / TrySendDelItemAsync 改为返回是否真正发包成功，用于只在成功发送后推进旧交易动作阻塞。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "SM_DEALADDITEM_OK/FAIL 与 SM_DEALDELITEM_OK/FAIL 后释放旧动作阻塞。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "我方交易 add OK 时限制前 10 格、按名称叠加可重叠物、按数量扣减背包剩余；远端 add 已按旧扫描顺序更新同名可重叠槽 MakeIndex、继续写入第一空槽，再由规范化合并数量。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易格事件状态阶段性迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-fail-state.md",
+      "summary": "后续补充 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 应用和 add FAIL 旧提示。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-moving-slot-visual-state.md",
+      "summary": "后续补充本方交易物拖拽时来源格可视清空。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-moving-slot-data-state.md",
+      "summary": "后续补充本方交易物拖拽时来源格数据级清空、固定 10 槽和取消恢复。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-items-state.md",
+      "summary": "后续补充远端交易数组同名可重叠合并、非重叠重复清理和 20 项容量边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-fixed-slots-state.md",
+      "summary": "后续补充旧 g_DealRemoteItems 固定 20 槽和空洞保留语义。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-tooltip-state.md",
+      "summary": "后续补充双方交易格 DDGridGridMouseMove/DDRGridGridMouseMove 基础提示锚点和拖拽中屏蔽。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-rowheight-state.md",
+      "summary": "后续补充 DDGrid/DDRGrid 的 RowHeight=32 绘制/命中与 Height=33*2 控件消费边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-icon-offset-state.md",
+      "summary": "本轮补充 DDGridGridPaint/DDRGridGridPaint 物品图标旧偏移和完整贴图绘制。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-empty-capture-state.md",
+      "summary": "后续补充我方 DDGrid 空白格和控件区域 MouseDown 捕获、MouseUp 消费但无业务触发语义。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-right-button-state.md",
+      "summary": "本轮补充 DDGrid/DDRGrid 旧 TDGrid 右键 MouseDown 捕获和 MouseUp 释放语义。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2087",
+      "rules": [
+        "TDGrid.GetColRow 按 FColWidth/FRowHeight 计算 ACol/ARow。",
+        "TDGrid.MouseDown 不检查格内业务内容就记录按下格。",
+        "TDGrid.MouseUp 仍在同一格时触发 FOnGridSelect。",
+        "TDGrid.MouseDown/MouseUp 对 mbLeft 和 mbRight 都生效。",
+        "TDGrid.DirectPaint 按 FColWidth/FRowHeight 推进格子绘制。"
+      ],
+      "newImplementation": "Main.TryPressClassicDealGrid 与 TryReleaseClassicDealGridAsync 记录交易格或交易中主背包格，MouseUp 同格才调用交易业务；交易格列行按 ColWidth=36、RowHeight=32 计算；本轮进一步让 DDGrid/DDRGrid 右键也进入捕获/释放链。"
+    },
+    {
+      "file": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "FState.dfm DDGrid/DDRGrid 组件属性; FState.pas:2789-2810",
+      "rules": [
+        "DDGrid/DDRGrid 组件 ColCount=5、RowCount=2、ColWidth=36、RowHeight=32。",
+        "运行时 DDGrid/DDRGrid Width=36*5、Height=33*2。"
+      ],
+      "newImplementation": "Main.DrawDealItems 格位和普通可见格命中使用 36x32；TryHitTestClassicDealGrid 保留 180x66 控件消费区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13469-13538",
+      "rules": [
+        "DDGridGridSelect 无移动物时拿起本方交易物 Index=-idx-20。",
+        "拿起后清空 g_DealItems[idx].s.Name。",
+        "背包物品放入 DDGrid 时发送 SendAddDealItem。",
+        "交易物品拖回背包时走 DealItemReturnBag / SendDelDealItem。",
+        "mi=-98 时复用 DDGoldClick。"
+      ],
+      "newImplementation": "Main.HandleClassicDealMyGridSelectAsync / HandleClassicDealBagGridSelectAsync 阶段模拟 ItemDragSource.Deal、发送 add/del，并复用交易金币分支；后续 moving-slot 视觉记录已在绘制层跳过来源格，data-state 记录已真实清空来源槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13542-13700",
+      "rules": [
+        "DDGridGridPaint 只有 g_DealItems[idx].s.Name 非空才绘制图标。",
+        "数量文本和 reserve[3] 光效也在同一非空分支内。"
+      ],
+      "newImplementation": "后续 moving-slot data-state 记录已让 ItemDragSource.Deal 拿起交易物时真实清空来源槽；绘制层继续按空槽跳过图标、数量、光效和 tooltip。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13542-13563,13732-13770",
+      "rules": [
+        "DDGridGridPaint/DDRGridGridPaint 物品图标按 Rect.Left + (ColWidth - d.Width) div 2 - 1 绘制 X。",
+        "DDGridGridPaint/DDRGridGridPaint 物品图标按 Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制 Y。",
+        "物品图标使用 d.ClientRect 绘制完整贴图。"
+      ],
+      "newImplementation": "Main.DrawDealItems 调用 ClassicDealGridHitTest.GetLegacyIconRect 绘制完整物品图标，不再裁切到 36x32。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13700-13730,13905-13935",
+      "rules": [
+        "DDGridGridMouseMove/DDRGridGridMouseMove 只有 g_MovingItem.item.s.Name = '' 时显示提示。",
+        "提示锚点为 Left + ACol * 36、Top + (ARow + 1) * 34。"
+      ],
+      "newImplementation": "Main.DrawDealItems 对双方交易格基础提示使用同一旧锚点，并在 _itemDragActive 时跳过。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7502-7515",
+      "rules": [
+        "SendAddDealItem 使用 CM_DEALADDITEM，Recog=MakeIndex，Series=Dura，Body=物品名。",
+        "SendDelDealItem 使用 CM_DEALDELITEM，Recog=MakeIndex，Series=Dura，Body=物品名。"
+      ],
+      "newImplementation": "DealSystem.TrySendAddItemAsync / TrySendDelItemAsync 发送同一协议语义并返回成功状态。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11373-11409",
+      "rules": [
+        "SM_DEALADDITEM_OK/FAIL 和 SM_DEALDELITEM_OK/FAIL 后 g_dwDealActionTick 释放到当前 tick。",
+        "add 失败会把 g_DealDlgItem 加回背包并可能显示重叠失败提示。",
+        "del 失败会把 g_DealDlgItem 加回交易格。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 四类 add/del 回包后调用 onDealActionReleased；后续失败回包阶段已补 add FAIL 重叠失败提示，pending rollback 阶段已补 add/del 预清和失败恢复。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "636-649,2100-2128",
+      "rules": [
+        "AddDealItem 只使用前 10 格。",
+        "可重叠物按名称累加 Dura。",
+        "ResultDealItem 会用服务端返回 MakeIndex/Count 更新交易项和背包剩余。"
+      ],
+      "newImplementation": "MirWorldState.TryApplyDealMyAddItem 对我方交易列表按前 10 格、按名称叠加和阶段性背包数量扣减处理。"
+    }
+  ],
+  "implementedStates": [
+    "交易格和交易中主背包格遵循 MouseDown 捕获、MouseUp 同格触发。",
+    "交易格 DDGrid/DDRGrid 现在接受右键 MouseDown 捕获和右键 MouseUp 释放；本方 DDGrid 右键同格释放复用既有交易格选择逻辑，远端 DDRGrid 右键只消费事件。",
+    "交易中主背包格右键未接入交易格捕获，继续保留旧 DItemGrid 右键背包/英雄包逻辑的未迁移边界。",
+    "无移动物点击我方交易物时阶段性进入 ItemDragSource.Deal。",
+    "后续拖拽原格视觉记录已让本方交易物拿起后，来源格不再绘制图标、数量、光效和 tooltip。",
+    "后续数据清槽记录已让本方交易物拿起后真实清空固定 10 槽来源格，取消移动时按旧 AddDealItem 语义恢复。",
+    "后续基础提示记录已让双方交易格 hover 提示使用旧格坐标锚点，并在拖拽任意物品或金币时不显示交易格提示。",
+    "后续行高边界记录已让双方交易格绘制和普通可见格命中使用旧 RowHeight=32，同时保留 Height=33*2 的控件消费区。",
+    "本轮图标偏移记录已让双方交易格物品图标按旧 -1/+1 偏移绘制完整贴图，不再裁切到 36x32。",
+    "底部额外 2 像素不再误命中可见物品格；已有拖拽物释放到该控件区域时仍保留旧 DDGridGridSelect 移动物分支入口。",
+    "后续空白捕获记录已让我方 DDGrid 空可见格和底部额外控件区域 MouseDown/MouseUp 消费事件但不执行业务。",
+    "主背包物品拖到我方交易格时发送 CM_DEALADDITEM，发送成功后清拖拽状态并进入旧 4000ms 动作阻塞。",
+    "我方交易物拖回主背包格时发送 CM_DEALDELITEM，发送成功后清交易拖拽状态并进入旧 4000ms 动作阻塞。",
+    "可重叠物放入交易前弹旧 DialogSize=1 阶段输入框，数量小于原数量时只扣减背包剩余并把指定数量放入交易列表。",
+    "后续失败回包阶段已让 add OK 使用服务端返回的 Recog/Param 更新交易项 MakeIndex 与背包剩余数量，并在 add FAIL Recog<>0 时输出旧重叠失败提示。",
+    "我方交易列表阶段性限制为前 10 格，可重叠物按物品名叠加，非重叠物按 MakeIndex 去重。",
+    "远端同名可重叠物 add 时先更新已有槽 MakeIndex，继续扫描并把本次物品写入第一空槽，再由规范化阶段合并 Dura。",
+    "后续已让远端 add/del 和未确认数量回包后继续清理对方交易数组：同名可重叠物合并，非重叠同名同 MakeIndex 重复项移除。",
+    "后续已让远端交易数组固定为 20 槽；新增按旧 AddDealRemoteItem 顺序写入第一个空槽，删除、数量归零和重复清理只清空槽位，不压缩后续项。",
+    "add/del 发包失败不会推进旧动作阻塞；add/del OK/FAIL 回包会释放旧动作阻塞。",
+    "交易关闭、资源缺失、重连、背包隐藏或英雄背包视图切换时清理交易格捕获和交易物品拖拽状态。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 TDGrid 控件树实例、透明真实命中、hover/selected 绘制、完整 OnButton 业务覆盖、双击、鼠标滚轮、焦点和完整遮挡/冒泡顺序仍未接入。",
+    "DDGrid/DDRGrid 的 RowHeight=32 和 Height=33*2 边界已阶段接入，但这不等于完整 TDGrid 控件树迁移。",
+    "DDGrid/DDRGrid 的 RowHeight=32、Height=33*2 边界和我方 DDGrid 空白捕获已阶段接入，但这不等于完整 TDGrid 控件树迁移。",
+    "后续 pending rollback 记录已阶段接入 add 发包前预扣背包、del 发包前预清本方交易格，以及 send 失败、FAIL 回包和交易取消的 pending 恢复。",
+    "SM_DEALADDITEM_FAIL 的重叠失败聊天提示已阶段接入；后续 pending rollback 记录已补 SM_DEALADDITEM_FAIL/SM_DEALCANCEL 中 pending add 按旧 AddItemBag 默认落点回包，后续 main-bag-classic-moving-slot-data-state 已阶段覆盖主/英雄背包普通拖拽清源格，但交易/摊位/特殊窗口全来源 g_MovingItem.Index 与 CancelItemMoving 其它来源仍未完整迁移。",
+    "SM_DEALDELITEM_FAIL 后续 pending rollback 记录已补 del 发包前预清交易格和 del FAIL 恢复；交易物拿起后的来源格可视清空、数据级清槽和 -20..-29 取消恢复已阶段接入，但 CancelItemMoving 其它来源仍未完整等价。",
+    "DDealOkClick 中交易结束后若正在移动 -20..-29 交易物品会回填交易数组；后续确认锁定记录已阶段接入确认发送成功后的交易物回填。",
+    "SM_COUNTERITEMCHANGE 未确认时更新交易数组、确认后屏蔽交易数组与动作释放的分支已由后续记录阶段接入。",
+    "旧 g_boDealEnd 锁定态的内容修改屏蔽状态、点击音精确规则和完整提示系统仍未完整迁移。",
+    "DDGridGridMouseMove/DDRGridGridMouseMove 的基础提示坐标和拖拽中屏蔽已阶段接入；旧 GetMouseItemInfoHint 全量文本、套装提示 g_ShowSuite/g_SuiteIdx 和 g_MouseItem 生命周期仍未完整迁移。",
+    "旧远端数组可容纳 20 项；后续已阶段接入同名合并、重复清理、固定槽空洞保留和 add 扫描顺序。当前经典窗口只绘制旧可见前 5x2 格是旧端真实行为，20 槽为内部数组容量。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDGrid 控件树。",
+    "本轮没有完整迁移旧 GetMouseItemInfoHint 全量物品文本和套装提示。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。",
+    "本轮没有完整迁移确认后内容修改屏蔽之外的完整控件状态。"
+  ]
+}

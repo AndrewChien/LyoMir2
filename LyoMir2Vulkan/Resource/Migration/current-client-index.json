@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-05-19",
+  "workspaceRoot": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan",
+  "migrationScope": [
+    "MirClient",
+    "MirClient.Core",
+    "MirClient.Assets",
+    "MirClient.Audio",
+    "MirClient.Rendering.Vulkan",
+    "Resource"
+  ],
+  "encodingNote": "本索引文件为 UTF-8。",
+  "files": [
+    {
+      "relativePath": "MirClient/Main.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient\\Main.cs",
+      "bytes": 1115431,
+      "lines": 23128,
+      "sha256": "D13B367F450D35D2686683BA8C5EB2A86A766276AB202C85DC826FA47047EC87",
+      "coveredTopics": [
+        "WinForms 主窗体",
+        "Vulkan 渲染驱动",
+        "现有自绘 UI",
+        "输入换算",
+        "资源路径解析入口"
+      ]
+    },
+    {
+      "relativePath": "MirClient/Main.LoginUi.Classic.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient\\Main.LoginUi.Classic.cs",
+      "bytes": 64380,
+      "lines": 1299,
+      "sha256": "7D2734C271EDCD370CC280684699BD2B881F904384FCBF4AD430351B97BA314E",
+      "coveredTopics": [
+        "当前经典登陆 UI 绘制",
+        "登陆场景 PackData 图片读取",
+        "登陆鼠标命中"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Core/Scenes/LoginScene.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Core\\Scenes\\LoginScene.cs",
+      "bytes": 1104,
+      "lines": 32,
+      "sha256": "F7D32A25AAB18601EECFBAD2FA0FBB853D5BF55C0A2AEC40934234B281CF3EF5",
+      "coveredTopics": [
+        "登陆场景状态类"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Core/Scenes/SelectCharacterScene.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Core\\Scenes\\SelectCharacterScene.cs",
+      "bytes": 1231,
+      "lines": 30,
+      "sha256": "E2B06C794CE2EBFEA3FB21BA6AF36A135BCB693ED5CFA9000CD80ECAD9D96675",
+      "coveredTopics": [
+        "选角场景状态类"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Core/Scenes/PlayScene.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Core\\Scenes\\PlayScene.cs",
+      "bytes": 502,
+      "lines": 14,
+      "sha256": "FD9310193BF16DE1815FAF36A56991E19676955567E2F8199ADBDB4222E021C3",
+      "coveredTopics": [
+        "游戏场景状态类"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Rendering.Vulkan/VulkanSpriteBatch.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Rendering.Vulkan\\VulkanSpriteBatch.cs",
+      "bytes": 20005,
+      "lines": 523,
+      "sha256": "E332FF8B7CBDCCCC707D1C695B160C6245C9B4DFE9B13D7B3D58D3EE8F6748F2",
+      "coveredTopics": [
+        "Vulkan SpriteBatch",
+        "视口/裁剪/缩放",
+        "贴图绘制语义入口"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Rendering.Vulkan/VulkanTextRenderer.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Rendering.Vulkan\\VulkanTextRenderer.cs",
+      "bytes": 8215,
+      "lines": 205,
+      "sha256": "57E75259C22C01FF9E91492978C6A406437D75403A63B1534E50C92504F67DB0",
+      "coveredTopics": [
+        "GDI+ 文本纹理生成",
+        "字体度量和上传路径"
+      ]
+    },
+    {
+      "relativePath": "MirClient.Audio/OpenALAudioEngine.cs",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan\\MirClient.Audio\\OpenALAudioEngine.cs",
+      "bytes": 5026,
+      "lines": 150,
+      "sha256": "3E45AFFB889F9318387DA457DFC53FCA04B93A572FEC2247515E1AAAE7386FDB",
+      "coveredTopics": [
+        "OpenAL 音频播放",
+        "循环和释放路径"
+      ]
+    }
+  ]
+}

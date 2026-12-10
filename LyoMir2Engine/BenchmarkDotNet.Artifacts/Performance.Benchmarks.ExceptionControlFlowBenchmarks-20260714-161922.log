@@ -1,0 +1,255 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 2 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1/" /p:OutDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:OutputPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:PublishDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\publish/" in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1
+// command took 2.65 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1/" /p:OutDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:OutputPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:PublishDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\publish/" --output "G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1
+// command took 9.36 sec and exited with 0
+// ***** Done, took 00:00:12 (12.24 sec)   *****
+// Found 2 benchmarks:
+//   ExceptionControlFlowBenchmarks.ExceptionAsControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+//   ExceptionControlFlowBenchmarks.StatusReturnControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: 高性能)
+// **************************
+// Benchmark: ExceptionControlFlowBenchmarks.ExceptionAsControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Performance.Benchmarks-ShortRun-1.dll --anonymousPipes 2524 1956 --benchmarkName Performance.Benchmarks.ExceptionControlFlowBenchmarks.ExceptionAsControlFlow --job ShortRun --benchmarkId 0 in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 136000.00 ns, 136.0000 us/op
+WorkloadJitting  1: 1 op, 3362000.00 ns, 3.3620 ms/op
+
+OverheadJitting  2: 16 op, 350900.00 ns, 21.9313 us/op
+WorkloadJitting  2: 16 op, 50993500.00 ns, 3.1871 ms/op
+
+WorkloadPilot    1: 16 op, 53119100.00 ns, 3.3199 ms/op
+WorkloadPilot    2: 32 op, 93006800.00 ns, 2.9065 ms/op
+WorkloadPilot    3: 64 op, 183068800.00 ns, 2.8605 ms/op
+WorkloadPilot    4: 128 op, 323702700.00 ns, 2.5289 ms/op
+WorkloadPilot    5: 256 op, 637674400.00 ns, 2.4909 ms/op
+
+OverheadWarmup   1: 256 op, 2100.00 ns, 8.2031 ns/op
+OverheadWarmup   2: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadWarmup   3: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadWarmup   4: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadWarmup   5: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadWarmup   6: 256 op, 1000.00 ns, 3.9063 ns/op
+
+OverheadActual   1: 256 op, 1200.00 ns, 4.6875 ns/op
+OverheadActual   2: 256 op, 1600.00 ns, 6.2500 ns/op
+OverheadActual   3: 256 op, 1500.00 ns, 5.8594 ns/op
+OverheadActual   4: 256 op, 900.00 ns, 3.5156 ns/op
+OverheadActual   5: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual   6: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual   7: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual   8: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual   9: 256 op, 900.00 ns, 3.5156 ns/op
+OverheadActual  10: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  11: 256 op, 900.00 ns, 3.5156 ns/op
+OverheadActual  12: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  13: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  14: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  15: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  16: 256 op, 700.00 ns, 2.7344 ns/op
+OverheadActual  17: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  18: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  19: 256 op, 800.00 ns, 3.1250 ns/op
+OverheadActual  20: 256 op, 800.00 ns, 3.1250 ns/op
+
+WorkloadWarmup   1: 256 op, 610261800.00 ns, 2.3838 ms/op
+WorkloadWarmup   2: 256 op, 645791700.00 ns, 2.5226 ms/op
+WorkloadWarmup   3: 256 op, 684789500.00 ns, 2.6750 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 256 op, 717894400.00 ns, 2.8043 ms/op
+WorkloadActual   2: 256 op, 666063000.00 ns, 2.6018 ms/op
+WorkloadActual   3: 256 op, 696356300.00 ns, 2.7201 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 256 op, 717893600.00 ns, 2.8043 ms/op
+WorkloadResult   2: 256 op, 666062200.00 ns, 2.6018 ms/op
+WorkloadResult   3: 256 op, 696355500.00 ns, 2.7201 ms/op
+// GC:  3 0 0 29360128 256
+// Threading:  0 0 256
+// Exceptions:  512
+
+// AfterAll
+// Benchmark Process 22792 has exited with code 0.
+
+Mean = 2.709 ms, StdErr = 0.059 ms (2.17%), N = 3, StdDev = 0.102 ms
+Min = 2.602 ms, Q1 = 2.661 ms, Median = 2.720 ms, Q3 = 2.762 ms, Max = 2.804 ms
+IQR = 0.101 ms, LowerFence = 2.509 ms, UpperFence = 2.914 ms
+ConfidenceInterval = [0.853 ms; 4.564 ms] (CI 99.9%), Margin = 1.856 ms (68.51% of Mean)
+Skewness = -0.11, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 1 (50.0%) benchmark(s) to run. Estimated finish 2026-07-14 16:19 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: 高性能)
+// **************************
+// Benchmark: ExceptionControlFlowBenchmarks.StatusReturnControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Performance.Benchmarks-ShortRun-1.dll --anonymousPipes 3280 2620 --benchmarkName Performance.Benchmarks.ExceptionControlFlowBenchmarks.StatusReturnControlFlow --job ShortRun --benchmarkId 1 in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 164300.00 ns, 164.3000 us/op
+WorkloadJitting  1: 1 op, 374200.00 ns, 374.2000 us/op
+
+OverheadJitting  2: 16 op, 332100.00 ns, 20.7563 us/op
+WorkloadJitting  2: 16 op, 636800.00 ns, 39.8000 us/op
+
+WorkloadPilot    1: 16 op, 185300.00 ns, 11.5813 us/op
+WorkloadPilot    2: 32 op, 444700.00 ns, 13.8969 us/op
+WorkloadPilot    3: 64 op, 489400.00 ns, 7.6469 us/op
+WorkloadPilot    4: 128 op, 1837300.00 ns, 14.3539 us/op
+WorkloadPilot    5: 256 op, 3844100.00 ns, 15.0160 us/op
+WorkloadPilot    6: 512 op, 4655900.00 ns, 9.0936 us/op
+WorkloadPilot    7: 1024 op, 11764600.00 ns, 11.4889 us/op
+WorkloadPilot    8: 2048 op, 18775700.00 ns, 9.1678 us/op
+WorkloadPilot    9: 4096 op, 36171500.00 ns, 8.8309 us/op
+WorkloadPilot   10: 8192 op, 55342000.00 ns, 6.7556 us/op
+WorkloadPilot   11: 16384 op, 62366900.00 ns, 3.8066 us/op
+WorkloadPilot   12: 32768 op, 42917100.00 ns, 1.3097 us/op
+WorkloadPilot   13: 65536 op, 92935100.00 ns, 1.4181 us/op
+WorkloadPilot   14: 131072 op, 156908100.00 ns, 1.1971 us/op
+WorkloadPilot   15: 262144 op, 318016300.00 ns, 1.2131 us/op
+WorkloadPilot   16: 524288 op, 647525500.00 ns, 1.2351 us/op
+
+OverheadWarmup   1: 524288 op, 1211900.00 ns, 2.3115 ns/op
+OverheadWarmup   2: 524288 op, 1278600.00 ns, 2.4387 ns/op
+OverheadWarmup   3: 524288 op, 1605600.00 ns, 3.0624 ns/op
+OverheadWarmup   4: 524288 op, 1065500.00 ns, 2.0323 ns/op
+OverheadWarmup   5: 524288 op, 1416500.00 ns, 2.7018 ns/op
+OverheadWarmup   6: 524288 op, 1130000.00 ns, 2.1553 ns/op
+
+OverheadActual   1: 524288 op, 1003700.00 ns, 1.9144 ns/op
+OverheadActual   2: 524288 op, 1198900.00 ns, 2.2867 ns/op
+OverheadActual   3: 524288 op, 1075600.00 ns, 2.0515 ns/op
+OverheadActual   4: 524288 op, 1007400.00 ns, 1.9215 ns/op
+OverheadActual   5: 524288 op, 944700.00 ns, 1.8019 ns/op
+OverheadActual   6: 524288 op, 1321700.00 ns, 2.5209 ns/op
+OverheadActual   7: 524288 op, 1448300.00 ns, 2.7624 ns/op
+OverheadActual   8: 524288 op, 1021200.00 ns, 1.9478 ns/op
+OverheadActual   9: 524288 op, 982400.00 ns, 1.8738 ns/op
+OverheadActual  10: 524288 op, 1210000.00 ns, 2.3079 ns/op
+OverheadActual  11: 524288 op, 1360100.00 ns, 2.5942 ns/op
+OverheadActual  12: 524288 op, 1201200.00 ns, 2.2911 ns/op
+OverheadActual  13: 524288 op, 1463800.00 ns, 2.7920 ns/op
+OverheadActual  14: 524288 op, 1363400.00 ns, 2.6005 ns/op
+OverheadActual  15: 524288 op, 1247900.00 ns, 2.3802 ns/op
+OverheadActual  16: 524288 op, 1021600.00 ns, 1.9485 ns/op
+OverheadActual  17: 524288 op, 998600.00 ns, 1.9047 ns/op
+OverheadActual  18: 524288 op, 1676900.00 ns, 3.1984 ns/op
+OverheadActual  19: 524288 op, 2098800.00 ns, 4.0031 ns/op
+OverheadActual  20: 524288 op, 1600400.00 ns, 3.0525 ns/op
+
+WorkloadWarmup   1: 524288 op, 647797200.00 ns, 1.2356 us/op
+WorkloadWarmup   2: 524288 op, 630298300.00 ns, 1.2022 us/op
+WorkloadWarmup   3: 524288 op, 615296100.00 ns, 1.1736 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 524288 op, 600142400.00 ns, 1.1447 us/op
+WorkloadActual   2: 524288 op, 598319400.00 ns, 1.1412 us/op
+WorkloadActual   3: 524288 op, 606178300.00 ns, 1.1562 us/op
+
+// AfterActualRun
+WorkloadResult   1: 524288 op, 598936800.00 ns, 1.1424 us/op
+WorkloadResult   2: 524288 op, 597113800.00 ns, 1.1389 us/op
+WorkloadResult   3: 524288 op, 604972700.00 ns, 1.1539 us/op
+// GC:  0 0 0 0 524288
+// Threading:  0 0 524288
+
+// AfterAll
+// Benchmark Process 28428 has exited with code 0.
+
+Mean = 1.145 μs, StdErr = 0.005 μs (0.40%), N = 3, StdDev = 0.008 μs
+Min = 1.139 μs, Q1 = 1.141 μs, Median = 1.142 μs, Q3 = 1.148 μs, Max = 1.154 μs
+IQR = 0.007 μs, LowerFence = 1.129 μs, UpperFence = 1.159 μs
+ConfidenceInterval = [1.002 μs; 1.288 μs] (CI 99.9%), Margin = 0.143 μs (12.50% of Mean)
+Skewness = 0.3, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-07-14 16:19 (0h 0m from now) **
+Successfully reverted power plan (GUID: 381b4222-f694-41f0-9685-ff5bb260df2e FriendlyName: 平衡)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ExceptionControlFlowBenchmarks-report.csv
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ExceptionControlFlowBenchmarks-report-github.md
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ExceptionControlFlowBenchmarks-report.html
+
+// * Detailed results *
+ExceptionControlFlowBenchmarks.StatusReturnControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 1.145 μs, StdErr = 0.005 μs (0.40%), N = 3, StdDev = 0.008 μs
+Min = 1.139 μs, Q1 = 1.141 μs, Median = 1.142 μs, Q3 = 1.148 μs, Max = 1.154 μs
+IQR = 0.007 μs, LowerFence = 1.129 μs, UpperFence = 1.159 μs
+ConfidenceInterval = [1.002 μs; 1.288 μs] (CI 99.9%), Margin = 0.143 μs (12.50% of Mean)
+Skewness = 0.3, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[1.132 μs ; 1.161 μs) | @@@
+---------------------------------------------------
+
+ExceptionControlFlowBenchmarks.ExceptionAsControlFlow: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 2.709 ms, StdErr = 0.059 ms (2.17%), N = 3, StdDev = 0.102 ms
+Min = 2.602 ms, Q1 = 2.661 ms, Median = 2.720 ms, Q3 = 2.762 ms, Max = 2.804 ms
+IQR = 0.101 ms, LowerFence = 2.509 ms, UpperFence = 2.914 ms
+ConfidenceInterval = [0.853 ms; 4.564 ms] (CI 99.9%), Margin = 1.856 ms (68.51% of Mean)
+Skewness = -0.11, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[2.509 ms ; 2.670 ms) | @
+[2.670 ms ; 2.855 ms) | @@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
+Intel Core i9-9900 CPU 3.10GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.100-preview.5.26302.115
+  [Host]   : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+
+Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+
+| Method                  | Mean         | Error         | StdDev      | Ratio | RatioSD | Gen0    | Allocated | Alloc Ratio |
+|------------------------ |-------------:|--------------:|------------:|------:|--------:|--------:|----------:|------------:|
+| StatusReturnControlFlow |     1.145 μs |     0.1431 μs |   0.0078 μs | 0.000 |    0.00 |       - |         - |        0.00 |
+| ExceptionAsControlFlow  | 2,708.739 μs | 1,855.6325 μs | 101.7135 μs | 1.001 |    0.05 | 11.7188 |  114688 B |        1.00 |
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 μs        : 1 Microsecond (0.000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:14 (14.07 sec), executed benchmarks: 2
+
+Global total time: 00:00:26 (26.87 sec), executed benchmarks: 2
+// * Artifacts cleanup *
+Artifacts cleanup is finished

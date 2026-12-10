@@ -1,0 +1,305 @@
+@page "/modules/logs"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@implements IDisposable
+@inject AdminLogStreamBuffer LogStreamBuffer
+
+<PageTitle>实时日志</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>实时日志</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+        <button class="secondary-button" @onclick="ClearFilters" disabled="@isBusy">清空筛选</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+@{
+    var liveRows = GetFilteredLiveRows();
+}
+
+<div class="metric-grid">
+    <div class="metric">
+        <div class="metric-label">实时日志</div>
+        <div class="metric-value">@liveRows.Count</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">缓存容量</div>
+        <div class="metric-value">@FormatCount(LogStreamBuffer.GetCount(GameServerServiceName))</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">错误</div>
+        <div class="metric-value">@liveRows.Count(item => IsErrorLevel(item.MessageLevel))</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">警告</div>
+        <div class="metric-value">@liveRows.Count(item => IsWarningLevel(item.MessageLevel))</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">类型</div>
+        <div class="metric-value">@liveRows.Select(item => item.MessageType).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.OrdinalIgnoreCase).Count()</div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>GameSvr 实时流</h2>
+        <span class="muted">自动刷新中</span>
+    </div>
+    <div class="surface-body">
+        <div class="grid-two-columns">
+            <label>
+                <span>关键词</span>
+                <input class="cell-input" @bind="liveKeyword" @bind:event="oninput" placeholder="消息 / 类型 / 级别 / 序号" />
+            </label>
+            <label>
+                <span>级别</span>
+                <select class="cell-input" @bind="liveLevelFilter">
+                    <option value="">全部</option>
+                    <option value="错误">错误</option>
+                    <option value="警告">警告</option>
+                    <option value="信息">信息</option>
+                    <option value="正常">正常</option>
+                </select>
+            </label>
+            <label>
+                <span>显示数量</span>
+                <input class="cell-input" type="number" min="20" max="500" @bind="liveTake" />
+            </label>
+            <label>
+                <span>服务</span>
+                <input class="cell-input" value="GameSvr" readonly />
+            </label>
+        </div>
+        <div class="toolbar">
+            <button class="action-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+            <span class="muted">最后刷新：@FormatTime(lastReloadAtUtc)</span>
+        </div>
+
+        @if (liveRows.Count == 0)
+        {
+            <div class="empty">当前缓存中没有符合条件的实时日志。</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>时间</th>
+                            <th>级别</th>
+                            <th>类型</th>
+                            <th>消息</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in liveRows)
+                        {
+                            <tr class="@(selectedLiveLog?.Sequence == item.Sequence ? "selected-row" : null)" @onclick="() => SelectLiveRow(item)">
+                                <td class="code-cell">@item.Sequence</td>
+                                <td>@FormatTime(item.Timestamp)</td>
+                                <td><span class="@GetLevelClass(item.MessageLevel)">@FormatValue(item.MessageLevel)</span></td>
+                                <td>@FormatValue(item.MessageType)</td>
+                                <td>@FormatShortText(item.Message, 180)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (selectedLiveLog is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>日志详情</h2>
+            <span class="muted">#@selectedLiveLog.Sequence</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label><span>时间</span><input class="cell-input" value="@FormatTime(selectedLiveLog.Timestamp)" readonly /></label>
+                <label><span>级别</span><input class="cell-input" value="@FormatValue(selectedLiveLog.MessageLevel)" readonly /></label>
+                <label><span>类型</span><input class="cell-input" value="@FormatValue(selectedLiveLog.MessageType)" readonly /></label>
+                <label><span>序号</span><input class="cell-input" value="@selectedLiveLog.Sequence" readonly /></label>
+            </div>
+            <div class="surface-subtitle">消息</div>
+            <pre class="preview-block">@FormatLongText(selectedLiveLog.Message)</pre>
+        </div>
+    </div>
+}
+
+@code {
+    private const string GameServerServiceName = "GameSvr";
+    private static readonly TimeSpan AutoRefreshInterval = TimeSpan.FromSeconds(3);
+
+    private readonly CancellationTokenSource autoRefreshCts = new();
+    private GameServerAdminLogEntryDto? selectedLiveLog;
+    private string subtitle = "GameSvr 实时流";
+    private string? error;
+    private string? notice;
+    private string liveKeyword = string.Empty;
+    private string liveLevelFilter = string.Empty;
+    private int liveTake = 200;
+    private bool isBusy;
+    private DateTimeOffset? lastReloadAtUtc;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+        _ = RunAutoRefreshAsync(autoRefreshCts.Token);
+    }
+
+    public void Dispose()
+    {
+        autoRefreshCts.Cancel();
+        autoRefreshCts.Dispose();
+    }
+
+    private Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            lastReloadAtUtc = DateTimeOffset.UtcNow;
+            subtitle = "GameSvr 实时流 / 最近刷新：" + lastReloadAtUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+            notice = "实时日志已刷新。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task RunAutoRefreshAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(AutoRefreshInterval);
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private IReadOnlyList<GameServerAdminLogEntryDto> GetFilteredLiveRows()
+    {
+        var rows = LogStreamBuffer.GetRecent(GameServerServiceName, liveTake);
+        var query = rows.AsEnumerable();
+        var keyword = (liveKeyword ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            query = query.Where(item =>
+                Contains(item.Message, keyword)
+                || Contains(item.MessageType, keyword)
+                || Contains(item.MessageLevel, keyword)
+                || Contains(item.Sequence.ToString(CultureInfo.InvariantCulture), keyword));
+        }
+
+        if (!string.IsNullOrWhiteSpace(liveLevelFilter))
+        {
+            query = query.Where(item => string.Equals(item.MessageLevel, liveLevelFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query.Reverse().ToArray();
+    }
+
+    private void SelectLiveRow(GameServerAdminLogEntryDto item)
+    {
+        selectedLiveLog = item;
+    }
+
+    private void ClearFilters()
+    {
+        liveKeyword = string.Empty;
+        liveLevelFilter = string.Empty;
+        selectedLiveLog = null;
+    }
+
+    private static string GetLevelClass(string? level)
+    {
+        return IsErrorLevel(level)
+            ? "status status-failed"
+            : IsWarningLevel(level)
+                ? "status status-warning"
+                : "status status-ok";
+    }
+
+    private static bool IsErrorLevel(string? level)
+    {
+        return !string.IsNullOrWhiteSpace(level)
+            && (level.Contains("错误", StringComparison.OrdinalIgnoreCase)
+                || level.Contains("Error", StringComparison.OrdinalIgnoreCase)
+                || level.Contains("Fatal", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool IsWarningLevel(string? level)
+    {
+        return !string.IsNullOrWhiteSpace(level)
+            && (level.Contains("警告", StringComparison.OrdinalIgnoreCase)
+                || level.Contains("Warning", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string FormatLongText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+    }
+
+    private static string FormatShortText(string? value, int maxLength)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return "-";
+        }
+
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatCount(int value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatTime(DateTimeOffset? value)
+    {
+        return value.HasValue
+            ? value.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+            : "-";
+    }
+
+    private static string FormatTime(DateTimeOffset value)
+    {
+        return value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    private static bool Contains(string? value, string keyword)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+}

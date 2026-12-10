@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 TExploBujaukEffect.DrawEff 中 m_nMagEffectNo=75 且 curframe=1 时连续播放两次 Wav\\M39-2.wav 的文件音子集。",
+  "status": "magic_eff_75_explo_bujauk_frame_sound_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "基于旧源码审查 MirClient.Audio 的播放、循环和释放语义，确保触发顺序等价；不以实际播放延迟听感作为完成条件。",
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 75/mtExploBujauk 第 1 帧固定文件音；完整 TExploBujaukEffect 帧表、光照、爆炸段、anitime=60、真实资源播放时序、其它 magiceff.pas 特定帧和完整 MagicEff/Actor 特殊类仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/magiceff.pas:1846-1849",
+      "rule": "TExploBujaukEffect.DrawEff 在 m_nMagEffectNo=0075 且 curframe=1 时连续两次调用 g_SndMgr.PlaySound('Wav\\M39-2.wav')。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:16207-16231",
+      "rule": "ClientGetPositionMove 创建 Magnumb=75、mtExploBujauk 的空间移动飞行特效，并播放 Wav\\cyclone.wav。"
+    },
+    {
+      "source": "MirClient/magiceff.pas:1210-1217",
+      "rule": "飞行 MagicEff 撞击时，TargetActor<>nil 或特效号 75/108/111 会播放 m_nMagicExplosionSound；这是不同于本轮固定文件音的已阶段覆盖分支。"
+    }
+  ],
+  "implemented": [
+    "MagicEffFrameSoundRules 新增 ResolveFrameFileSound，限定 EffectNumber=75、EffectType=mtExploBujauk、frame=1。",
+    "ResolveFrameFileSound 返回 Wav\\M39-2.wav 和 RepeatCount=2，保留旧 DrawEff 连续播放两次的分支。",
+    "Main 渲染 MagicEff 帧时按实例去重播放文件音；该分支不要求 OwnerActorId 可解析。",
+    "新增 LegacyExploBujaukFrameSoundFollowsOldDrawEffect 行为测试。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyExploBujaukFrameSoundFollowsOldDrawEffect"
+    ],
+    "expectedPassedChecks": 276
+  },
+  "notCompleted": [
+    "75/108/111 撞击 m_nMagicExplosionSound 分支已由 mir-audio-playback-semantics-state 阶段覆盖；本轮没有扩展撞击音规则。",
+    "TExploBujaukEffect 的完整飞行速度、爆炸段、光照、Blend、资源图集和 anitime=60 旧调度仍未完整迁移。",
+    "其它 magiceff.pas 特定帧文件音、PlaySoundEx、屏幕震动和完整 MagicEff 特殊类仍未完成。"
+  ]
+}

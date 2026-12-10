@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDealOk、DDealClose、DDGold 的 TDButton.InRange 透明真实命中：矩形命中后还必须命中旧 WMain 贴图非透明像素。",
+  "status": "main_deal_window_classic_button_real_hit_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典交易窗口 DDealOk、DDealClose、DDGold 的透明真实命中；完整交易窗口、完整 TDButton/TDGrid 控件树、hover/disabled/focus、遮挡冒泡、旧 TDGrid 透明命中和完整交易状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增按旧 WMain 按钮贴图 BGRA 像素判断命中的 helper，并让交易按钮 MouseDown、MouseMove、MouseUp 和旧 fallback 命中路径使用真实像素。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典交易按钮透明真实命中阶段范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步资源审查记录中的交易按钮透明真实命中阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源审查记录中的交易按钮透明真实命中阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-state.md",
+      "summary": "同步按钮事件记录中透明真实命中的后续完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-state.json",
+      "summary": "同步按钮事件记录中透明真实命中的后续完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-directpaint-state.md",
+      "summary": "同步 DirectPaint 记录中按钮未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-directpaint-state.json",
+      "summary": "同步 DirectPaint 记录中按钮未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "984-1015",
+      "rules": [
+        "TDControl.InRange 先检查控件矩形和右键条件。",
+        "未设置 DisableTransparent 时读取 ImageSurface 或 WLib.Images[FaceIndex] 的像素。",
+        "像素值小于等于 0 时 boInRange=False。"
+      ],
+      "newImplementation": "IsClassicDealButtonRealHit 先做矩形命中，再通过 TryHitTestArchiveOpaquePixel 读取旧资源 BGRA 像素，像素值为 0 时返回 false。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1552",
+      "rules": [
+        "TDButton.MouseDown、MouseMove、MouseUp 均通过 InRange 判断按下态和点击触发。"
+      ],
+      "newImplementation": "TryPressClassicDealButton、TryReleaseClassicDealButtonAsync 和 MouseMove 捕获更新均使用 IsClassicDealButtonRealHit。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2789-2810",
+      "rules": [
+        "DDealOk 使用 WMain[391]。",
+        "DDealClose 使用 WMain[64]。",
+        "DDGold 使用 WMain[28]。"
+      ],
+      "newImplementation": "GetClassicDealButtonImageIndex 为 DDealOk/DDealClose/DDGold 分别返回 391/64/28，作为真实命中像素来源。"
+    }
+  ],
+  "implementedStates": [
+    "DDealOk、DDealClose、DDGold 矩形内透明像素不再触发按钮。",
+    "MouseDown 必须命中旧贴图非透明像素才建立捕获和按下态。",
+    "MouseMove 离开非透明区域会取消按下态，移回非透明区域才恢复。",
+    "MouseUp 必须仍在同一按钮的非透明像素内才触发交易业务。",
+    "旧 fallback 交易按钮路径也使用相同非透明像素命中。"
+  ],
+  "remainingSelfDrawPaths": [
+    "交易按钮尚未替换为通用 MirLegacyButton 控件树实例。",
+    "旧 TDButton hover、disabled、focus、FFloating、遮挡冒泡和全部窗口按钮状态仍未完整迁移。",
+    "旧 TDGrid 透明命中、hover/selected、完整控件树、旧 GetMouseItemInfoHint、套装提示、CancelItemMoving 全分支和完整交易物品状态机仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移完整交易物品状态机。"
+  ]
+}

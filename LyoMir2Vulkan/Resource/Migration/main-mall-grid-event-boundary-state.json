@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 的 DGridShop1/DGridShop2 右键选择、MouseMove、双击和滚轮事件边界。",
+  "status": "main_mall_grid_event_boundary_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有网格、列表和滚动控件补齐 hover、选中、拖拽、分页、双击、右键、滚轮、数据绑定和逐窗口绘制。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城 DGridShop1/DGridShop2 的右键同格选择，以及旧源码无 MouseMove、双击、滚轮商城专属业务的边界；商品格选中态、完整控件树、遮挡冒泡、旧字体度量、服务端失败弹框和 DButtonShopEffect 仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2065",
+      "summary": "TDGrid MouseDown 接受 mbLeft/mbRight，MouseUp 同格时设置 OnButton 并调用 FOnGridSelect。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2030-2039",
+      "summary": "TDGrid MouseMove 只有 Assigned(FOnGridMouseMove) 时才触发格子移动回调。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "833-834",
+      "summary": "DGridShop1/DGridShop2 只绑定 OnGridSelect 和 OnGridPaint，没有 OnGridMouseMove、OnDblClick 或滚轮回调。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16881-16982",
+      "summary": "DGridShop1GridSelect/DGridShop2GridSelect 不检查 OnButton，选中商品后刷新说明、展示特效并播放 s_glass_button_click。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15388-15440",
+      "summary": "FormMouseWheel 只按聊天板规则滚动，没有商城网格专属滚轮分支。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城网格左右键捕获和无 MouseMove/双击/滚轮专属业务的规则 helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "移除商城窗口右键直接关闭行为；右键命中商城格时捕获并在 MouseUp 同格触发选择。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMallGridMouseButtonRulesFollowOldTDGrid 行为测试。"
+    }
+  ],
+  "coveredState": [
+    "DGridShop1/DGridShop2 左键和右键 MouseDown 都捕获格子。",
+    "MouseUp 同一可见格触发商品选择、说明区刷新、展示特效初始化和玻璃点击音。",
+    "商城右键不再直接关闭窗口。",
+    "DGridShop1/DGridShop2 无 OnGridMouseMove，新端不新增商城商品悬停 tooltip。",
+    "DGridShop1/DGridShop2 无 OnDblClick，新端不新增双击业务。",
+    "商城无网格专属滚轮分支，新端保留全局聊天板滚轮行为。"
+  ],
+  "notCompleted": [
+    "商品格选中态绘制仍未完整接入旧 gdSelected 语义。",
+    "完整 TDWindow/TDButton/TDGrid 控件树、遮挡、冒泡、焦点和置顶顺序仍未完整迁移。",
+    "DButtonShopEffect 无业务鼠标捕获消费仍未完整迁移。",
+    "旧字体度量、服务端失败弹框、购买/赠送异常组合和 C# 服务端按钮开关集合写包仍未全量审查。"
+  ]
+}

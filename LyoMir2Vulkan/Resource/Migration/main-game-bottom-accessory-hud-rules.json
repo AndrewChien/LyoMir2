@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏辅助图层：昼夜图标、灵媒面板背景和聊天框拉伸条的旧端资源索引、绘制坐标和缺图不画规则。",
+  "status": "main_game_bottom_accessory_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖底栏辅助图层的静态绘制规则；主 HUD 头像、PK/安全区、其它状态图标、灵媒物品绘制/交互、所有提示热区、透明命中和完整遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8808-8816",
+      "summary": "DBottomDirectPaint 对 g_nDayBright 只处理 0..3，分别取 WMain[15] 早上、WMain[12] 白天、WMain[13] 傍晚、WMain[14] 晚上；其它值保持 d=nil，不绘制。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8815-8816",
+      "summary": "昼夜图标绘制到 SCREENWIDTH div 2 + (SCREENWIDTH div 2 - 52)、79 + DBottom.Top，即 SCREENWIDTH-52、SCREENHEIGHT-172。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8865-8868",
+      "summary": "当 g_Button_DetectBox 为真时，灵媒面板背景取 g_Wui.Images[896]，绘制到 0、SCREENHEIGHT - 152 - 79。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8883-8884",
+      "summary": "聊天框拉伸条取 g_opui.Images[20]，绘制到 SCREENWIDTH - 207、SCREENHEIGHT - 127。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2978-2982",
+      "summary": "DBDetectBox 控件本体坐标和尺寸为 Left=1、Top=55、Width=33、Height=30。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "20944-20966",
+      "summary": "DBDetectBoxDirectPaint 会在有 g_DetectItem 时绘制物品图标，并用 WMain2[260 + idx] 绘制 120ms 递减光效；该交互和光效不属于本轮已完成范围。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomAccessoryHudRules.cs",
+      "summary": "新增底栏辅助图层规则，固化昼夜图标 WMain 索引、未知 dayBright 不绘制、灵媒背景 Wui[896]、聊天拉伸条 opUI[20]、DBDetectBox 控件尺寸和旧端坐标公式。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏昼夜图标、灵媒面板背景和聊天拉伸条改为调用 LegacyBottomAccessoryHudRules；昼夜图标移除纹理边界 clamp；灵媒背景优先解析 Wui，缺资源不绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomAccessoryHudRules 行为测试，覆盖昼夜索引、未知值不绘、三处绘制坐标和 DBDetectBox 控件尺寸。"
+    }
+  ],
+  "coveredState": [
+    "g_nDayBright=0/1/2/3 分别绘制 WMain[15/12/13/14]，其它值不再被夹到夜晚图标。",
+    "昼夜图标使用旧端坐标 SCREENWIDTH-52、DBottom.Top+79，不再按纹理尺寸夹到屏幕内。",
+    "灵媒面板背景使用 Wui[896]，坐标 0、SCREENHEIGHT-231，并保留客户端配置 Button_DetectBox 显隐门槛。",
+    "聊天框拉伸条使用 NewopUI/opUI[20]，坐标 SCREENWIDTH-207、SCREENHEIGHT-127。"
+  ],
+  "notCompleted": [
+    "DBDetectBox 的物品图标绘制、WMain2[260+idx] 光效、120ms 光效递减、点击/双击协议、提示和 CancelItemMoving 来源仍未完整迁移。",
+    "昼夜图标只覆盖 DBottomDirectPaint 的图标资源和坐标；地图昼夜、灯光叠加和小地图状态不属于本轮范围。",
+    "底栏完整控件树、透明命中、捕获、冒泡和所有提示热区仍未完整迁移。",
+    "主 HUD 头像、PK/安全区、其它状态图标和完整遮挡顺序仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

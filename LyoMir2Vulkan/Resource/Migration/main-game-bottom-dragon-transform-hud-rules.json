@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏 HP/MP 普通分支后的龙化覆盖：自角色状态位 $00020000、Magic10[240/260/280] 三层混合图、旧端坐标和 120ms 帧推进规则。",
+  "status": "main_game_bottom_dragon_transform_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "完成技能、受击、循环、屏幕、地图魔法和特殊 race/appearance 特效的帧源、播放顺序、叠加方式、声音时机和销毁时机。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖主底栏 HP/MP 区域的龙化覆盖子集；主 HUD 头像、PK/安全区、其它状态图标、所有提示热区、完整遮挡顺序和龙化战斗状态来源仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8848-8858",
+      "summary": "普通 HP/MP 分支中，g_Myself.m_nState and $00020000 <> 0 时取 i := m_nGenAniCount mod 14，并分别 DrawBlend Magic10[240+i] 到 37,btop+90、Magic10[260+i] 到 32,btop+90、Magic10[280+i] 到 -64,btop-10。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas",
+      "lines": "1252-1258",
+      "summary": "HumanActor.Run 中 GetTickCount - m_dwGenAnicountTime > 120 时递增 m_nGenAniCount，超过 100000 后归零。"
+    },
+    {
+      "source": "MirClient/Actor2.pas",
+      "lines": "1174-1178",
+      "summary": "Actor2.Run 同样以大于 120ms 的间隔推进 m_nGenAniCount，说明该计数是旧端通用循环特效帧计数。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8819-8848",
+      "summary": "龙化覆盖位于 MaxHP/MaxMP 均大于 0 的 HP/MP 图形绘制块内，并且只在非 28 级前战士的普通分支内执行。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomDragonTransformHudRules.cs",
+      "summary": "新增龙化状态位、14 帧 Magic10 资源索引、三层覆盖坐标、普通分支可见性和 120ms 帧推进规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制解析 Magic10 资源，在自角色状态位命中且 HP/MP 普通分支有效时以 LegacySpriteEffect.Blend 绘制三层龙化覆盖。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomDragonTransformHudRules 行为测试，覆盖状态位、普通/战士分支、索引、坐标、mod 14 和 >120ms 推进。"
+    }
+  ],
+  "coveredState": [
+    "底栏普通 HP/MP 分支在自角色状态位 $00020000 生效时绘制 Magic10[240+i]、[260+i]、[280+i] 三层混合图。",
+    "三层覆盖坐标按旧 DBottomDirectPaint 固化为 37,btop+90、32,btop+90、-64,btop-10。",
+    "龙化帧范围按旧 m_nGenAniCount mod 14 固化，底栏本地帧计数按旧 >120ms 规则推进。",
+    "28 级前战士 WMain[5/6] 分支不绘制该龙化覆盖，保持旧端分支结构。"
+  ],
+  "notCompleted": [
+    "新端当前没有持久化旧端 m_nGenAniCount 字段；本轮为底栏覆盖维护本地 120ms 循环帧，视觉循环与旧端帧集一致，但激活瞬间相位不声明为完整等价。",
+    "状态位 $00020000 的服务端来源、技能状态机和龙化角色本体特效仍属于战斗/Actor 特效待办。",
+    "主 HUD 头像、PK/安全区、其它状态图标、完整遮挡顺序和所有提示热区仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

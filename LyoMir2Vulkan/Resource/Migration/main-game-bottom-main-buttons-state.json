@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-06-01",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移主 HUD 底栏主入口按钮的旧 TDButton MouseDown 捕获、MouseMove 按下态更新、MouseUp 同按钮释放触发、150ms ClickInv 节流、旧点击音类别、FaceIndex+1 按下态绘制、DBAttackMode 文字按下态、DBotGroup 允许组队高亮，以及已迁移底栏按钮的 FaceIndex 透明像素命中。",
+  "status": "main_game_bottom_main_buttons_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "完成底栏按钮：商城、任务、状态、背包、技能、设置、聊天、行会、组队、好友、排行、摆摊、小退/退出的旧控件树、透明命中、捕获、点击音和冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮把已绘制的底栏主入口按钮和 DBAttackMode 从 MouseDown 立即执行业务改为旧 TDButton 风格的捕获和 MouseUp 释放触发，并补按下态、点击音、DBotGroup 允许组队高亮；后续补入已迁移底栏按钮的 FaceIndex 透明像素命中，但完整 TDWindow/TDButton 控件树、禁用态、hover/arrived、隐藏聊天等全部按钮和主 HUD 全量遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1567",
+      "summary": "TDButton.MouseDown 在通过 ClickInv 节流后设置 Downed 并 SetDCapture；MouseUp 只有 Downed 且释放点仍在 InRange 内才更新 ClickInv、播放 OnClickSound 并调用 OnClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2479-2539,2589-2627,3719-3721",
+      "summary": "DMyState/DMyBag/DMyMagic/DOption、DBotMiniMap/Trade/Guild/Group/Friend/Dare/LevelRank/Store/Logout/Exit、DBMissionOpen 的旧资源索引与底栏坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9055-9070,9071-9113,9166-9174,22951-22975",
+      "summary": "DMyState 组按钮、DBot 小按钮、DBotStore 和 DBMissionOpen 的 DirectPaint 使用 Downed 选择 FaceIndex、FaceIndex+1 或 FaceIndex+2；DBotGroup 在允许组队时重绘 FaceIndex 并以 ceBright 叠加高亮。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4576-4596",
+      "summary": "DBAttackModeClick 在 g_Myself 不为空时发送 @AttackMode；DirectPaint 按 Downed/Arrived/Normal 绘制 GetRGB(161)/clWhite/GetRGB(246)，Downed 使用 Left+1/Top+1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9177-9195,13032-13070,13196-13205,13316-13353,13355-13358,16488-16498,22633-22641,26363-26370",
+      "summary": "底栏主按钮 OnClick/OnMouseUp 分支：状态、背包、技能、声音设置、小地图、交易、行会、组队、好友、排行、聊天记录、属性调整、小退和退出。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DMyState/DMyBag/DMyMagic/DOption/DBot* 控件属性",
+      "summary": "DMyState/DMyBag/DMyMagic/DOption 使用 csGlass；DBotMiniMap/Trade/Guild/Group/Friend/Dare/LevelRank/PlusAbil/Store/Logout/Exit 使用 DLoginNewClickSound 的常规点击音。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增底栏主按钮捕获状态、ClickInv 数组、统一 Press/Release/Execute 路径；状态、背包、技能、设置、小地图、交易、行会、组队、好友、排行、聊天记录、属性调整、摆摊、小退和退出不再在 MouseDown 立即执行业务。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏小按钮绘制按捕获状态切换 FaceIndex+1 或对应 Downed 资源；缺少按下态图时回退普通态；DBotStore 使用 NewopUI[84/85]；DBotPlusAbil 复用旧闪烁/按下态规则；DBotGroup 在 AllowGroup 时叠加 LegacySpriteEffect.Bright；后续已接入底栏按钮 FaceIndex 透明像素命中。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增底栏按钮旧命中 FaceIndex 映射，供当前 Main.cs 阶段自绘路径复用资源 BGRA 非零像素命中。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyAttackModeHudTextRules.cs",
+      "summary": "DBAttackMode 保留旧 Downed 文字颜色和 Left+1/Top+1 偏移。"
+    },
+    {
+      "file": "Resource/Migration/main-game-bottom-main-buttons-state.json",
+      "summary": "记录本轮覆盖的旧源码依据、已覆盖状态和未完成项，根计划保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "底栏状态、背包、技能、设置四个主按钮从 MouseDown 立即切换改为 MouseDown 捕获、MouseUp 同按钮释放后执行，并保留旧 csGlass 点击音。",
+    "底栏小地图、交易、行会、组队、好友、等级排行、聊天记录、属性调整、摆摊、小退和退出从 MouseDown 立即执行改为 MouseUp 同按钮释放后执行，并使用常规点击音。",
+    "DBotGroup 左键释放打开/关闭组队窗口，右键释放切换允许组队开关；右键点击不再在 MouseDown 阶段立即发送。",
+    "底栏按钮 150ms 内重复点击会先进入节流态，释放在同一按钮内只清 ClickInv，不重复触发业务。",
+    "鼠标按下后移出按钮再释放不会触发业务；移出后移回按钮恢复按下态并可触发。",
+    "DBotMiniMap/Trade/Guild/Group/Friend/Dare/LevelRank/Logout/Exit 绘制按下态优先使用旧 FaceIndex+1；缺图时回退普通态。",
+    "DBotStore 绘制按下态使用 NewopUI[85]，普通态使用 NewopUI[84]。",
+    "DBotPlusAbil 按下态接入 LegacyAdjustAbilityWindowRules 的 downed 分支，未按下时保留旧闪烁规则。",
+    "DBAttackMode 改为 MouseDown 捕获、MouseMove 更新 Downed/Arrived、MouseUp 同按钮释放后发送 @AttackMode，并使用旧 csNorm 点击音和 Downed 文字偏移。",
+    "DBotGroup 在允许组队时按旧 DirectPaint 重绘普通 FaceIndex 并叠加 bright 效果。",
+    "已迁移的 WMain/WMain3/opUI 底栏按钮 MouseDown、MouseMove、MouseUp 和提示热区使用 FaceIndex 非零像素命中，不再只按矩形触发。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移底栏 TDButton 控件树，只在 Main.cs 当前自绘路径上阶段接入捕获、释放和按下态。",
+    "已迁移底栏按钮已阶段接入 FaceIndex 透明像素命中；DBAttackMode、DBChatStatus、DBChatRange、DBHideChat、DetectBox 等仍未完成完整旧资源/控件树命中。",
+    "商城按钮、任务按钮、拒收、自动喊话、命令、英雄按钮等已有阶段透明命中规则，但仍未统一到完整 TDButton 控件树。",
+    "完整 hover/arrived、disabled、父子冒泡、焦点、遮挡顺序和所有按钮点击音类别仍需后续逐项核对。"
+  ]
+}

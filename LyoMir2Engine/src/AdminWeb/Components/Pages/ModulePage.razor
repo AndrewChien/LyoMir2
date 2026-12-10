@@ -1,0 +1,2370 @@
+@page "/modules/{ModuleKey}"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject IAdminFeatureCatalogService CatalogService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+
+<PageTitle>@Title</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>@Title</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@runtimeError"
+                    ErrorClass="@BuildRuntimeErrorNoticeClass(runtimeError)"
+                    Notice="@runtimeNotice" />
+
+@if (catalog is null)
+{
+    <AdminStatePanel Message="正在加载模块内容。" />
+}
+else
+{
+    <div class="metric-grid">
+        @foreach (var metric in Metrics)
+        {
+            <div class="metric">
+                <div class="metric-label">@metric.Label</div>
+                <div class="metric-value">@metric.Value</div>
+            </div>
+        }
+    </div>
+
+    @if (IsRuntimeModule)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>当前状态</h2>
+                <span class="status status-warning">部分完成</span>
+            </div>
+            <div class="surface-body">
+                <div class="muted">@StatusLine</div>
+                <div class="muted">当前只开放单项运行态回滚，批量写入与批量回滚仍保持封禁。</div>
+                <div class="muted">跨 GM 工具、运行态写入、假人控制的结果统一进入结果区与各模块控制结果页。</div>
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行态仪表盘</h2>
+                <span class="muted">@runtimeSummary.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</span>
+            </div>
+            <div class="surface-body">
+                <div class="metric-grid">
+                    <div class="metric">
+                        <div class="metric-label">在线玩家</div>
+                        <div class="metric-value">@runtimeSummary.OnlinePlayerCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">总玩家</div>
+                        <div class="metric-value">@runtimeSummary.TotalPlayerCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">假人</div>
+                        <div class="metric-value">@runtimeSummary.AiPlayerCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">地图</div>
+                        <div class="metric-value">@runtimeSummary.MapCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">NPC/商人</div>
+                        <div class="metric-value">@(runtimeSummary.NpcCount + runtimeSummary.MerchantCount)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">怪物刷新</div>
+                        <div class="metric-value">@runtimeSummary.MonsterSpawnCount</div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>已载入玩家</th>
+                                <th>假人队列</th>
+                                <th>动态变量</th>
+                                <th>出生点</th>
+                                <th>商城条目</th>
+                                <th>脚本状态</th>
+                                <th>脚本版本</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@runtimeSummary.LoadedPlayerCount</td>
+                                <td>@runtimeSummary.AiQueueCount</td>
+                                <td>@runtimeSummary.DynamicVariableCount</td>
+                                <td>@runtimeSummary.StartPointCount</td>
+                                <td>@(runtimeSummary.ShopItemCount + runtimeSummary.ShopSaleItemCount)</td>
+                                <td>@(runtimeSummary.ScriptEnabled ? "启用" : "关闭")</td>
+                                <td>@runtimeSummary.ScriptVersion</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>C# 脚本热更</h2>
+                <span class="@BuildScriptStatusClass(scriptStatus)">@FormatScriptState(scriptStatus)</span>
+            </div>
+            <div class="surface-body">
+                <div class="metric-grid">
+                    <div class="metric">
+                        <div class="metric-label">脚本版本</div>
+                        <div class="metric-value">@scriptStatus.Version</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">脚本文件</div>
+                        <div class="metric-value">@scriptStatus.LastScriptFileCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">注册入口</div>
+                        <div class="metric-value">@scriptStatus.LastRegisteredHandlerCount</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">诊断数</div>
+                        <div class="metric-value">@scriptStatus.DiagnosticCount</div>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <button class="secondary-button" @onclick="LoadScriptStatusAsync" disabled="@isRuntimeBusy">刷新脚本状态</button>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <button class="action-button" @onclick="BeginScriptReloadAsync" disabled="@isScriptReloading">热更前确认</button>
+                        </Authorized>
+                        <NotAuthorized>
+                            <span class="muted">当前账号没有脚本热更能力。</span>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </div>
+                <div class="muted">上次成功：@FormatScriptTime(scriptStatus.LastSuccessUtc)；上次失败：@FormatScriptTime(scriptStatus.LastFailureUtc)；自动热更：@(scriptStatus.HotReloadEnabled ? "开启" : "关闭")。</div>
+                @if (!string.IsNullOrWhiteSpace(scriptStatus.LastError))
+                {
+                    <div class="notice warning">@scriptStatus.LastError</div>
+                }
+                @if (lastScriptReloadResult is not null)
+                {
+                    <div class="@BuildScriptReloadNoticeClass(lastScriptReloadResult)">@lastScriptReloadResult.Message</div>
+                }
+                @if (scriptStatus.Diagnostics.Count > 0)
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>级别</th>
+                                    <th>编号</th>
+                                    <th>文件</th>
+                                    <th>位置</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in scriptStatus.Diagnostics)
+                                {
+                                    <tr>
+                                        <td>@item.Severity</td>
+                                        <td>@item.Id</td>
+                                        <td class="code-cell">@FormatScriptPath(item.FilePath)</td>
+                                        <td>@item.Line:@item.Column</td>
+                                        <td>@item.Message</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行态对象浏览</h2>
+                <span class="muted">只读列表</span>
+            </div>
+            <div class="surface-body">
+                <div class="toolbar">
+                    <div class="segmented">
+                        <button type="button" class="@(runtimeBrowseSection == "players" ? "active" : null)" @onclick='() => SwitchRuntimeBrowseSection("players")'>玩家</button>
+                        <button type="button" class="@(runtimeBrowseSection == "robots" ? "active" : null)" @onclick='() => SwitchRuntimeBrowseSection("robots")'>假人</button>
+                        <button type="button" class="@(runtimeBrowseSection == "maps" ? "active" : null)" @onclick='() => SwitchRuntimeBrowseSection("maps")'>地图</button>
+                        <button type="button" class="@(runtimeBrowseSection == "npcs" ? "active" : null)" @onclick='() => SwitchRuntimeBrowseSection("npcs")'>NPC</button>
+                        <button type="button" class="@(runtimeBrowseSection == "monsters" ? "active" : null)" @onclick='() => SwitchRuntimeBrowseSection("monsters")'>怪物</button>
+                    </div>
+                    <button class="secondary-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">刷新</button>
+                </div>
+
+                @if (runtimeBrowseSection == "players")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>角色名过滤</span>
+                            <input @bind="runtimePlayerNameFilter" />
+                        </label>
+                        <label class="field">
+                            <span>数量</span>
+                            <input type="number" min="1" max="500" @bind="runtimePlayerTake" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>角色</th>
+                                    <th>账号</th>
+                                    <th>地图</th>
+                                    <th>坐标</th>
+                                    <th>等级</th>
+                                    <th>能力</th>
+                                    <th>IP</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimePlayers.Items)
+                                {
+                                    <tr>
+                                        <td>@item.CharacterName</td>
+                                        <td>@item.Account</td>
+                                        <td>@item.MapName</td>
+                                        <td>@item.X,@item.Y</td>
+                                        <td>@item.Level</td>
+                                        <td>@item.Permission</td>
+                                        <td class="code-cell">@item.IpAddress</td>
+                                        <td>@FormatPlayerState(item)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeBrowseSection == "robots")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>名称过滤</span>
+                            <input @bind="runtimeRobotNameFilter" />
+                        </label>
+                        <label class="field">
+                            <span>控制目标</span>
+                            <input @bind="runtimeRobotControlTarget" />
+                        </label>
+                        <label class="field">
+                            <span>启动数量</span>
+                            <input type="number" min="1" max="999" @bind="runtimeRobotStartCount" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                        <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                            <Authorized>
+                                <button class="secondary-button" @onclick="BeginBulkRobotStartAsync" disabled="@isRobotActionBusy">按数量启动假人</button>
+                                <button class="secondary-button" @onclick="ReloadSingleRobotConfigAsync" disabled="@isRobotActionBusy">重载该假人 AI 配置</button>
+                                <button class="secondary-button" @onclick="SaveRobotRuntimeSnapshotAsync" disabled="@isRobotActionBusy">保存假人状态快照</button>
+                                <button class="secondary-button" @onclick="BeginBulkRobotStateRestoreAsync" disabled="@isRobotActionBusy">从状态快照恢复</button>
+                                <button class="secondary-button" @onclick="BeginBulkRobotActionKickAllAsync" disabled="@isRobotActionBusy">剔除全部活动假人</button>
+                                <button class="secondary-button" @onclick="BeginBulkRobotActionClearQueueAsync" disabled="@isRobotActionBusy">清空待上线队列</button>
+                                <button class="secondary-button" @onclick="BeginBulkRobotActionReloadAllAsync" disabled="@isRobotActionBusy">重载全部 AI 配置</button>
+                            </Authorized>
+                        </AuthorizeView>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>活动假人</th>
+                                    <th>账号</th>
+                                    <th>地图</th>
+                                    <th>坐标</th>
+                                    <th>等级</th>
+                                    <th>AI</th>
+                                    <th>配置</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeRobots.Active)
+                                {
+                                    <tr>
+                                        <td>@item.CharacterName</td>
+                                        <td>@item.Account</td>
+                                        <td>@item.MapName</td>
+                                        <td>@item.X,@item.Y</td>
+                                        <td>@item.Level</td>
+                                        <td>@(item.AiStarted ? "运行中" : "未启动")</td>
+                                        <td class="code-cell">@item.AiConfigResolvedFileName</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadRobotDetailAsync(item.CharacterName)">详情</button>
+                                                    <button class="secondary-button" @onclick="() => LoadRobotControlTarget(item.CharacterName)">载入</button>
+                                                    <button class="secondary-button" @onclick="() => KickRobotByNameAsync(item.CharacterName)">踢出</button>
+                                                    <button class="secondary-button" @onclick="() => ReloadRobotConfigByNameAsync(item.CharacterName)">重载AI</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>排队假人</th>
+                                    <th>地图</th>
+                                    <th>坐标</th>
+                                    <th>配置</th>
+                                    <th>恢复状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeRobots.Queued)
+                                {
+                                    <tr>
+                                        <td>@item.CharacterName</td>
+                                        <td>@item.MapName</td>
+                                        <td>@item.X,@item.Y</td>
+                                        <td class="code-cell">@item.ConfigFileName</td>
+                                        <td>@(item.HasRuntimeState ? "有" : "无")</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadRobotDetailAsync(item.CharacterName)">详情</button>
+                                                    <button class="secondary-button" @onclick="() => LoadRobotControlTarget(item.CharacterName)">载入</button>
+                                                    <button class="secondary-button" @onclick="() => KickRobotByNameAsync(item.CharacterName)">移出队列</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (selectedRobotDetail is not null && selectedRobotDetail.Found)
+                    {
+                        <div class="surface">
+                            <div class="surface-header">
+                                <h2>假人详情</h2>
+                                <span class="muted">@selectedRobotDetail.CharacterName</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <div class="field">
+                                        <span>行为摘要</span>
+                                        <div>@selectedRobotDetail.BehaviorSummary</div>
+                                    </div>
+                                    <div class="field">
+                                        <span>当前目标</span>
+                                        <div>@(string.IsNullOrWhiteSpace(selectedRobotDetail.CurrentTargetName) ? "-" : selectedRobotDetail.CurrentTargetName + " / " + selectedRobotDetail.CurrentTargetKind)</div>
+                                    </div>
+                                    <div class="field">
+                                        <span>HP / MP</span>
+                                        <div>@selectedRobotDetail.Hp / @selectedRobotDetail.MaxHp , @selectedRobotDetail.Mp / @selectedRobotDetail.MaxMp</div>
+                                    </div>
+                                    <div class="field">
+                                        <span>金币</span>
+                                        <div>@selectedRobotDetail.Gold</div>
+                                    </div>
+                                </div>
+                                <div class="muted">@selectedRobotDetail.Summary</div>
+                                <div class="table-wrap">
+                                    <table class="admin-table">
+                                        <thead>
+                                            <tr>
+                                                <th>家园</th>
+                                                <th>挂机地图</th>
+                                                <th>守护状态</th>
+                                                <th>守护坐标</th>
+                                                <th>AI配置</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>@selectedRobotDetail.HomeMap (@selectedRobotDetail.HomeX,@selectedRobotDetail.HomeY)</td>
+                                                <td>@selectedRobotDetail.ManagedMapName</td>
+                                                <td>@(selectedRobotDetail.ProtectStatus ? (selectedRobotDetail.ProtectOk ? "守护中" : "返回守护点") : "关闭")</td>
+                                                <td>@selectedRobotDetail.ProtectTargetX,@selectedRobotDetail.ProtectTargetY</td>
+                                                <td class="code-cell">@selectedRobotDetail.AiConfigResolvedFileName</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="table-wrap">
+                                    <table class="admin-table">
+                                        <thead>
+                                            <tr>
+                                                <th>装备槽</th>
+                                                <th>名称</th>
+                                                <th>物品Idx</th>
+                                                <th>系列号</th>
+                                                <th>持久</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in selectedRobotDetail.EquippedItems)
+                                            {
+                                                <tr>
+                                                    <td>@item.SlotName</td>
+                                                    <td>@item.Name</td>
+                                                    <td>@item.ItemIndex</td>
+                                                    <td>@item.MakeIndex</td>
+                                                    <td>@item.Dura / @item.DuraMax</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="table-wrap">
+                                    <table class="admin-table">
+                                        <thead>
+                                            <tr>
+                                                <th>背包名称</th>
+                                                <th>物品Idx</th>
+                                                <th>系列号</th>
+                                                <th>持久</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in selectedRobotDetail.BagItems)
+                                            {
+                                                <tr>
+                                                    <td>@item.Name</td>
+                                                    <td>@item.ItemIndex</td>
+                                                    <td>@item.MakeIndex</td>
+                                                    <td>@item.Dura / @item.DuraMax</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else if (runtimeBrowseSection == "maps")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>地图名过滤</span>
+                            <input @bind="runtimeMapNameFilter" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>地图</th>
+                                    <th>描述</th>
+                                    <th>文件</th>
+                                    <th>尺寸</th>
+                                    <th>玩家</th>
+                                    <th>怪物</th>
+                                    <th>变量</th>
+                                    <th>标志</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeMaps.Items)
+                                {
+                                    <tr>
+                                        <td>@item.MapName</td>
+                                        <td>@item.MapDescription</td>
+                                        <td class="code-cell">@item.MapFileName</td>
+                                        <td>@item.Width x @item.Height</td>
+                                        <td>@item.HumanCount</td>
+                                        <td>@item.MonsterCount</td>
+                                        <td>@item.DynamicVariableCount</td>
+                                        <td>@FormatMapFlags(item)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeBrowseSection == "npcs")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>名称或地图过滤</span>
+                            <input @bind="runtimeNpcNameFilter" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>类型</th>
+                                    <th>名称</th>
+                                    <th>地图</th>
+                                    <th>坐标</th>
+                                    <th>脚本</th>
+                                    <th>隐藏</th>
+                                    <th>税率</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeNpcs.Items)
+                                {
+                                    <tr>
+                                        <td>@item.Kind</td>
+                                        <td>@item.CharacterName</td>
+                                        <td>@item.MapName</td>
+                                        <td>@item.X,@item.Y</td>
+                                        <td class="code-cell">@item.ScriptPath</td>
+                                        <td>@(item.IsHide ? "是" : "否")</td>
+                                        <td>@item.PriceRate</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeBrowseSection == "monsters")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>怪物名过滤</span>
+                            <input @bind="runtimeMonsterNameFilter" />
+                        </label>
+                        <label class="field">
+                            <span>地图过滤</span>
+                            <input @bind="runtimeMonsterMapFilter" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeBrowseSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>怪物</th>
+                                    <th>等级</th>
+                                    <th>经验</th>
+                                    <th>HP</th>
+                                    <th>攻防</th>
+                                    <th>速度</th>
+                                    <th>标志</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeMonsters.Definitions)
+                                {
+                                    <tr>
+                                        <td>@item.Name</td>
+                                        <td>@item.Level</td>
+                                        <td>@item.Experience</td>
+                                        <td>@item.Hp</td>
+                                        <td>@item.Dc-@item.MaxDc / @item.Ac-@item.Mac</td>
+                                        <td>@item.Speed</td>
+                                        <td>@FormatMonsterFlags(item)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>地图</th>
+                                    <th>怪物</th>
+                                    <th>坐标</th>
+                                    <th>范围</th>
+                                    <th>目标数</th>
+                                    <th>活跃数</th>
+                                    <th>重生</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in runtimeMonsters.Spawns)
+                                {
+                                    <tr>
+                                        <td>@item.MapName</td>
+                                        <td>@item.MonsterName</td>
+                                        <td>@item.X,@item.Y</td>
+                                        <td>@item.Range</td>
+                                        <td>@item.TargetCount</td>
+                                        <td>@item.ActiveCount</td>
+                                        <td>@item.RespawnMilliseconds ms</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行态管理</h2>
+                <span class="muted">查询与单项修改</span>
+            </div>
+            <div class="surface-body">
+                <div class="toolbar">
+                    <div class="segmented">
+                        <button type="button" class="@(runtimeSection == "global" ? "active" : null)" @onclick='() => SwitchRuntimeSection("global")'>全局变量</button>
+                        <button type="button" class="@(runtimeSection == "map" ? "active" : null)" @onclick='() => SwitchRuntimeSection("map")'>地图变量</button>
+                        <button type="button" class="@(runtimeSection == "player" ? "active" : null)" @onclick='() => SwitchRuntimeSection("player")'>玩家变量</button>
+                        <button type="button" class="@(runtimeSection == "global-values" ? "active" : null)" @onclick='() => SwitchRuntimeSection("global-values")'>全局值</button>
+                    </div>
+                    <button class="secondary-button" @onclick="LoadRuntimeSectionAsync" disabled="@isRuntimeBusy">刷新</button>
+                </div>
+
+                @if (runtimeSection == "global")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>名称过滤</span>
+                            <input @bind="globalFilterName" />
+                        </label>
+                        <label class="field">
+                            <span>数量</span>
+                            <input type="number" min="1" max="500" @bind="globalFilterTake" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>变量名</span>
+                                    <input @bind="globalEditName" />
+                                </label>
+                                <label class="field field-wide">
+                                    <span>变量值</span>
+                                    <input @bind="globalEditValue" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="action-button" @onclick="SaveGlobalVarAsync" disabled="@isRuntimeBusy">保存</button>
+                                <button class="secondary-button" @onclick="DeleteGlobalVarAsync" disabled="@isRuntimeBusy">删除</button>
+                            </div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="muted">当前账号没有运行态写入能力，仅可查询和回滚记录。</div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>类型</th>
+                                    <th>当前值</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in globalVariables.Items)
+                                {
+                                    <tr>
+                                        <td class="code-cell">@item.Name</td>
+                                        <td>@item.ValueType</td>
+                                        <td class="code-cell">@item.EffectiveValue</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadGlobalEditor(item)">载入</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeSection == "map")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>地图名</span>
+                            <input @bind="mapFilterMapName" />
+                        </label>
+                        <label class="field">
+                            <span>名称过滤</span>
+                            <input @bind="mapFilterName" />
+                        </label>
+                        <label class="field">
+                            <span>数量</span>
+                            <input type="number" min="1" max="500" @bind="mapFilterTake" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>地图名</span>
+                                    <input @bind="mapEditMapName" />
+                                </label>
+                                <label class="field">
+                                    <span>变量名</span>
+                                    <input @bind="mapEditName" />
+                                </label>
+                                <label class="field field-wide">
+                                    <span>变量值</span>
+                                    <input @bind="mapEditValue" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="action-button" @onclick="SaveMapVarAsync" disabled="@isRuntimeBusy">保存</button>
+                                <button class="secondary-button" @onclick="DeleteMapVarAsync" disabled="@isRuntimeBusy">删除</button>
+                            </div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="muted">当前账号没有运行态写入能力，仅可查询和回滚记录。</div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>类型</th>
+                                    <th>当前值</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in mapVariables.Items)
+                                {
+                                    <tr>
+                                        <td class="code-cell">@item.Name</td>
+                                        <td>@item.ValueType</td>
+                                        <td class="code-cell">@item.EffectiveValue</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadMapEditor(item)">载入</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeSection == "player")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>角色名</span>
+                            <input @bind="playerFilterNameValue" />
+                        </label>
+                        <label class="field">
+                            <span>变量过滤</span>
+                            <input @bind="playerFilterVarName" />
+                        </label>
+                        <label class="field">
+                            <span>数量</span>
+                            <input type="number" min="1" max="500" @bind="playerFilterTake" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>角色名</span>
+                                    <input @bind="playerEditCharacterName" />
+                                </label>
+                                <label class="field">
+                                    <span>变量名</span>
+                                    <input @bind="playerEditName" />
+                                </label>
+                                <label class="field field-wide">
+                                    <span>变量值</span>
+                                    <input @bind="playerEditValue" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="action-button" @onclick="SavePlayerVarAsync" disabled="@isRuntimeBusy">保存</button>
+                                <button class="secondary-button" @onclick="DeletePlayerVarAsync" disabled="@isRuntimeBusy">删除</button>
+                            </div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="muted">当前账号没有运行态写入能力，仅可查询和回滚记录。</div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>类型</th>
+                                    <th>当前值</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in playerVariables.Items)
+                                {
+                                    <tr>
+                                        <td class="code-cell">@item.Name</td>
+                                        <td>@item.ValueType</td>
+                                        <td class="code-cell">@item.EffectiveValue</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadPlayerEditor(item)">载入</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else if (runtimeSection == "global-values")
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>值组</span>
+                            <select @bind="globalValueFilterGroup">
+                                @foreach (var group in GlobalValueGroups)
+                                {
+                                    <option value="@group">@group</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>索引过滤</span>
+                            <input type="number" min="0" @bind="globalValueFilterIndexText" />
+                        </label>
+                        <label class="field">
+                            <span>数量</span>
+                            <input type="number" min="1" max="500" @bind="globalValueFilterTake" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action-button" @onclick="LoadRuntimeSectionAsync" disabled="@isRuntimeBusy">查询</button>
+                    </div>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>值组</span>
+                                    <select @bind="globalValueEditGroup">
+                                        @foreach (var group in GlobalValueGroups)
+                                        {
+                                            <option value="@group">@group</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>索引</span>
+                                    <input type="number" min="0" @bind="globalValueEditIndex" />
+                                </label>
+                                <label class="field field-wide">
+                                    <span>值</span>
+                                    <input @bind="globalValueEditValue" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="action-button" @onclick="SaveGlobalValueAsync" disabled="@isRuntimeBusy">保存</button>
+                            </div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="muted">当前账号没有运行态写入能力，仅可查询和回滚记录。</div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>索引</th>
+                                    <th>类型</th>
+                                    <th>当前值</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in globalValueItems.Items)
+                                {
+                                    <tr>
+                                        <td>@item.Index</td>
+                                        <td>@item.ValueType</td>
+                                        <td class="code-cell">@item.EffectiveValue</td>
+                                        <td>
+                                            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                                                <Authorized>
+                                                    <button class="secondary-button" @onclick="() => LoadGlobalValueEditor(item)">载入</button>
+                                                </Authorized>
+                                                <NotAuthorized>
+                                                    <span class="muted">只读</span>
+                                                </NotAuthorized>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (pendingRollbackChallenge is not null && pendingRollbackSnapshot is not null)
+        {
+            <AdminSensitiveActionCard Challenge="@pendingRollbackChallenge"
+                                      Busy="@isRollingBack"
+                                      Title="确认运行态回滚"
+                                      StatusText="待确认"
+                                      ConfirmText="确认回滚"
+                                      Narrow="true"
+                                      OnConfirm="ConfirmRollbackAsync"
+                                      OnCancel="CancelRollback" />
+        }
+
+        @if (pendingRuntimeWriteChallenge is not null && pendingRuntimeWriteAction is not null)
+        {
+            <AdminSensitiveActionCard Challenge="@pendingRuntimeWriteChallenge"
+                                      Busy="@isRuntimeBusy"
+                                      Title="确认运行态写入"
+                                      StatusText="待确认"
+                                      ConfirmText="确认写入"
+                                      Narrow="true"
+                                      OnConfirm="ConfirmRuntimeWriteAsync"
+                                      OnCancel="CancelRuntimeWrite" />
+        }
+
+        @if (pendingScriptReloadChallenge is not null)
+        {
+            <AdminSensitiveActionCard Challenge="@pendingScriptReloadChallenge"
+                                      Busy="@isScriptReloading"
+                                      Title="确认脚本热更"
+                                      StatusText="待确认"
+                                      ConfirmText="确认热更"
+                                      Narrow="true"
+                                      OnConfirm="ConfirmScriptReloadAsync"
+                                      OnCancel="CancelScriptReload" />
+        }
+
+        @if (pendingRobotChallenge is not null)
+        {
+            <AdminSensitiveActionCard Challenge="@pendingRobotChallenge"
+                                      Busy="@isRobotActionBusy"
+                                      Title="确认假人批量操作"
+                                      StatusText="待确认"
+                                      Narrow="true"
+                                      OnConfirm="ConfirmRobotActionAsync"
+                                      OnCancel="CancelRobotAction" />
+        }
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>最近恢复点</h2>
+                <span class="muted">@runtimeSnapshots.Count 项</span>
+            </div>
+            @if (runtimeSnapshots.Count == 0)
+            {
+                <div class="surface-body">
+                    <div class="empty">当前还没有运行态恢复点。</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>类别</th>
+                                <th>目标</th>
+                                <th>操作者</th>
+                                <th>动作</th>
+                                <th>恢复点</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var snapshot in runtimeSnapshots)
+                            {
+                                <tr>
+                                    <td>@snapshot.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>@FormatSnapshotCategory(snapshot.Category)</td>
+                                    <td class="code-cell">@snapshot.Target</td>
+                                    <td>@snapshot.Actor</td>
+                                    <td>@snapshot.Action</td>
+                                    <td class="code-cell">@snapshot.SnapshotId</td>
+                                    <td>
+                                        <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                            <Authorized>
+                                                <button class="action-button" @onclick="() => BeginRollbackAsync(snapshot)" disabled="@isRollingBack">回滚</button>
+                                            </Authorized>
+                                            <NotAuthorized>
+                                                <span class="muted">只读</span>
+                                            </NotAuthorized>
+                                        </AuthorizeView>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行态对象清单</h2>
+                <span class="muted">@catalog.RuntimeObjects.Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>名称</th>
+                            <th>领域</th>
+                            <th>证据数</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in catalog.RuntimeObjects.Take(12))
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Domain</td>
+                                <td>@item.EvidenceCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>当前状态</h2>
+                <span class="status status-warning">接入中</span>
+            </div>
+            <div class="surface-body">
+                <div class="muted">@StatusLine</div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public string? ModuleKey { get; set; }
+
+    private AdminFeatureCatalogDto? catalog;
+    private string subtitle = "读取中";
+    private IReadOnlyList<AdminRuntimeSnapshotRecordDto> runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+    private AdminSensitiveActionChallengeDto? pendingRollbackChallenge;
+    private AdminRuntimeSnapshotRecordDto? pendingRollbackSnapshot;
+    private AdminSensitiveActionChallengeDto? pendingRuntimeWriteChallenge;
+    private PendingRuntimeWriteAction? pendingRuntimeWriteAction;
+    private AdminSensitiveActionChallengeDto? pendingScriptReloadChallenge;
+    private GameServerAdminScriptReloadResultDto? lastScriptReloadResult;
+    private string? runtimeNotice;
+    private string? runtimeError;
+    private bool isRollingBack;
+    private bool isRobotActionBusy;
+    private bool isRuntimeBusy;
+    private bool isScriptReloading;
+    private AdminSensitiveActionChallengeDto? pendingRobotChallenge;
+    private PendingRobotAction? pendingRobotAction;
+    private string runtimeSection = "global";
+    private string runtimeBrowseSection = "players";
+    private GameServerAdminRuntimeSummaryDto runtimeSummary = CreateEmptyRuntimeSummary();
+    private GameServerAdminPlayerListDto runtimePlayers = new();
+    private GameServerAdminRobotListDto runtimeRobots = new();
+    private GameServerAdminMapListDto runtimeMaps = new();
+    private GameServerAdminNpcListDto runtimeNpcs = new();
+    private GameServerAdminMonsterListDto runtimeMonsters = new();
+    private GameServerAdminScriptStatusDto scriptStatus = CreateEmptyScriptStatus();
+    private GameServerAdminDynamicVarListDto globalVariables = new();
+    private GameServerAdminDynamicVarListDto mapVariables = new();
+    private GameServerAdminDynamicVarListDto playerVariables = new();
+    private GameServerAdminGlobalValueListDto globalValueItems = new();
+    private string runtimePlayerNameFilter = string.Empty;
+    private int runtimePlayerTake = 100;
+    private string runtimeRobotNameFilter = string.Empty;
+    private string runtimeRobotControlTarget = string.Empty;
+    private int runtimeRobotStartCount = 1;
+    private GameServerAdminRobotDetailDto? selectedRobotDetail;
+    private string runtimeMapNameFilter = string.Empty;
+    private string runtimeNpcNameFilter = string.Empty;
+    private string runtimeMonsterNameFilter = string.Empty;
+    private string runtimeMonsterMapFilter = string.Empty;
+    private string globalFilterName = string.Empty;
+    private int globalFilterTake = 100;
+    private string globalEditName = string.Empty;
+    private string globalEditValue = string.Empty;
+    private string mapFilterMapName = string.Empty;
+    private string mapFilterName = string.Empty;
+    private int mapFilterTake = 100;
+    private string mapEditMapName = string.Empty;
+    private string mapEditName = string.Empty;
+    private string mapEditValue = string.Empty;
+    private string playerFilterNameValue = string.Empty;
+    private string playerFilterVarName = string.Empty;
+    private int playerFilterTake = 100;
+    private string playerEditCharacterName = string.Empty;
+    private string playerEditName = string.Empty;
+    private string playerEditValue = string.Empty;
+    private string globalValueFilterGroup = "GlobalVal";
+    private string globalValueFilterIndexText = string.Empty;
+    private int globalValueFilterTake = 100;
+    private string globalValueEditGroup = "GlobalVal";
+    private int globalValueEditIndex;
+    private string globalValueEditValue = string.Empty;
+
+    private bool IsRuntimeModule => string.Equals(ModuleKey, "runtime", StringComparison.OrdinalIgnoreCase);
+    private static readonly IReadOnlySet<string> RedirectedModuleKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "scripts",
+        "system"
+    };
+    private bool IsRedirectedModule => ModuleKey is not null && RedirectedModuleKeys.Contains(ModuleKey);
+    private static readonly IReadOnlyList<string> GlobalValueGroups = ["GlobalVal", "GlobaDyMval", "GlobalAVal"];
+
+    private string Title => ModuleMap.TryGetValue(ModuleKey ?? string.Empty, out var title) ? title : "模块";
+
+    private string StatusLine => ModuleKey switch
+    {
+        "config" => "已接入配置清单扫描，保存、校验、备份和热重载尚未开放。",
+        "database" => "已接入专用数据库工作台，支持表清单、字段元数据、分页浏览、筛选、新增、更新、删除、写前备份和记录。",
+        "envir" => "已接入 Envir 文件发现，编辑、校验和版本历史尚未开放。",
+        "scripts" => "已接入 C# 脚本树发现，在线编辑、编译、热更和回滚尚未开放。",
+        "commands" => "已接入 GM 命令目录扫描，在线执行和记录联动尚未开放。",
+        "runtime" => "已接入运行态摘要、玩家/假人/地图/NPC/怪物只读列表、变量/全局值单项编辑、C# 脚本手动热更、恢复点生成和基于恢复点的单项回滚；批量旧流程与更广范围运行态管理仍在补齐。",
+        "logs" => "已接入 SignalR 日志通道，当前已桥接 GameSvr 实时日志流；其他服务日志、命令输出和脚本诊断仍待接入。",
+        "backups" => "已接入文件备份服务，页面化恢复流程尚未开放。",
+        _ => "导航入口已建立，功能实现仍按待办阶段推进。"
+    };
+
+    private IEnumerable<(string Label, int Value)> Metrics
+    {
+        get
+        {
+            if (catalog is null)
+            {
+                yield break;
+            }
+
+            if (IsRuntimeModule)
+            {
+                yield return ("在线玩家", runtimeSummary.OnlinePlayerCount);
+                yield return ("地图", runtimeSummary.MapCount);
+                yield return ("假人", runtimeSummary.AiPlayerCount);
+                yield return ("NPC/商人", runtimeSummary.NpcCount + runtimeSummary.MerchantCount);
+                yield return ("怪物定义", runtimeSummary.MonsterDefinitionCount);
+                yield return ("最近恢复点", runtimeSnapshots.Count);
+                yield break;
+            }
+
+            yield return ModuleKey switch
+            {
+                "config" => ("配置项", catalog.Summary.ConfigurationOptionCount),
+                "database" => ("数据库表", catalog.Summary.DatabaseTableCount),
+                "envir" => ("数据文件", catalog.Summary.DataFileCount),
+                "scripts" => ("脚本", catalog.Summary.ScriptFileCount),
+                "commands" => ("GM 命令", catalog.Summary.CommandCount),
+                "runtime" => ("运行态对象", catalog.Summary.RuntimeObjectCount),
+                _ => ("清单项", catalog.Summary.ConfigurationOptionCount
+                    + catalog.Summary.DataFileCount
+                    + catalog.Summary.ScriptFileCount
+                    + catalog.Summary.DatabaseTableCount
+                    + catalog.Summary.CommandCount)
+            };
+        }
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> ModuleMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["config"] = "配置",
+        ["database"] = "数据库",
+        ["envir"] = "Envir",
+        ["scripts"] = "脚本",
+        ["commands"] = "命令",
+        ["runtime"] = "运行态",
+        ["system"] = "系统",
+        ["logs"] = "日志",
+        ["accounts"] = "账号",
+        ["characters"] = "角色",
+        ["heroes"] = "英雄",
+        ["robots"] = "假人",
+        ["events"] = "活动",
+        ["security"] = "安全",
+        ["backups"] = "备份"
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsRedirectedModule)
+        {
+            NavigationManager.NavigateTo("/", replace: true);
+            return;
+        }
+
+        catalog = await CatalogService.GenerateAsync();
+        subtitle = "清单生成于 " + catalog.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (IsRuntimeModule)
+        {
+            await LoadRuntimeSummaryAsync();
+            await LoadScriptStatusAsync();
+            await LoadRuntimeSnapshotsAsync();
+            await LoadRuntimeSectionAsync();
+            await LoadRuntimeBrowseSectionAsync();
+        }
+        else
+        {
+            runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+            pendingRollbackChallenge = null;
+            pendingRollbackSnapshot = null;
+            pendingScriptReloadChallenge = null;
+            lastScriptReloadResult = null;
+            runtimeNotice = null;
+            runtimeError = null;
+            runtimeSummary = CreateEmptyRuntimeSummary();
+            scriptStatus = CreateEmptyScriptStatus();
+        }
+    }
+
+    private async Task LoadRuntimeSummaryAsync()
+    {
+        try
+        {
+            runtimeSummary = await RuntimeProxyService.GetRuntimeSummaryAsync(CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            runtimeSummary = CreateEmptyRuntimeSummary();
+            runtimeError = ex.Message;
+        }
+    }
+
+    private async Task LoadScriptStatusAsync()
+    {
+        try
+        {
+            scriptStatus = await RuntimeProxyService.GetScriptStatusAsync(80, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            scriptStatus = CreateEmptyScriptStatus();
+            runtimeError = ex.Message;
+        }
+    }
+
+    private async Task LoadRuntimeSnapshotsAsync()
+    {
+        try
+        {
+            runtimeSnapshots = await RuntimeProxyService.GetRecentSnapshotsAsync(50, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+            runtimeError = ex.Message;
+        }
+    }
+
+    private async Task LoadRuntimeBrowseSectionAsync()
+    {
+        if (!IsRuntimeModule)
+        {
+            return;
+        }
+
+        isRuntimeBusy = true;
+        runtimeError = null;
+        try
+        {
+            switch (runtimeBrowseSection)
+            {
+                case "players":
+                    runtimePlayers = await RuntimeProxyService.GetPlayersAsync(
+                        runtimePlayerTake,
+                        string.IsNullOrWhiteSpace(runtimePlayerNameFilter) ? null : runtimePlayerNameFilter,
+                        CancellationToken.None);
+                    break;
+                case "robots":
+                    runtimeRobots = await RuntimeProxyService.GetRobotsAsync(
+                        string.IsNullOrWhiteSpace(runtimeRobotNameFilter) ? null : runtimeRobotNameFilter,
+                        CancellationToken.None);
+                    break;
+                case "maps":
+                    runtimeMaps = await RuntimeProxyService.GetMapsAsync(
+                        string.IsNullOrWhiteSpace(runtimeMapNameFilter) ? null : runtimeMapNameFilter,
+                        CancellationToken.None);
+                    break;
+                case "npcs":
+                    runtimeNpcs = await RuntimeProxyService.GetNpcsAsync(
+                        string.IsNullOrWhiteSpace(runtimeNpcNameFilter) ? null : runtimeNpcNameFilter,
+                        CancellationToken.None);
+                    break;
+                case "monsters":
+                    runtimeMonsters = await RuntimeProxyService.GetMonstersAsync(
+                        string.IsNullOrWhiteSpace(runtimeMonsterNameFilter) ? null : runtimeMonsterNameFilter,
+                        string.IsNullOrWhiteSpace(runtimeMonsterMapFilter) ? null : runtimeMonsterMapFilter,
+                        CancellationToken.None);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRuntimeBusy = false;
+        }
+    }
+
+    private async Task LoadRuntimeSectionAsync()
+    {
+        if (!IsRuntimeModule)
+        {
+            return;
+        }
+
+        isRuntimeBusy = true;
+        runtimeError = null;
+        try
+        {
+            switch (runtimeSection)
+            {
+                case "global":
+                    globalVariables = await RuntimeProxyService.GetGlobalVariablesAsync(
+                        string.IsNullOrWhiteSpace(globalFilterName) ? null : globalFilterName,
+                        globalFilterTake,
+                        CancellationToken.None);
+                    break;
+                case "map":
+                    if (string.IsNullOrWhiteSpace(mapFilterMapName))
+                    {
+                        mapVariables = new GameServerAdminDynamicVarListDto();
+                        runtimeError = "地图变量查询需要先输入地图名。";
+                        return;
+                    }
+                    mapVariables = await RuntimeProxyService.GetMapVariablesAsync(
+                        mapFilterMapName.Trim(),
+                        string.IsNullOrWhiteSpace(mapFilterName) ? null : mapFilterName,
+                        mapFilterTake,
+                        CancellationToken.None);
+                    break;
+                case "player":
+                    if (string.IsNullOrWhiteSpace(playerFilterNameValue))
+                    {
+                        playerVariables = new GameServerAdminDynamicVarListDto();
+                        runtimeError = "玩家变量查询需要先输入角色名。";
+                        return;
+                    }
+                    playerVariables = await RuntimeProxyService.GetPlayerVariablesAsync(
+                        playerFilterNameValue.Trim(),
+                        string.IsNullOrWhiteSpace(playerFilterVarName) ? null : playerFilterVarName,
+                        playerFilterTake,
+                        CancellationToken.None);
+                    break;
+                case "global-values":
+                    globalValueItems = await RuntimeProxyService.GetGlobalValuesAsync(
+                        globalValueFilterGroup,
+                        globalValueFilterTake,
+                        ParseNullableIndex(globalValueFilterIndexText),
+                        CancellationToken.None);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRuntimeBusy = false;
+        }
+    }
+
+    private async Task SaveGlobalVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(globalEditName))
+        {
+            runtimeError = "全局变量名不能为空。";
+            return;
+        }
+
+        var name = globalEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Put,
+            "/api/admin/runtime/global-vars",
+            new GameServerAdminDynamicVarUpsertRequestDto
+            {
+                Scope = "Global",
+                Name = name,
+                Value = globalEditValue ?? string.Empty
+            },
+            "已保存全局变量：" + name,
+            reloadSnapshots: true,
+            BuildRuntimeGlobalVarTarget(name),
+            "确认保存全局运行态变量：" + name,
+            "该操作会立即写入 GameSvr 全局运行态变量；写入前会生成恢复点，写入后请核对运行态摘要和最近恢复点。");
+    }
+
+    private async Task DeleteGlobalVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(globalEditName))
+        {
+            runtimeError = "全局变量名不能为空。";
+            return;
+        }
+
+        var name = globalEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Delete,
+            "/api/admin/runtime/global-vars/" + Uri.EscapeDataString(name),
+            null,
+            "已删除全局变量：" + name,
+            reloadSnapshots: true,
+            BuildRuntimeGlobalVarTarget(name),
+            "确认删除全局运行态变量：" + name,
+            "该操作会立即删除 GameSvr 全局运行态变量；写入前会生成恢复点，写入后请核对运行态摘要和最近恢复点。");
+    }
+
+    private async Task SaveMapVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(mapEditMapName) || string.IsNullOrWhiteSpace(mapEditName))
+        {
+            runtimeError = "地图变量保存需要地图名和变量名。";
+            return;
+        }
+
+        var mapName = mapEditMapName.Trim();
+        var name = mapEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Put,
+            "/api/admin/runtime/map-vars/" + Uri.EscapeDataString(mapName),
+            new GameServerAdminDynamicVarUpsertRequestDto
+            {
+                Scope = "Map",
+                MapName = mapName,
+                Name = name,
+                Value = mapEditValue ?? string.Empty
+            },
+            "已保存地图变量：" + mapName + ":" + name,
+            reloadSnapshots: true,
+            BuildRuntimeMapVarTarget(mapName, name),
+            "确认保存地图运行态变量：" + mapName + ":" + name,
+            "该操作会立即影响指定地图或地图实例的运行态；写入前会生成恢复点，写入后请核对地图变量列表。");
+    }
+
+    private async Task DeleteMapVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(mapEditMapName) || string.IsNullOrWhiteSpace(mapEditName))
+        {
+            runtimeError = "地图变量删除需要地图名和变量名。";
+            return;
+        }
+
+        var mapName = mapEditMapName.Trim();
+        var name = mapEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Delete,
+            "/api/admin/runtime/map-vars/" + Uri.EscapeDataString(mapName) + "/" + Uri.EscapeDataString(name),
+            null,
+            "已删除地图变量：" + mapName + ":" + name,
+            reloadSnapshots: true,
+            BuildRuntimeMapVarTarget(mapName, name),
+            "确认删除地图运行态变量：" + mapName + ":" + name,
+            "该操作会立即影响指定地图或地图实例的运行态；写入前会生成恢复点，写入后请核对地图变量列表。");
+    }
+
+    private async Task SavePlayerVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(playerEditCharacterName) || string.IsNullOrWhiteSpace(playerEditName))
+        {
+            runtimeError = "玩家变量保存需要角色名和变量名。";
+            return;
+        }
+
+        var characterName = playerEditCharacterName.Trim();
+        var name = playerEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Put,
+            "/api/admin/runtime/player-vars/" + Uri.EscapeDataString(characterName),
+            new GameServerAdminDynamicVarUpsertRequestDto
+            {
+                Scope = "Player",
+                Name = name,
+                Value = playerEditValue ?? string.Empty
+            },
+            "已保存玩家变量：" + characterName + ":" + name,
+            reloadSnapshots: true,
+            BuildRuntimePlayerVarTarget(characterName, name),
+            "确认保存玩家运行态变量：" + characterName + ":" + name,
+            "该操作会立即影响指定角色的运行态；写入前会生成恢复点，写入后请核对玩家变量列表。");
+    }
+
+    private async Task DeletePlayerVarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(playerEditCharacterName) || string.IsNullOrWhiteSpace(playerEditName))
+        {
+            runtimeError = "玩家变量删除需要角色名和变量名。";
+            return;
+        }
+
+        var characterName = playerEditCharacterName.Trim();
+        var name = playerEditName.Trim();
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Delete,
+            "/api/admin/runtime/player-vars/" + Uri.EscapeDataString(characterName) + "/" + Uri.EscapeDataString(name),
+            null,
+            "已删除玩家变量：" + characterName + ":" + name,
+            reloadSnapshots: true,
+            BuildRuntimePlayerVarTarget(characterName, name),
+            "确认删除玩家运行态变量：" + characterName + ":" + name,
+            "该操作会立即影响指定角色的运行态；写入前会生成恢复点，写入后请核对玩家变量列表。");
+    }
+
+    private async Task SaveGlobalValueAsync()
+    {
+        await BeginRuntimeWriteAsync(
+            HttpMethod.Put,
+            "/api/admin/runtime/global-values/" + Uri.EscapeDataString(globalValueEditGroup),
+            new GameServerAdminGlobalValueUpsertRequestDto
+            {
+                Group = globalValueEditGroup,
+                Index = globalValueEditIndex,
+                Value = globalValueEditValue ?? string.Empty
+            },
+            "已保存全局值：" + globalValueEditGroup + "[" + globalValueEditIndex + "]",
+            reloadSnapshots: true,
+            BuildRuntimeGlobalValueTarget(globalValueEditGroup, globalValueEditIndex),
+            "确认保存全局值：" + globalValueEditGroup + "[" + globalValueEditIndex + "]",
+            "该操作会立即影响对应分组与索引的全局运行态数值；写入前会生成恢复点，写入后请核对全局值列表。");
+    }
+
+    private void LoadGlobalEditor(GameServerAdminDynamicVarItemDto item)
+    {
+        globalEditName = item.Name;
+        globalEditValue = item.StringValue;
+    }
+
+    private void LoadMapEditor(GameServerAdminDynamicVarItemDto item)
+    {
+        mapEditMapName = string.IsNullOrWhiteSpace(mapEditMapName) ? mapFilterMapName.Trim() : mapEditMapName;
+        mapEditName = item.Name;
+        mapEditValue = item.StringValue;
+    }
+
+    private void LoadPlayerEditor(GameServerAdminDynamicVarItemDto item)
+    {
+        playerEditCharacterName = string.IsNullOrWhiteSpace(playerEditCharacterName) ? playerFilterNameValue.Trim() : playerEditCharacterName;
+        playerEditName = item.Name;
+        playerEditValue = item.StringValue;
+    }
+
+    private void LoadGlobalValueEditor(GameServerAdminGlobalValueItemDto item)
+    {
+        globalValueEditGroup = item.Group;
+        globalValueEditIndex = item.Index;
+        globalValueEditValue = item.StringValue;
+    }
+
+    private Task SwitchRuntimeSection(string section)
+    {
+        runtimeSection = section;
+        runtimeError = null;
+        runtimeNotice = null;
+        return LoadRuntimeSectionAsync();
+    }
+
+    private async Task BeginRollbackAsync(AdminRuntimeSnapshotRecordDto snapshot)
+    {
+        runtimeError = null;
+        runtimeNotice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingRollbackSnapshot = snapshot;
+        pendingRollbackChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RuntimeSnapshot:" + snapshot.SnapshotId,
+                Summary = "即将按恢复点回滚 GameSvr 运行态项。",
+                Detail = "类别：" + FormatSnapshotCategory(snapshot.Category) + "，目标：" + snapshot.Target + "。当前仅支持单项回滚，执行后会继续回显执行结果。"
+            });
+    }
+
+    private async Task ConfirmRollbackAsync()
+    {
+        if (pendingRollbackChallenge is null || pendingRollbackSnapshot is null)
+        {
+            return;
+        }
+
+        isRollingBack = true;
+        runtimeError = null;
+        runtimeNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime/snapshots/" + Uri.EscapeDataString(pendingRollbackSnapshot.SnapshotId) + "/rollback");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRollbackChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new { });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "运行态回滚失败。");
+            }
+
+            runtimeNotice = BuildRollbackNotice(pendingRollbackSnapshot, body);
+            pendingRollbackChallenge = null;
+            pendingRollbackSnapshot = null;
+            await LoadRuntimeSummaryAsync();
+            await LoadRuntimeSnapshotsAsync();
+            await LoadRuntimeSectionAsync();
+            await LoadRuntimeBrowseSectionAsync();
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRollingBack = false;
+        }
+    }
+
+    private void CancelRollback()
+    {
+        pendingRollbackChallenge = null;
+        pendingRollbackSnapshot = null;
+        runtimeError = null;
+    }
+
+    private async Task BeginRuntimeWriteAsync(
+        HttpMethod method,
+        string url,
+        object? body,
+        string successMessage,
+        bool reloadSnapshots,
+        string target,
+        string summary,
+        string detail)
+    {
+        runtimeError = null;
+        runtimeNotice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingRuntimeWriteAction = new PendingRuntimeWriteAction
+        {
+            Method = method,
+            Url = url,
+            Body = body,
+            SuccessMessage = successMessage,
+            ReloadSnapshots = reloadSnapshots
+        };
+        pendingRuntimeWriteChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = target,
+                Summary = summary,
+                Detail = detail
+            });
+    }
+
+    private async Task ConfirmRuntimeWriteAsync()
+    {
+        if (pendingRuntimeWriteChallenge is null || pendingRuntimeWriteAction is null)
+        {
+            return;
+        }
+
+        var action = pendingRuntimeWriteAction;
+        var challengeId = pendingRuntimeWriteChallenge.ChallengeId;
+        await SendRuntimeWriteAsync(
+            action.Method,
+            action.Url,
+            action.Body,
+            action.SuccessMessage,
+            action.ReloadSnapshots,
+            challengeId);
+        if (string.IsNullOrWhiteSpace(runtimeError))
+        {
+            pendingRuntimeWriteChallenge = null;
+            pendingRuntimeWriteAction = null;
+        }
+    }
+
+    private void CancelRuntimeWrite()
+    {
+        pendingRuntimeWriteChallenge = null;
+        pendingRuntimeWriteAction = null;
+        runtimeError = null;
+    }
+
+    private async Task BeginScriptReloadAsync()
+    {
+        runtimeError = null;
+        runtimeNotice = null;
+        lastScriptReloadResult = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingScriptReloadChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.ScriptHotReload,
+                Target = BuildScriptHotReloadTarget(),
+                Summary = "确认热更当前 GameSvr C# 脚本。",
+                Detail = "系统会调用 GameSvr 本地管理接口重新加载 Build/Mir200/Envir/CSharpScripts；执行前请先确认脚本已通过静态验证，并关注热更后的诊断数、版本号和最后错误。"
+            });
+    }
+
+    private async Task ConfirmScriptReloadAsync()
+    {
+        if (pendingScriptReloadChallenge is null)
+        {
+            return;
+        }
+
+        isScriptReloading = true;
+        runtimeError = null;
+        runtimeNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime/scripts/reload");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingScriptReloadChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new { });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "脚本热更失败。");
+            }
+
+            lastScriptReloadResult = await response.Content.ReadFromJsonAsync<GameServerAdminScriptReloadResultDto>();
+            runtimeNotice = lastScriptReloadResult?.Message;
+            pendingScriptReloadChallenge = null;
+            await LoadRuntimeSummaryAsync();
+            await LoadScriptStatusAsync();
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isScriptReloading = false;
+        }
+    }
+
+    private void CancelScriptReload()
+    {
+        pendingScriptReloadChallenge = null;
+        runtimeError = null;
+    }
+
+    private async Task ReloadSingleRobotConfigAsync()
+    {
+        if (string.IsNullOrWhiteSpace(runtimeRobotControlTarget))
+        {
+            runtimeError = "请先输入或载入假人名称。";
+            return;
+        }
+
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/reload-configs",
+            new GameServerAdminRobotConfigReloadRequestDto { Target = runtimeRobotControlTarget.Trim() },
+            "已请求重载假人 AI 配置：" + runtimeRobotControlTarget.Trim());
+    }
+
+    private Task ReloadRobotConfigByNameAsync(string name)
+    {
+        runtimeRobotControlTarget = name;
+        return ReloadSingleRobotConfigAsync();
+    }
+
+    private Task KickRobotByNameAsync(string name)
+    {
+        runtimeRobotControlTarget = name;
+        return SendRobotControlAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = name },
+            "已请求剔除假人：" + name);
+    }
+
+    private void LoadRobotControlTarget(string name)
+    {
+        runtimeRobotControlTarget = name;
+    }
+
+    private async Task SaveRobotRuntimeSnapshotAsync()
+    {
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/state-snapshot",
+            new { },
+            "已保存假人运行态快照。");
+    }
+
+    private Task BeginBulkRobotStartAsync()
+    {
+        if (runtimeRobotStartCount <= 0)
+        {
+            runtimeError = "启动数量必须大于 0。";
+            return Task.CompletedTask;
+        }
+
+        return BeginRobotBulkActionAsync(
+            "/api/admin/runtime/robots/start",
+            new GameServerAdminRobotStartRequestDto { Count = runtimeRobotStartCount },
+            "即将按数量启动假人，目标数量：" + runtimeRobotStartCount + "。",
+            "该操作会从 AutoLogin.txt 已配置假人中尽量补足指定数量，并跳过已在线、重复或地图非法的角色。");
+    }
+
+    private Task BeginBulkRobotStateRestoreAsync()
+    {
+        return BeginRobotBulkActionAsync(
+            "/api/admin/runtime/robots/state-restore",
+            new GameServerAdminRobotStateRestoreRequestDto(),
+            "即将按最近假人运行态快照恢复待上线队列。",
+            "该操作会读取当前假人运行态快照文件，将其中可恢复的角色重新排入待上线队列，并跳过已在线或地图非法的角色。");
+    }
+
+    private Task BeginBulkRobotActionKickAllAsync()
+    {
+        return BeginRobotBulkActionAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = "all" },
+            "即将剔除全部活动假人并清理待上线队列。",
+            "该操作会批量修改活动假人与待上线队列状态，并写入记录与运行态恢复点。");
+    }
+
+    private Task BeginBulkRobotActionClearQueueAsync()
+    {
+        return BeginRobotBulkActionAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = "queue" },
+            "即将清空待上线假人队列。",
+            "该操作只影响待上线队列，不会删除已经在线的活动假人。");
+    }
+
+    private Task BeginBulkRobotActionReloadAllAsync()
+    {
+        return BeginRobotBulkActionAsync(
+            "/api/admin/runtime/robots/reload-configs",
+            new GameServerAdminRobotConfigReloadRequestDto { Target = "all" },
+            "即将重载全部活动假人 AI 配置。",
+            "该操作会对当前所有活动假人执行配置热重载，并写入记录。");
+    }
+
+    private async Task BeginRobotBulkActionAsync(string url, object payload, string summary, string detail)
+    {
+        runtimeError = null;
+        runtimeNotice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingRobotAction = new PendingRobotAction
+        {
+            Url = url,
+            Payload = payload,
+            SuccessMessage = summary
+        };
+        pendingRobotChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = GetRobotBulkChallengeTarget(payload),
+                Summary = summary,
+                Detail = detail
+            });
+    }
+
+    private async Task ConfirmRobotActionAsync()
+    {
+        if (pendingRobotChallenge is null || pendingRobotAction is null)
+        {
+            return;
+        }
+
+        isRobotActionBusy = true;
+        runtimeError = null;
+        runtimeNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, pendingRobotAction.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRobotChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingRobotAction.Payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人批量操作失败。");
+            }
+
+            runtimeNotice = BuildRobotControlNotice(pendingRobotAction.SuccessMessage, responseBody);
+            pendingRobotChallenge = null;
+            pendingRobotAction = null;
+            await RefreshRuntimeAfterRobotControlAsync();
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRobotActionBusy = false;
+        }
+    }
+
+    private void CancelRobotAction()
+    {
+        pendingRobotChallenge = null;
+        pendingRobotAction = null;
+        runtimeError = null;
+    }
+
+    private static string FormatSnapshotCategory(string category)
+    {
+        return category switch
+        {
+            "GlobalDynamicVar" => "全局动态变量",
+            "MapDynamicVar" => "地图动态变量",
+            "PlayerDynamicVar" => "玩家动态变量",
+            "GlobalValue" => "全局值数组",
+            _ => category
+        };
+    }
+
+    private static string BuildRollbackNotice(AdminRuntimeSnapshotRecordDto snapshot, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return "已按恢复点回滚：" + snapshot.Target;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("group", out var groupElement) && root.TryGetProperty("index", out var indexElement))
+            {
+                return "已回滚全局值：" + groupElement.GetString() + "[" + indexElement.GetInt32() + "]";
+            }
+
+            if (root.TryGetProperty("name", out var nameElement))
+            {
+                return "已回滚变量：" + (nameElement.GetString() ?? snapshot.Target);
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return "已按恢复点回滚：" + snapshot.Target;
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string BuildRobotControlNotice(string fallback, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString() ?? fallback;
+            }
+
+            if (root.TryGetProperty("summary", out var summaryElement))
+            {
+                return summaryElement.GetString() ?? fallback;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return fallback;
+    }
+
+    private static string GetRobotBulkChallengeTarget(object payload)
+    {
+        return payload switch
+        {
+            GameServerAdminRobotKickRequestDto kick => "GameSvr:Robots:Kick:" + (kick.Target ?? string.Empty).Trim(),
+            GameServerAdminRobotStartRequestDto start => "GameSvr:Robots:Start:" + start.Count,
+            GameServerAdminRobotConfigReloadRequestDto reload => "GameSvr:Robots:ReloadConfig:" + (reload.Target ?? string.Empty).Trim(),
+            GameServerAdminRobotStateRestoreRequestDto => "GameSvr:Robots:StateRestore",
+            _ => "GameSvr:Robots:Bulk"
+        };
+    }
+
+    private static string BuildRuntimeGlobalVarTarget(string? name)
+    {
+        return "GameSvr:Runtime:GlobalVar:" + (name ?? string.Empty).Trim();
+    }
+
+    private static string BuildRuntimeMapVarTarget(string? mapName, string? name)
+    {
+        return "GameSvr:Runtime:MapVar:" + (mapName ?? string.Empty).Trim() + ":" + (name ?? string.Empty).Trim();
+    }
+
+    private static string BuildRuntimePlayerVarTarget(string? characterName, string? name)
+    {
+        return "GameSvr:Runtime:PlayerVar:" + (characterName ?? string.Empty).Trim() + ":" + (name ?? string.Empty).Trim();
+    }
+
+    private static string BuildRuntimeGlobalValueTarget(string? group, int index)
+    {
+        return "GameSvr:Runtime:GlobalValue:" + (group ?? string.Empty).Trim() + ":" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string BuildScriptHotReloadTarget()
+    {
+        return "GameSvr:CSharpScripts:Reload";
+    }
+
+    private Task SwitchRuntimeBrowseSection(string section)
+    {
+        runtimeBrowseSection = section;
+        runtimeError = null;
+        runtimeNotice = null;
+        return LoadRuntimeBrowseSectionAsync();
+    }
+
+    private async Task LoadRobotDetailAsync(string characterName)
+    {
+        runtimeError = null;
+        try
+        {
+            selectedRobotDetail = await RuntimeProxyService.GetRobotDetailAsync(characterName, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+    }
+
+    private async Task SendRuntimeWriteAsync(HttpMethod method, string url, object? body, string successMessage, bool reloadSnapshots, string challengeId)
+    {
+        isRuntimeBusy = true;
+        runtimeError = null;
+        runtimeNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(method, url);
+            request.Headers.Add("X-Admin-Challenge-Id", challengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            if (body is not null)
+            {
+                request.Content = JsonContent.Create(body);
+            }
+
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "运行态写入失败。");
+            }
+
+            runtimeNotice = successMessage;
+            if (reloadSnapshots)
+            {
+                await LoadRuntimeSnapshotsAsync();
+            }
+
+            await LoadRuntimeSummaryAsync();
+            await LoadRuntimeSectionAsync();
+            await LoadRuntimeBrowseSectionAsync();
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRuntimeBusy = false;
+        }
+    }
+
+    private async Task SendRobotControlAsync(string url, object payload, string successMessage)
+    {
+        isRobotActionBusy = true;
+        runtimeError = null;
+        runtimeNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, url);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人控制操作失败。");
+            }
+
+            runtimeNotice = BuildRobotControlNotice(successMessage, responseBody);
+            await RefreshRuntimeAfterRobotControlAsync();
+        }
+        catch (Exception ex)
+        {
+            runtimeError = ex.Message;
+        }
+        finally
+        {
+            isRobotActionBusy = false;
+        }
+    }
+
+    private async Task RefreshRuntimeAfterRobotControlAsync()
+    {
+        await LoadRuntimeSummaryAsync();
+        await LoadRuntimeSnapshotsAsync();
+        await LoadRuntimeSectionAsync();
+        await LoadRuntimeBrowseSectionAsync();
+        if (!string.IsNullOrWhiteSpace(selectedRobotDetail?.CharacterName))
+        {
+            await LoadRobotDetailAsync(selectedRobotDetail.CharacterName);
+        }
+    }
+
+    private static int? ParseNullableIndex(string? value)
+    {
+        return int.TryParse(value, out var parsed) && parsed >= 0 ? parsed : null;
+    }
+
+    private static GameServerAdminRuntimeSummaryDto CreateEmptyRuntimeSummary()
+    {
+        return new GameServerAdminRuntimeSummaryDto
+        {
+            GeneratedAtUtc = DateTimeOffset.UtcNow
+        };
+    }
+
+    private static GameServerAdminScriptStatusDto CreateEmptyScriptStatus()
+    {
+        return new GameServerAdminScriptStatusDto();
+    }
+
+    private static string BuildRuntimeErrorNoticeClass(string? message)
+    {
+        return IsGameServerUnavailableMessage(message) ? "notice warning" : "notice error";
+    }
+
+    private static string BuildScriptStatusClass(GameServerAdminScriptStatusDto status)
+    {
+        if (!status.Enabled)
+        {
+            return "status status-warning";
+        }
+
+        return string.IsNullOrWhiteSpace(status.LastError) ? "status status-ok" : "status status-failed";
+    }
+
+    private static string FormatScriptState(GameServerAdminScriptStatusDto status)
+    {
+        if (!status.Enabled)
+        {
+            return "未启用";
+        }
+
+        return string.IsNullOrWhiteSpace(status.LastError) ? "可热更" : "有诊断";
+    }
+
+    private static string FormatScriptTime(DateTimeOffset? value)
+    {
+        return value.HasValue ? value.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatScriptPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return "-";
+        }
+
+        var normalized = path.Replace('\\', '/');
+        var index = normalized.LastIndexOf("CSharpScripts/", StringComparison.OrdinalIgnoreCase);
+        return index >= 0 ? normalized[index..] : normalized;
+    }
+
+    private static string BuildScriptReloadNoticeClass(GameServerAdminScriptReloadResultDto result)
+    {
+        return result.Success ? "notice ok" : "notice error";
+    }
+
+    private static bool IsGameServerUnavailableMessage(string? message)
+    {
+        return !string.IsNullOrWhiteSpace(message)
+            && (message.Contains("GameSvr 本地管理 API Token", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("运行端本地管理服务不可用", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("Service Unavailable", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string FormatPlayerState(GameServerAdminPlayerListItemDto item)
+    {
+        var tags = new List<string>();
+        if (item.IsAdminMode)
+        {
+            tags.Add("管理");
+        }
+
+        if (item.IsGhost)
+        {
+            tags.Add("幽灵");
+        }
+
+        if (item.IsDeath)
+        {
+            tags.Add("死亡");
+        }
+
+        return tags.Count == 0 ? "正常" : string.Join(" / ", tags);
+    }
+
+    private static string FormatMapFlags(GameServerAdminMapListItemDto item)
+    {
+        var tags = new List<string>();
+        if (item.IsSafeZone)
+        {
+            tags.Add("安全区");
+        }
+
+        if (item.IsFightZone)
+        {
+            tags.Add("战斗区");
+        }
+
+        if (item.IsFight3Zone)
+        {
+            tags.Add("混战");
+        }
+
+        if (item.IsDarkness)
+        {
+            tags.Add("黑夜");
+        }
+
+        if (item.NoReconnect)
+        {
+            tags.Add("禁重连");
+        }
+
+        return tags.Count == 0 ? "-" : string.Join(" / ", tags);
+    }
+
+    private static string FormatMonsterFlags(GameServerAdminMonsterDefinitionDto item)
+    {
+        var tags = new List<string>();
+        if (item.Aggro)
+        {
+            tags.Add("主动");
+        }
+
+        if (item.Tame)
+        {
+            tags.Add("可驯服");
+        }
+
+        return tags.Count == 0 ? "-" : string.Join(" / ", tags);
+    }
+
+    private sealed class PendingRobotAction
+    {
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+
+        public string SuccessMessage { get; init; } = string.Empty;
+    }
+
+    private sealed class PendingRuntimeWriteAction
+    {
+        public HttpMethod Method { get; init; } = HttpMethod.Post;
+
+        public string Url { get; init; } = string.Empty;
+
+        public object? Body { get; init; }
+
+        public string SuccessMessage { get; init; } = string.Empty;
+
+        public bool ReloadSnapshots { get; init; }
+    }
+}

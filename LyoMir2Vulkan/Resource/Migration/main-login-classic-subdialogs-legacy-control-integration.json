@@ -1,0 +1,51 @@
+{
+  "title": "经典登录子对话框 legacy 控件接入阶段记录",
+  "updatedAt": "2026-05-23",
+  "legacySources": [
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\FState.pas",
+      "members": [
+        "TFrmDlg.Initialize",
+        "TFrmDlg.ShowSelectServerDlg",
+        "TFrmDlg.DSServer1Click",
+        "TFrmDlg.DLoginChgPwClick"
+      ]
+    },
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\IntroScn.pas",
+      "members": [
+        "TLoginScene.ChgPwClick",
+        "TLoginScene.NewClick",
+        "TLoginScene.UpdateAccountInfos",
+        "TLoginScene.NewIdRetry"
+      ]
+    }
+  ],
+  "newImplementation": [
+    "MirClient/Main.LoginUi.Classic.cs",
+    "MirClient/Main.LoginUi.cs"
+  ],
+  "coveredBranches": [
+    "DChgPw 改密窗口接入实际 MirLegacyUiManager、4 个 MirLegacyTextEdit 和 2 个 MirLegacyButton",
+    "DNewAccount 注册/改资料窗口接入实际 MirLegacyUiManager、13 个 MirLegacyTextEdit 和 3 个 MirLegacyButton",
+    "DSelServerDlg 服务器选择窗口接入实际 MirLegacyUiManager、关闭按钮和最多 6 个服务器 MirLegacyButton",
+    "Tab 轮换改为通过 FocusField 同步 legacy manager 焦点，不再只改 _uiFocusedInput",
+    "改密/注册/改资料窗口的 Ctrl+A/C/V/X、Backspace、Delete、Left/Right/Home/End 走 MirLegacyTextEdit 真实编辑链",
+    "改密、注册/改资料和创建角色姓名输入框复用登录 LegacyHint 右键编辑菜单，并按剪切/复制/粘贴/删除/全选禁用状态执行旧编辑命令",
+    "服务器按钮按旧布局 1 台/2 台/3-6 台动态重排，不再只依赖点击热区",
+    "服务器按钮标题仍按旧按钮矩形居中叠字，按下态偏移改为读取 MirLegacyButton.Downed"
+  ],
+  "tests": [
+    {
+      "project": "MirClient.Core.LegacyUi.Tests",
+      "result": "182 项通过"
+    }
+  ],
+  "remainingBranches": [
+    "DNewAccount/DChgPw 的 Enter 默认键、逐字段旧源码专用跳转和帮助提示联动仍未逐项核对",
+    "服务器选择按钮点击音类别、hover/disabled 贴图分支仍未逐个核对",
+    "Var_UI=176 登录相关窗口分支仍未迁移到实际控件树",
+    "真实 IME 组合窗口、系统输入法候选框和旧 Win32/TEdit 选区外观仍未实现",
+    "选角、创建角色、恢复删除角色窗口仍未统一切到同一套实际 legacy 控件树"
+  ]
+}

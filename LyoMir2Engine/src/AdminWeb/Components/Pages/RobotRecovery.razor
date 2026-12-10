@@ -1,0 +1,2816 @@
+@page "/modules/robots/recovery"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminRobotModuleService RobotModuleService
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject IAdminAuditLogReader AuditLogReader
+@inject HttpClient Http
+
+<PageTitle>假人恢复与异常处置</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>假人恢复与异常处置</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/robots">返回假人</a>
+        <a href="/modules/robots/control">控制台</a>
+        <a href="/modules/robots/runtime">运行页</a>
+        <a href="/modules/robots/logs">日志列表</a>
+        <a href="/modules/robots/operations">控制结果</a>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    ErrorClass="@BuildErrorNoticeClass(error)"
+                    Notice="@notice"
+                    HasAdditionalContent="@(availabilityNotes.Count > 0)">
+    <AdditionalContent>
+        @foreach (var item in availabilityNotes)
+        {
+            <div class="notice warning">@item</div>
+        }
+    </AdditionalContent>
+</AdminFeedbackStack>
+
+@if (overview is null)
+{
+    <AdminStatePanel Message="正在加载假人恢复与异常处置页。" />
+}
+else
+{
+    var filteredEvents = GetFilteredEventRows();
+    var focusRows = GetFocusRows(filteredEvents);
+    var currentDisposition = GetCurrentDispositionRecord();
+    var reclaimStepRows = GetReclaimStepRows();
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">活动假人</div>
+            <div class="metric-value">@runtimeRobots.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">恢复队列</div>
+            <div class="metric-value">@runtimeRobots.Queued.Count(item => item.HasRuntimeState)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">恢复态活动</div>
+            <div class="metric-value">@overview.RuntimeLogPanel.RuntimeStateRestoredCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">最近快照</div>
+            <div class="metric-value">@overview.RuntimeLogPanel.RecentSnapshotCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">快照字段</div>
+            <div class="metric-value">@runtimeStateSnapshot.EntryCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">保存告警</div>
+            <div class="metric-value">@overview.SaveAlertPanel.AlertCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">回收线索</div>
+            <div class="metric-value">@overview.ControlLogPanel.GhostRelatedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前筛选</div>
+            <div class="metric-value">@filteredEvents.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">处置待办</div>
+            <div class="metric-value">@dispositionLedger.ActiveRecordCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待重试</div>
+            <div class="metric-value">@dispositionLedger.RetryCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已闭环</div>
+            <div class="metric-value">@dispositionLedger.ClosedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已逾期</div>
+            <div class="metric-value">@dispositionLedger.OverdueCount</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>处置入口</h2>
+            <span class="muted">保存运行态 / 恢复最近运行态</span>
+        </div>
+        <div class="surface-body">
+            <div class="notice warning">本页只承接真实后台能力：保存运行态会写入控制记录；恢复最近运行态需要弹框提示；异常对象可记录人工处置状态；DB 会话加载会读取服务端逐次尝试、字段来源、耗时和应用前后值；异常回收会读取 GameSvr 服务端逐步回收结果、外部通知边界和回收前后状态。</div>
+            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                <Authorized>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="SaveRobotRuntimeSnapshotAsync" disabled="@isActionBusy">保存当前运行态</button>
+                        <button class="action-button" @onclick="BeginRestoreStateAsync" disabled="@isActionBusy">恢复最近运行态</button>
+                        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isLoading">刷新处置列表</button>
+                        <a class="secondary-button" href="/modules/robots/control">进入完整控制台</a>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="muted">当前账号没有假人运行态写操作能力，仅可查看恢复、回收和告警证据。</div>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    @if (pendingChallenge is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                                  Busy="@isActionBusy"
+                                  Title="恢复确认"
+                                  StatusText="待确认"
+                                  OnConfirm="ConfirmActionAsync"
+                                  OnCancel="CancelAction" />
+    }
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>筛选</h2>
+            <span class="muted">按链路、级别、对象查找处置信号</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label>
+                    <span>链路</span>
+                    <select class="cell-input" @bind="selectedLane">
+                        <option value="">全部链路</option>
+                        @foreach (var item in GetLaneOptions())
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>级别</span>
+                    <select class="cell-input" @bind="selectedSeverity">
+                        <option value="">全部级别</option>
+                        <option value="错误">错误</option>
+                        <option value="警告">警告</option>
+                        <option value="正常">正常</option>
+                    </select>
+                </label>
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="keyword" placeholder="角色 / 地图 / 动作 / 摘要" />
+                </label>
+                <label>
+                    <span>聚焦对象</span>
+                    <input class="cell-input" value="@FormatValue(focusedObject)" readonly />
+                </label>
+            </div>
+            <div class="toolbar">
+                <button class="action-button" @onclick="ApplyFilters">应用筛选</button>
+                <button class="secondary-button" @onclick="ClearFilters">清空</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>处置状态流转</h2>
+            <span class="muted">待处理 / 处理中 / 待重试 / 观察中 / 已处理 / 已关闭</span>
+        </div>
+        <div class="surface-body">
+            @if (string.IsNullOrWhiteSpace(focusedObject))
+            {
+                <div class="empty">请先在“异常待办”或“对象结果矩阵”中选择一个对象。</div>
+            }
+            else
+            {
+                <div class="grid-two-columns">
+                    <label>
+                        <span>处置对象</span>
+                        <input class="cell-input" value="@focusedObject" readonly />
+                    </label>
+                    <label>
+                        <span>处置链路</span>
+                        <select class="cell-input" @bind="selectedDispositionLane">
+                            @foreach (var item in GetDispositionLaneOptions())
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>处置状态</span>
+                        <select class="cell-input" @bind="selectedDispositionStatus">
+                            @foreach (var item in GetDispositionStatusOptions())
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>下次跟进</span>
+                        <input class="cell-input" type="datetime-local" value="@dispositionFollowUpLocal" @onchange="OnDispositionFollowUpChanged" />
+                    </label>
+                </div>
+                <label>
+                    <span>处置备注</span>
+                    <textarea class="cell-input" rows="4" @bind="dispositionNote" placeholder="记录已核对内容、下一步动作或关闭原因"></textarea>
+                </label>
+                <div class="toolbar">
+                    <button class="action-button" @onclick="SaveDispositionAsync" disabled="@isSavingDisposition">保存处置状态</button>
+                    <button class="secondary-button" @onclick="ClearDispositionDraft" disabled="@isSavingDisposition">清空备注</button>
+                    <span class="muted">@BuildCurrentDispositionSummary(currentDisposition)</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>链路健康概览</h2>
+                <span class="muted">保存 / 恢复 / 回收 / DB</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>链路</th>
+                            <th>状态</th>
+                            <th>数量</th>
+                            <th>样本</th>
+                            <th>说明</th>
+                            <th>仍缺能力</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetLaneHealthRows())
+                        {
+                            <tr @onclick="() => ApplyLaneShortcut(item.Name)">
+                                <td>@item.Name</td>
+                                <td><span class="@StatusClass(item.Status)">@item.Status</span></td>
+                                <td>@item.Count</td>
+                                <td class="code-cell">@FormatValue(item.SampleTarget)</td>
+                                <td>@item.Detail</td>
+                                <td>@item.Gap</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>入口与边界</h2>
+                <span class="muted">真实可用能力</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>环节</th>
+                            <th>当前入口</th>
+                            <th>证据</th>
+                            <th>状态</th>
+                            <th>边界</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetBoundaryRows())
+                        {
+                            <tr>
+                                <td>@item.Step</td>
+                                <td class="code-cell">@item.Entry</td>
+                                <td>@item.Evidence</td>
+                                <td>@item.Status</td>
+                                <td>@item.Gap</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>恢复来源队列</h2>
+                <span class="muted">来自运行态恢复的待上线对象</span>
+            </div>
+            @if (GetRestoreQueueRows().Count == 0)
+            {
+                <div class="surface-body">
+                    <div class="empty">当前未发现来自运行态恢复的队列对象。</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>角色名</th>
+                                <th>地图位置</th>
+                                <th>回城点</th>
+                                <th>挂机地图</th>
+                                <th>配置</th>
+                                <th>复活次数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in GetRestoreQueueRows())
+                            {
+                                <tr @onclick='() => FocusObject(item.CharacterName, "恢复链路")'>
+                                    <td class="code-cell">@item.CharacterName</td>
+                                    <td class="code-cell">@item.MapName (@item.X,@item.Y)</td>
+                                    <td class="code-cell">@item.HomeMap (@item.HomeX,@item.HomeY)</td>
+                                    <td class="code-cell">@FormatValue(item.ManagedMapName)</td>
+                                    <td class="code-cell">@FormatValue(item.ConfigFileName)</td>
+                                    <td>@item.AutoReviveCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行态快照列表</h2>
+                <span class="muted">最近 RobotControl 快照</span>
+            </div>
+            @if (GetRobotSnapshots().Count == 0)
+            {
+                <div class="surface-body">
+                    <div class="empty">当前未发现 RobotControl 运行态快照。</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>动作</th>
+                                <th>目标</th>
+                                <th>执行人</th>
+                                <th>快照编号</th>
+                                <th>摘要</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in GetRobotSnapshots().Take(12))
+                            {
+                                <tr>
+                                    <td>@item.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>@FormatValue(item.Action)</td>
+                                    <td class="code-cell">@FormatValue(item.Target)</td>
+                                    <td>@FormatValue(item.Actor)</td>
+                                    <td class="code-cell">@FormatValue(item.SnapshotId)</td>
+                                    <td>@FormatValue(item.Summary)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>异常待办</h2>
+                <span class="muted">按对象聚合，点击可聚焦</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>对象</th>
+                            <th>状态</th>
+                            <th>优先级</th>
+                            <th>链路</th>
+                            <th>错误</th>
+                            <th>警告</th>
+                            <th>最近处理</th>
+                            <th>最近摘要</th>
+                            <th>建议动作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in focusRows.Take(16))
+                        {
+                            var disposition = GetDispositionFor(item.ObjectKey, item.PrimaryLane);
+                            <tr @onclick="() => SelectFocusRow(item)">
+                                <td class="code-cell">@item.ObjectKey</td>
+                                <td><span class="@DispositionStatusClass(ResolveDispositionStatus(item, disposition))">@ResolveDispositionStatus(item, disposition)</span></td>
+                                <td>@item.Priority</td>
+                                <td>@item.Lanes</td>
+                                <td>@item.ErrorCount</td>
+                                <td>@item.WarningCount</td>
+                                <td>@FormatDispositionUpdated(disposition)</td>
+                                <td>@item.RecentSummary</td>
+                                <td>@item.Action</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>对象结果矩阵</h2>
+                <span class="muted">保存 / 恢复 / 回收</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>对象</th>
+                            <th>保存结果</th>
+                            <th>恢复结果</th>
+                            <th>回收结果</th>
+                            <th>最近摘要</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetObjectResultRows(focusRows).Take(16))
+                        {
+                            <tr @onclick="() => FocusObject(item.ObjectKey, item.PrimaryLane)">
+                                <td class="code-cell">@item.ObjectKey</td>
+                                <td>@item.SaveResult</td>
+                                <td>@item.RestoreResult</td>
+                                <td>@item.RecycleResult</td>
+                                <td>@item.RecentSummary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>回收与 Ghost 线索</h2>
+                <span class="muted">来自控制记录与统一事件</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>结果</th>
+                            <th>次数</th>
+                            <th>最近对象</th>
+                            <th>最近时间</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetRecycleRows())
+                        {
+                            <tr @onclick='() => FocusObject(item.RecentTarget, "回收链路")'>
+                                <td>@item.Result</td>
+                                <td>@item.Count</td>
+                                <td class="code-cell">@FormatValue(item.RecentTarget)</td>
+                                <td>@item.LastOccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.Detail</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>DB 会话加载证据</h2>
+                <span class="muted">只读观测</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>证据项</th>
+                            <th>状态</th>
+                            <th>数量</th>
+                            <th>样本</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetDbSessionRows())
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Status</td>
+                                <td>@item.Count</td>
+                                <td class="code-cell">@FormatValue(item.SampleTarget)</td>
+                                <td>@item.Detail</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>异常回收逐次结果</h2>
+            <span class="muted">@BuildReclaimStepSummary(reclaimStepRows)</span>
+        </div>
+        @if (reclaimStepRows.Count == 0)
+        {
+            <div class="surface-body">
+                <AdminStatePanel RenderSurface="false"
+                                 State="empty"
+                                 Title="暂无回收样本"
+                                 Message="服务端已在 Ghost 回收路径记录扫描、移除、保存、释放、网关关闭、跨服通知和快照刷新步骤；当前缓冲区尚未出现新的异常回收事件。" />
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>角色</th>
+                            <th>步骤</th>
+                            <th>尝试</th>
+                            <th>会话</th>
+                            <th>耗时</th>
+                            <th>来源</th>
+                            <th>回收前</th>
+                            <th>回收后</th>
+                            <th>结果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in reclaimStepRows.Take(60))
+                        {
+                            <tr @onclick='() => FocusObject(item.CharacterName, "回收链路")'>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td class="code-cell">@FormatValue(item.CharacterName)</td>
+                                <td>@item.Stage</td>
+                                <td>@item.AttemptText</td>
+                                <td>@item.SessionText</td>
+                                <td>@item.ElapsedText</td>
+                                <td>@item.FieldSource</td>
+                                <td>@item.BeforeValue</td>
+                                <td>@item.AfterValue</td>
+                                <td>@item.Summary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>运行态字段对比</h2>
+            <span class="muted">@BuildRuntimeStateSnapshotSummary()</span>
+        </div>
+        <div class="surface-body">
+            @foreach (var item in runtimeStateSnapshot.Diagnostics)
+            {
+                <div class="muted">@item</div>
+            }
+        </div>
+        @if (GetRuntimeStateCompareRows().Count == 0)
+        {
+            <div class="surface-body">
+                <div class="empty">当前没有可对比的运行态快照字段。</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>角色</th>
+                            <th>快照来源</th>
+                            <th>当前状态</th>
+                            <th>一致</th>
+                            <th>差异</th>
+                            <th>缺少</th>
+                            <th>状态</th>
+                            <th>摘要</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetRuntimeStateCompareRows().Take(40))
+                        {
+                            <tr @onclick='() => FocusObject(item.CharacterName, "DB 会话加载")'>
+                                <td class="code-cell">@item.CharacterName</td>
+                                <td>@item.SnapshotSource</td>
+                                <td>@item.CurrentState</td>
+                                <td>@item.MatchedCount / @item.FieldCount</td>
+                                <td>@item.DifferenceCount</td>
+                                <td>@item.MissingCount</td>
+                                <td><span class="@StatusClass(item.Severity)">@item.Severity</span></td>
+                                <td>@item.Summary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>DB 会话加载事务明细</h2>
+            <span class="muted">@BuildDbSessionEventSummary()</span>
+        </div>
+        @if (GetDbSessionEventRows().Count == 0)
+        {
+            <div class="surface-body">
+                <AdminStatePanel RenderSurface="false"
+                                 State="empty"
+                                 Title="暂无加载样本"
+                                 Message="服务端已记录 DB 会话加载尝试、耗时和应用前后值；当前缓冲区尚未出现新的 DB 会话加载事件。" />
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>角色</th>
+                            <th>阶段</th>
+                            <th>尝试</th>
+                            <th>会话</th>
+                            <th>耗时</th>
+                            <th>字段来源</th>
+                            <th>旧值</th>
+                            <th>新值</th>
+                            <th>结果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetDbSessionEventRows().Take(40))
+                        {
+                            <tr @onclick='() => FocusObject(item.CharacterName, "DB 会话加载")'>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td class="code-cell">@FormatValue(item.CharacterName)</td>
+                                <td>@item.Stage</td>
+                                <td>@item.AttemptText</td>
+                                <td>@item.SessionText</td>
+                                <td>@item.ElapsedText</td>
+                                <td>@item.FieldSource</td>
+                                <td>@item.BeforeValue</td>
+                                <td>@item.AfterValue</td>
+                                <td>@item.Summary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>处置状态历史</h2>
+            <span class="muted">@dispositionLedger.RecentEvents.Count 条最近流转</span>
+        </div>
+        @if (dispositionLedger.RecentEvents.Count == 0)
+        {
+            <div class="surface-body">
+                <div class="empty">当前还没有人工处置状态记录。</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>更新时间</th>
+                            <th>对象</th>
+                            <th>链路</th>
+                            <th>状态</th>
+                            <th>处理人</th>
+                            <th>下次跟进</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in dispositionLedger.RecentEvents.Take(30))
+                        {
+                            <tr @onclick='() => FocusObject(item.ObjectKey, item.Lane)'>
+                                <td>@item.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td class="code-cell">@item.ObjectKey</td>
+                                <td>@item.Lane</td>
+                                <td><span class="@DispositionStatusClass(item.Status)">@item.Status</span></td>
+                                <td>@FormatValue(item.LastActor)</td>
+                                <td>@FormatDispositionFollowUp(item)</td>
+                                <td>@FormatValue(item.Note)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>处置事件时间线</h2>
+            <span class="muted">@filteredEvents.Count 条</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>链路</th>
+                        <th>级别</th>
+                        <th>阶段</th>
+                        <th>来源</th>
+                        <th>对象</th>
+                        <th>摘要</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in filteredEvents.Take(80))
+                    {
+                        <tr class="@(selectedEvent?.Id == item.Id ? "selected-row" : null)" @onclick="() => SelectEvent(item)">
+                            <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.Lane</td>
+                            <td><span class="@StatusClass(item.Severity)">@item.Severity</span></td>
+                            <td>@FormatValue(item.Stage)</td>
+                            <td>@FormatValue(item.Source)</td>
+                            <td class="code-cell">@FormatValue(item.Target)</td>
+                            <td>@item.Summary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (selectedEvent is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>事件详情</h2>
+                <span class="muted">@selectedEvent.Lane / @selectedEvent.Severity</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label><span>时间</span><input class="cell-input" value="@selectedEvent.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly /></label>
+                    <label><span>阶段</span><input class="cell-input" value="@FormatValue(selectedEvent.Stage)" readonly /></label>
+                    <label><span>来源</span><input class="cell-input" value="@FormatValue(selectedEvent.Source)" readonly /></label>
+                    <label><span>对象</span><input class="cell-input" value="@FormatValue(selectedEvent.Target)" readonly /></label>
+                </div>
+                <div class="toolbar">
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Runtime(ResolveRobotTargetForLink(selectedEvent.Target))">核对运行态</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Logs(ResolveRobotTargetForLink(selectedEvent.Target), null, selectedEvent.Severity)">查看日志</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Control(ResolveRobotTargetForLink(selectedEvent.Target))">带入控制台</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Operations(ResolveRobotTargetForLink(selectedEvent.Target))">控制结果</a>
+                </div>
+                <div class="surface-subtitle">摘要</div>
+                <pre class="preview-block">@FormatLongText(selectedEvent.Summary)</pre>
+                <div class="surface-subtitle">详情</div>
+                <pre class="preview-block">@FormatLongText(selectedEvent.Detail)</pre>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private GameServerAdminRobotListDto runtimeRobots = new();
+    private IReadOnlyList<AdminRuntimeSnapshotRecordDto> runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+    private AdminRobotRuntimeStateSnapshotDto runtimeStateSnapshot = new();
+    private GameServerAdminRobotEventListDto robotEvents = new();
+    private IReadOnlyList<AdminAuditLogEntryDto> auditLogs = Array.Empty<AdminAuditLogEntryDto>();
+    private AdminRobotDispositionLedgerDto dispositionLedger = new();
+    private AdminRobotModuleOverviewDto? overview;
+    private IReadOnlyList<string> availabilityNotes = Array.Empty<string>();
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingRobotAction? pendingAction;
+    private RecoveryEventRow? selectedEvent;
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private string selectedLane = string.Empty;
+    private string selectedSeverity = string.Empty;
+    private string keyword = string.Empty;
+    private string focusedObject = string.Empty;
+    private string selectedDispositionLane = string.Empty;
+    private string selectedDispositionStatus = "待处理";
+    private string dispositionNote = string.Empty;
+    private string dispositionFollowUpLocal = string.Empty;
+    private bool isLoading = true;
+    private bool isActionBusy;
+    private bool isSavingDisposition;
+
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? QueryTarget { get; set; }
+
+    [SupplyParameterFromQuery(Name = "character")]
+    public string? QueryCharacter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "lane")]
+    public string? QueryLane { get; set; }
+
+    [SupplyParameterFromQuery(Name = "severity")]
+    public string? QuerySeverity { get; set; }
+
+    [SupplyParameterFromQuery(Name = "keyword")]
+    public string? QueryKeyword { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ApplyQueryParameters();
+        await ReloadAsync();
+    }
+
+    private void ApplyQueryParameters()
+    {
+        var target = FirstText(QueryTarget, QueryCharacter, QueryKeyword);
+        if (!string.IsNullOrWhiteSpace(target))
+        {
+            focusedObject = target;
+            keyword = target;
+        }
+
+        var lane = FirstText(QueryLane);
+        if (!string.IsNullOrWhiteSpace(lane))
+        {
+            selectedLane = lane;
+            selectedDispositionLane = lane;
+        }
+
+        selectedSeverity = FirstText(QuerySeverity) ?? selectedSeverity;
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        error = null;
+        var notes = new List<string>();
+
+        try
+        {
+            try
+            {
+                runtimeRobots = await RuntimeProxyService.GetRobotsAsync(null, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                runtimeRobots = new GameServerAdminRobotListDto();
+                notes.Add("当前无法读取 GameSvr 假人运行态，恢复队列和活动恢复态会显示为空：" + ex.Message);
+            }
+
+            try
+            {
+                runtimeSnapshots = await RuntimeProxyService.GetRecentSnapshotsAsync(50, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+                notes.Add("当前无法读取运行态快照，保存/恢复趋势证据会减少：" + ex.Message);
+            }
+
+            try
+            {
+                runtimeStateSnapshot = await RobotModuleService.ReadRuntimeStateSnapshotAsync(CancellationToken.None);
+                if (!runtimeStateSnapshot.Exists)
+                {
+                    notes.Add("当前未发现假人运行态快照文件，字段对比会显示为空。");
+                }
+            }
+            catch (Exception ex)
+            {
+                runtimeStateSnapshot = new AdminRobotRuntimeStateSnapshotDto();
+                notes.Add("当前无法读取假人运行态字段快照，DB 会话字段对比会显示为空：" + ex.Message);
+            }
+
+            try
+            {
+                robotEvents = await RuntimeProxyService.GetRobotEventsAsync(300, null, null, null, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                robotEvents = new GameServerAdminRobotEventListDto();
+                notes.Add("当前无法读取 GameSvr 假人事件缓冲，DB 会话加载和异常回收逐次明细会显示为空：" + ex.Message);
+            }
+
+            try
+            {
+                var auditPage = await AuditLogReader.GetRecentAsync(220, CancellationToken.None);
+                auditLogs = auditPage.Items;
+            }
+            catch (Exception ex)
+            {
+                auditLogs = Array.Empty<AdminAuditLogEntryDto>();
+                notes.Add("当前无法读取后台结果区，控制、回收和保存告警线索会减少：" + ex.Message);
+            }
+
+            try
+            {
+                dispositionLedger = await RobotModuleService.GetDispositionLedgerAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                dispositionLedger = new AdminRobotDispositionLedgerDto();
+                notes.Add("当前无法读取假人处置状态列表，人工流转状态会显示为空：" + ex.Message);
+            }
+
+            overview = await RobotModuleService.GetOverviewAsync(runtimeRobots, runtimeSnapshots, auditLogs, null, CancellationToken.None);
+            subtitle = "生成于 " + overview.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+            selectedEvent = GetFilteredEventRows().FirstOrDefault();
+            RefreshDispositionEditorFromFocus();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            dispositionLedger = new AdminRobotDispositionLedgerDto();
+            runtimeStateSnapshot = new AdminRobotRuntimeStateSnapshotDto();
+            robotEvents = new GameServerAdminRobotEventListDto();
+            overview = await RobotModuleService.GetOverviewAsync(cancellationToken: CancellationToken.None);
+            selectedEvent = null;
+            subtitle = "读取失败";
+        }
+        finally
+        {
+            availabilityNotes = notes;
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveRobotRuntimeSnapshotAsync()
+    {
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/state-snapshot",
+            new { },
+            "已保存假人运行态。");
+    }
+
+    private async Task BeginRestoreStateAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingRobotAction
+        {
+            Url = "/api/admin/runtime/robots/state-restore",
+            Payload = new GameServerAdminRobotStateRestoreRequestDto(),
+            SuccessMessage = "已请求恢复最近运行态。"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = "GameSvr:Robots:StateRestore",
+                Summary = "即将根据最近一次运行态记录恢复待上线队列。",
+                Detail = "系统会读取最近保存的假人运行态，将符合条件的角色重新补回待上线队列；执行后请在本页核对恢复队列、保存告警和控制结果。"
+            });
+    }
+
+    private async Task ConfirmActionAsync()
+    {
+        if (pendingChallenge is null || pendingAction is null)
+        {
+            return;
+        }
+
+        isActionBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, pendingAction.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingAction.Payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人恢复操作失败。");
+            }
+
+            notice = BuildRobotControlNotice(pendingAction.SuccessMessage, responseBody);
+            pendingChallenge = null;
+            pendingAction = null;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isActionBusy = false;
+        }
+    }
+
+    private void CancelAction()
+    {
+        pendingChallenge = null;
+        pendingAction = null;
+        error = null;
+    }
+
+    private async Task SendRobotControlAsync(string url, object payload, string successMessage)
+    {
+        isActionBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, url);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人运行态操作失败。");
+            }
+
+            notice = BuildRobotControlNotice(successMessage, responseBody);
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isActionBusy = false;
+        }
+    }
+
+    private async Task SaveDispositionAsync()
+    {
+        if (string.IsNullOrWhiteSpace(focusedObject))
+        {
+            error = "请先选择需要处置的假人对象。";
+            return;
+        }
+
+        isSavingDisposition = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var focus = FindFocusRow(focusedObject, selectedDispositionLane);
+            var sourceEvent = FindDispositionSourceEvent(focusedObject, selectedDispositionLane);
+            var requestDto = new AdminRobotDispositionUpdateRequestDto
+            {
+                ObjectKey = focusedObject,
+                Lane = string.IsNullOrWhiteSpace(selectedDispositionLane) ? focus?.PrimaryLane ?? "恢复链路" : selectedDispositionLane,
+                Severity = ResolveDispositionSeverity(focus, sourceEvent),
+                Status = selectedDispositionStatus,
+                Priority = focus?.Priority ?? 0,
+                Summary = focus?.RecentSummary ?? sourceEvent?.Summary ?? "人工记录假人异常处置状态。",
+                SuggestedAction = focus?.Action ?? "继续核对对象状态。",
+                Note = dispositionNote,
+                EvidenceSummary = BuildDispositionEvidence(focus, sourceEvent),
+                SourceSignature = BuildEventSignature(sourceEvent),
+                SourceOccurredAtUtc = sourceEvent?.OccurredAtUtc,
+                FollowUpAtUtc = ParseDispositionFollowUpUtc()
+            };
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/robots/recovery-dispositions");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(requestDto);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "处置状态保存失败。");
+            }
+
+            var saved = JsonSerializer.Deserialize<AdminRobotDispositionRecordDto>(
+                    responseBody,
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web))
+                ?? throw new InvalidOperationException("未收到处置状态保存结果。");
+            dispositionLedger = await RobotModuleService.GetDispositionLedgerAsync(CancellationToken.None);
+            ApplyDispositionRecordToEditor(saved);
+            notice = "已保存处置状态：" + saved.ObjectKey + " / " + saved.Status;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isSavingDisposition = false;
+        }
+    }
+
+    private DateTimeOffset? ParseDispositionFollowUpUtc()
+    {
+        if (string.IsNullOrWhiteSpace(dispositionFollowUpLocal))
+        {
+            return null;
+        }
+
+        if (!DateTime.TryParse(dispositionFollowUpLocal, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, out var localTime))
+        {
+            throw new InvalidOperationException("下次跟进时间格式不正确。");
+        }
+
+        return new DateTimeOffset(localTime).ToUniversalTime();
+    }
+
+    private void ClearDispositionDraft()
+    {
+        dispositionNote = string.Empty;
+        dispositionFollowUpLocal = string.Empty;
+    }
+
+    private void OnDispositionFollowUpChanged(ChangeEventArgs args)
+    {
+        dispositionFollowUpLocal = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private IReadOnlyList<RecoveryEventRow> GetFilteredEventRows()
+    {
+        var query = BuildEventRows().AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(selectedLane))
+        {
+            query = query.Where(item => string.Equals(item.Lane, selectedLane, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectedSeverity))
+        {
+            query = query.Where(item => string.Equals(item.Severity, selectedSeverity, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var normalizedKeyword = keyword.Trim();
+        if (!string.IsNullOrWhiteSpace(normalizedKeyword))
+        {
+            query = query.Where(item =>
+                item.Lane.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Severity.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Stage.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Source.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Target.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Summary.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Detail.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query
+            .OrderByDescending(item => SeverityWeight(item.Severity))
+            .ThenByDescending(item => item.OccurredAtUtc)
+            .ToArray();
+    }
+
+    private IReadOnlyList<RecoveryEventRow> BuildEventRows()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<RecoveryEventRow>();
+        }
+
+        var rows = new List<RecoveryEventRow>();
+        var id = 1L;
+
+        foreach (var item in overview.SaveAlertPanel.Entries)
+        {
+            rows.Add(new RecoveryEventRow(
+                id++,
+                item.OccurredAtUtc,
+                "保存链路",
+                NormalizeSeverity(item.Severity),
+                ResolveSaveStage(item),
+                item.Source,
+                NormalizeTarget(item.Target),
+                item.Summary,
+                item.Detail));
+        }
+
+        foreach (var item in overview.RuntimeLogPanel.ReviveRecoveryEntries.Concat(overview.RuntimeLogPanel.AutoReviveEntries))
+        {
+            rows.Add(new RecoveryEventRow(
+                id++,
+                overview.RuntimeLogPanel.GeneratedAtUtc,
+                "恢复链路",
+                ResolveRuntimeSeverity(item),
+                item.Category,
+                item.Account,
+                item.CharacterName,
+                item.Summary,
+                BuildRuntimeDetail(item)));
+        }
+
+        foreach (var item in GetRobotSnapshots())
+        {
+            rows.Add(new RecoveryEventRow(
+                id++,
+                item.CreatedAtUtc,
+                "恢复链路",
+                "正常",
+                "快照阶段",
+                item.Action,
+                item.Target,
+                string.IsNullOrWhiteSpace(item.Summary) ? "已记录假人运行态快照。" : item.Summary,
+                "快照编号: " + item.SnapshotId + " | 执行人: " + item.Actor));
+        }
+
+        foreach (var item in robotEvents.Items.Where(IsRobotReclaimEvent))
+        {
+            rows.Add(new RecoveryEventRow(
+                id++,
+                item.OccurredAtUtc,
+                "回收链路",
+                NormalizeSeverity(item.Severity),
+                FormatValue(item.Category),
+                string.IsNullOrWhiteSpace(item.FieldSource) ? item.Source : item.FieldSource,
+                BuildRobotReclaimEventTarget(item),
+                BuildRobotReclaimEventSummary(item),
+                BuildRobotReclaimEventDetail(item)));
+        }
+
+        foreach (var item in overview.ControlLogPanel.GhostEntries)
+        {
+            rows.Add(new RecoveryEventRow(
+                id++,
+                item.OccurredAtUtc,
+                "回收链路",
+                ResolveControlSeverity(item),
+                ResolveControlStage(item),
+                item.Actor,
+                BuildControlTarget(item.Target),
+                BuildControlSummary(item),
+                item.Detail));
+        }
+
+        foreach (var item in overview.UnifiedEventPanel.Entries)
+        {
+            var lane = ResolveEventLane(item);
+            if (string.IsNullOrWhiteSpace(lane))
+            {
+                continue;
+            }
+
+            rows.Add(new RecoveryEventRow(
+                id++,
+                item.OccurredAtUtc,
+                lane,
+                NormalizeSeverity(item.Severity),
+                item.Stage,
+                item.Source,
+                NormalizeTarget(BuildControlTarget(item.Target)),
+                item.Summary,
+                item.Detail));
+        }
+
+        return rows
+            .Select(item => new
+            {
+                Row = item,
+                Key = string.Join("|",
+                    item.Lane,
+                    item.Severity,
+                    item.Stage,
+                    item.Source,
+                    item.Target,
+                    item.Summary,
+                    item.Detail)
+            })
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group
+                .OrderByDescending(item => item.Row.OccurredAtUtc)
+                .First()
+                .Row)
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .Take(120)
+            .ToArray();
+    }
+
+    private IReadOnlyList<string> GetLaneOptions()
+    {
+        return BuildEventRows()
+            .Select(item => item.Lane)
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<GameServerAdminQueuedRobotDto> GetRestoreQueueRows()
+    {
+        return runtimeRobots.Queued
+            .Where(item => item.HasRuntimeState)
+            .OrderBy(item => item.MapName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.CharacterName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<AdminRuntimeSnapshotRecordDto> GetRobotSnapshots()
+    {
+        return runtimeSnapshots
+            .Where(item => string.Equals(item.Category, "RobotControl", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(item => item.CreatedAtUtc)
+            .ToArray();
+    }
+
+    private IReadOnlyList<LaneHealthRow> GetLaneHealthRows()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<LaneHealthRow>();
+        }
+
+        var saveAlerts = overview.SaveAlertPanel.Entries;
+        var restoreSignals = overview.RuntimeLogPanel.ReviveRecoveryEntries.Concat(overview.RuntimeLogPanel.AutoReviveEntries).ToArray();
+        var restoredQueue = runtimeRobots.Queued.Count(item => item.HasRuntimeState);
+        var recycleSignals = GetRecycleEventRows();
+        var reclaimStepRows = GetReclaimStepRows();
+        var compareRows = GetRuntimeStateCompareRows();
+        var dbSessionEvents = GetDbSessionEventRows();
+        var dbEvidenceCount = runtimeRobots.Active.Count(item => item.CharacterStateRestored) + restoredQueue + GetRobotSnapshots().Count + compareRows.Count;
+
+        return
+        [
+            new LaneHealthRow(
+                "保存链路",
+                saveAlerts.Any(item => NormalizeSeverity(item.Severity) == "错误") ? "错误" : saveAlerts.Count > 0 ? "警告" : "正常",
+                saveAlerts.Count,
+                saveAlerts.OrderByDescending(item => item.OccurredAtUtc).FirstOrDefault()?.Target ?? string.Empty,
+                saveAlerts.Count == 0 ? "最近未发现保存或控制结果告警。" : "最近存在保存或控制告警，需要结合对象矩阵回看。",
+                "已有人工处置状态，仍缺长期告警归档和自动清理策略。"),
+            new LaneHealthRow(
+                "恢复链路",
+                restoreSignals.Length + restoredQueue > 0 ? "警告" : "正常",
+                restoreSignals.Length + restoredQueue,
+                restoreSignals.FirstOrDefault()?.CharacterName ?? runtimeRobots.Queued.FirstOrDefault(item => item.HasRuntimeState)?.CharacterName ?? string.Empty,
+                "基于活动恢复态、待复活、恢复队列和 RobotControl 快照形成恢复视图。",
+                "已接入快照字段对比和 GameSvr DB 会话加载事件；执行中断仍需结合控制结果页核对。"),
+            new LaneHealthRow(
+                "回收链路",
+                recycleSignals.Any(item => item.Severity == "错误") ? "错误" : recycleSignals.Count > 0 ? "警告" : "正常",
+                recycleSignals.Count,
+                recycleSignals.FirstOrDefault()?.Target ?? string.Empty,
+                reclaimStepRows.Count > 0
+                    ? "已从 GameSvr 事件缓冲读取异常回收逐步结果、耗时、回收前后值和外部通知边界。"
+                    : recycleSignals.Count == 0 ? "最近未发现 Ghost 或回收相关记录线索。" : "已能从踢出、跳过和 Ghost 记录观察回收线索，等待服务端逐次回收样本。",
+                "底层逐次结果已接入；仍缺自动重试策略和处置状态服务端联动。"),
+            new LaneHealthRow(
+                "DB 会话加载",
+                dbSessionEvents.Count > 0 ? "已接入" : dbEvidenceCount > 0 ? "待事件样本" : "正常",
+                dbSessionEvents.Count,
+                dbSessionEvents.FirstOrDefault()?.CharacterName ?? compareRows.FirstOrDefault()?.CharacterName ?? runtimeRobots.Active.FirstOrDefault(item => item.CharacterStateRestored)?.CharacterName ?? runtimeRobots.Queued.FirstOrDefault(item => item.HasRuntimeState)?.CharacterName ?? string.Empty,
+                dbSessionEvents.Count > 0
+                    ? "已从 GameSvr 事件缓冲读取 DB 会话加载字段来源、旧值/新值、耗时和逐次尝试。"
+                    : "服务端已具备 DB 会话加载事件记录，当前缓冲区暂无加载样本，可等待下一次恢复后回看。",
+                "缺口已收敛为样本可用性；当前不主动触发裸 DB 加载。")
+        ];
+    }
+
+    private IReadOnlyList<BoundaryRow> GetBoundaryRows()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<BoundaryRow>();
+        }
+
+        var reclaimStepRows = GetReclaimStepRows();
+        return
+        [
+            new BoundaryRow("保存运行态", "/modules/robots/recovery", "当前页可执行保存，控制结果页可回看记录。", "已接入", "仍缺长期快照策略和自动保留规则。"),
+            new BoundaryRow("恢复最近运行态", "/modules/robots/recovery", "当前页弹框提示后调用运行态恢复 API，并可查看快照字段对比与 DB 会话加载事件。", "已接入", "执行中断仍需结合控制结果页与运行态结果核验。"),
+            new BoundaryRow("恢复来源队列", "/modules/robots/recovery", "从待上线队列 HasRuntimeState 读取真实恢复来源，并可记录人工处置状态。", "可流转", "状态流转仅是后台运营列表，尚不能驱动队列对象服务端细粒度状态。"),
+            new BoundaryRow("异常回收", "/modules/robots/recovery", "从 Kick、Ghost、SkippedGhost、跳过等记录线索归纳，并读取 GameSvr 异常回收逐次事件。", reclaimStepRows.Count > 0 ? "已接入" : "待样本", "逐次步骤已接入事件缓冲；仍缺自动重试策略和回收原因标准化。"),
+            new BoundaryRow("DB 会话加载", "/modules/robots/recovery", "用恢复态活动对象、恢复队列、快照记录、运行态字段对比和 GameSvr DB 会话加载事件作为只读证据。", "已接入", "当前不主动触发裸 DB 加载，只在真实恢复链路发生时记录和回看。"),
+            new BoundaryRow("保存失败告警", "/modules/robots/logs", "从最近保存失败与控制记录中的 Errors/Warnings 提取，并可记录处理状态。", "可流转", "仍缺长期告警归档和自动责任流转。")
+        ];
+    }
+
+    private IReadOnlyList<RecoveryEventRow> GetRecycleEventRows()
+    {
+        return BuildEventRows()
+            .Where(item => string.Equals(item.Lane, "回收链路", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+    }
+
+    private IReadOnlyList<RecycleRow> GetRecycleRows()
+    {
+        var rows = GetRecycleEventRows();
+        if (rows.Count == 0)
+        {
+            return
+            [
+                new RecycleRow(
+                    "未发现回收线索",
+                    0,
+                    string.Empty,
+                    DateTimeOffset.UtcNow,
+                    "最近记录和统一事件中没有可识别的 Ghost、跳过或踢出回收线索。")
+            ];
+        }
+
+        return rows
+            .GroupBy(ResolveRecycleResult, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var latest = group.OrderByDescending(item => item.OccurredAtUtc).First();
+                return new RecycleRow(
+                    group.Key,
+                    group.Count(),
+                    latest.Target,
+                    latest.OccurredAtUtc,
+                    BuildRecycleSummary(group.Key, latest));
+            })
+            .OrderByDescending(item => item.Count)
+            .ThenByDescending(item => item.LastOccurredAtUtc)
+            .ToArray();
+    }
+
+    private IReadOnlyList<RobotReclaimStepRow> GetReclaimStepRows()
+    {
+        return robotEvents.Items
+            .Where(IsRobotReclaimEvent)
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ThenByDescending(item => item.Sequence)
+            .Select(item => new RobotReclaimStepRow(
+                item.OccurredAtUtc,
+                item.CharacterName,
+                FormatValue(item.Category),
+                item.AttemptCount > 0
+                    ? Math.Max(1, item.AttemptNumber).ToString(CultureInfo.InvariantCulture) + "/" + item.AttemptCount.ToString(CultureInfo.InvariantCulture)
+                    : "-",
+                item.SessionId > 0 ? item.SessionId.ToString(CultureInfo.InvariantCulture) : "-",
+                item.ElapsedMilliseconds > 0 ? item.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms" : "-",
+                FormatValue(item.FieldSource),
+                FormatValue(item.BeforeValue),
+                FormatValue(item.AfterValue),
+                FormatValue(item.Summary)))
+            .ToArray();
+    }
+
+    private static string BuildReclaimStepSummary(IReadOnlyList<RobotReclaimStepRow> rows)
+    {
+        if (rows.Count == 0)
+        {
+            return "服务端已接入，等待 Ghost 回收样本";
+        }
+
+        var latest = rows[0].OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+        var completed = rows.Count(item => item.Stage.Contains("Reclaimed", StringComparison.OrdinalIgnoreCase)
+            || item.Summary.Contains("完成回收", StringComparison.OrdinalIgnoreCase));
+        var failures = rows.Count(item => item.Stage.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || item.Summary.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || item.AfterValue.Contains("失败", StringComparison.OrdinalIgnoreCase));
+        return "共 " + rows.Count + " 条，完成 " + completed + " 条，失败 " + failures + " 条，最近 " + latest;
+    }
+
+    private IReadOnlyList<DbSessionRow> GetDbSessionRows()
+    {
+        var restoredActive = runtimeRobots.Active.Where(item => item.CharacterStateRestored).ToArray();
+        var restoredQueued = runtimeRobots.Queued.Where(item => item.HasRuntimeState).ToArray();
+        var snapshots = GetRobotSnapshots();
+        var compareRows = GetRuntimeStateCompareRows();
+        var eventRows = GetDbSessionEventRows();
+        var diffCount = compareRows.Count(item => item.DifferenceCount > 0);
+        var missingCount = compareRows.Count(item => string.Equals(item.CurrentState, "未在当前运行态", StringComparison.OrdinalIgnoreCase));
+
+        return
+        [
+            new DbSessionRow("活动恢复态", restoredActive.Length > 0 ? "已观察" : "未观察", restoredActive.Length, restoredActive.FirstOrDefault()?.CharacterName ?? string.Empty, "活动假人标记为 CharacterStateRestored，说明本次启动使用过历史运行态。"),
+            new DbSessionRow("队列恢复态", restoredQueued.Length > 0 ? "已观察" : "未观察", restoredQueued.Length, restoredQueued.FirstOrDefault()?.CharacterName ?? string.Empty, "待上线队列中 HasRuntimeState 为 true 的对象来自保存的运行态。"),
+            new DbSessionRow("快照记录", snapshots.Count > 0 ? "已观察" : "未观察", snapshots.Count, snapshots.FirstOrDefault()?.Target ?? string.Empty, "RobotControl 快照可证明保存、恢复、踢出或重载前后有运行态记录。"),
+            new DbSessionRow("字段级恢复对比", compareRows.Count > 0 ? "已接入只读" : "未观察", compareRows.Count, compareRows.FirstOrDefault()?.CharacterName ?? string.Empty, compareRows.Count == 0 ? "未读取到可对比的运行态快照字段。" : "已对比快照字段与当前活动/队列对象；差异对象 " + diffCount + " 个，未命中当前对象 " + missingCount + " 个。"),
+            new DbSessionRow("逐次加载事件", eventRows.Count > 0 ? "已接入" : "待样本", eventRows.Count, eventRows.FirstOrDefault()?.CharacterName ?? string.Empty, eventRows.Count == 0 ? "服务端已在真实 DB 恢复链路记录字段来源、旧值/新值、耗时和尝试序号；当前缓冲区暂无样本。" : "已读取服务端 DB 会话加载尝试与事务应用事件。"),
+            new DbSessionRow("逐角色恢复结果", "已接入", compareRows.Count + eventRows.Count, eventRows.FirstOrDefault()?.CharacterName ?? compareRows.FirstOrDefault()?.CharacterName ?? string.Empty, "恢复 API 回执进入控制结果页；当前页补充快照字段对比和 DB 底层加载事件。")
+        ];
+    }
+
+    private IReadOnlyList<DbSessionEventRow> GetDbSessionEventRows()
+    {
+        return robotEvents.Items
+            .Where(item => item.Stage.Contains("DB会话加载", StringComparison.OrdinalIgnoreCase)
+                || item.Stage.Contains("DB 会话加载", StringComparison.OrdinalIgnoreCase)
+                || item.TypeName.Contains("DB会话", StringComparison.OrdinalIgnoreCase)
+                || item.TypeName.Contains("DB 会话", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .Select(item => new DbSessionEventRow(
+                item.OccurredAtUtc,
+                item.CharacterName,
+                FormatValue(item.Category),
+                item.AttemptCount > 0
+                    ? Math.Max(1, item.AttemptNumber).ToString(CultureInfo.InvariantCulture) + "/" + item.AttemptCount.ToString(CultureInfo.InvariantCulture)
+                    : "事务",
+                item.SessionId > 0 ? item.SessionId.ToString(CultureInfo.InvariantCulture) : "-",
+                item.ElapsedMilliseconds > 0 ? item.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms" : "-",
+                FormatValue(item.FieldSource),
+                FormatValue(item.BeforeValue),
+                FormatValue(item.AfterValue),
+                FormatValue(item.Summary)))
+            .ToArray();
+    }
+
+    private string BuildDbSessionEventSummary()
+    {
+        var rows = GetDbSessionEventRows();
+        if (rows.Count == 0)
+        {
+            return "服务端已接入，等待真实恢复样本";
+        }
+
+        var latest = rows[0].OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+        var failures = rows.Count(item => item.Stage.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || item.Summary.Contains("失败", StringComparison.OrdinalIgnoreCase));
+        return "共 " + rows.Count + " 条，失败 " + failures + " 条，最近 " + latest;
+    }
+
+    private IReadOnlyList<RuntimeStateCompareRow> GetRuntimeStateCompareRows()
+    {
+        if (runtimeStateSnapshot.Entries.Count == 0)
+        {
+            return Array.Empty<RuntimeStateCompareRow>();
+        }
+
+        var activeByName = runtimeRobots.Active
+            .Where(item => !string.IsNullOrWhiteSpace(item.CharacterName))
+            .GroupBy(item => item.CharacterName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+        var queuedByName = runtimeRobots.Queued
+            .Where(item => !string.IsNullOrWhiteSpace(item.CharacterName))
+            .GroupBy(item => item.CharacterName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
+        return runtimeStateSnapshot.Entries
+            .Where(item => !string.IsNullOrWhiteSpace(item.CharacterName))
+            .GroupBy(item => item.CharacterName, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group
+                .OrderByDescending(item => RuntimeStateSourcePriority(item.Source))
+                .First())
+            .Select(item => BuildRuntimeStateCompareRow(item, activeByName, queuedByName))
+            .OrderByDescending(item => RuntimeStateCompareSeverityWeight(item.Severity))
+            .ThenByDescending(item => item.DifferenceCount)
+            .ThenByDescending(item => item.MissingCount)
+            .ThenBy(item => item.CharacterName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static RuntimeStateCompareRow BuildRuntimeStateCompareRow(
+        AdminRobotRuntimeStateEntryDto snapshot,
+        IReadOnlyDictionary<string, GameServerAdminActiveRobotDto> activeByName,
+        IReadOnlyDictionary<string, GameServerAdminQueuedRobotDto> queuedByName)
+    {
+        var fields = new List<FieldCompare>();
+        if (activeByName.TryGetValue(snapshot.CharacterName, out var active))
+        {
+            AddCompareField(fields, "账号", FormatValue(snapshot.Account), FormatValue(active.Account));
+            AddCompareField(fields, "会话ID", FormatSessionId(snapshot.SessionId), FormatSessionId(active.SessionId));
+            AddCompareField(fields, "地图位置", FormatLocation(snapshot.MapName, snapshot.X, snapshot.Y), FormatLocation(active.MapName, active.X, active.Y));
+            AddCompareField(fields, "挂机地图", FormatValue(snapshot.ManagedMapName), FormatValue(active.ManagedMapName));
+            AddCompareField(fields, "配置文件", FormatValue(snapshot.ConfigFileName), FormatValue(active.ConfigFileName));
+            AddCompareField(fields, "守护设置", FormatProtect(snapshot.ProtectStatus, snapshot.ProtectTargetX, snapshot.ProtectTargetY, snapshot.ProtectOK), FormatProtect(active.ProtectStatus, active.ProtectTargetX, active.ProtectTargetY, active.ProtectOk));
+            AddMissingField(fields, "回城点", FormatLocation(snapshot.HomeMap, snapshot.HomeX, snapshot.HomeY), "当前活动态摘要未返回回城点字段。");
+            AddCompareField(fields, "复活次数", snapshot.AutoReviveCount.ToString(CultureInfo.InvariantCulture), active.AutoReviveCount.ToString(CultureInfo.InvariantCulture));
+
+            return BuildRuntimeStateCompareRowCore(
+                snapshot,
+                active.CharacterStateRestored ? "活动中 / 已恢复" : "活动中",
+                fields);
+        }
+
+        if (queuedByName.TryGetValue(snapshot.CharacterName, out var queued))
+        {
+            AddCompareField(fields, "账号", FormatValue(snapshot.Account), FormatValue(queued.Account));
+            AddCompareField(fields, "会话ID", FormatSessionId(snapshot.SessionId), FormatSessionId(queued.SessionId));
+            AddCompareField(fields, "地图位置", FormatLocation(snapshot.MapName, snapshot.X, snapshot.Y), FormatLocation(queued.MapName, queued.X, queued.Y));
+            AddCompareField(fields, "回城点", FormatLocation(snapshot.HomeMap, snapshot.HomeX, snapshot.HomeY), FormatLocation(queued.HomeMap, queued.HomeX, queued.HomeY));
+            AddCompareField(fields, "挂机地图", FormatValue(snapshot.ManagedMapName), FormatValue(queued.ManagedMapName));
+            AddCompareField(fields, "配置文件", FormatValue(snapshot.ConfigFileName), FormatValue(queued.ConfigFileName));
+            AddCompareField(fields, "守护设置", FormatProtect(snapshot.ProtectStatus, snapshot.ProtectTargetX, snapshot.ProtectTargetY, snapshot.ProtectOK), FormatProtect(queued.ProtectStatus, queued.ProtectTargetX, queued.ProtectTargetY, queued.ProtectOk));
+            AddCompareField(fields, "复活次数", snapshot.AutoReviveCount.ToString(CultureInfo.InvariantCulture), queued.AutoReviveCount.ToString(CultureInfo.InvariantCulture));
+            AddCompareField(fields, "运行态标记", FormatBool(snapshot.HasRuntimeState), FormatBool(queued.HasRuntimeState));
+
+            return BuildRuntimeStateCompareRowCore(
+                snapshot,
+                queued.HasRuntimeState ? "待上线队列 / 恢复态" : "待上线队列 / 配置排队",
+                fields);
+        }
+
+        AddMissingField(fields, "账号", FormatValue(snapshot.Account), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "会话ID", FormatSessionId(snapshot.SessionId), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "地图位置", FormatLocation(snapshot.MapName, snapshot.X, snapshot.Y), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "回城点", FormatLocation(snapshot.HomeMap, snapshot.HomeX, snapshot.HomeY), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "挂机地图", FormatValue(snapshot.ManagedMapName), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "配置文件", FormatValue(snapshot.ConfigFileName), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "守护设置", FormatProtect(snapshot.ProtectStatus, snapshot.ProtectTargetX, snapshot.ProtectTargetY, snapshot.ProtectOK), "当前活动列表和待上线队列均未发现该对象。");
+        AddMissingField(fields, "复活次数", snapshot.AutoReviveCount.ToString(CultureInfo.InvariantCulture), "当前活动列表和待上线队列均未发现该对象。");
+
+        return BuildRuntimeStateCompareRowCore(snapshot, "未在当前运行态", fields);
+    }
+
+    private static RuntimeStateCompareRow BuildRuntimeStateCompareRowCore(
+        AdminRobotRuntimeStateEntryDto snapshot,
+        string currentState,
+        IReadOnlyList<FieldCompare> fields)
+    {
+        var differenceCount = fields.Count(item => item.Result == "差异");
+        var missingCount = fields.Count(item => item.Result == "缺少");
+        var matchedCount = fields.Count(item => item.Result == "一致");
+        var severity = currentState == "未在当前运行态"
+            ? "警告"
+            : differenceCount > 0
+                ? "警告"
+                : missingCount > 0 ? "只读" : "正常";
+        var detail = fields
+            .Where(item => item.Result != "一致")
+            .Select(item => item.FieldName + ": " + item.Detail)
+            .DefaultIfEmpty("当前可比对字段均与快照一致。")
+            .Take(4)
+            .ToArray();
+
+        return new RuntimeStateCompareRow(
+            snapshot.CharacterName,
+            FormatRuntimeStateSource(snapshot.Source),
+            currentState,
+            fields.Count,
+            matchedCount,
+            differenceCount,
+            missingCount,
+            severity,
+            TrimText(string.Join(" | ", detail), 220));
+    }
+
+    private static void AddCompareField(ICollection<FieldCompare> fields, string fieldName, string snapshotValue, string currentValue)
+    {
+        if (string.Equals(snapshotValue, currentValue, StringComparison.OrdinalIgnoreCase))
+        {
+            fields.Add(new FieldCompare(fieldName, "一致", snapshotValue));
+            return;
+        }
+
+        fields.Add(new FieldCompare(fieldName, "差异", "快照=" + snapshotValue + "；当前=" + currentValue));
+    }
+
+    private static void AddMissingField(ICollection<FieldCompare> fields, string fieldName, string snapshotValue, string reason)
+    {
+        fields.Add(new FieldCompare(fieldName, "缺少", "快照=" + snapshotValue + "；" + reason));
+    }
+
+    private string BuildRuntimeStateSnapshotSummary()
+    {
+        if (!runtimeStateSnapshot.Exists)
+        {
+            return "未发现快照文件";
+        }
+
+        var created = runtimeStateSnapshot.CreatedAtUtc.HasValue
+            ? runtimeStateSnapshot.CreatedAtUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+            : "未知时间";
+        return "快照 " + runtimeStateSnapshot.EntryCount + " 条 / active " + runtimeStateSnapshot.ActiveSourceCount + " / queued " + runtimeStateSnapshot.QueuedSourceCount + " / " + created;
+    }
+
+    private static int RuntimeStateSourcePriority(string source)
+    {
+        if (string.Equals(source, "active", StringComparison.OrdinalIgnoreCase))
+        {
+            return 3;
+        }
+
+        if (string.Equals(source, "queued", StringComparison.OrdinalIgnoreCase))
+        {
+            return 2;
+        }
+
+        return 1;
+    }
+
+    private static int RuntimeStateCompareSeverityWeight(string severity)
+    {
+        return severity switch
+        {
+            "警告" => 3,
+            "只读" => 2,
+            _ => 1
+        };
+    }
+
+    private static string FormatRuntimeStateSource(string source)
+    {
+        return source switch
+        {
+            "active" => "活动快照",
+            "queued" => "队列快照",
+            "" => "-",
+            _ => source
+        };
+    }
+
+    private static string FormatLocation(string mapName, int x, int y)
+    {
+        return string.IsNullOrWhiteSpace(mapName) ? "-" : mapName.Trim() + " (" + x.ToString(CultureInfo.InvariantCulture) + "," + y.ToString(CultureInfo.InvariantCulture) + ")";
+    }
+
+    private static string FormatSessionId(int value)
+    {
+        return value > 0 ? value.ToString(CultureInfo.InvariantCulture) : "-";
+    }
+
+    private static string FormatProtect(bool enabled, int x, int y, bool ok)
+    {
+        if (!enabled)
+        {
+            return "未开启";
+        }
+
+        return "开启 (" + x.ToString(CultureInfo.InvariantCulture) + "," + y.ToString(CultureInfo.InvariantCulture) + ") / " + (ok ? "已到位" : "未到位");
+    }
+
+    private static string FormatBool(bool value)
+    {
+        return value ? "是" : "否";
+    }
+
+    private IReadOnlyList<FocusRow> GetFocusRows(IReadOnlyList<RecoveryEventRow> source)
+    {
+        return source
+            .Where(item => !string.IsNullOrWhiteSpace(item.Target) && item.Target != "-")
+            .GroupBy(item => item.Target, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var latest = group.OrderByDescending(item => item.OccurredAtUtc).First();
+                var lanes = group
+                    .Select(item => item.Lane)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                var errorCount = group.Count(item => item.Severity == "错误");
+                var warningCount = group.Count(item => item.Severity == "警告");
+                var primaryLane = ResolvePrimaryLane(group);
+                var priority = errorCount * 30 + warningCount * 12 + lanes.Length * 6 + group.Count();
+                return new FocusRow(
+                    group.Key,
+                    priority,
+                    string.Join(" / ", lanes),
+                    primaryLane,
+                    errorCount,
+                    warningCount,
+                    latest.Summary,
+                    BuildFocusAction(primaryLane, errorCount, warningCount));
+            })
+            .OrderByDescending(item => item.Priority)
+            .ThenBy(item => item.ObjectKey, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<ObjectResultRow> GetObjectResultRows(IReadOnlyList<FocusRow> focusRows)
+    {
+        var events = BuildEventRows();
+        return focusRows
+            .Select(item =>
+            {
+                var objectEvents = events
+                    .Where(entry => string.Equals(entry.Target, item.ObjectKey, StringComparison.OrdinalIgnoreCase))
+                    .ToArray();
+                var saveEvents = objectEvents.Where(entry => entry.Lane == "保存链路").ToArray();
+                var restoreEvents = objectEvents.Where(entry => entry.Lane == "恢复链路").ToArray();
+                var recycleEvents = objectEvents.Where(entry => entry.Lane == "回收链路").ToArray();
+                return new ObjectResultRow(
+                    item.ObjectKey,
+                    item.PrimaryLane,
+                    BuildLaneResult(saveEvents, "未见保存告警", "存在保存警告", "存在保存错误"),
+                    BuildLaneResult(restoreEvents, "未见恢复线索", "恢复待确认", "恢复链路错误"),
+                    BuildLaneResult(recycleEvents, "未见回收线索", "存在回收线索", "回收链路错误"),
+                    objectEvents.OrderByDescending(entry => entry.OccurredAtUtc).FirstOrDefault()?.Summary ?? item.RecentSummary);
+            })
+            .OrderByDescending(item => ResultWeight(item.SaveResult) + ResultWeight(item.RestoreResult) + ResultWeight(item.RecycleResult))
+            .ThenBy(item => item.ObjectKey, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private AdminRobotDispositionRecordDto? GetCurrentDispositionRecord()
+    {
+        return GetDispositionFor(focusedObject, selectedDispositionLane);
+    }
+
+    private AdminRobotDispositionRecordDto? GetDispositionFor(string objectKey, string lane)
+    {
+        if (string.IsNullOrWhiteSpace(objectKey))
+        {
+            return null;
+        }
+
+        var exact = dispositionLedger.Items
+            .Where(item => string.Equals(item.ObjectKey, objectKey, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(item.Lane, lane, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(item => item.UpdatedAtUtc)
+            .FirstOrDefault();
+        if (exact is not null)
+        {
+            return exact;
+        }
+
+        return dispositionLedger.Items
+            .Where(item => string.Equals(item.ObjectKey, objectKey, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(item => item.UpdatedAtUtc)
+            .FirstOrDefault();
+    }
+
+    private FocusRow? FindFocusRow(string objectKey, string lane)
+    {
+        var rows = GetFocusRows(BuildEventRows());
+        return rows.FirstOrDefault(item => string.Equals(item.ObjectKey, objectKey, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(item.PrimaryLane, lane, StringComparison.OrdinalIgnoreCase))
+            ?? rows.FirstOrDefault(item => string.Equals(item.ObjectKey, objectKey, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private RecoveryEventRow? FindDispositionSourceEvent(string objectKey, string lane)
+    {
+        return BuildEventRows()
+            .Where(item => string.Equals(item.Target, objectKey, StringComparison.OrdinalIgnoreCase)
+                && (string.IsNullOrWhiteSpace(lane) || string.Equals(item.Lane, lane, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(item => SeverityWeight(item.Severity))
+            .ThenByDescending(item => item.OccurredAtUtc)
+            .FirstOrDefault();
+    }
+
+    private IReadOnlyList<string> GetDispositionLaneOptions()
+    {
+        var lanes = BuildEventRows()
+            .Where(item => string.IsNullOrWhiteSpace(focusedObject) || string.Equals(item.Target, focusedObject, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item.Lane)
+            .Concat(new[] { selectedDispositionLane, "保存链路", "恢复链路", "回收链路", "DB 会话加载" })
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        return lanes.Length == 0 ? new[] { "恢复链路" } : lanes;
+    }
+
+    private static IReadOnlyList<string> GetDispositionStatusOptions()
+    {
+        return new[] { "待处理", "处理中", "待重试", "观察中", "已处理", "已关闭" };
+    }
+
+    private string ResolveDispositionStatus(FocusRow item, AdminRobotDispositionRecordDto? disposition)
+    {
+        if (disposition is not null)
+        {
+            return disposition.Status;
+        }
+
+        return item.ErrorCount > 0 || item.WarningCount > 0 ? "待处理" : "观察中";
+    }
+
+    private static string ResolveDispositionSeverity(FocusRow? focus, RecoveryEventRow? sourceEvent)
+    {
+        if (focus?.ErrorCount > 0)
+        {
+            return "错误";
+        }
+
+        if (focus?.WarningCount > 0)
+        {
+            return "警告";
+        }
+
+        return sourceEvent?.Severity ?? "正常";
+    }
+
+    private static string BuildDispositionEvidence(FocusRow? focus, RecoveryEventRow? sourceEvent)
+    {
+        var parts = new List<string>();
+        if (focus is not null)
+        {
+            parts.Add("优先级 " + focus.Priority);
+            parts.Add("错误 " + focus.ErrorCount);
+            parts.Add("警告 " + focus.WarningCount);
+            parts.Add("链路 " + focus.Lanes);
+        }
+
+        if (sourceEvent is not null)
+        {
+            parts.Add("最近事件 " + sourceEvent.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"));
+            parts.Add(sourceEvent.Summary);
+        }
+
+        return parts.Count == 0 ? "人工创建处置状态。" : TrimText(string.Join(" | ", parts), 780);
+    }
+
+    private static string BuildEventSignature(RecoveryEventRow? sourceEvent)
+    {
+        if (sourceEvent is null)
+        {
+            return string.Empty;
+        }
+
+        return TrimText(string.Join("|",
+            sourceEvent.OccurredAtUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+            sourceEvent.Lane,
+            sourceEvent.Severity,
+            sourceEvent.Stage,
+            sourceEvent.Target,
+            sourceEvent.Summary), 480);
+    }
+
+    private void SelectFocusRow(FocusRow item)
+    {
+        focusedObject = item.ObjectKey;
+        keyword = item.ObjectKey;
+        selectedLane = item.PrimaryLane == "DB 会话加载" ? string.Empty : item.PrimaryLane;
+        selectedSeverity = string.Empty;
+        selectedEvent = GetFilteredEventRows().FirstOrDefault();
+        LoadDispositionEditor(item);
+    }
+
+    private void LoadDispositionEditor(FocusRow item)
+    {
+        selectedDispositionLane = item.PrimaryLane;
+        var disposition = GetDispositionFor(item.ObjectKey, item.PrimaryLane);
+        if (disposition is null)
+        {
+            selectedDispositionStatus = ResolveDispositionStatus(item, null);
+            dispositionNote = string.Empty;
+            dispositionFollowUpLocal = string.Empty;
+            return;
+        }
+
+        ApplyDispositionRecordToEditor(disposition);
+    }
+
+    private void RefreshDispositionEditorFromFocus()
+    {
+        if (string.IsNullOrWhiteSpace(focusedObject))
+        {
+            return;
+        }
+
+        var focus = FindFocusRow(focusedObject, selectedDispositionLane);
+        if (focus is not null)
+        {
+            LoadDispositionEditor(focus);
+            return;
+        }
+
+        var disposition = GetCurrentDispositionRecord();
+        if (disposition is not null)
+        {
+            ApplyDispositionRecordToEditor(disposition);
+        }
+    }
+
+    private void ApplyDispositionRecordToEditor(AdminRobotDispositionRecordDto record)
+    {
+        focusedObject = record.ObjectKey;
+        selectedDispositionLane = record.Lane;
+        selectedDispositionStatus = string.IsNullOrWhiteSpace(record.Status) ? "待处理" : record.Status;
+        dispositionNote = record.Note;
+        dispositionFollowUpLocal = record.FollowUpAtUtc.HasValue
+            ? record.FollowUpAtUtc.Value.ToLocalTime().ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)
+            : string.Empty;
+    }
+
+    private static string DispositionStatusClass(string status)
+    {
+        return status switch
+        {
+            "待处理" => "status status-failed",
+            "待重试" => "status status-failed",
+            "处理中" => "status status-warning",
+            "观察中" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private static string FormatDispositionUpdated(AdminRobotDispositionRecordDto? item)
+    {
+        if (item is null)
+        {
+            return "未处理";
+        }
+
+        return item.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + " / " + FormatValue(item.LastActor);
+    }
+
+    private static string FormatDispositionFollowUp(AdminRobotDispositionRecordDto item)
+    {
+        if (!item.FollowUpAtUtc.HasValue)
+        {
+            return "-";
+        }
+
+        var local = item.FollowUpAtUtc.Value.ToLocalTime();
+        var suffix = item.FollowUpAtUtc.Value < DateTimeOffset.UtcNow ? "（已逾期）" : string.Empty;
+        return local.ToString("yyyy-MM-dd HH:mm:ss") + suffix;
+    }
+
+    private static string BuildCurrentDispositionSummary(AdminRobotDispositionRecordDto? item)
+    {
+        if (item is null)
+        {
+            return "当前对象尚未记录人工处置状态。";
+        }
+
+        return "最近由 " + FormatValue(item.LastActor) + " 在 "
+            + item.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+            + " 标记为 " + item.Status + "。";
+    }
+
+    private void ApplyFilters()
+    {
+        selectedEvent = GetFilteredEventRows().FirstOrDefault();
+    }
+
+    private void ClearFilters()
+    {
+        selectedLane = string.Empty;
+        selectedSeverity = string.Empty;
+        keyword = string.Empty;
+        focusedObject = string.Empty;
+        selectedDispositionLane = string.Empty;
+        selectedDispositionStatus = "待处理";
+        dispositionNote = string.Empty;
+        dispositionFollowUpLocal = string.Empty;
+        selectedEvent = GetFilteredEventRows().FirstOrDefault();
+    }
+
+    private void ApplyLaneShortcut(string lane)
+    {
+        if (lane == "DB 会话加载")
+        {
+            selectedLane = string.Empty;
+            keyword = "恢复";
+        }
+        else
+        {
+            selectedLane = lane;
+            keyword = string.Empty;
+        }
+
+        selectedSeverity = string.Empty;
+        focusedObject = string.Empty;
+        selectedDispositionLane = string.Empty;
+        selectedDispositionStatus = "待处理";
+        dispositionNote = string.Empty;
+        dispositionFollowUpLocal = string.Empty;
+        selectedEvent = GetFilteredEventRows().FirstOrDefault();
+    }
+
+    private void FocusObject(string objectKey, string lane)
+    {
+        focusedObject = objectKey;
+        keyword = objectKey;
+        selectedLane = lane == "DB 会话加载" ? string.Empty : lane;
+        selectedSeverity = string.Empty;
+        selectedEvent = GetFilteredEventRows().FirstOrDefault();
+        var focus = FindFocusRow(objectKey, lane);
+        if (focus is not null)
+        {
+            LoadDispositionEditor(focus);
+            return;
+        }
+
+        selectedDispositionLane = string.IsNullOrWhiteSpace(lane) ? "恢复链路" : lane;
+        var disposition = GetCurrentDispositionRecord();
+        if (disposition is not null)
+        {
+            ApplyDispositionRecordToEditor(disposition);
+        }
+        else
+        {
+            selectedDispositionStatus = "待处理";
+            dispositionNote = string.Empty;
+            dispositionFollowUpLocal = string.Empty;
+        }
+    }
+
+    private void SelectEvent(RecoveryEventRow item)
+    {
+        selectedEvent = item;
+    }
+
+    private static string ResolveRobotTargetForLink(string? value)
+    {
+        var target = NormalizeTarget(value ?? string.Empty);
+        return IsAggregateRobotTarget(target) ? string.Empty : target;
+    }
+
+    private static bool IsAggregateRobotTarget(string value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            || value == "-"
+            || value.Equals("all", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("queue", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateRestore", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Start:", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Task", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? FirstText(params string?[] values)
+    {
+        return values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+    }
+
+    private static bool IsRobotReclaimEvent(GameServerAdminRobotEventDto item)
+    {
+        var text = string.Join(" | ", item.TypeName, item.Stage, item.Category, item.FieldSource, item.Summary, item.Detail);
+        return text.Contains("异常回收", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("服务端回收日志", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("ReclaimAIPlayObject", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("ReclaimGhostAIPlayObjects", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Ghost回收", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string BuildRobotReclaimEventTarget(GameServerAdminRobotEventDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.CharacterName))
+        {
+            return item.CharacterName.Trim();
+        }
+
+        var target = item.Target.Trim();
+        const string prefix = "RobotReclaim:";
+        if (target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[prefix.Length..];
+        }
+
+        return NormalizeTarget(target);
+    }
+
+    private static string BuildRobotReclaimEventSummary(GameServerAdminRobotEventDto item)
+    {
+        var category = FormatValue(item.Category);
+        var summary = FormatValue(item.Summary);
+        return category == "-" ? summary : category + ": " + summary;
+    }
+
+    private static string BuildRobotReclaimEventDetail(GameServerAdminRobotEventDto item)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(item.Detail))
+        {
+            parts.Add(item.Detail.Trim());
+        }
+
+        if (item.AttemptCount > 0)
+        {
+            parts.Add("尝试: " + Math.Max(1, item.AttemptNumber).ToString(CultureInfo.InvariantCulture) + "/" + item.AttemptCount.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (item.SessionId > 0)
+        {
+            parts.Add("会话: " + item.SessionId.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (item.ElapsedMilliseconds > 0)
+        {
+            parts.Add("耗时: " + item.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms");
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.FieldSource))
+        {
+            parts.Add("来源: " + item.FieldSource.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.BeforeValue))
+        {
+            parts.Add("回收前: " + item.BeforeValue.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.AfterValue))
+        {
+            parts.Add("回收后: " + item.AfterValue.Trim());
+        }
+
+        return parts.Count == 0 ? "-" : TrimText(string.Join(" | ", parts), 900);
+    }
+
+    private static string ResolveSaveStage(AdminRobotSaveAlertEntryDto item)
+    {
+        if (item.Source.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存运行态";
+        }
+
+        if (item.Source.Contains("StateRestore", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        if (item.Source.Contains("Kick", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("Kick", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收阶段";
+        }
+
+        return "保存告警";
+    }
+
+    private static string ResolveEventLane(AdminRobotUnifiedEventEntryDto item)
+    {
+        var text = string.Join(" | ", item.Stage, item.Category, item.Source, item.Target, item.Summary, item.Detail);
+        if (text.Contains("保存", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存链路";
+        }
+
+        if (text.Contains("恢复", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("复活", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复链路";
+        }
+
+        if (text.Contains("回收", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Ghost", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Kick", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("跳过", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收链路";
+        }
+
+        return string.Empty;
+    }
+
+    private static string ResolveRuntimeSeverity(AdminRobotRuntimeLogEntryDto item)
+    {
+        var text = string.Join(" | ", item.Category, item.Summary, item.Detail);
+        if (text.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("错误", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Fail", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Error", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (text.Contains("待", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("挂起", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("偏移", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("恢复", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("告警", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("警告", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string ResolveControlSeverity(AdminRobotControlLogEntryDto item)
+    {
+        var text = string.Join(" | ", item.Result, item.Detail);
+        if (item.Result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || ContainsNonZeroSignal(text, "Errors", "ErrorCount", "Failed", "FailedCount")
+            || text.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (ContainsNonZeroSignal(
+                text,
+                "Warnings",
+                "WarningCount",
+                "Skipped",
+                "SkippedCount",
+                "SkippedGhost",
+                "DuplicateCount",
+                "ExistingOnlineCount",
+                "MapInvalidCount",
+                "LimitSkippedCount",
+                "KeptPrevious")
+            || text.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Ghost", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string NormalizeSeverity(string value)
+    {
+        if (value.Contains("错误", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Error", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Fail", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (value.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("告警", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Warning", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string ResolveControlStage(AdminRobotControlLogEntryDto item)
+    {
+        if (item.Target.Contains("Kick", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收/停止";
+        }
+
+        if (item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        if (item.Target.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存运行态";
+        }
+
+        return "控制记录";
+    }
+
+    private static string BuildRuntimeDetail(AdminRobotRuntimeLogEntryDto item)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(item.MapName))
+        {
+            parts.Add("地图: " + item.MapName);
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.Detail))
+        {
+            parts.Add(item.Detail);
+        }
+
+        return parts.Count == 0 ? "-" : string.Join(" | ", parts);
+    }
+
+    private static string BuildControlTarget(string target)
+    {
+        var normalized = target.Trim();
+        const string prefix = "GameSvr:Robots:";
+        if (normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized[prefix.Length..];
+        }
+
+        if (normalized.StartsWith("Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized["Kick:".Length..];
+        }
+        else if (normalized.StartsWith("ReloadConfig:", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized["ReloadConfig:".Length..];
+        }
+        else if (normalized.StartsWith("Start:", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = "目标数量 " + normalized["Start:".Length..];
+        }
+
+        return normalized switch
+        {
+            "all" => "全部假人",
+            "queue" => "待上线队列",
+            "StateSnapshot" => "运行态快照",
+            "StateRestore" => "最近运行态",
+            "" => target,
+            _ => normalized
+        };
+    }
+
+    private static string BuildControlSummary(AdminRobotControlLogEntryDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Detail) && item.Detail != "-")
+        {
+            return TrimText(item.Detail, 160);
+        }
+
+        return string.IsNullOrWhiteSpace(item.Result) ? "已记录后台控制动作。" : item.Result;
+    }
+
+    private static string ResolveRecycleResult(RecoveryEventRow item)
+    {
+        var text = string.Join(" | ", item.Stage, item.Summary, item.Detail, item.Target);
+        if (item.Severity == "错误")
+        {
+            return "回收链路错误";
+        }
+
+        if (text.Contains("Reclaimed", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("完成回收", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收完成";
+        }
+
+        if (text.Contains("CandidateFound", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收候选";
+        }
+
+        if (text.Contains("CloseGateUser", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("ServerGroupLogout", StringComparison.OrdinalIgnoreCase))
+        {
+            return "外部通知边界";
+        }
+
+        if (text.Contains("SkippedGhost", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Ghost", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Ghost / 跳过线索";
+        }
+
+        if (text.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Skipped", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收跳过";
+        }
+
+        return item.Severity == "警告" ? "回收告警" : "回收记录";
+    }
+
+    private static string BuildRecycleSummary(string result, RecoveryEventRow latest)
+    {
+        return result switch
+        {
+            "回收链路错误" => "最近回收相关记录出现错误，需要进入控制结果页核对原始回执。",
+            "回收完成" => "最近已有 GameSvr 异常回收完成事件，可在逐次结果中核对保存、释放和通知边界。",
+            "回收候选" => "最近扫描到 Ghost 回收候选，逐次结果会继续展示后续回收步骤。",
+            "外部通知边界" => "最近回收路径已记录网关关闭或跨服下线边界。",
+            "Ghost / 跳过线索" => "最近出现 Ghost 或跳过相关信号，可联查异常回收逐次结果。",
+            "回收跳过" => "最近回收动作中存在跳过对象，需要结合运行页核对对象状态。",
+            _ => string.IsNullOrWhiteSpace(latest.Summary) ? "已记录回收相关记录。" : latest.Summary
+        };
+    }
+
+    private static string ResolvePrimaryLane(IEnumerable<RecoveryEventRow> events)
+    {
+        var items = events.ToArray();
+        if (items.Any(item => item.Lane == "保存链路" && item.Severity == "错误"))
+        {
+            return "保存链路";
+        }
+
+        if (items.Any(item => item.Lane == "回收链路" && item.Severity == "错误"))
+        {
+            return "回收链路";
+        }
+
+        if (items.Any(item => item.Lane == "恢复链路" && item.Severity != "正常"))
+        {
+            return "恢复链路";
+        }
+
+        return items
+            .GroupBy(item => item.Lane, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Count())
+            .FirstOrDefault()?.Key ?? "保存链路";
+    }
+
+    private static string BuildFocusAction(string lane, int errorCount, int warningCount)
+    {
+        if (lane == "保存链路")
+        {
+            return errorCount > 0
+                ? "优先查看保存告警详情，并联查最近恢复或回收信号。"
+                : "查看保存/控制告警摘要，确认是否需要重新保存运行态。";
+        }
+
+        if (lane == "恢复链路")
+        {
+            return warningCount > 0
+                ? "核对恢复队列、活动恢复态和快照记录，确认对象是否已稳定。"
+                : "继续观察恢复态是否重新出现。";
+        }
+
+        if (lane == "回收链路")
+        {
+            return errorCount > 0
+                ? "进入控制结果页核对回收动作原始回执。"
+                : "结合运行页确认对象是否仍在活动或队列中。";
+        }
+
+        return "继续观察统一事件流。";
+    }
+
+    private static string BuildLaneResult(IReadOnlyList<RecoveryEventRow> events, string empty, string warning, string error)
+    {
+        if (events.Count == 0)
+        {
+            return empty;
+        }
+
+        return events.Any(item => item.Severity == "错误") ? error : warning;
+    }
+
+    private static int ResultWeight(string value)
+    {
+        if (value.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return 3;
+        }
+
+        if (value.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("线索", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("待确认", StringComparison.OrdinalIgnoreCase))
+        {
+            return 2;
+        }
+
+        return 0;
+    }
+
+    private static int SeverityWeight(string value)
+    {
+        return value switch
+        {
+            "错误" => 3,
+            "警告" => 2,
+            _ => 1
+        };
+    }
+
+    private static string StatusClass(string status)
+    {
+        return status switch
+        {
+            "错误" => "status status-failed",
+            "警告" => "status status-warning",
+            "只读" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private static string NormalizeTarget(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatLongText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string TrimText(string value, int maxLength)
+    {
+        var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string BuildRobotControlNotice(string fallback, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString() ?? fallback;
+            }
+
+            if (root.TryGetProperty("summary", out var summaryElement))
+            {
+                return summaryElement.GetString() ?? fallback;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return fallback;
+    }
+
+    private static string BuildErrorNoticeClass(string? message)
+    {
+        return !string.IsNullOrWhiteSpace(message)
+            && (message.Contains("GameSvr 本地管理 API Token", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("未配置", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("401", StringComparison.OrdinalIgnoreCase))
+            ? "notice warning"
+            : "notice error";
+    }
+
+    private static bool ContainsNonZeroSignal(string text, params string[] labels)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        foreach (var label in labels)
+        {
+            var index = 0;
+            while ((index = text.IndexOf(label, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                var afterLabel = index + label.Length;
+                if (afterLabel < text.Length && IsIdentifierChar(text[afterLabel]))
+                {
+                    index = afterLabel;
+                    continue;
+                }
+
+                if (TryReadCounterAfterLabel(text, afterLabel, out var counter))
+                {
+                    if (counter > 0)
+                    {
+                        return true;
+                    }
+
+                    index = afterLabel;
+                    continue;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadCounterAfterLabel(string text, int startIndex, out int counter)
+    {
+        counter = 0;
+        var index = startIndex;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        if (index >= text.Length || (text[index] != '=' && text[index] != ':' && text[index] != '：'))
+        {
+            return false;
+        }
+
+        index++;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        var numberStart = index;
+        while (index < text.Length && char.IsDigit(text[index]))
+        {
+            index++;
+        }
+
+        return index > numberStart && int.TryParse(text[numberStart..index], out counter);
+    }
+
+    private static bool IsIdentifierChar(char value)
+    {
+        return char.IsLetterOrDigit(value) || value == '_';
+    }
+
+    private sealed class PendingRobotAction
+    {
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+
+        public string SuccessMessage { get; init; } = string.Empty;
+    }
+
+    private sealed record RecoveryEventRow(
+        long Id,
+        DateTimeOffset OccurredAtUtc,
+        string Lane,
+        string Severity,
+        string Stage,
+        string Source,
+        string Target,
+        string Summary,
+        string Detail);
+
+    private sealed record LaneHealthRow(
+        string Name,
+        string Status,
+        int Count,
+        string SampleTarget,
+        string Detail,
+        string Gap);
+
+    private sealed record BoundaryRow(
+        string Step,
+        string Entry,
+        string Evidence,
+        string Status,
+        string Gap);
+
+    private sealed record RecycleRow(
+        string Result,
+        int Count,
+        string RecentTarget,
+        DateTimeOffset LastOccurredAtUtc,
+        string Detail);
+
+    private sealed record DbSessionRow(
+        string Name,
+        string Status,
+        int Count,
+        string SampleTarget,
+        string Detail);
+
+    private sealed record DbSessionEventRow(
+        DateTimeOffset OccurredAtUtc,
+        string CharacterName,
+        string Stage,
+        string AttemptText,
+        string SessionText,
+        string ElapsedText,
+        string FieldSource,
+        string BeforeValue,
+        string AfterValue,
+        string Summary);
+
+    private sealed record RobotReclaimStepRow(
+        DateTimeOffset OccurredAtUtc,
+        string CharacterName,
+        string Stage,
+        string AttemptText,
+        string SessionText,
+        string ElapsedText,
+        string FieldSource,
+        string BeforeValue,
+        string AfterValue,
+        string Summary);
+
+    private sealed record FieldCompare(
+        string FieldName,
+        string Result,
+        string Detail);
+
+    private sealed record RuntimeStateCompareRow(
+        string CharacterName,
+        string SnapshotSource,
+        string CurrentState,
+        int FieldCount,
+        int MatchedCount,
+        int DifferenceCount,
+        int MissingCount,
+        string Severity,
+        string Summary);
+
+    private sealed record FocusRow(
+        string ObjectKey,
+        int Priority,
+        string Lanes,
+        string PrimaryLane,
+        int ErrorCount,
+        int WarningCount,
+        string RecentSummary,
+        string Action);
+
+    private sealed record ObjectResultRow(
+        string ObjectKey,
+        string PrimaryLane,
+        string SaveResult,
+        string RestoreResult,
+        string RecycleResult,
+        string RecentSummary);
+}

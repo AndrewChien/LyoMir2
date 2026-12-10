@@ -1,0 +1,1825 @@
+@page "/modules/robots/logs"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminRobotModuleService RobotModuleService
+@inject IAdminRobotLogArchiveService LogArchiveService
+@inject IAdminRobotOperationRetryQueueService RetryQueueService
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject IAdminAuditLogReader AuditLogReader
+@inject HttpClient Http
+
+<PageTitle>假人日志</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>假人日志</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/robots">返回假人</a>
+        <a href="/modules/robots/control">控制台</a>
+        <a href="/modules/robots/runtime">运行页</a>
+        <a href="/modules/robots/recovery">恢复处置</a>
+        <a href="/modules/robots/operations">控制结果</a>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    Notice="@notice"
+                    HasAdditionalContent="@(availabilityNotes.Count > 0)">
+    <AdditionalContent>
+        @foreach (var item in availabilityNotes)
+        {
+            <div class="notice warning">@item</div>
+        }
+    </AdditionalContent>
+</AdminFeedbackStack>
+
+@if (pendingRollbackChallenge is not null && pendingRollbackTask is not null)
+{
+    <AdminSensitiveActionCard Challenge="@pendingRollbackChallenge"
+                              Busy="@isRollingBackRobotTask"
+                              Title="业务回滚确认"
+                              StatusText="待确认"
+                              ConfirmText="确认回滚"
+                              ConfirmButtonClass="danger-button"
+                              OnConfirm="ConfirmRollbackRobotTaskAsync"
+                              OnCancel="CancelRollbackRobotTask" />
+}
+
+@if (rows is null)
+{
+    <AdminStatePanel Message="正在加载假人日志。" />
+}
+else
+{
+    var filteredRows = GetFilteredRows();
+    var pageRows = GetCurrentPageRows(filteredRows);
+    var totalPages = GetTotalPages(filteredRows.Count);
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">日志事件</div>
+            <div class="metric-value">@rows.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前筛选</div>
+            <div class="metric-value">@filteredRows.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">错误</div>
+            <div class="metric-value">@filteredRows.Count(item => item.Severity == "错误")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">警告</div>
+            <div class="metric-value">@filteredRows.Count(item => item.Severity == "警告")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">涉及对象</div>
+            <div class="metric-value">@GetDistinctTargetCount(filteredRows)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">处置事件</div>
+            <div class="metric-value">@rows.Count(item => string.Equals(item.TypeName, "人工处置日志", StringComparison.OrdinalIgnoreCase))</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">重试事件</div>
+            <div class="metric-value">@rows.Count(item => string.Equals(item.TypeName, "自动重试日志", StringComparison.OrdinalIgnoreCase))</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">服务端事件</div>
+            <div class="metric-value">@rows.Count(item => string.Equals(item.SourceKind, "GameSvr事件", StringComparison.OrdinalIgnoreCase))</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">服务端任务</div>
+            <div class="metric-value">@robotTasks.TotalBufferedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">归档事件</div>
+            <div class="metric-value">@logArchive.TotalHistoryCount</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>服务端任务状态</h2>
+            <span class="muted">排队 @robotTasks.QueuedCount / 运行中 @robotTasks.RunningCount / 已结束 @robotTasks.CompletedCount</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>动作</th>
+                        <th>状态</th>
+                        <th>进度</th>
+                        <th>对象结果</th>
+                        <th>耗时</th>
+                        <th>步骤耗时</th>
+                        <th>目标</th>
+                        <th>最近摘要</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (robotTasks.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="9" class="empty-cell">暂无服务端任务状态</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var task in robotTasks.Items.Take(10))
+                        {
+                            <tr>
+                                <td>@task.Action</td>
+                                <td><span class="@TaskStatusClass(task.Status)">@task.Status</span></td>
+                                <td>@task.ProgressPercent%</td>
+                                <td>计划 @task.PlannedItemCount / 已处理 @task.TotalItemCount / 成功 @task.SuccessItemCount / 警告 @task.WarningItemCount / 错误 @task.ErrorItemCount</td>
+                                <td>@FormatDuration(task.DurationMilliseconds)</td>
+                                <td>@FormatTaskStepTiming(task)</td>
+                                <td class="code-cell">@FormatValue(task.Target)</td>
+                                <td>@TrimText(FirstText(task.Summary, task.Detail, task.LastCategory), 160)</td>
+                                <td>
+                                    @if (task.CanCancel)
+                                    {
+                                        <button class="secondary-button" @onclick="() => CancelRobotTaskAsync(task)" disabled="@IsCancellingRobotTask(task)">取消任务</button>
+                                    }
+                                    @if (task.CanRollback)
+                                    {
+                                        <button class="danger-button" @onclick="() => BeginRollbackRobotTaskAsync(task)" disabled="@IsRollingBackRobotTask(task)">业务回滚</button>
+                                    }
+                                    @if (!task.CanCancel && !task.CanRollback)
+                                    {
+                                        <span class="muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>筛选</h2>
+            <span class="muted">服务端事件 / 行为 / 复活恢复 / 回收 / 保存告警 / 人工处置 / 自动重试 / 统一事件流</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label>
+                    <span>日志类型</span>
+                    <select class="cell-input" @bind="selectedType">
+                        <option value="">全部类型</option>
+                        @foreach (var item in GetTypeOptions())
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>级别</span>
+                    <select class="cell-input" @bind="selectedSeverity">
+                        <option value="">全部级别</option>
+                        <option value="错误">错误</option>
+                        <option value="警告">警告</option>
+                        <option value="正常">正常</option>
+                    </select>
+                </label>
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="keyword" placeholder="角色 / 对象 / 来源 / 阶段 / 摘要" />
+                </label>
+                <label>
+                    <span>每页数量</span>
+                    <select class="cell-input" @bind="pageSize">
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </label>
+            </div>
+            <div class="toolbar">
+                <button class="action-button" @onclick="ApplyFilters">应用筛选</button>
+                <button class="secondary-button" @onclick="ClearFilters">清空</button>
+                <button class="secondary-button" @onclick="ReloadAsync" disabled="@isLoading">刷新</button>
+            </div>
+            <div class="muted">本页整合当前可读取到的真实运行窗口、后台记录线索和后台观察归档；归档用于留存已观察事件，不等同于 GameSvr 底层逐 Tick 日志。</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>观察归档</h2>
+            <span class="muted">UTF-8 JSONL / @logArchive.TotalHistoryCount 条</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label><span>本次提交</span><input class="cell-input" value="@archiveCapture.SubmittedCount" readonly /></label>
+                <label><span>本次新增</span><input class="cell-input" value="@archiveCapture.AddedCount" readonly /></label>
+                <label><span>重复跳过</span><input class="cell-input" value="@archiveCapture.SkippedDuplicateCount" readonly /></label>
+                <label><span>归档生成</span><input class="cell-input" value="@logArchive.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly /></label>
+            </div>
+            <div class="muted">归档来源为日志页真实读取到的 GameSvr 服务端事件、当前运行窗口、控制记录、保存告警、人工处置、自动重试和统一事件摘要；后续仍需接入更细的逐 Tick 行为源。</div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>类型分布</h2>
+                <span class="muted">@GetTypeSummaryRows(filteredRows).Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>类型</th>
+                            <th>次数</th>
+                            <th>错误</th>
+                            <th>警告</th>
+                            <th>最近对象</th>
+                            <th>最近摘要</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetTypeSummaryRows(filteredRows))
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Count</td>
+                                <td>@item.ErrorCount</td>
+                                <td>@item.WarningCount</td>
+                                <td class="code-cell">@FormatValue(item.RecentTarget)</td>
+                                <td>@item.RecentSummary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>阶段分布</h2>
+                <span class="muted">@GetStageSummaryRows(filteredRows).Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>阶段</th>
+                            <th>次数</th>
+                            <th>错误</th>
+                            <th>警告</th>
+                            <th>最近来源</th>
+                            <th>最近对象</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetStageSummaryRows(filteredRows))
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Count</td>
+                                <td>@item.ErrorCount</td>
+                                <td>@item.WarningCount</td>
+                                <td>@FormatValue(item.RecentSource)</td>
+                                <td class="code-cell">@FormatValue(item.RecentTarget)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>对象关注队列</h2>
+            <span class="muted">优先展示错误与警告对象</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>对象</th>
+                        <th>事件</th>
+                        <th>错误</th>
+                        <th>警告</th>
+                        <th>类型</th>
+                        <th>最近时间</th>
+                        <th>最近摘要</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetTargetSummaryRows(filteredRows).Take(20))
+                    {
+                        <tr>
+                            <td class="code-cell">@item.Name</td>
+                            <td>@item.Count</td>
+                            <td>@item.ErrorCount</td>
+                            <td>@item.WarningCount</td>
+                            <td>@item.RecentType</td>
+                            <td>@item.LastOccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.RecentSummary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>日志明细</h2>
+            <span class="muted">第 @currentPage / @totalPages 页</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>记录来源</th>
+                        <th>类型</th>
+                        <th>级别</th>
+                        <th>阶段</th>
+                        <th>记录人/来源</th>
+                        <th>对象</th>
+                        <th>分类</th>
+                        <th>摘要</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in pageRows)
+                    {
+                        <tr class="@(selectedRow?.Id == item.Id ? "selected-row" : null)" @onclick="() => SelectRow(item)">
+                            <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.SourceKind</td>
+                            <td>@item.TypeName</td>
+                            <td><span class="@SeverityClass(item.Severity)">@item.Severity</span></td>
+                            <td>@item.Stage</td>
+                            <td>@FormatValue(item.Source)</td>
+                            <td class="code-cell">@FormatValue(item.Target)</td>
+                            <td>@FormatValue(item.Category)</td>
+                            <td>@item.Summary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <button class="secondary-button" @onclick="PreviousPage" disabled="@(currentPage <= 1)">上一页</button>
+                <button class="secondary-button" @onclick="NextPage" disabled="@(currentPage >= totalPages)">下一页</button>
+                <span class="muted">共 @filteredRows.Count 条，当前页 @pageRows.Count 条。</span>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedRow is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>日志详情</h2>
+                <span class="muted">@selectedRow.TypeName / @selectedRow.Severity</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label><span>时间</span><input class="cell-input" value="@selectedRow.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly /></label>
+                    <label><span>阶段</span><input class="cell-input" value="@selectedRow.Stage" readonly /></label>
+                    <label><span>来源</span><input class="cell-input" value="@FormatValue(selectedRow.Source)" readonly /></label>
+                    <label><span>对象</span><input class="cell-input" value="@FormatValue(selectedRow.Target)" readonly /></label>
+                </div>
+                <div class="toolbar">
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Runtime(ResolveRobotTargetForLink(selectedRow.Target))">核对运行态</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Control(ResolveRobotTargetForLink(selectedRow.Target))">带入控制台</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Recovery(ResolveRobotTargetForLink(selectedRow.Target), ResolveRecoveryLaneFromLog(selectedRow))">恢复处置</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Operations(ResolveRobotTargetForLink(selectedRow.Target))">控制结果</a>
+                </div>
+                <div class="surface-subtitle">摘要</div>
+                <pre class="preview-block">@FormatLongText(selectedRow.Summary)</pre>
+                <div class="surface-subtitle">详情</div>
+                <pre class="preview-block">@FormatLongText(selectedRow.Detail)</pre>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private AdminRobotModuleOverviewDto? overview;
+    private IReadOnlyList<RobotLogRow>? rows;
+    private RobotLogRow? selectedRow;
+    private AdminRobotLogArchiveDto logArchive = new();
+    private AdminRobotLogArchiveCaptureResultDto archiveCapture = new();
+    private GameServerAdminRobotTaskListDto robotTasks = new();
+    private IReadOnlyList<string> availabilityNotes = Array.Empty<string>();
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private string selectedType = string.Empty;
+    private string selectedSeverity = string.Empty;
+    private string keyword = string.Empty;
+    private int pageSize = 20;
+    private int currentPage = 1;
+    private bool isLoading;
+    private bool isCancellingRobotTask;
+    private string cancellingRobotTaskId = string.Empty;
+    private bool isRollingBackRobotTask;
+    private string rollingBackRobotTaskId = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingRollbackChallenge;
+    private GameServerAdminRobotTaskDto? pendingRollbackTask;
+
+    [SupplyParameterFromQuery(Name = "keyword")]
+    public string? QueryKeyword { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")]
+    public string? QueryType { get; set; }
+
+    [SupplyParameterFromQuery(Name = "severity")]
+    public string? QuerySeverity { get; set; }
+
+    [SupplyParameterFromQuery(Name = "taskId")]
+    public string? QueryTaskId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? QueryTarget { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ApplyQueryParameters();
+        await ReloadAsync();
+    }
+
+    private void ApplyQueryParameters()
+    {
+        keyword = FirstText(QueryKeyword, QueryTaskId, QueryTarget) ?? keyword;
+        selectedType = FirstText(QueryType) ?? selectedType;
+        selectedSeverity = FirstText(QuerySeverity) ?? selectedSeverity;
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        error = null;
+        var notes = new List<string>();
+
+        try
+        {
+            GameServerAdminRobotListDto? runtimeRobots = null;
+            IReadOnlyList<AdminRuntimeSnapshotRecordDto>? runtimeSnapshots = null;
+            IReadOnlyList<AdminAuditLogEntryDto>? auditLogs = null;
+            GameServerAdminRobotEventListDto? robotEvents = null;
+            GameServerAdminRobotTaskListDto? currentRobotTasks = null;
+            AdminRobotDispositionLedgerDto? dispositionLedger = null;
+            AdminRobotOperationRetryQueueDto? retryQueue = null;
+
+            try
+            {
+                runtimeRobots = await RuntimeProxyService.GetRobotsAsync(null, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取 GameSvr 假人运行态，页面会保留配置与记录可用部分：" + ex.Message);
+            }
+
+            try
+            {
+                robotEvents = await RuntimeProxyService.GetRobotEventsAsync(300, null, null, null, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取 GameSvr 假人服务端事件，底层行为、复活和回收线索会减少：" + ex.Message);
+            }
+
+            try
+            {
+                currentRobotTasks = await RuntimeProxyService.GetRobotTasksAsync(80, null, null, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取 GameSvr 假人服务端任务状态，控制任务实时执行态会减少：" + ex.Message);
+            }
+
+            try
+            {
+                runtimeSnapshots = await RuntimeProxyService.GetRecentSnapshotsAsync(30, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取运行态快照，恢复与快照线索会减少：" + ex.Message);
+            }
+
+            try
+            {
+                var auditPage = await AuditLogReader.GetRecentAsync(160, CancellationToken.None);
+                auditLogs = auditPage.Items;
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取后台结果区，控制、回收和保存告警线索会减少：" + ex.Message);
+            }
+
+            try
+            {
+                dispositionLedger = await RobotModuleService.GetDispositionLedgerAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取恢复页人工处置状态列表，处置日志线索会减少：" + ex.Message);
+            }
+
+            try
+            {
+                retryQueue = await RetryQueueService.GetQueueAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                notes.Add("当前无法读取假人自动重试队列，重试日志线索会减少：" + ex.Message);
+            }
+
+            overview = await RobotModuleService.GetOverviewAsync(runtimeRobots, runtimeSnapshots, auditLogs, null, CancellationToken.None);
+            var currentRows = BuildLogRows(overview, robotEvents, dispositionLedger, retryQueue);
+            try
+            {
+                var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+                archiveCapture = await LogArchiveService.AppendObservedAsync(
+                    state.User.Identity?.Name ?? "unknown",
+                    BuildArchiveEntries(currentRows),
+                    CancellationToken.None);
+                logArchive = await LogArchiveService.GetArchiveAsync(800, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                archiveCapture = new AdminRobotLogArchiveCaptureResultDto();
+                logArchive = new AdminRobotLogArchiveDto();
+                notes.Add("当前无法写入或读取假人日志观察归档，本页仍会展示当前窗口事件：" + ex.Message);
+            }
+
+            rows = MergeLogRows(currentRows, logArchive.Items);
+            robotTasks = currentRobotTasks ?? new GameServerAdminRobotTaskListDto();
+            currentPage = 1;
+            selectedRow = GetFilteredRows().FirstOrDefault() ?? rows.FirstOrDefault();
+            subtitle = "生成于 " + overview.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            rows = Array.Empty<RobotLogRow>();
+            logArchive = new AdminRobotLogArchiveDto();
+            archiveCapture = new AdminRobotLogArchiveCaptureResultDto();
+            robotTasks = new GameServerAdminRobotTaskListDto();
+            subtitle = "读取失败";
+        }
+        finally
+        {
+            availabilityNotes = notes;
+            isLoading = false;
+        }
+    }
+
+    private async Task CancelRobotTaskAsync(GameServerAdminRobotTaskDto task)
+    {
+        if (!task.CanCancel)
+        {
+            error = "只有运行中的服务端任务可以取消。";
+            return;
+        }
+
+        isCancellingRobotTask = true;
+        cancellingRobotTaskId = task.TaskId;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime/robots/tasks/cancel");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new GameServerAdminRobotTaskCancelRequestDto
+            {
+                TaskId = task.TaskId,
+                Reason = "运营在假人日志页取消运行中的服务端任务。"
+            });
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var responseBody = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(responseBody) ? "服务端任务取消失败。" : responseBody);
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<GameServerAdminRobotTaskCancelResultDto>();
+            notice = result?.Summary ?? "已请求取消服务端任务。";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isCancellingRobotTask = false;
+            cancellingRobotTaskId = string.Empty;
+        }
+    }
+
+    private async Task BeginRollbackRobotTaskAsync(GameServerAdminRobotTaskDto task)
+    {
+        if (!task.CanRollback)
+        {
+            error = "该服务端任务没有可自动执行的业务回滚计划。";
+            return;
+        }
+
+        error = null;
+        notice = null;
+        pendingRollbackTask = task;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingRollbackChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = "GameSvr:Robots:TaskRollback:" + task.TaskId,
+                Summary = "即将提交假人任务业务回滚。",
+                Detail = "来源任务: " + task.TaskId + "；动作: " + task.Action + "；目标: " + task.Target + "；回滚: " + FirstText(task.RollbackSummary, task.RollbackDetail, task.RollbackAction)
+            });
+    }
+
+    private async Task ConfirmRollbackRobotTaskAsync()
+    {
+        if (pendingRollbackChallenge is null || pendingRollbackTask is null)
+        {
+            return;
+        }
+
+        isRollingBackRobotTask = true;
+        rollingBackRobotTaskId = pendingRollbackTask.TaskId;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime/robots/tasks/rollback");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRollbackChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new GameServerAdminRobotTaskRollbackRequestDto
+            {
+                TaskId = pendingRollbackTask.TaskId,
+                Reason = "运营在假人日志页提交服务端任务业务回滚。"
+            });
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "服务端任务业务回滚提交失败。");
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<GameServerAdminRobotTaskRollbackResultDto>();
+            notice = result?.Summary ?? "已提交业务回滚任务。";
+            pendingRollbackChallenge = null;
+            pendingRollbackTask = null;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isRollingBackRobotTask = false;
+            rollingBackRobotTaskId = string.Empty;
+        }
+    }
+
+    private void CancelRollbackRobotTask()
+    {
+        pendingRollbackChallenge = null;
+        pendingRollbackTask = null;
+        error = null;
+    }
+
+    private IReadOnlyList<RobotLogRow> GetFilteredRows()
+    {
+        if (rows is null)
+        {
+            return Array.Empty<RobotLogRow>();
+        }
+
+        var query = rows.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(selectedType))
+        {
+            query = query.Where(item => string.Equals(item.TypeName, selectedType, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectedSeverity))
+        {
+            query = query.Where(item => string.Equals(item.Severity, selectedSeverity, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var normalizedKeyword = keyword.Trim();
+        if (!string.IsNullOrWhiteSpace(normalizedKeyword))
+        {
+            query = query.Where(item =>
+                item.TypeName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Stage.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Category.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Source.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Target.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Summary.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Detail.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query.ToArray();
+    }
+
+    private IReadOnlyList<RobotLogRow> GetCurrentPageRows(IReadOnlyList<RobotLogRow> source)
+    {
+        var totalPages = GetTotalPages(source.Count);
+        currentPage = Math.Clamp(currentPage, 1, totalPages);
+        return source
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToArray();
+    }
+
+    private int GetTotalPages(int count)
+    {
+        return Math.Max(1, (int)Math.Ceiling(count / (double)Math.Max(1, pageSize)));
+    }
+
+    private IReadOnlyList<string> GetTypeOptions()
+    {
+        return (rows ?? Array.Empty<RobotLogRow>())
+            .Select(item => item.TypeName)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<SummaryRow> GetTypeSummaryRows(IReadOnlyList<RobotLogRow> source)
+    {
+        return source
+            .GroupBy(item => item.TypeName, StringComparer.OrdinalIgnoreCase)
+            .Select(group => BuildSummaryRow(group.Key, group))
+            .OrderByDescending(item => item.ErrorCount)
+            .ThenByDescending(item => item.WarningCount)
+            .ThenByDescending(item => item.Count)
+            .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<SummaryRow> GetStageSummaryRows(IReadOnlyList<RobotLogRow> source)
+    {
+        return source
+            .GroupBy(item => string.IsNullOrWhiteSpace(item.Stage) ? "未标记阶段" : item.Stage, StringComparer.OrdinalIgnoreCase)
+            .Select(group => BuildSummaryRow(group.Key, group))
+            .OrderByDescending(item => item.ErrorCount)
+            .ThenByDescending(item => item.WarningCount)
+            .ThenByDescending(item => item.Count)
+            .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<TargetSummaryRow> GetTargetSummaryRows(IReadOnlyList<RobotLogRow> source)
+    {
+        return source
+            .Where(item => !string.IsNullOrWhiteSpace(item.Target) && item.Target != "-")
+            .GroupBy(item => item.Target, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var latest = group
+                    .OrderByDescending(item => item.OccurredAtUtc)
+                    .First();
+                return new TargetSummaryRow(
+                    group.Key,
+                    group.Count(),
+                    group.Count(item => item.Severity == "错误"),
+                    group.Count(item => item.Severity == "警告"),
+                    latest.TypeName,
+                    latest.OccurredAtUtc,
+                    latest.Summary);
+            })
+            .OrderByDescending(item => item.ErrorCount)
+            .ThenByDescending(item => item.WarningCount)
+            .ThenByDescending(item => item.Count)
+            .ThenByDescending(item => item.LastOccurredAtUtc)
+            .ToArray();
+    }
+
+    private static SummaryRow BuildSummaryRow(string name, IEnumerable<RobotLogRow> source)
+    {
+        var items = source.ToArray();
+        var latest = items
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .First();
+        return new SummaryRow(
+            name,
+            items.Length,
+            items.Count(item => item.Severity == "错误"),
+            items.Count(item => item.Severity == "警告"),
+            latest.Source,
+            latest.Target,
+            latest.Summary);
+    }
+
+    private static int GetDistinctTargetCount(IReadOnlyList<RobotLogRow> source)
+    {
+        return source
+            .Select(item => item.Target)
+            .Where(item => !string.IsNullOrWhiteSpace(item) && item != "-")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+    }
+
+    private void ApplyFilters()
+    {
+        currentPage = 1;
+        selectedRow = GetFilteredRows().FirstOrDefault();
+    }
+
+    private void ClearFilters()
+    {
+        selectedType = string.Empty;
+        selectedSeverity = string.Empty;
+        keyword = string.Empty;
+        currentPage = 1;
+        selectedRow = rows?.FirstOrDefault();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        var totalPages = GetTotalPages(GetFilteredRows().Count);
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void SelectRow(RobotLogRow item)
+    {
+        selectedRow = item;
+    }
+
+    private static string ResolveRobotTargetForLink(string? value)
+    {
+        var target = (value ?? string.Empty).Trim();
+        const string robotPrefix = "GameSvr:Robots:";
+        if (target.StartsWith(robotPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[robotPrefix.Length..].Trim();
+        }
+
+        const string reclaimPrefix = "RobotReclaim:";
+        if (target.StartsWith(reclaimPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[reclaimPrefix.Length..].Trim();
+        }
+
+        return IsAggregateRobotTarget(target) ? string.Empty : target;
+    }
+
+    private static bool IsAggregateRobotTarget(string value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            || value == "-"
+            || value.Equals("all", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("queue", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateRestore", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Start:", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Task", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ResolveRecoveryLaneFromLog(RobotLogRow row)
+    {
+        var text = string.Join(" | ", row.TypeName, row.Stage, row.Category, row.Summary, row.Detail);
+        if (text.Contains("回收", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Ghost", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Kick", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收链路";
+        }
+
+        if (text.Contains("保存", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存链路";
+        }
+
+        return "恢复链路";
+    }
+
+    private static IReadOnlyList<RobotLogRow> BuildLogRows(
+        AdminRobotModuleOverviewDto overview,
+        GameServerAdminRobotEventListDto? robotEvents,
+        AdminRobotDispositionLedgerDto? dispositionLedger,
+        AdminRobotOperationRetryQueueDto? retryQueue)
+    {
+        var result = new List<RobotLogRow>();
+        var id = 1L;
+
+        foreach (var item in SelectGameServerRobotEvents(robotEvents))
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                item.OccurredAtUtc,
+                "GameSvr事件",
+                FormatValue(item.TypeName),
+                FormatValue(item.Stage),
+                FormatValue(item.Category),
+                FormatValue(item.Source),
+                ResolveGameServerRobotEventTarget(item),
+                NormalizeSeverity(item.Severity),
+                BuildGameServerRobotEventSummary(item),
+                BuildGameServerRobotEventDetail(item)));
+        }
+
+        foreach (var item in overview.RuntimeLogPanel.BehaviorEntries)
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                overview.GeneratedAtUtc,
+                "当前窗口",
+                "行为日志",
+                "当前运行窗口",
+                item.Category,
+                item.Account,
+                item.CharacterName,
+                ResolveRuntimeSeverity(item),
+                item.Summary,
+                BuildRuntimeDetail(item)));
+        }
+
+        foreach (var item in overview.RuntimeLogPanel.ReviveRecoveryEntries.Concat(overview.RuntimeLogPanel.AutoReviveEntries))
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                overview.GeneratedAtUtc,
+                "当前窗口",
+                "复活/恢复日志",
+                "复活恢复窗口",
+                item.Category,
+                item.Account,
+                item.CharacterName,
+                ResolveRuntimeSeverity(item),
+                item.Summary,
+                BuildRuntimeDetail(item)));
+        }
+
+        foreach (var item in overview.ControlLogPanel.GhostEntries)
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                item.OccurredAtUtc,
+                "当前窗口",
+                "回收日志",
+                ResolveControlStage(item),
+                ResolveControlCategory(item),
+                item.Actor,
+                BuildControlTarget(item),
+                ResolveControlSeverity(item),
+                BuildControlSummary(item),
+                item.Detail));
+        }
+
+        foreach (var item in overview.SaveAlertPanel.Entries)
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                item.OccurredAtUtc,
+                "当前窗口",
+                "保存失败告警",
+                ResolveSaveAlertStage(item),
+                item.Source,
+                item.Source,
+                string.IsNullOrWhiteSpace(item.Target) ? "当前编辑会话" : item.Target,
+                NormalizeSeverity(item.Severity),
+                item.Summary,
+                item.Detail));
+        }
+
+        foreach (var item in SelectDispositionLogEvents(dispositionLedger))
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                item.UpdatedAtUtc,
+                "当前窗口",
+                "人工处置日志",
+                FormatValue(item.Lane),
+                FormatValue(item.Status),
+                FormatValue(item.LastActor),
+                FormatValue(item.ObjectKey),
+                ResolveDispositionSeverity(item),
+                BuildDispositionSummary(item),
+                BuildDispositionDetail(item)));
+        }
+
+        foreach (var item in SelectRetryLogEvents(retryQueue))
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                ResolveRetryOccurredAt(item),
+                "当前窗口",
+                "自动重试日志",
+                ResolveRetryStage(item),
+                FormatValue(item.Status),
+                FormatValue(item.LastActor),
+                ResolveRetryTarget(item),
+                ResolveRetrySeverity(item),
+                BuildRetrySummary(item),
+                BuildRetryDetail(item)));
+        }
+
+        foreach (var item in overview.UnifiedEventPanel.Entries)
+        {
+            result.Add(CreateRobotLogRow(
+                ref id,
+                item.OccurredAtUtc,
+                "当前窗口",
+                "统一事件流",
+                item.Stage,
+                item.Category,
+                item.Source,
+                item.Target,
+                NormalizeSeverity(item.Severity),
+                item.Summary,
+                item.Detail));
+        }
+
+        return result
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ThenBy(item => item.TypeName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static RobotLogRow CreateRobotLogRow(
+        ref long id,
+        DateTimeOffset occurredAtUtc,
+        string sourceKind,
+        string typeName,
+        string stage,
+        string category,
+        string source,
+        string target,
+        string severity,
+        string summary,
+        string detail)
+    {
+        return new RobotLogRow(
+            id++,
+            occurredAtUtc,
+            sourceKind,
+            BuildLogSignature(typeName, stage, category, source, target, severity, summary, detail),
+            typeName,
+            stage,
+            category,
+            source,
+            target,
+            severity,
+            summary,
+            detail);
+    }
+
+    private static IReadOnlyList<AdminRobotLogArchiveEntryDto> BuildArchiveEntries(IReadOnlyList<RobotLogRow> source)
+    {
+        return source
+            .Select(item => new AdminRobotLogArchiveEntryDto
+            {
+                ObservedAtUtc = item.OccurredAtUtc,
+                Signature = item.Signature,
+                TypeName = item.TypeName,
+                Stage = item.Stage,
+                Category = item.Category,
+                Source = item.Source,
+                Target = item.Target,
+                Severity = item.Severity,
+                Summary = item.Summary,
+                Detail = item.Detail,
+                SourceKind = "后台观察归档"
+            })
+            .ToArray();
+    }
+
+    private static IReadOnlyList<RobotLogRow> MergeLogRows(
+        IReadOnlyList<RobotLogRow> currentRows,
+        IReadOnlyList<AdminRobotLogArchiveEntryDto> archivedRows)
+    {
+        var result = new List<RobotLogRow>(currentRows);
+        var currentSignatures = new HashSet<string>(
+            currentRows.Select(item => item.Signature).Where(item => !string.IsNullOrWhiteSpace(item)),
+            StringComparer.OrdinalIgnoreCase);
+        var id = currentRows.Count == 0 ? 1L : currentRows.Max(item => item.Id) + 1;
+
+        foreach (var item in archivedRows)
+        {
+            if (!string.IsNullOrWhiteSpace(item.Signature) && currentSignatures.Contains(item.Signature))
+            {
+                continue;
+            }
+
+            result.Add(new RobotLogRow(
+                id++,
+                item.ObservedAtUtc,
+                string.IsNullOrWhiteSpace(item.SourceKind) ? "后台观察归档" : item.SourceKind,
+                item.Signature,
+                item.TypeName,
+                item.Stage,
+                item.Category,
+                item.Source,
+                item.Target,
+                item.Severity,
+                item.Summary,
+                string.IsNullOrWhiteSpace(item.Detail)
+                    ? "归档时间: " + item.ArchivedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+                    : item.Detail + Environment.NewLine + "归档时间: " + item.ArchivedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")));
+        }
+
+        return result
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ThenBy(item => item.SourceKind, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.TypeName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static string BuildLogSignature(
+        string typeName,
+        string stage,
+        string category,
+        string source,
+        string target,
+        string severity,
+        string summary,
+        string detail)
+    {
+        return TrimText(string.Join("|",
+            typeName,
+            stage,
+            category,
+            source,
+            target,
+            severity,
+            summary,
+            detail), 1200);
+    }
+
+    private static string ResolveRuntimeSeverity(AdminRobotRuntimeLogEntryDto item)
+    {
+        var summary = string.Join(" | ", item.Category, item.Summary, item.Detail);
+        if (summary.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("错误", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("Fail", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("Error", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (summary.Contains("告警", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("待复活", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("恢复", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("偏移", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string ResolveControlSeverity(AdminRobotControlLogEntryDto item)
+    {
+        var summary = string.Join(" | ", item.Result, item.Detail);
+        if (item.Result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || ContainsNonZeroSignal(summary, "Errors", "ErrorCount", "Failed", "FailedCount")
+            || summary.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (ContainsNonZeroSignal(
+                summary,
+                "Warnings",
+                "WarningCount",
+                "Skipped",
+                "SkippedCount",
+                "SkippedGhost",
+                "DuplicateCount",
+                "ExistingOnlineCount",
+                "MapInvalidCount",
+                "LimitSkippedCount",
+                "KeptPrevious")
+            || summary.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("Ghost", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string NormalizeSeverity(string value)
+    {
+        if (value.Contains("错误", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Error", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Fail", StringComparison.OrdinalIgnoreCase))
+        {
+            return "错误";
+        }
+
+        if (value.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("告警", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("Warning", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static IReadOnlyList<GameServerAdminRobotEventDto> SelectGameServerRobotEvents(GameServerAdminRobotEventListDto? events)
+    {
+        if (events is null)
+        {
+            return Array.Empty<GameServerAdminRobotEventDto>();
+        }
+
+        return events.Items
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ThenByDescending(item => item.Sequence)
+            .ToArray();
+    }
+
+    private static string ResolveGameServerRobotEventTarget(GameServerAdminRobotEventDto item)
+    {
+        return FirstText(item.CharacterName, item.Target, item.MapName, "GameSvr");
+    }
+
+    private static string BuildGameServerRobotEventSummary(GameServerAdminRobotEventDto item)
+    {
+        var summary = FirstText(item.Summary, item.Detail, item.Category, "GameSvr 已记录假人服务端事件。");
+        return TrimText(summary, 240);
+    }
+
+    private static string BuildGameServerRobotEventDetail(GameServerAdminRobotEventDto item)
+    {
+        var parts = new List<string>
+        {
+            "序号: " + item.Sequence,
+            "类型: " + FormatValue(item.TypeName),
+            "阶段: " + FormatValue(item.Stage),
+            "分类: " + FormatValue(item.Category),
+            "来源: " + FormatValue(item.Source)
+        };
+
+        AddDetail(parts, "角色", item.CharacterName);
+        AddDetail(parts, "账号", item.Account);
+        AddDetail(parts, "地图", item.MapName);
+        if (item.X != 0 || item.Y != 0)
+        {
+            parts.Add("坐标: " + item.X + "," + item.Y);
+        }
+
+        AddDetail(parts, "目标", item.Target);
+        AddDetail(parts, "配置", item.ConfigFileName);
+        AddDetail(parts, "摘要", item.Summary);
+        AddDetail(parts, "详情", item.Detail);
+        return string.Join(Environment.NewLine, parts);
+    }
+
+    private static IReadOnlyList<AdminRobotDispositionRecordDto> SelectDispositionLogEvents(AdminRobotDispositionLedgerDto? ledger)
+    {
+        if (ledger is null)
+        {
+            return Array.Empty<AdminRobotDispositionRecordDto>();
+        }
+
+        var source = ledger.RecentEvents.Count > 0 ? ledger.RecentEvents : ledger.Items;
+        return source
+            .OrderByDescending(item => item.UpdatedAtUtc)
+            .ThenByDescending(item => item.Version)
+            .ToArray();
+    }
+
+    private static IReadOnlyList<AdminRobotOperationRetryJobDto> SelectRetryLogEvents(AdminRobotOperationRetryQueueDto? queue)
+    {
+        if (queue is null)
+        {
+            return Array.Empty<AdminRobotOperationRetryJobDto>();
+        }
+
+        var source = queue.RecentEvents.Count > 0 ? queue.RecentEvents : queue.Items;
+        return source
+            .OrderByDescending(ResolveRetryOccurredAt)
+            .ThenByDescending(item => item.Version)
+            .ToArray();
+    }
+
+    private static string ResolveDispositionSeverity(AdminRobotDispositionRecordDto item)
+    {
+        var severity = NormalizeSeverity(item.Severity);
+        if (severity != "正常")
+        {
+            return severity;
+        }
+
+        return item.Status switch
+        {
+            "待重试" => "错误",
+            "待处理" or "处理中" or "观察中" => "警告",
+            _ => "正常"
+        };
+    }
+
+    private static string BuildDispositionSummary(AdminRobotDispositionRecordDto item)
+    {
+        var summary = FirstText(item.Summary, item.SuggestedAction, item.EvidenceSummary, "已记录人工处置状态。");
+        return TrimText(FormatValue(item.Lane) + " / " + FormatValue(item.Status) + " / 优先级 " + item.Priority + " / " + summary, 220);
+    }
+
+    private static string BuildDispositionDetail(AdminRobotDispositionRecordDto item)
+    {
+        var parts = new List<string>
+        {
+            "处置 ID: " + FormatValue(item.DispositionId),
+            "版本: " + item.Version,
+            "创建时间: " + item.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+            "更新时间: " + item.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+        };
+
+        AddDetail(parts, "链路", item.Lane);
+        AddDetail(parts, "状态", item.Status);
+        AddDetail(parts, "级别", item.Severity);
+        AddDetail(parts, "对象", item.ObjectKey);
+        AddDetail(parts, "最近处理人", item.LastActor);
+        AddDetail(parts, "摘要", item.Summary);
+        AddDetail(parts, "建议动作", item.SuggestedAction);
+        AddDetail(parts, "备注", item.Note);
+        AddDetail(parts, "证据", item.EvidenceSummary);
+        AddDetail(parts, "来源签名", item.SourceSignature);
+        AddDetail(parts, "来源发生时间", item.SourceOccurredAtUtc);
+        AddDetail(parts, "下次跟进", item.FollowUpAtUtc);
+        return string.Join(Environment.NewLine, parts);
+    }
+
+    private static DateTimeOffset ResolveRetryOccurredAt(AdminRobotOperationRetryJobDto item)
+    {
+        if (item.UpdatedAtUtc != default)
+        {
+            return item.UpdatedAtUtc;
+        }
+
+        if (item.CompletedAtUtc.HasValue)
+        {
+            return item.CompletedAtUtc.Value;
+        }
+
+        if (item.StartedAtUtc.HasValue)
+        {
+            return item.StartedAtUtc.Value;
+        }
+
+        return item.CreatedAtUtc;
+    }
+
+    private static string ResolveRetryStage(AdminRobotOperationRetryJobDto item)
+    {
+        return FirstText(item.RequestKind, item.ActionName, item.BatchKind, "自动重试");
+    }
+
+    private static string ResolveRetryTarget(AdminRobotOperationRetryJobDto item)
+    {
+        return FirstText(item.Target, "原记录 " + item.OriginalAuditId);
+    }
+
+    private static string ResolveRetrySeverity(AdminRobotOperationRetryJobDto item)
+    {
+        var resultSeverity = NormalizeSeverity(FirstText(item.LastResultName, item.LastMessage));
+        if (string.Equals(item.Status, "重试失败", StringComparison.OrdinalIgnoreCase) || resultSeverity == "错误")
+        {
+            return "错误";
+        }
+
+        if (resultSeverity == "警告"
+            || string.Equals(item.Status, "待执行", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(item.Status, "执行中", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(item.Status, "已取消", StringComparison.OrdinalIgnoreCase)
+            || item.WarningItemCount > 0)
+        {
+            return "警告";
+        }
+
+        return "正常";
+    }
+
+    private static string BuildRetrySummary(AdminRobotOperationRetryJobDto item)
+    {
+        var action = FirstText(item.ActionName, item.RequestKind, "自动重试");
+        var result = FirstText(item.LastResultName, item.ResultName, item.Status);
+        var summary = FirstText(item.Summary, item.EvidenceSummary, result);
+        return TrimText(
+            action + " / " + item.Status + " / 尝试 " + item.AttemptCount + "/" + item.MaxAttempts + " / "
+            + ResolveRetryTarget(item) + " / " + summary,
+            240);
+    }
+
+    private static string BuildRetryDetail(AdminRobotOperationRetryJobDto item)
+    {
+        var parts = new List<string>
+        {
+            "任务 ID: " + FormatValue(item.JobId),
+            "版本: " + item.Version,
+            "原记录 ID: " + item.OriginalAuditId,
+            "创建时间: " + item.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+            "更新时间: " + item.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+            "到期时间: " + item.DueAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+            "尝试次数: " + item.AttemptCount + "/" + item.MaxAttempts,
+            "批次计数: 总数 " + item.TotalItemCount + " / 成功 " + item.SuccessItemCount + " / 警告 " + item.WarningItemCount + " / 失败 " + item.FailedItemCount
+        };
+
+        AddDetail(parts, "开始时间", item.StartedAtUtc);
+        AddDetail(parts, "完成时间", item.CompletedAtUtc);
+        AddDetail(parts, "状态", item.Status);
+        AddDetail(parts, "请求类型", item.RequestKind);
+        AddDetail(parts, "动作", item.ActionName);
+        AddDetail(parts, "对象", item.Target);
+        AddDetail(parts, "批次类型", item.BatchKind);
+        AddDetail(parts, "原结果", item.ResultName);
+        AddDetail(parts, "最近结果", item.LastResultName);
+        AddDetail(parts, "最近消息", item.LastMessage);
+        AddDetail(parts, "最近处理人", item.LastActor);
+        AddDetail(parts, "摘要", item.Summary);
+        AddDetail(parts, "证据", item.EvidenceSummary);
+        AddDetail(parts, "请求参数", TrimText(item.RequestJson, 700));
+        return string.Join(Environment.NewLine, parts);
+    }
+
+    private static string ResolveControlStage(AdminRobotControlLogEntryDto item)
+    {
+        if (item.Target.Contains("Kick", StringComparison.OrdinalIgnoreCase))
+        {
+            return "回收/停止";
+        }
+
+        if (item.Target.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase))
+        {
+            return "重载配置";
+        }
+
+        if (item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        return "控制记录";
+    }
+
+    private static string ResolveSaveAlertStage(AdminRobotSaveAlertEntryDto item)
+    {
+        if (item.Source.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存运行态";
+        }
+
+        if (item.Source.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        if (item.Source.Contains("Reload", StringComparison.OrdinalIgnoreCase))
+        {
+            return "重载配置";
+        }
+
+        return "保存告警";
+    }
+
+    private static string ResolveControlCategory(AdminRobotControlLogEntryDto item)
+    {
+        if (item.Target.Contains(":Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase))
+            {
+                return "停止全部假人";
+            }
+
+            if (item.Target.EndsWith(":queue", StringComparison.OrdinalIgnoreCase))
+            {
+                return "清空待上线队列";
+            }
+
+            return "停止单个假人";
+        }
+
+        if (item.Target.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase))
+        {
+            return item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase)
+                ? "重载全部配置"
+                : "重载单个配置";
+        }
+
+        if (item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        return item.Action;
+    }
+
+    private static string BuildControlTarget(AdminRobotControlLogEntryDto item)
+    {
+        var target = item.Target.Trim();
+        const string prefix = "GameSvr:Robots:";
+        if (target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[prefix.Length..];
+        }
+
+        if (target.StartsWith("Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["Kick:".Length..];
+        }
+        else if (target.StartsWith("ReloadConfig:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["ReloadConfig:".Length..];
+        }
+
+        return target switch
+        {
+            "all" => "全部假人",
+            "queue" => "待上线队列",
+            "StateRestore" => "最近运行态",
+            "" => item.Target,
+            _ => target
+        };
+    }
+
+    private static string BuildControlSummary(AdminRobotControlLogEntryDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Detail) && item.Detail != "-")
+        {
+            return TrimText(item.Detail, 140);
+        }
+
+        return string.IsNullOrWhiteSpace(item.Result) ? "已记录后台控制动作。" : item.Result;
+    }
+
+    private static string BuildRuntimeDetail(AdminRobotRuntimeLogEntryDto item)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(item.MapName))
+        {
+            parts.Add("地图: " + item.MapName);
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.Detail))
+        {
+            parts.Add(item.Detail);
+        }
+
+        return parts.Count == 0 ? "-" : string.Join(" | ", parts);
+    }
+
+    private static string SeverityClass(string severity)
+    {
+        return severity switch
+        {
+            "错误" => "status status-failed",
+            "警告" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private static string TaskStatusClass(string status)
+    {
+        return status switch
+        {
+            "Failed" => "status status-failed",
+            "Interrupted" => "status status-warning",
+            "Cancelling" => "status status-warning",
+            "Running" => "status status-warning",
+            "Queued" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private bool IsCancellingRobotTask(GameServerAdminRobotTaskDto task)
+    {
+        return isCancellingRobotTask && string.Equals(cancellingRobotTaskId, task.TaskId, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool IsRollingBackRobotTask(GameServerAdminRobotTaskDto task)
+    {
+        return isRollingBackRobotTask && string.Equals(rollingBackRobotTaskId, task.TaskId, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FormatDuration(long milliseconds)
+    {
+        if (milliseconds < 1000)
+        {
+            return milliseconds + "ms";
+        }
+
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        return duration.TotalMinutes >= 1
+            ? ((int)duration.TotalMinutes).ToString("0") + "m " + duration.Seconds.ToString("0") + "s"
+            : duration.Seconds.ToString("0") + "s";
+    }
+
+    private static string FormatTaskStepTiming(GameServerAdminRobotTaskDto task)
+    {
+        var recent = task.LastStepOccurredAtUtc.HasValue
+            ? FormatDuration(task.LastStepDurationMilliseconds)
+            : "-";
+        var elapsed = task.LastStepOccurredAtUtc.HasValue
+            ? FormatDuration(task.LastStepElapsedMilliseconds)
+            : "-";
+
+        return "步骤 " + task.StepCount + " / 最近 " + recent + " / 累计 " + elapsed;
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatLongText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FirstText(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return value.Trim();
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+
+            if (document.RootElement.TryGetProperty("summary", out var summaryElement))
+            {
+                return summaryElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static void AddDetail(List<string> parts, string label, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            parts.Add(label + ": " + value.Trim());
+        }
+    }
+
+    private static void AddDetail(List<string> parts, string label, DateTimeOffset? value)
+    {
+        if (value.HasValue)
+        {
+            parts.Add(label + ": " + value.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"));
+        }
+    }
+
+    private static string TrimText(string value, int maxLength)
+    {
+        var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static bool ContainsNonZeroSignal(string text, params string[] labels)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        foreach (var label in labels)
+        {
+            var index = 0;
+            while ((index = text.IndexOf(label, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                var afterLabel = index + label.Length;
+                if (afterLabel < text.Length && IsIdentifierChar(text[afterLabel]))
+                {
+                    index = afterLabel;
+                    continue;
+                }
+
+                if (TryReadCounterAfterLabel(text, afterLabel, out var counter))
+                {
+                    if (counter > 0)
+                    {
+                        return true;
+                    }
+
+                    index = afterLabel;
+                    continue;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadCounterAfterLabel(string text, int startIndex, out int counter)
+    {
+        counter = 0;
+        var index = startIndex;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        if (index >= text.Length || (text[index] != '=' && text[index] != ':' && text[index] != '：'))
+        {
+            return false;
+        }
+
+        index++;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        var numberStart = index;
+        while (index < text.Length && char.IsDigit(text[index]))
+        {
+            index++;
+        }
+
+        return index > numberStart && int.TryParse(text[numberStart..index], out counter);
+    }
+
+    private static bool IsIdentifierChar(char value)
+    {
+        return char.IsLetterOrDigit(value) || value == '_';
+    }
+
+    private sealed record RobotLogRow(
+        long Id,
+        DateTimeOffset OccurredAtUtc,
+        string SourceKind,
+        string Signature,
+        string TypeName,
+        string Stage,
+        string Category,
+        string Source,
+        string Target,
+        string Severity,
+        string Summary,
+        string Detail);
+
+    private sealed record SummaryRow(
+        string Name,
+        int Count,
+        int ErrorCount,
+        int WarningCount,
+        string RecentSource,
+        string RecentTarget,
+        string RecentSummary);
+
+    private sealed record TargetSummaryRow(
+        string Name,
+        int Count,
+        int ErrorCount,
+        int WarningCount,
+        string RecentType,
+        DateTimeOffset LastOccurredAtUtc,
+        string RecentSummary);
+}

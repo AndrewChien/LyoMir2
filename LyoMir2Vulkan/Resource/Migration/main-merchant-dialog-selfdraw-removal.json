@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-06-04",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 商人主对话框 DMerchantDlg 的 _whiteTexture 临时矩形 fallback，只在旧 WMain[384] 或 WMain[402] 背景可用时绘制窗口；阶段迁移命令链接 MouseDown SelectMenuStr 红色态、MouseUp 清理、释放同一命令后播放玻璃音并进入 NPC_CILCK_INVTIME 500ms 门控；继续把命令链接从宿主 MerchantClickPoint 命中/释放分支迁入 DMerchantDlg 的运行时 MirLegacyButton 子控件，绘制阶段按旧 MDlgPoints 矩形同步 Caption/Left/Top/Width/Height，MouseDown/MouseMove/MouseUp 统一委托给 merchant dialog MirLegacyUiManager；阶段接入 DMerchantDlgClose 到 MirLegacyButton 捕获/释放路径，MouseDown 按 WMain[64] 不透明像素命中，MouseMove 维护 Downed，MouseUp 释放同一按钮后关闭，并保留 TDButton 150ms ClickInv 与默认 csNone 点击音；阶段接入 DMerchantDlgInRealArea 的窗口级 WMain[384/402] 透明命中，拖动、主对话空白点击以及地图/NPC 输入阻挡只在真实区域内生效；继续把 DMerchantDlgDirectPaint 的反斜杠拆行、BoldTextOut 文本段、COLOR= 片段、下划线命令段、SelectMenuStr 红字和 MDlgPoints 局部矩形生成下沉到 LegacyMerchantDialogRules；本轮继续把 DMerchantDlg 背景 WMain[384/402] 与 DMerchantDlgClose WMain[64] 的绘制顺序下沉为 Core draw-plan，Main 只消费 Core 布局和绘制序列结果。",
+  "status": "main_merchant_dialog_text_draw_plan_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用商人主对话框背景 fallback，并阶段覆盖命令链接按下红色态、释放同一命令发送、玻璃点击音、500ms NPC 点击门控；命令链接已从宿主 MerchantClickPoint 命中/释放分支迁入 DMerchantDlg 的运行时 MirLegacyButton 子控件，和 DMerchantDlgClose 共用 merchant dialog MirLegacyUiManager 捕获/释放；DMerchantDlgClose 的 Legacy 按钮捕获/释放、WMain[64] 透明命中与 HitMask、150ms ClickInv 和默认 csNone 点击音，以及 DMerchantDlgInRealArea 的窗口级 WMain[384/402] HitMask 也已阶段接入；NPC 正文和命令标签布局已下沉到 Core，DMerchantDlg 背景 WMain[384/402] 与关闭按钮 WMain[64] 的绘制顺序也已下沉为 Core draw-plan，但最终仍由 Main 的 Vulkan 路径提交。旧 FontManager 宋体 9 下划线贴图、StringToColor 全量兼容、真实 TextWidth、DMerchantDlg 完整 TDWindow DirectPaint/事件链、滚动、绘制遮挡语义，以及 Main.cs 中其它窗口的 _whiteTexture 或临时绘制仍未完整迁移，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawMerchantUi 不再依赖 _whiteTexture 背景；按旧 ShowMDlg 选择 WMain[384/402]；旧背景不可用时返回 false 并同步隐藏 Legacy 控件；删除主对话临时矩形面板和标题 fallback；命令链接按旧 SelectMenuStr 在 MouseDown 后绘制红色，释放同一命令时播放 s_glass_button_click 并发送选择，释放后清空按下态；命令链接从宿主 MerchantClickPoint 列表改为绘制阶段同步到运行时 MirLegacyButton 子控件，MouseDown/MouseMove/MouseUp 与 DMerchantDlgClose 一起交给 merchant dialog MirLegacyUiManager；DMerchantDlgClose 使用 MirLegacyButton 捕获/释放和 WMain[64] HitMask，在释放点击时关闭商人对话；DMerchantDlg 桥接窗口升级为 MirLegacyWindow，并同步 WMain[384/402] HitMask，拖动、主对话空白点击和地图/NPC 输入阻挡按窗口真实区域过滤；Main 内部 DMerchantDlg 文本 tag parser 已删除，改为消费 LegacyMerchantDialogRules.BuildTextLayout(...) 生成正文、COLOR 和命令文字段，并仅把非空命令同步为 LegacyButton；本轮继续改为消费 LegacyMerchantDialogRules.BuildImageDrawSequence(...) 预取和绘制 WMain[384/402] 背景与 WMain[64] 关闭按钮。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMerchantDialogRules.cs",
+      "summary": "新增 DMerchantDlg 旧资源、文本原点、行高、命令命中高度、命令点击 inclusive 边界、384/402 背景选择、NPC_CILCK_INVTIME 500ms 门控规则、DMerchantDlgClose 的 150ms TDButton ClickInv 常量，以及 DMerchantDlgInRealArea 的 hit mask 为空时仍命中、非空时按不透明像素命中的规则；BuildTextLayout(...) 阶段复刻 GetValidStr3 反斜杠拆行、普通 BoldTextOut、COLOR= TColor、命令标签下划线、SelectMenuStr 红字、MDlgPoints 局部矩形和可见行夹取；本轮新增 BuildImageDrawSequence(...)，按旧背景先、DMerchantDlgClose 子控件后输出 WMain[384/402/64] 绘制序列，并明确默认 TDButton 按下态不换图。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MerchantDialogSystem.cs",
+      "summary": "把 DMerchantDlg 命令链接点击冷却从普通 150ms 选择冷却中拆出，新增独立 500ms 对话命令门控。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充商人主对话命令链接接入 Legacy 子控件树、DMerchantDlg 文本布局下沉后的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-merchant-dialog-selfdraw-removal.json",
+      "summary": "记录商人主对话自绘替换、命令链接 Legacy 子控件桥接、DMerchantDlgClose Legacy 按钮桥接、DMerchantDlgInRealArea 窗口级透明命中和 DMerchantDlg 文本布局下沉的机器可读迁移边界。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 DMerchantDlg 命令链接规则测试，覆盖 384/402 背景选择、旧文本原点/行高、命令命中 inclusive 边界、SelectMenuStr 红色态和 500ms NPC 点击门控；新增 DMerchantDlg 绘制序列测试，覆盖短文本 WMain[384]、长文本 WMain[402]、背景先于 DMerchantDlgClose、关闭按钮 WMain[64] 偏移 399,1 以及按下态不换图；新增 DMerchantDlg 文本布局测试，覆盖反斜杠空段跳过、前缀双空格压缩、COLOR=clLtGray、COLOR=#255、命令下划线/红黄态、无斜杠标签和滚动夹取；新增 DMerchantDlgInRealArea 桥接测试，覆盖 nil texture 保持命中、透明像素不捕获、opaque 像素捕获 TDWindow、捕获态移动到透明像素清 Downed；新增 DMerchantDlgClose 桥接测试，覆盖默认 WMain[64]、透明像素不捕获/不点击、MouseDown 捕获、MouseMove outside 清 Downed、MouseUp outside 不点击、MouseUp inside 点击一次、150ms ClickInv 节流和默认 csNone 点击音。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2661-2668",
+      "rules": [
+        "DMerchantDlg 默认 Left=0 Top=0",
+        "DMerchantDlg 默认 SetImgIndex(g_WMainImages,384)",
+        "DMerchantDlgClose Left=399 Top=1",
+        "DMerchantDlgClose SetImgIndex(g_WMainImages,64)"
+      ],
+      "newImplementation": "LegacyMerchantDialogRules.BuildImageDrawSequence(...) 输出背景与关闭按钮绘制计划；Main.TryDrawMerchantUi 使用旧背景贴图实际尺寸，初始位置为 0,0，关闭按钮按 WMain[64] 定位到 panelX+399、panelY+1。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11815-11833",
+      "rules": [
+        "ShowMDlg 将 MDlgStr 保存为当前对话文本",
+        "atlen(MDlgStr,'\\') < 15 时使用 WMain[384]",
+        "否则使用 WMain[402]",
+        "窗口位置设置为 Left=0 Top=0 并显示"
+      ],
+      "newImplementation": "LegacyMerchantDialogRules.BuildImageDrawSequence(...) 统计 MerchantSaying 中的反斜杠数量选择 WMain[384] 或 WMain[402]；Main.TryDrawMerchantUi 消费该背景 draw-plan，窗口首次显示位置为 0,0。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11976-12112",
+      "rules": [
+        "DMerchantDlgDirectPaint 绘制当前 FaceIndex 或 WMain[402] 背景",
+        "文本起点 lx=30 ly=20",
+        "每行 ly 增加 16",
+        "命令点击区高度为 14",
+        "正文按 GetValidStr3(MDlgStr, data, ['\\']) 拆行，空分隔段不绘制",
+        "普通文本使用 BoldTextOut(clWhite, clBlack)，标签前 FData 会压缩重复空格后绘制",
+        "COLOR= 标签解析 clLtGray、clDkGray、StringToColor 或 #十进制 TColor，并用 BoldTextOut 绘制彩色片段",
+        "命令标签用 GetValidStr3(cmdstr, cmdstr, ['/']) 拆成显示文本和命令参数",
+        "命令显示文本使用宋体 9 下划线贴图，SelectMenuStr 命中时 clRed，否则 clYellow",
+        "RequireAddPoints 时按 lx+sX,ly,width,ly+14 生成 MDlgPoints"
+      ],
+      "newImplementation": "LegacyMerchantDialogRules.BuildImageDrawSequence(...) 先输出 DMerchantDlg 背景 WMain[384/402] at 0,0，再输出 DMerchantDlgClose WMain[64] at 399,1，Main.TryDrawMerchantUi 按该顺序预取和绘制；LegacyMerchantDialogRules.BuildTextLayout(...) 将文本起点设为 panelX+30、panelY+20，行距 16，命令点击区高度 14；SplitClassicLines(...) 阶段复刻 GetValidStr3 反斜杠拆行并跳过空段；布局构建输出普通 BoldTextOut 段、COLOR= TColor 段、命令下划线段、SelectMenuStr 红/黄状态和 MDlgPoints 等价矩形；Main.TryDrawMerchantUi 只消费 Core 段结果并把非空命令同步为运行时 MirLegacyButton。"
+    },
+    {
+      "file": "MirClient/FState.pas; SceneUI/DWinCtl.pas",
+      "lines": "FState.pas 12119-12130; DWinCtl.pas 984-1020",
+      "rules": [
+        "DMerchantDlgInRealArea 在 StandardNpcDlg 时检查 WMain[384]，否则检查 WMain[402]",
+        "背景纹理存在时 Pixels(X,Y)>0 才设置 IsRealArea=True，否则为 False",
+        "TDControl.InRange 优先调用 OnInRealArea；如果纹理不存在则保留进入时的 boInRange=True"
+      ],
+      "newImplementation": "LegacyMerchantDialogRules.IsWindowRealArea 保留 nil hit mask 仍命中的旧语义；Main.SyncMerchantDialogLegacyUiFromState 将 WMain[384/402] HitMask 同步到 MirLegacyWindow；IsMerchantUiMouseActive 用窗口真实区域决定商人主对话是否阻挡地图/NPC 输入；TryBeginUiWindowDrag 和主对话空白点击也先通过 IsMerchantDialogWindowRealHit。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12539-12583",
+      "rules": [
+        "DMerchantDlgClick 命中 MDlgPoints 后发送 SendMerchantDlgSelect",
+        "DMerchantDlgClick 播放 s_glass_button_click",
+        "DMerchantDlgClick 成功后把 LastestClickTime 设为 GetTickCount + NPC_CILCK_INVTIME",
+        "DMerchantDlgMouseDown 记录 SelectMenuStr",
+        "DMerchantDlgMouseUp 清空 SelectMenuStr"
+      ],
+      "newImplementation": "Main.TryDrawMerchantUi 在解析命令标签时按旧 MDlgPoints 矩形同步运行时 MirLegacyButton 子控件；TryPressMerchantDialogLegacyControl 把 MouseDown 交给 merchant dialog MirLegacyUiManager，命令按钮 MouseDowned 在 500ms 门控允许时记录 _merchantDialogPressedCommand，绘制阶段把同 command 显示为旧 clRed；捕获态 MouseMove/MouseUp 继续由 MirLegacyButton 判断 Downed/InRange，Clicked 时进入 MerchantDialogSystem.TryBeginDialogCommandClick 500ms 门控，播放 MirLegacyClickSound.Glass，再通过 SendLegacyMerchantDialogSelectAsync 发送；MouseUpped、释放捕获或关闭会清空按下态，旧宿主 MerchantClickPoint 命中/释放分支已移除。"
+    },
+    {
+      "file": "MirClient/FState.pas; SceneUI/DWinCtl.pas",
+      "lines": "FState.pas 2665-2668,12132,16447; DWinCtl.pas TDButton MouseDown/MouseMove/MouseUp",
+      "rules": [
+        "DMerchantDlgClose Left=399 Top=1 且 SetImgIndex(g_WMainImages,64)",
+        "DMerchantDlgCloseClick 关闭商人对话",
+        "DConfigDlgCloseDirectPaint 只在 TDButton.Downed 时绘制 WLib.Images[64]",
+        "TDButton 默认 FClickSound=csNone",
+        "TDButton MouseDown 通过 150ms ClickInv 门控后设置 Downed 并 SetDCapture",
+        "TDButton 捕获态 MouseMove 按 InRange 更新 Downed",
+        "TDButton MouseUp 只有 Downed 且 InRange 时触发 OnClickSound/OnClick，并刷新 ClickInv"
+      ],
+      "newImplementation": "LegacyMerchantDialogRules.GetCloseButtonDrawImageIndex(...) 明确默认 TDButton 按下态仍绘制 WMain[64]；Main.EnsureMerchantDialogLegacyUi 为 DMerchantDlgClose 建立 MirLegacyButton，FaceIndex=WMain[64]、ClickThrottleMs=150、ClickSound=None；SyncMerchantDialogLegacyUiFromState 将 WMain[64] HitMask 同步到按钮；TryPressMerchantDialogLegacyControl 先用 Legacy 控件树 InRange/HitMask 命中关闭按钮或命令按钮，再把 MouseDown 交给 merchant dialog MirLegacyUiManager；捕获态 MouseMove/MouseUp 继续交给 MirLegacyButton，释放点击时 CloseMerchantDialogFromLegacyCloseButton 关闭对话。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "商人主对话不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "TryDrawMerchantUi 不再因为 _whiteTexture 为空而跳过旧 WMain[384/402] 绘制路径。",
+    "旧 WMain[384/402] 不可用或尚未解码时，不再建立不可见主对话热区。",
+    "主对话不再使用 C# 行数计算的临时面板尺寸和标题分页 fallback。",
+    "主对话命令链接不再保留宿主 MerchantClickPoint 命中/释放状态机，运行时热区改为 DMerchantDlg 子级 MirLegacyButton。",
+    "主对话正文、COLOR 和命令标签不再由 Main.cs 本地 parser 决定布局，改为消费 LegacyMerchantDialogRules.BuildTextLayout(...)。",
+    "主对话 WMain[384/402] 背景和 WMain[64] 关闭按钮不再由 Main.cs 单独散落选择/定位，改为消费 LegacyMerchantDialogRules.BuildImageDrawSequence(...)。"
+  ],
+  "remainingSelfDrawPaths": [
+    "命令下划线仍是当前文本路径中的简化绘制，未迁移旧 FontManager.GetFont('宋体',9,[fsUnderline]) 贴图。",
+    "NPC 正文、COLOR 和命令标签布局已下沉到 Core，但仍使用现有 Vulkan 文本路径提交，BoldTextOut 真实描边、StringToColor 全量名称和旧 FontManager.TextWidth 度量仍未完整迁移。",
+    "DMerchantDlgInRealArea 的窗口级透明像素命中已阶段接入 WMain[384/402] HitMask；关闭按钮 MouseDown 已按 WMain[64] 不透明像素预筛，Legacy Button 也已同步 WMain[64] HitMask；但 UI 遮挡矩形和绘制裁剪仍未完全按透明区域收口。",
+    "DMerchantDlg 命令链接已阶段接入运行时 MirLegacyButton 子控件、SelectMenuStr 红色态、MouseUp 释放发送、s_glass_button_click 和 500ms 点击门控；DMerchantDlgClose 已阶段接入 MirLegacyButton 捕获/释放、150ms ClickInv 和默认 csNone；DMerchantDlg 桥接窗口已升级为 MirLegacyWindow 并同步背景 HitMask，正文/命令布局和背景/关闭按钮绘制序列也已下沉到 Core，但完整 DirectPaint、旧字体和渲染树托管仍未完成，命令文字/下划线和最终贴图提交仍由 Main.cs 承担。",
+    "仓库、交易、寄售、摆摊、行会、设置、商城、宝箱、背包 fallback、语音气泡和资源缺失兜底仍有临时矩形或 _whiteTexture fallback。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "addedChecks": [
+      "MerchantDialogDrawSequenceFollowsLegacyDirectPaint",
+      "MerchantDialogTextLayoutFollowsLegacyDirectPaint"
+    ],
+    "passedChecks": 496
+  },
+  "notCompleted": [
+    "尚未迁移旧 FontManager 字体、真实 BoldTextOut 描边、宋体 9 下划线贴图和 TextWidth 度量。",
+    "COLOR= 只阶段覆盖 clLtGray、clDkGray、clWhite、clBlack、clRed、clYellow、数值和 #/$ TColor，尚未完整验证 StringToColor 全量名称兼容性。",
+    "尚未把 DMerchantDlg 的 UI 遮挡矩形、绘制裁剪和完整 TDWindow DirectPaint 事件链全部收口到 Legacy 渲染树。",
+    "尚未把 DMerchantDlg 命令链接文字、旧 fsUnderline 文本贴图、DMerchantDlgClose 的 DirectPaint/Draw 托管到完整 Legacy 渲染树；当前输入捕获、释放、透明命中 HitMask、TDButton 状态、文本布局和 WMain[384/402/64] 绘制序列由 Core/Legacy 控件承担，但最终绘制仍走 Main 的 Vulkan 提交路径。",
+    "已新增 DMerchantDlg 文本布局和 WMain[384/402/64] 绘制序列行为测试，但尚未完成完整 TDWindow DirectPaint 遍历和渲染树托管。"
+  ]
+}

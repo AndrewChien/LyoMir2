@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏 DBDetectBox 灵媒探索位：物品图标居中绘制、WMain2 光效递减、点击取放、双击和 Ctrl+X 使用、CM_MoveDetectItem/CM_DetectItem 协议发送及回包状态恢复。",
+  "status": "main_game_bottom_detect_box_item_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖灵媒探索位的阶段闭环；主 HUD 头像、PK/安全区、其它状态图标、完整控件树、透明命中、捕获冒泡和全量遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2978-2982",
+      "summary": "DBDetectBox 控件坐标和尺寸为 Left=1、Top=55、Width=33、Height=30，位于 DBottom 面板内。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "20882-20918",
+      "summary": "DBDetectBoxClick：无移动物品且 g_DetectItem 非空时取下为移动物品，Index=DETECT_MIIDX_OFFSET；移动物品来自探索位时放回；移动物品来自包裹且 SpiritMax>0 时设置 g_WaitingDetectItem 并发送 CM_MoveDetectItem，Series=1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "20923-20941",
+      "summary": "DBDetectBoxDblClick：无灵媒提示“[请将灵媒装备在探索位]”；500ms 节流；发送 CM_DetectItem，Recog=g_DetectItem.MakeIndex；设置 g_detectItemShine.idx=5 和 tick=GetTickCount。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "20944-20970",
+      "summary": "DBDetectBoxDirectPaint：物品图标取 frmMain.GetWBagItemImg(g_DetectItem.s.looks)，按控件宽高居中绘制；光效 idx>0 时若 elapsed>120ms 则递减，再绘制 WMain2[260+idx]，DrawBlend 参数为 1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "20994-21010",
+      "summary": "DBDetectBoxMouseMove：有灵媒时显示物品提示，锚点为 SurfaceX(Left+Width)+3、SurfaceY(Top)-5；无灵媒时显示可放入灵媒和 Ctrl+X 快捷键提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "11395-11445",
+      "summary": "包裹格点击中如果移动物品来自探索位，则设置 g_WaitingDetectItem、清空移动物品并发送 CM_MoveDetectItem，Series=0，用于从探索位取回包裹。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "2790-2850",
+      "summary": "按 X 且 Shift=[ssCtrl] 时调用 FrmDlg.DBDetectBoxDblClick(nil)，即 Ctrl+X 触发灵媒使用。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "8370-8440",
+      "summary": "SM_MOVEDETECTITEM_FALI：Recog=0 把等待物品放入 g_DetectItem；Recog=1 AddItemBag；-1/-2 恢复到原包裹位并提示；-3/-4 恢复到探索位并提示。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "206, 2372",
+      "summary": "DETECT_MIIDX_OFFSET=HERO_MIIDX_OFFSET+500+50+10+1，即 5561；IsDetectItem(idx) 只判断 idx=DETECT_MIIDX_OFFSET。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomAccessoryHudRules.cs",
+      "summary": "补充 DBDetectBox 按钮矩形、居中矩形、DETECT_MIIDX_OFFSET、CM_MoveDetectItem Series 0/1、500ms 使用节流、光效初始 idx=5、WMain2[260+idx] 和 120ms 大于号递减规则。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryDetachDetectItemForLegacyDrag 和 RestoreDetectItem，配合既有 SetWaitingDetectItemMove/TryApplyMoveDetectItemResult 完成探索位和包裹之间的等待状态恢复。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DBDetectBox 在底栏阶段绘制灵媒物品图标和 WMain2 光效；鼠标悬停显示旧提示；单击支持取下、放回、包裹灵媒放入和非法物品提示；双击和 Ctrl+X 发送 CM_DetectItem 并触发光效；从探索位拖到包裹发送 CM_MoveDetectItem Series=0。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增规则测试和状态测试，覆盖 DBDetectBox 坐标、居中、不夹取、光效 120ms 大于号、最后一帧 260、DETECT_MIIDX_OFFSET、回包成功/失败恢复路径。"
+    },
+    {
+      "file": "Resource/Migration/main-game-bottom-detect-box-item-rules.json",
+      "summary": "记录本阶段旧端依据、新端实现、已覆盖状态和未完成事项。"
+    }
+  ],
+  "coveredState": [
+    "DBDetectBox 点击热区使用旧端 Left=1、Top=55、Width=33、Height=30，屏幕坐标为 1、DBottom.Top+55。",
+    "灵媒物品图标按旧端公式居中绘制，允许负坐标和超出按钮，不做屏幕或按钮范围 clamp。",
+    "灵媒使用光效从 idx=5 开始，只有 elapsed>120ms 才递减，绘制 WMain2[260+idx]，idx=1 递减后仍绘制 WMain2[260]。",
+    "单击空手取下探索位物品，移动源标记为 DETECT_MIIDX_OFFSET=5561；再次点探索位可放回。",
+    "拖动普通包裹物品到探索位时，只有 SpiritMax>0 才发送 CM_MoveDetectItem，Series=1；SpiritMax=0 保持移动物品并提示失败。",
+    "拖动探索位物品到包裹时发送 CM_MoveDetectItem，Series=0，并等待服务端回包决定 AddItemBag 或恢复探索位。",
+    "双击探索位或 Ctrl+X 发送 CM_DetectItem，Recog=当前灵媒 MakeIndex，并按旧端 500ms 节流。",
+    "SM_MOVEDETECTITEM_FALI 的 0、1、-1、-2、-3、-4 分支继续由 MirWorldState 恢复到探索位或包裹。"
+  ],
+  "notCompleted": [
+    "DBDetectBox 仍未纳入完整 Legacy UI 控件树、捕获、冒泡和透明像素命中框架。",
+    "旧端 DMessageDlg 的模态提示本轮以聊天提示近似，尚未接入统一旧 DMessage 弹框流程。",
+    "灵媒物品提示的套装索引 g_ShowSuite/g_SuiteIdx 联动尚未完整迁移。",
+    "底栏主 HUD 头像、PK/安全区、其它状态图标、所有提示热区和完整遮挡顺序仍未完整迁移。",
+    "快捷栏、背包、交易、摆摊等其它物品移动来源的 CancelItemMoving 全量一致性仍需后续按窗口继续收口。",
+    "根计划项未勾选。"
+  ],
+  "verification": [
+    "dotnet run --project .\\MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release：413 条 Legacy UI 行为测试通过。"
+  ]
+}

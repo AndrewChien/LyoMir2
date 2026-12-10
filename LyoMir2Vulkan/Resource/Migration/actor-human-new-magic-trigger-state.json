@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 THumActor/TActor2 在 SM_SPELL 中 ActMagic_104..114 帧时序、m_boNewMagic/bss 提前 NewMagic 触发帧、最终帧清 ServerMagicCode 和晚到 SM_MAGICFIRE 兜底触发的子集。",
+  "status": "actor_human_new_magic_trigger_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖人形 SM_SPELL 的 ActMagic_104..114 帧时序和 EffectNumber=105/106/107/109/110/111 的 bss/m_boNewMagic NewMagic 触发子集；后续 actor-human-new-magic-sound-state 覆盖 NewMagic 同帧声音子集，但完整施法等待、其它声音链、其它 EffectNumber 和特殊 Actor 类仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/HumanActor.pas:653-754",
+      "rule": "SM_SPELL EffectNumber=104..114 使用 ActMagic_104..114 的 start/frame/skip/ftime；111 设置 m_boNewMagic=True，不设置 m_boSSkill。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:630-731",
+      "rule": "非主角人形 Actor 的同源 SM_SPELL 分支。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1277,1367-1442",
+      "rule": "bss 为 EffectNumber in [105..107,109..111]；105/106 第 7 帧、107/109 第 9 帧、110 第 6/8/10 帧、111 第 10 帧提前 NewMagic；最终帧按 m_boNewMagic 兜底并清 ServerMagicCode。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:1205,1303-1371",
+      "rule": "非主角人形 Actor 的同源 bss/m_boNewMagic 触发分支。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:2131-2201; Actor2.pas:1977-2046",
+      "rule": "m_boUseCboLib 绘制 GetEffectBase(EffectNumber - 1, 0)，按 m_nCurEffFrame 叠加技能图。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "effectNumber": 111,
+      "actionInfo": { "start": 1760, "frames": 14, "skip": 6, "frameTimeMs": 65 },
+      "earlyNewMagicFrames": [10],
+      "finalClearFrame": 13
+    },
+    {
+      "effectNumber": 110,
+      "actionInfo": { "start": 1600, "frames": 12, "skip": 8, "frameTimeMs": 78 },
+      "earlyNewMagicFrames": [6, 8, 10],
+      "finalClearFrame": 11
+    },
+    {
+      "effectNumbers": [105, 106, 107, 109],
+      "earlyNewMagicFrames": {
+        "105": [7],
+        "106": [7],
+        "107": [9],
+        "109": [9]
+      }
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyHumanSpellActionRules.cs",
+      "summary": "新增 ActMagic_104..114 帧表、旧 bss 触发帧、最终清码帧和普通/特殊施法帧数/帧时长解析。"
+    },
+    {
+      "file": "MirClient.Core/World/ActorMarker.cs",
+      "summary": "新增 MagicTriggeredFrameMask，按动作实例记录已触发帧，避免同一旧帧重复 NewMagic。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TickMagic 使用旧人形施法规则，按早触发帧创建 MagicEff/MapMagicEffect，最终帧清 MagicServerCode，晚到 SM_MAGICFIRE 时最终帧兜底；后续阶段在同一触发点追加 MagicSoundEvent。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicSoundEvent.cs",
+      "summary": "后续阶段新增 NewMagic 同帧声音事件，详见 actor-human-new-magic-sound-state。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "人形 SM_SPELL EffectNumber=104..114 使用 cbohum/cboEffect 动作帧和旧技能叠绘帧时长。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameHeroCharEffectRules.cs",
+      "summary": "m_boSSkill 阶段复用旧人形施法帧表，避免重复维护 ActMagic_104..114。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyHumanNewMagicTriggerFollowsOldBssFrames 行为测试。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyHumanNewMagicTriggerFollowsOldBssFrames"
+    ],
+    "expectedPassedChecks": 250
+  },
+  "notCompleted": [
+    "完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法等待、动作帧冻结和超时恢复仍未完整迁移。",
+    "旧 NewMagic 同帧 g_SndMgr.PlaySound(m_nMagicFireSound/m_nMagicExplosionSound) 的人形可判定子集已由 actor-human-new-magic-sound-state 覆盖；完整特殊 Actor 类和完整声音链仍未完整迁移。",
+    "EffectNumber=104..114 之外的完整 SM_SPELL 特例、其它 THeroCharEffect/TNormalDrawEffect 调用点和特殊 Actor 类仍未完整迁移。",
+    "真实资源覆盖、完整 MagicEff 图集/声音/震动分支和完整 OpenAL/BASS 时序仍未完整迁移。"
+  ]
+}

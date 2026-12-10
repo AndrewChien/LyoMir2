@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "统一游戏内聊天滚轮、DBChatPrev/DBChatNext、DBDBChatScroll、DMBChat 和键盘滚动入口对旧 ChatBoardTop/TopLine 的写入。",
+  "status": "main_chat_topline_unified_scroll_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "聊天滚轮、Prev/Next 按钮和滑块拖动统一回写同一个旧 TopLine。"
+    ],
+    "checked": true,
+    "reason": "新增 LegacyChatBoardTopLineRules 作为旧 ChatBoardTop/TopLine 的唯一规则入口；Main 中聊天滚轮、键盘上下/Page/Home/End、DBChatPrev/DBChatNext、DBDBChatScroll 滑块、DMBChat 展开窗口移动条、聊天行增删和窗口行数变化后的夹取都通过该入口写回 _chatBoardTop，并在交互入口后同步真实 Legacy 控件状态。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "15388-15440",
+      "summary": "FormMouseWheel 根据 Ctrl、DBChat.Visible 和 WheelDelta 直接调整 DScreen.ChatBoardTop，范围限制为 0..ChatStrs.Count-1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24281-24316",
+      "summary": "DBChatNextClick/DBChatPrevClick 分别对 DScreen.ChatBoardTop 加减一行，并把 DBDBChatScroll.Position 更新到同一 ChatBoardTop。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "21599-21605",
+      "summary": "DBDBChatScrollMouseMove 使用 Round((ChatStrs.Count-1)/Max*Position) 回写 DScreen.ChatBoardTop。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12313-12321",
+      "summary": "DMBChatMouseMove 在 ChatStrs.Count>=2 且 Position 小于行数时把 Position 写入 ChatBoardTop。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "734-745",
+      "summary": "聊天行增删时按旧可见行窗口维护 ChatBoardTop 跟随尾部。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardTopLineRules.cs",
+      "summary": "新增旧 ChatBoardTop/TopLine 统一规则，覆盖 Clamp、Delta、Wheel、Prev/Next、DBDBChatScroll Position 和 DMBChat Position 写回。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "所有聊天滚动入口统一调用 LegacyChatBoardTopLineRules，并在键盘 Home/End、滚轮、按钮和滑块入口后同步 Legacy 控件树状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ChatTopLineScrollEntriesShareLegacyStateRules，并让现有真实 DBChatPrev/Next/DBDBChatScroll 桥接测试通过统一 TopLine 规则计算。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选聊天滚轮、Prev/Next 和滑块统一旧 TopLine 待办；IME 和右键菜单后续项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "滚轮普通 1/3 行、Ctrl VIEWCHATLINE 翻页和 0..Count-1 夹取继续沿用旧 FormMouseWheel 公式。",
+    "DBChatPrev/DBChatNext 真实 MirLegacyButton Clicked 事件写回同一个旧 TopLine 规则入口。",
+    "DBDBChatScroll 真实 MirLegacyMoveButton MouseMoved 事件按 Position 换算写回同一个旧 TopLine 规则入口。",
+    "DMBChat 展开窗口移动条按旧 Count>=2 且 Position<Count 门控写回同一个旧 TopLine 规则入口。",
+    "键盘 Up/Down/PageUp/PageDown/Home/End 与聊天行增删后的夹取也复用同一 TopLine 规则，避免滚动条和文本窗口状态分裂。"
+  ],
+  "notCompleted": [
+    "聊天输入 WinForms IME 代理移除、组合输入取消/提交/焦点丢失同步仍由后续待办跟踪。",
+    "聊天右键菜单键盘选择、Enter 执行和 Esc 关闭仍由后续待办跟踪。",
+    "Legacy UI 框架 DirectPaint、Disabled/Visible/FaceIndex fallback、Grid/MoveButton/TextEdit 更完整旧行为仍由 E 组后续待办跟踪。"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

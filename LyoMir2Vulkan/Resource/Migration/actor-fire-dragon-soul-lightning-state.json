@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 TFireDragon race 120 的 SM_LIGHTING/SM_LIGHTING_1 帧触发 NewMagic 视觉、SM_LIGHTING_2 LightningTimer 多段雷电视觉子集，以及 ClientGetFoxState 写入 m_nTempState 后驱动的五套机体帧表、LoadSurface 非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧和 SM_DEATH 持尸帧/死亡禁用叠绘子集。",
+  "status": "actor_fire_dragon_soul_lightning_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮覆盖 race 120 ATT1/ATT2 帧触发视觉、SM_LIGHTING_2 LightningTimer tag=1..7 落点子集、lighting body 目标字段保留、SM_FOXSTATE 高字节 m_nTempState 保存、五套 Mon33[2900+frame] 机体帧表、LoadSurface 非死亡 m_DrawEffect +20/+40 叠绘子集、SM_NOWDEATH 无方向死亡帧 400..417、SM_DEATH 持尸帧 417，以及死亡状态按旧 m_boDeath 禁用 m_DrawEffect；Delphi TTimer 精确调度、ServerMagicId 全局去重、anitime/light、完整尸体生命周期与完整 m_boUseMagic 状态机仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas:10021-10032",
+      "rule": "SM_LIGHTING..SM_LIGHTING_3 解码 TMessageBodyWL，并写入目标坐标、目标 Recog 和 MagicNum。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:16163-16203",
+      "rule": "ClientGetFoxState 在尾部名称数据存在时写入 Actor.m_nTempState := HiByte(msg.series)。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2983-3060",
+      "rule": "TFireDragon race 120 按 m_nTempState=1..5 在 SM_TURN 选择 0/80/160/240/320 起始的 20 帧站立段，在 SM_LIGHTING..SM_LIGHTING_3 选择 20/100/180/260/340 起始的 10 帧施法段，帧时长 150ms。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3024-3060,3444-3478",
+      "rule": "TFireDragon race 120 在 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2 相对第 1 帧分别创建 ATT1、ATT2 或启动 LightningTimer，并播放 3476/3477/3478。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3138-3238",
+      "rule": "LightningTimer tag=0 首 tick 只递增；tag=1..7 创建 ATT3_1..5 多段 mtThunder，tag=2 额外创建四个前置落点。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1911-1920,2529-2569,2831-2839",
+      "rule": "ATT3_1..5 跳过 ServerMagicId 去重；ATT1/ATT2/ATT3_1..5 均使用 g_WMon33Img 对应起始帧和帧数。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3322-3378",
+      "rule": "TFireDragon race 120 机体表面使用 g_WMon33Img.GetCachedImage(2900 + m_nCurrentFrame)，m_DrawEffect 另按 m_nCurrentFrame + 20/40 叠绘。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3061-3131,3322-3378",
+      "rule": "TFireDragon race 120 的 SM_NOWDEATH 使用无方向 ActDie.start=400、18 帧、150ms；TActor.ReadyAction 随后对 SM_NOWDEATH/SM_DEATH 置 m_boDeath=True，TFireDragon.LoadSurface 在 death 状态把 m_boUseEffect=False，因此死亡帧只保留 Mon33[2900+frame] 机体，不绘制 m_DrawEffect。"
+    }
+  ],
+  "implemented": [
+    "SM_LIGHTING frame=1 创建 MAGIC_SOULBALL_ATT1=104 mtGroundEffect。",
+    "SM_LIGHTING_1 frame=1 创建 MAGIC_SOULBALL_ATT2=105 mtThunder。",
+    "SM_LIGHTING_2 frame=1 启动 LightningTimer 状态；tag 1..7 创建 ATT3_1..5 多段 mtThunder，tag 2 附加四个旧前置落点。",
+    "SM_FOXSTATE 保存 HiByte(msg.series) 为 ActorMarker.TempState，默认值为旧 m_nTempState=1。",
+    "TFireDragon race 120 机体绘制使用 Mon33[2900 + frame]，并按 TempState=1..5 选择旧站立/施法起始帧。",
+    "TFireDragon race 120 机体后按旧 m_DrawEffect 规则叠绘 Mon33[2900 + frame + 40]，严格满足旧源码边界时改用 +20 分支，并使用 Blend 绘制。",
+    "TFireDragon race 120 SM_NOWDEATH 使用无方向死亡帧 400..417，动作超时后夹到 417；SM_DEATH 持尸状态固定使用无方向最后帧 417。",
+    "TFireDragon race 120 在 SM_NOWDEATH/SM_DEATH death 状态不返回 m_DrawEffect 叠绘索引，对齐旧 m_boDeath 关闭 m_boUseEffect。",
+    "MirActorActionMessageHandlers 将 lighting 简单动作 body 解码为 MessageBodyWL 并传入运行时。",
+    "MirWorldState.TryApplyActorSimpleAction 可保存旧目标字段，供特殊怪物 NewMagic 使用。",
+    "MapMagicEffectAtlas/MagicEffExplosionAtlas 补入 g_WMon33Img 3370/3350/3390..3470 图集映射。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyFireDragonSoulLightningFollowsOldTimerBranch",
+      "LegacyFireDragonSoulTempStateFrameFollowsOldFoxState",
+      "LegacyFireDragonSoulDrawEffectFollowsOldLoadSurfaceBranch"
+    ],
+    "expectedPassedChecks": 263
+  },
+  "notCompleted": [
+    "旧 LoadSurface 中 race 120 的非死亡 m_DrawEffect 叠绘、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用 m_DrawEffect 已阶段接入；但完整 LoadSurface/DrawEff 生命周期、尸体 TTL/隐藏消息清理和资源释放时序仍未完整迁移。",
+    "Delphi TTimer 与 UI 消息循环的精确调度、暂停、积压和销毁时序尚未完整迁移。",
+    "ServerMagicId 全局去重、anitime=30 速度/时序、light 字段和完整 TThuderEffectEx 光照尚未完整迁移。",
+    "race 120 完整 m_boUseMagic、动作队列、服务端确认/拒绝、尸体生命周期清理和其它特殊 Actor 魔法仍未完整迁移。"
+  ]
+}

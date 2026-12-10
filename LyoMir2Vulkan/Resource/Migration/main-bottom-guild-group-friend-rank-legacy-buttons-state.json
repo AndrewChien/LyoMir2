@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 或旧资源编码读取后核对。",
+  "scope": "迁移游戏主界面底栏行会、组队、好友、排行入口为真实 MirLegacyButton 控件宿主。",
+  "status": "main_bottom_guild_group_friend_rank_legacy_buttons_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "底栏行会、组队、好友、排行按钮逐个改为真实 LegacyButton。"
+    ],
+    "checked": true,
+    "reason": "DBotGuild、DBotGroup、DBotFriend、DBotLevelRank 已由真实 MirLegacyButton/MirLegacyUiManager 驱动，透明命中、鼠标捕获、MouseMove 按下态、MouseUp 同按钮释放、150ms ClickInv、csNorm 点击音和各自打开/切换路径均接入实际调用；DBotGroup 额外保留旧 FRightClick 右键切换组队开关。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2479-2501, 2589-2620",
+      "summary": "DBotGuild 使用 WMain[134]，DBotGroup 使用 WMain[128] 且 FRightClick=True，DBotFriend 使用 WMain3 入口资源，DBotLevelRank 使用 WMain3 入口资源；坐标均位于 DBottom.Top+104 的底栏小按钮行。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9071-9113",
+      "summary": "DBotGroupDirectPaint 对普通底栏小按钮未按下绘制 FaceIndex，按下绘制 FaceIndex+1；DBotGroup 在允许组队时额外以 FaceIndex 叠加亮化效果。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "13196-13204",
+      "summary": "DBotGuildClick 关闭已打开的 DGuildDlg，未打开时经 3000ms 门控发送 SendGuildDlg。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26363-26370",
+      "summary": "DBotGroupMouseUp 右键调用 DGrpAllowGroupClick，左键切换 DGroupDlg 可见性。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16488-16503",
+      "summary": "DBotFriendClick 调用 OpenFriendDlg，切换 DFriendDlg 并在打开时重置好友/黑名单滚动和选中索引。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "22633-22640",
+      "summary": "DBotLevelRankClick 清空排行榜缓存，切换 DWRank，可见时进入默认人物排行榜页并发送查询。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增底栏映射按钮宿主表，为 Guild/Group/Friend/LevelRank 创建真实 MirLegacyButton；绘制时同步坐标、30x30 热区、资源库和 HitMask，输入改由 LegacyButton MouseDown/MouseMove/MouseUp 驱动。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DBotGroup 真实按钮设置 RightClick=true，右键释放进入 ExecuteBottomHudButtonClick(Group, Right)，左键释放仍切换组队窗口；允许组队亮化叠层继续按 WMain[128] 叠绘。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "补齐 Guild/Group/Friend/LevelRank 的 LegacyBottomHudButtonControlSpec DownIndex=FaceIndex+1，用于真实按钮按下态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增四个底栏入口真实 LegacyButton 控件规格测试，锁定资源库、Face/Move/Down、150ms ClickInv、csNorm 点击音和透明命中需求。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选底栏行会、组队、好友、排行按钮真实 LegacyButton 迁移项。"
+    }
+  ],
+  "coveredState": [
+    "DBotGuild 使用 WMain[134/135]、csNorm 点击音、透明 HitMask，点击复用现有行会窗口/请求路径。",
+    "DBotGroup 使用 WMain[128/129]、csNorm 点击音、透明 HitMask，左键切换组队窗口，右键切换允许组队，允许组队亮化叠层保留。",
+    "DBotFriend 使用 WMain3[34/35]、csNorm 点击音、透明 HitMask，并遵守服务端 Button_Friend 配置显隐。",
+    "DBotLevelRank 使用 WMain3[460/461]、csNorm 点击音、透明 HitMask，点击复用现有排行榜窗口与查询路径。",
+    "四个按钮 MouseDown 后由真实 LegacyButton 捕获鼠标，MouseMove 更新 Downed，MouseUp 同按钮释放才触发 Clicked。"
+  ],
+  "notCompleted": [
+    "本轮只完成底栏行会、组队、好友、排行入口；对应行会窗口、组队窗口、好友窗口、排行窗口内部控件树仍按根计划 G 段保持未勾选。",
+    "底栏摆摊、小退、退出按钮及旧确认弹框仍由后续待办跟踪。",
+    "英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标仍未完整迁移，本轮不勾选该项。"
+  ]
+}

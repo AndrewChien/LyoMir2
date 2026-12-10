@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐旧 DBUserStallBuyClick 的购买价格类型门控，并修正 DBUserStallCloseClick 只隐藏 DWUserStall、不清 uSelIdx 的关闭语义。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖他人摊位购买入口的 NeedIdentify=4/5 价格类型门控和关闭按钮残留选择；购买成功后的背包/金币/元宝刷新、阻塞式确认循环和完整控件事件仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增 DBUserStallBuyClick 价格类型与 DBUserStallCloseClick 关闭选择子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "FState.pas:27871-27881",
+      "rule": "DBUserStallBuyClick 先判断 g_Myself、OnSale、uSelIdx 和选中物品名，未通过时直接退出。"
+    },
+    {
+      "source": "FState.pas:27883-27910",
+      "rule": "MsgResult 初始为 -1；只有 NeedIdentify=4 弹金币确认、NeedIdentify=5 弹元宝确认。mrCancel 清 uSelIdx；只有 mrOk 才 SendBuyItem。NeedIdentify 非 4/5 时保持 -1，不发购买请求。"
+    },
+    {
+      "source": "FState.pas:27912-27915",
+      "rule": "DBUserStallCloseClick 只执行 DWUserStall.Visible := False，不清 g_Myself.m_StallMgr.uSelIdx。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增 TryGetSelectedLegacyBuyItem 与 IsLegacyBuyPriceKind，TryBuyAsync 在实际发送前阻断 NeedIdentify 非 4/5 的选中物；TryCloseWithThrottle 改为复用 HideByLegacyCloseClick，仅隐藏窗口。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "他人摊位购买按钮只在 TryGetSelectedLegacyBuyItem 成功时显示金币/元宝确认，NeedIdentify 非 4/5 直接按旧 MsgResult=-1 分支返回。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicUserStallBuyRequiresLegacyPriceKind 与 ClassicUserStallCloseClickKeepsSelection。"
+    }
+  ],
+  "covered": [
+    "NeedIdentify=0 等非 4/5 远端摊位选中物满足基础选择条件时仍不会进入购买发送路径。",
+    "NeedIdentify=4 保持旧金币确认与 SendBuyItem 候选资格。",
+    "NeedIdentify=5 保持旧元宝确认与 SendBuyItem 候选资格。",
+    "他人摊位关闭按钮隐藏 DWUserStall 后保留 SelectedIndex/uSelIdx。"
+  ],
+  "newTests": [
+    "ClassicUserStallBuyRequiresLegacyPriceKind",
+    "ClassicUserStallCloseClickKeepsSelection"
+  ],
+  "notCompleted": [
+    "旧 DMessageDlg 的阻塞循环、HideAllControls/RestoreHideControls、按钮完整状态和透明真实命中仍未完整迁移。",
+    "SM_BUYSTALLITEM 成功后的背包落点、金币/元宝刷新、服务端失败回滚和选中态后续生命周期仍未完整迁移。",
+    "DGridUserStall 的完整 TDGrid 右键、双击、滚轮、完整提示和真实透明命中仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 304,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

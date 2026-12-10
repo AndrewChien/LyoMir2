@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移底栏 HUD 的等级、经验和负重鼠标提示热区、提示文本和固定显示位置。",
+  "status": "main_game_bottom_hud_hint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖底栏等级、经验、负重三个热区的旧鼠标提示子集；完整主 HUD 控件树、其它底栏按钮提示、旧 THintMgr 绘制、PK/安全区、状态图标、快捷栏和聊天输入框仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "4662-4677",
+      "summary": "G_RC_LEVEL/G_RC_EXP/G_RC_WEIGTH 以 800 宽为基准并加 SCREENWIDTH - 800 偏移，局部 top 分别为 144、178、212。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16317-16335",
+      "summary": "DBotMouseMove 把鼠标换算到 DBottom 局部坐标后按 PtInRect 命中，显示当前等级、当前经验百分比或包裹负重百分比，ShowHint 使用 clBlack 和 drawUp=True。"
+    },
+    {
+      "source": "Resource/Migration/main-game-bottom-hud-text-rules.md",
+      "lines": "阶段记录",
+      "summary": "已阶段迁移底栏等级、经验条和负重条绘制坐标，本轮继续补对应热区提示。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudTextRules.cs",
+      "summary": "新增 LegacyBottomHudHintRect、LegacyBottomHudHint 和 TryBuildHint，集中处理等级、经验、负重提示热区和文本。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SetTooltip 增加旧颜色、drawUp/drawLeft 和 showItem/itemWearing 参数；底栏 HUD 提示改走 LegacyBottomHudTextRules.TryBuildHint。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增底栏 HUD 提示规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD 项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "等级热区为 SCREENWIDTH-800+664, bottomTop+144, 34x14。",
+    "经验热区为 SCREENWIDTH-800+666, bottomTop+178, 72x14。",
+    "负重热区为 SCREENWIDTH-800+666, bottomTop+212, 72x14。",
+    "命中边界按 PtInRect 左上包含、右下排除。",
+    "等级提示文本为 当前等级N。",
+    "经验和负重提示使用旧百分比文本，不再显示原始数值。",
+    "提示位置固定为命中热区左上角，颜色 clBlack，drawUp=True。",
+    "MaxExp 或 MaxWeight 为 0 时不显示对应百分比提示。"
+  ],
+  "notCompleted": [
+    "THintMgr/TDrawScreen.ShowHint 的背景、边框、彩色片段、淡入和完整绘制栅格仍未完整迁移。",
+    "底栏其它按钮提示仍未按旧 DBotMouseMove 全量接入；后续阶段已覆盖一批已映射按钮提示，拒收/命令/隐藏聊天、好友、排行榜、属性调整和英雄按钮等仍未完整映射。",
+    "主 HUD 底栏资源控件树、头像、PK/安全区、状态图标、快捷栏数字、聊天输入框和遮挡冒泡仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,706 @@
+﻿生成启动时间为 2026/12/10 13:25:54。
+日志记录详细程度设置为: Normal。     1>节点 1 上的项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标)。
+     1>ValidateSolutionConfiguration:
+         正在生成解决方案配置“Release|Any CPU”。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 12 上生成“H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj”(4) (默认目标)。
+     4>H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 3 上生成“H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj”(15) (默认目标)。
+    15>H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 4 上生成“H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj”(5) (默认目标)。
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+     5>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 16 上生成“H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj”(10) (默认目标)。
+    10>H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 3 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj”(17) (默认目标)。
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+    17>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 7 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj”(14) (默认目标)。
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+    14>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 15 上生成“H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj”(16) (默认目标)。
+    16>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 9 上生成“H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj”(13) (默认目标)。
+    13>H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 1 上生成“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj”(22) (默认目标)。
+    22>H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 13 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\Performance.TraceAnalysis.csproj”(18) (默认目标)。
+    18>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 14 上生成“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\AdminContracts.csproj”(6) (默认目标)。
+     6>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    18>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     6>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 5 上生成“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\SystemModule.csproj”(12) (默认目标)。
+    12>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    18>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\obj\Release\net11.0\Performance.TraceAnalysis.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    12>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    18>_CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+     6>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\obj\Release\net11.0\AdminContracts.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    18>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+     6>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         AdminContracts -> H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll
+    18>GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Performance.TraceAnalysis -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\bin\Release\net11.0\Performance.TraceAnalysis.dll
+     6>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\AdminContracts.csproj”(默认目标)的操作。
+    18>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\Performance.TraceAnalysis.csproj”(默认目标)的操作。
+    12>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\obj\Release\net11.0\SystemModule.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         SystemModule -> H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll
+    12>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\SystemModule.csproj”(默认目标)的操作。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 11 上生成“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\LyoMicroServer.Shared.csproj”(2) (默认目标)。
+     2>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       _GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\obj\Release\net11.0\LyoMicroServer.Shared.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 3 上生成“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\GameSvr.Simulation.csproj”(26:4) (默认目标)。
+    26>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 12 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\Performance.EcsComparison.csproj”(19) (默认目标)。
+    19>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    26>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\obj\Release\net11.0\GameSvr.Simulation.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    19>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 6 上生成“H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\Robot.Core.csproj”(20) (默认目标)。
+    20>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+     2>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         LyoMicroServer.Shared -> H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Release\net11.0\LyoMicroServer.Shared.dll
+    20>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     2>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\LyoMicroServer.Shared.csproj”(默认目标)的操作。
+    20>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\obj\Release\net11.0\Robot.Core.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    19>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\obj\Release\net11.0\Performance.EcsComparison.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    20>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Robot.Core -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Release\net11.0\Robot.Core.dll
+    20>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\Robot.Core.csproj”(默认目标)的操作。
+    19>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Performance.EcsComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\bin\Release\net11.0\Performance.EcsComparison.dll
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 13 上生成“H:\GameSource\LyoMir2\LyoMir2\src\MakePlayer\MakePlayer.csproj”(9) (默认目标)。
+     9>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\SystemModule.dll”。
+    19>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\Performance.EcsComparison.csproj”(默认目标)的操作。
+     9>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\MakePlayer\obj\Release\MakePlayer.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\MakePlayer.dll”。
+         MakePlayer -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\MakePlayer.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\MakePlayer\obj\Release\MakePlayer.csproj.Up2Date”执行 Touch 任务。
+     9>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\MakePlayer\MakePlayer.csproj”(默认目标)的操作。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 8 上生成“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniClientTool\MiniClientTool.csproj”(8) (默认目标)。
+     8>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    15>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+     8>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    15>_CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+     8>_CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Release\net11.0\LyoMicroServer.Shared.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\LyoMicroServer.Shared.dll”。
+    15>_CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\SystemModule.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\AdminContracts.dll”。
+    26>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         GameSvr.Simulation -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\bin\Release\net11.0\GameSvr.Simulation.dll
+     8>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+    26>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\GameSvr.Simulation.csproj”(默认目标)的操作。
+     8>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+    15>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+     8>GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniClientTool\obj\Release\MiniClientTool.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\MiniClientTool.dll”。
+         MiniClientTool -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\MiniClientTool.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniClientTool\obj\Release\MiniClie.221C93ED.Up2Date”执行 Touch 任务。
+    15>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+    10>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    15>GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\obj\Release\DBSvr.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\DBSvr.dll”。
+         DBSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\DBSvr.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\obj\Release\DBSvr.csproj.Up2Date”执行 Touch 任务。
+     8>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniClientTool\MiniClientTool.csproj”(默认目标)的操作。
+    15>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj”(默认目标)的操作。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 4 上生成“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\GameSvr.Transport.csproj”(24:5) (默认目标)。
+    24>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 1 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\Performance.SpatialIndexComparison.csproj”(27) (默认目标)。
+    27>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    10>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    27>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       _GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\obj\Release\net11.0\Performance.SpatialIndexComparison.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    24>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    27>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+    13>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    27>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Performance.SpatialIndexComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\bin\Release\net11.0\Performance.SpatialIndexComparison.dll
+    27>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\Performance.SpatialIndexComparison.csproj”(默认目标)的操作。
+    13>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    10>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\obj\Release\net11.0\AdminCore.sourcelink.json" 不存在。
+    24>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\obj\Release\net11.0\GameSvr.Transport.sourcelink.json" 不存在。
+    10>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    24>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 10 上生成“H:\GameSource\LyoMir2\LyoMir2\src\LoginGate\LoginGate.csproj”(3) (默认目标)。
+     3>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    13>_CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\SystemModule.dll”。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 2 上生成“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniResSrv\MiniResSrv.csproj”(11) (默认目标)。
+    11>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    24>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         GameSvr.Transport -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Release\net11.0\GameSvr.Transport.dll
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 6 上生成“H:\GameSource\LyoMir2\LyoMir2\src\SelGate\SelGate.csproj”(7) (默认目标)。
+     7>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    10>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         AdminCore -> H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\bin\Release\net11.0\AdminCore.dll
+    11>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    10>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj”(默认目标)的操作。
+    13>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+     3>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    24>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\GameSvr.Transport.csproj”(默认目标)的操作。
+    11>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    13>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>_CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+     7>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    13>GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\obj\Release\LoginSvr.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\LoginSvr.dll”。
+         LoginSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\LoginSvr.dll
+    11>_CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Release\net11.0\LyoMicroServer.Shared.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\LyoMicroServer.Shared.dll”。
+    13>CopyFilesToOutputDirectory:
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\obj\Release\LoginSvr.csproj.Up2Date”执行 Touch 任务。
+     3>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\SystemModule.dll”。
+     7>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+    13>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj”(默认目标)的操作。
+     7>_CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+     7>_CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SystemModule.dll”。
+    11>GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+     3>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniResSrv\obj\Release\MiniResSrv.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\MiniResSrv.dll”。
+     3>CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\LoginGate\obj\Release\LoginGate.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\LoginGate.dll”。
+         LoginGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\LoginGate.dll
+    11>CopyFilesToOutputDirectory:
+         MiniResSrv -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\MiniResSrv.dll
+     3>CopyFilesToOutputDirectory:
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\LoginGate\obj\Release\LoginGate.csproj.Up2Date”执行 Touch 任务。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 7 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\GameSvr.Simulation.Tests.csproj”(29) (默认目标)。
+    29>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>CopyFilesToOutputDirectory:
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniResSrv\obj\Release\MiniResSrv.csproj.Up2Date”执行 Touch 任务。
+     3>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\LoginGate\LoginGate.csproj”(默认目标)的操作。
+     7>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+    11>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniResSrv\MiniResSrv.csproj”(默认目标)的操作。
+    29>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     7>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SelGate\obj\Release\SelGate.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SelGate.dll”。
+         SelGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SelGate.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\SelGate\obj\Release\SelGate.csproj.Up2Date”执行 Touch 任务。
+     7>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\SelGate\SelGate.csproj”(默认目标)的操作。
+    29>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\obj\Release\net11.0\GameSvr.Simulation.Tests.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         GameSvr.Simulation.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\bin\Release\net11.0\GameSvr.Simulation.Tests.dll
+    29>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\GameSvr.Simulation.Tests.csproj”(默认目标)的操作。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 16 上生成“H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\Robot.ProtocolAdapter.csproj”(25) (默认目标)。
+    25>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+     5>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    25>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     5>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    25>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\obj\Release\net11.0\Robot.ProtocolAdapter.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+     5>CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\SystemModule.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Release\net11.0\GameSvr.Transport.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameSvr.Transport.dll”。
+    25>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+     5>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 10 上生成“H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\Robot.GameSvrAdapter.csproj”(23) (默认目标)。
+    23>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    25>CopyFilesToOutputDirectory:
+         Robot.ProtocolAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\bin\Release\net11.0\Robot.ProtocolAdapter.dll
+     5>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\GameGate\obj\Release\GameGate.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameGate.dll”。
+         GameGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameGate.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\GameGate\obj\Release\GameGate.csproj.Up2Date”执行 Touch 任务。
+     4>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+     5>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj”(默认目标)的操作。
+    25>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\Robot.ProtocolAdapter.csproj”(默认目标)的操作。
+    23>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     4>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    23>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\obj\Release\net11.0\Robot.GameSvrAdapter.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+     4>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\obj\Release\DBMigrator.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    23>GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Robot.GameSvrAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\bin\Release\net11.0\Robot.GameSvrAdapter.dll
+    23>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\Robot.GameSvrAdapter.csproj”(默认目标)的操作。
+     4>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         DBMigrator -> H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\bin\Release\net11.0\DBMigrator.dll
+     4>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj”(默认目标)的操作。
+    22>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 2 上生成“H:\GameSource\LyoMir2\LyoMir2\src\RobotSvr\RobotSvr.csproj”(28) (默认目标)。
+    28>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+    22>_DiscoverMvcApplicationParts:
+       正在跳过目标“_DiscoverMvcApplicationParts”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    28>CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\AdminContracts.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Release\net11.0\Robot.Core.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\Robot.Core.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\SystemModule.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\bin\Release\net11.0\Robot.ProtocolAdapter.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\Robot.ProtocolAdapter.dll”。
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\RobotSvr\obj\Release\RobotSvr.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\RobotSvr.dll”。
+         RobotSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\RobotSvr.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\RobotSvr\obj\Release\RobotSvr.csproj.Up2Date”执行 Touch 任务。
+    28>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\RobotSvr\RobotSvr.csproj”(默认目标)的操作。
+    16>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       _DiscoverMvcApplicationParts:
+       正在跳过目标“_DiscoverMvcApplicationParts”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+    22>_ProcessScopedCssFiles:
+       正在跳过目标“_ProcessScopedCssFiles”，因为它没有输出。
+       _ProcessScopedCssFiles:
+       正在跳过目标“_ProcessScopedCssFiles”，因为它没有输出。
+       _BuildCopyStaticWebAssetsPreserveNewest:
+       正在跳过目标“_BuildCopyStaticWebAssetsPreserveNewest”，因为它没有输出。
+       _CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\AdminContracts.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\bin\Release\net11.0\GameSvr.Simulation.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.Simulation.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Release\net11.0\Robot.Core.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\Robot.Core.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Release\net11.0\GameSvr.Transport.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.Transport.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\bin\Release\net11.0\Robot.GameSvrAdapter.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\Robot.GameSvrAdapter.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\SystemModule.dll”。
+    16>_ProcessScopedCssFiles:
+       正在跳过目标“_ProcessScopedCssFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+    22>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\obj\Release\GameSvr.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.dll”。
+         GameSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\obj\Release\GameSvr.csproj.Up2Date”执行 Touch 任务。
+    16>ResolveBuildCompressedStaticWebAssetsConfiguration:
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\kz3hmjyysn-{0}-ce4d5vylbz-ce4d5vylbz.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\wwwroot\app.css'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\eqznp4unoi-{0}-bpk8xqwxhs-bpk8xqwxhs.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\wwwroot\bootstrap\bootstrap.min.css'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\u9nfiq0p3m-{0}-8inm30yfxf-8inm30yfxf.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\wwwroot\bootstrap\bootstrap.min.css.map'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\z90eb784hn-{0}-sxklonbzux-sxklonbzux.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\staticwebassets\fx\Microsoft.AspNetCore.App.Internal.Assets\_framework\blazor.server.js'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\o4b6igg9d4-{0}-uqbar8ymh8-uqbar8ymh8.gz' for 'C:\Users\lyo\.nuget\packages\microsoft.aspnetcore.app.internal.assets\11.0.0\staticwebassets\_framework\blazor.server.js.map'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\3fwn20r52i-{0}-yrew3uaoal-yrew3uaoal.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\staticwebassets\fx\Microsoft.AspNetCore.App.Internal.Assets\_framework\blazor.web.js'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\pn88bwy0ib-{0}-fdjpqyrvfx-fdjpqyrvfx.gz' for 'C:\Users\lyo\.nuget\packages\microsoft.aspnetcore.app.internal.assets\11.0.0\staticwebassets\_framework\blazor.web.js.map'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\aur4p6wmyt-{0}-b7a84rx1by-b7a84rx1by.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\scopedcss\bundle\AdminWeb.styles.css'.
+         Accepted compressed asset 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\wysvfnu649-{0}-b7a84rx1by-b7a84rx1by.gz' for 'H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\scopedcss\projectbundle\AdminWeb.bundle.scp.css'.
+         Resolved 9 compressed assets for 9 candidate assets.
+    22>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj”(默认目标)的操作。
+     1>项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(1)正在节点 8 上生成“H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\Robot.Core.Tests.csproj”(21) (默认目标)。
+    21>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+    16>ResolveBuildCompressedStaticWebAssets:
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\wysvfnu649-{0}-b7a84rx1by-b7a84rx1by.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\aur4p6wmyt-{0}-b7a84rx1by-b7a84rx1by.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\pn88bwy0ib-{0}-fdjpqyrvfx-fdjpqyrvfx.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\3fwn20r52i-{0}-yrew3uaoal-yrew3uaoal.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\o4b6igg9d4-{0}-uqbar8ymh8-uqbar8ymh8.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\z90eb784hn-{0}-sxklonbzux-sxklonbzux.gz
+    21>_GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\obj\Release\net11.0\Robot.Core.Tests.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+    16>ResolveBuildCompressedStaticWebAssets:
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\u9nfiq0p3m-{0}-8inm30yfxf-8inm30yfxf.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\eqznp4unoi-{0}-bpk8xqwxhs-bpk8xqwxhs.gz
+         Processing compressed asset: H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\compressed\kz3hmjyysn-{0}-ce4d5vylbz-ce4d5vylbz.gz
+    21>_CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Robot.Core.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\bin\Release\net11.0\Robot.Core.Tests.dll
+    16>_BuildCopyStaticWebAssetsPreserveNewest:
+       正在跳过目标“_BuildCopyStaticWebAssetsPreserveNewest”，因为所有输出文件相对于输入文件而言都是最新的。
+    21>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\Robot.Core.Tests.csproj”(默认目标)的操作。
+    16>_CopyFilesMarkedCopyLocal:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\SystemModule.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminContracts.dll”。
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\bin\Release\net11.0\AdminCore.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminCore.dll”。
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         正在将文件从“H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\AdminWeb.dll”复制到“H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminWeb.dll”。
+         AdminWeb -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminWeb.dll
+         正在对“H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\AdminWeb.csproj.Up2Date”执行 Touch 任务。
+       IncrementalClean:
+         正在删除文件“H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\obj\Release\staticwebassets.upToDateCheck.txt”。
+    16>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj”(默认目标)的操作。
+    17>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       _GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\obj\Release\net11.0\Performance.LoadTests.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CreateAppHost:
+       正在跳过目标“_CreateAppHost”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         Performance.LoadTests -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\bin\Release\net11.0\Performance.LoadTests.dll
+    17>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj”(默认目标)的操作。
+    14>GenerateTargetFrameworkMonikerAttribute:
+       正在跳过目标“GenerateTargetFrameworkMonikerAttribute”，因为所有输出文件相对于输入文件而言都是最新的。
+       CoreGenerateAssemblyInfo:
+       正在跳过目标“CoreGenerateAssemblyInfo”，因为所有输出文件相对于输入文件而言都是最新的。
+       _GenerateSourceLinkFile:
+         Source Link 为空，则文件 "H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\obj\Release\net11.0\GameSvr.ScriptCompatibilityTests.sourcelink.json" 不存在。
+       CoreCompile:
+       正在跳过目标“CoreCompile”，因为所有输出文件相对于输入文件而言都是最新的。
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       正在跳过目标“_CopyOutOfDateSourceItemsToOutputDirectory”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildDependencyFile:
+       正在跳过目标“GenerateBuildDependencyFile”，因为所有输出文件相对于输入文件而言都是最新的。
+       GenerateBuildRuntimeConfigurationFiles:
+       正在跳过目标“GenerateBuildRuntimeConfigurationFiles”，因为所有输出文件相对于输入文件而言都是最新的。
+       CopyFilesToOutputDirectory:
+         GameSvr.ScriptCompatibilityTests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\bin\Release\net11.0\GameSvr.ScriptCompatibilityTests.dll
+    14>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj”(默认目标)的操作。
+     1>已完成生成项目“H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标)的操作。
+
+已成功生成。
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj”(默认目标) (4) ->
+       (ResolvePackageAssets 目标) -> 
+         H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj”(默认目标) (15) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj”(默认目标) (5) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+         H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj”(默认目标) (10) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj”(默认目标) (17) ->
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+         H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj”(默认目标) (14) ->
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+         H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj”(默认目标) (16) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj”(默认目标) (13) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+
+       “H:\GameSource\LyoMir2\LyoMir2\LyoMir2.sln”(默认目标) (1) ->
+       “H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj”(默认目标) (22) ->
+         H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+
+    41 个警告
+    0 个错误
+
+已用时间 00:00:06.01

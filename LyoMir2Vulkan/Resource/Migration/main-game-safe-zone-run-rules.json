@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_INSAFEZONEFLAG 对 g_boCanRunSafeZone 的写入，以及 PlayScn.CrashManEx 中安全区状态参与鼠标跑动穿越人物/怪物占位的旧规则。",
+  "status": "main_game_safe_zone_run_rules_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。"
+    ],
+    "checked": false,
+    "reason": "本轮只确认并固化 SM_INSAFEZONEFLAG 的安全区跑动穿越语义；旧端未在本轮证据中发现该消息直接绘制 PK/安全区底栏文字，因此主 HUD 和 HUD 文字大项继续保持未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1993",
+      "summary": "g_boCanRunSafeZone 默认值为 True。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "6237, 9724-9725",
+      "summary": "CloseAllWindows 将 g_boCanRunSafeZone 复位为 True；SM_INSAFEZONEFLAG 将 msg.Recog<>0 写入 g_boCanRunSafeZone。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas",
+      "lines": "3127-3146",
+      "summary": "CrashManEx 仅在 g_MySelf.m_nTagX=0 且 g_MySelf.m_nTagY=0 时考虑穿越；人物使用 g_boCanRunHuman or g_boCanRunSafeZone，商人只使用 g_boCanRunNpc，怪物/其它 race>RCC_USERHUMAN 且非商人使用 g_boCanRunMon or g_boCanRunSafeZone。"
+    },
+    {
+      "source": "LyoMir2/RobotSvr/ClMain.cs, RobotSvr/Scenes/PlayScene.cs",
+      "lines": "4120, 7632-7633, 1104-1112",
+      "summary": "旧端 C# 旁路保留同一默认值、SM_INSAFEZONEFLAG 写入和 CrashManEx 分支，作为旧 Pascal 规则的交叉校验。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySafeZoneRunRules.cs",
+      "summary": "新增旧安全区跑动规则：默认 True、Recog 非零解码、人/商/怪三类 run-through 分支和 tag 目标门控参数。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "CanRunSafeZone 新建世界状态和 ResetForReconnect 均按旧默认 True 初始化；跑动占位穿越判断委托给 LegacySafeZoneRunRules。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirServerConfigMessageHandlers.cs",
+      "summary": "SM_INSAFEZONEFLAG 使用 LegacySafeZoneRunRules.DecodeSafeZoneFlag 进行旧 msg.Recog<>0 解码。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增安全区跑动规则测试，并把旧鼠标跑动碰撞用例显式置为非安全区，区分默认状态和服务端回包后的状态。"
+    }
+  ],
+  "coveredState": [
+    "新世界状态的 CanRunSafeZone 默认值恢复为旧 g_boCanRunSafeZone=True。",
+    "SM_INSAFEZONEFLAG 的 Recog 非零/零分别写入 True/False。",
+    "安全区状态允许鼠标跑动穿越人物和普通怪物占位，但不放行商人占位。",
+    "显式保留旧 tag 目标门控为规则参数；当前运行时仍按现有调用路径传入无目标锁定状态。"
+  ],
+  "notCompleted": [
+    "g_MySelf.m_nTagX/m_nTagY 尚未在 MirWorldState 鼠标跑动入口中完整建模，本轮只把旧门控固化到规则参数和测试。",
+    "本轮未发现旧端 SM_INSAFEZONEFLAG 直接绘制 PK/安全区底栏文字的证据，PK 值、安全区文字和完整底栏状态 UI 仍未迁移。",
+    "其它状态图标、提示热区、遮挡顺序和主 HUD 完整控件树仍属于后续 P0 待办。"
+  ]
+}

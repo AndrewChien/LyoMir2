@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移经典主/英雄背包左键 Shift 拆分物品：可叠加且数量大于 1 的物品在无移动物品时弹旧 DMessageDlg DialogSize=1 输入框，按旧 GetValidStrVal/Str_ToInt 语义提取数量，限制最大 Dura-1，并通过 CM_DISMANTLEITEM 发送真实 count。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "checked": false,
+      "reason": "本轮只覆盖左键 Shift 拆分数量输入和 CM_DISMANTLEITEM count 参数；背包分页、重量、右键、快捷栏同步、旧 TDGrid 完整事件和旧提示系统仍未完整迁移。"
+    },
+    {
+      "item": "所有弹框打开、关闭、拖动、置顶、遮挡、右键、Esc、Enter、Tab、鼠标滚轮行为必须以旧客户端事件顺序为准。",
+      "checked": false,
+      "reason": "拆分输入阶段性复用旧 DialogSize=1 背景和按钮；DxDlgEdit DirectPaint、选区、IME、ShowModal 阻塞循环和 HideAllControls/RestoreHideControls 仍未完整迁移。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只补齐主背包 NeedIdentify=4 撤回后继续进入旧 Shift 拆分分支；摆摊格异常回滚、完整旧事件链和旧 TDGrid/TDButton/TDEdit 完整状态仍未迁移，旧源码中摊位移动物放回不按释放格指定落点。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:11385-11460",
+      "rule": "DItemGridGridSelect 无移动物品时，主背包 NeedIdentify=4 先恢复并 DelStallItem，NeedIdentify=5 退出；随后 Overlap>0 且 Dura>1 且 Shift=[ssShift] 时弹 DMessageDlg，Count 限制到 Dura-1，Count<=0 或 Cancel 则退出，否则 SendDismantleItem(..., Count, 0)。"
+    },
+    {
+      "source": "MirClient/FState.pas:18079-18107",
+      "rule": "DHeroItemGridGridSelect 对英雄背包同样在 Overlap>0、Dura>1、Shift=[ssShift] 时弹拆分输入，确认后 SendDismantleItem(..., Count, 1)。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:6976-6984",
+      "rule": "SendDismantleItem 使用 MakeDefaultMsg(CM_DISMANTLEITEM, itemserverindex, dropcnt, hero, 0) 并附加 EncodeString(Name)。"
+    },
+    {
+      "source": "MirClient/FState.pas:4688-4805",
+      "rule": "DialogSize=1 使用 WMain[360]、按钮贴图、DxDlgEdit 输入框和 mbAbort 输入框标记，关闭后 DlgEditText 供业务解析。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryPromptDismantleBagItemAsync，在左键、仅 Shift、无移动物品且命中可叠加背包物品时弹 LegacyDMessageClassic1 输入框。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "拆分输入使用 ParseLegacyDialogInt 提取数字片段，数量大于等于 Dura 时收敛为 Dura-1，非 Ok 或 count<=0 不发送。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主背包 NeedIdentify=4 物品在 Shift 拆分前复用 TryDetachInactiveStallBagItemForPickup 先撤回本地摊位状态；NeedIdentify=5 仍阻止。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BagUseSystem.cs",
+      "summary": "TryDismantleAsync 增加 count 参数，发送 CM_DISMANTLEITEM 时把真实拆分数量写入 param，不再固定为 1。"
+    }
+  ],
+  "covered": [
+    "人物主背包左键 Shift 点击可叠加且 Dura>1 的物品时弹旧 DialogSize=1 阶段输入框。",
+    "英雄背包左键 Shift 点击可叠加且 Dura>1 的物品时弹旧 DialogSize=1 阶段输入框。",
+    "拆分数量按旧端限制为 1..Dura-1，输入大于等于 Dura 时自动收敛为 Dura-1。",
+    "输入解析复用旧 GetValidStrVal/Str_ToInt 风格的数字片段提取，避免比旧端更严格。",
+    "确认后 CM_DISMANTLEITEM 的 param 使用真实 count，tag 使用 hero 标记。",
+    "主背包 NeedIdentify=4 非营业摊位物品可先撤回再进入 Shift 拆分；NeedIdentify=5 仍禁止。"
+  ],
+  "notCompleted": [
+    "旧 DMessageDlg 的 DxDlgEdit DirectPaint、选区、IME、ViewDlgEdit 焦点、ShowModal 阻塞循环和 HideAllControls/RestoreHideControls 仍未完整迁移。",
+    "Ctrl+点击非可食用物品的既有阶段拆分快捷入口仍保留为新端兼容路径，尚未整体改造成旧端完整物品操作状态机。",
+    "拆分回包后的背包排列、失败提示和服务端边界仍依赖既有背包消息处理，未逐分支对齐旧端。",
+    "背包右键、双击、分页、重量、快捷栏同步、物品提示和旧 TDGrid 完整事件仍未完整迁移。",
+    "摆摊格异常回滚、完整旧事件链和旧 TDGrid/TDButton/TDEdit 全状态仍未完整迁移；旧源码中摊位移动物放回不按释放格指定落点。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "errors": 0
+  }
+}

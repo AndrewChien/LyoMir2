@@ -1,0 +1,690 @@
+{
+  "SchemaVersion": 1,
+  "CapturedAtUtc": "2026-07-13T22:18:12.0510433+00:00",
+  "SourceRevision": "1.0.0\u002B8703d8b752515bfe14e5f624eb8cf79e459d4399",
+  "Passed": true,
+  "Environment": {
+    "Framework": ".NET 8.0.28",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "Architecture": "X64",
+    "Processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "LogicalProcessorCount": 16,
+    "VectorHardwareAccelerated": true,
+    "VectorInt32Width": 8,
+    "Vector256HardwareAccelerated": true,
+    "Avx2Supported": true
+  },
+  "Policy": {
+    "Trials": 11,
+    "WarmupInvocations": 256,
+    "TargetElementsPerTrial": 2000000,
+    "Counts": [
+      29,
+      128,
+      512,
+      2048,
+      16384
+    ],
+    "CorrectnessGate": "Each implementation is validated against the scalar output before timing.",
+    "OrderingPolicy": "Method order is shuffled with a fixed seed for every trial and size."
+  },
+  "Scenarios": [
+    {
+      "Id": "batch-distance",
+      "Kernel": "Chebyshev range count over separate X/Y arrays",
+      "ProductionEvidence": "Robot.Core visible actors are AoS and usually short; monster target candidates are capped at 512 and AOE candidates at 2,048.",
+      "Sizes": [
+        {
+          "Count": 29,
+          "InvocationsPerTrial": 68965,
+          "ExpectedResult": 1,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 49.19306894801711,
+              "MedianNanosecondsPerElement": 1.6963127223454175,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 39.34604509533821,
+              "MedianNanosecondsPerElement": 1.3567601757013177,
+              "SpeedupVsScalar": 1.250267182605491
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 17.452330892481694,
+              "MedianNanosecondsPerElement": 0.6018045135338516,
+              "SpeedupVsScalar": 2.818710535061482
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 14.714710360327702,
+              "MedianNanosecondsPerElement": 0.5074038055285415,
+              "SpeedupVsScalar": 3.343121797398502
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 69.95577466831001,
+              "MedianNanosecondsPerElement": 2.4122680920106903,
+              "SpeedupVsScalar": 0.7032024043942376
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 60.9831073733053,
+              "MedianNanosecondsPerElement": 2.102865771493286,
+              "SpeedupVsScalar": 0.8066671422117602
+            }
+          ]
+        },
+        {
+          "Count": 128,
+          "InvocationsPerTrial": 15625,
+          "ExpectedResult": 2,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 210.368,
+              "MedianNanosecondsPerElement": 1.6435,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 167.6864,
+              "MedianNanosecondsPerElement": 1.31005,
+              "SpeedupVsScalar": 1.2545322697606962
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 39.3984,
+              "MedianNanosecondsPerElement": 0.3078,
+              "SpeedupVsScalar": 5.3395061728395055
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 23.552,
+              "MedianNanosecondsPerElement": 0.184,
+              "SpeedupVsScalar": 8.932065217391305
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 242.464,
+              "MedianNanosecondsPerElement": 1.89425,
+              "SpeedupVsScalar": 0.867625709383661
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 225.1584,
+              "MedianNanosecondsPerElement": 1.75905,
+              "SpeedupVsScalar": 0.934311133850658
+            }
+          ]
+        },
+        {
+          "Count": 512,
+          "InvocationsPerTrial": 3906,
+          "ExpectedResult": 7,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 857.6548899129544,
+              "MedianNanosecondsPerElement": 1.6751072068612392,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 707.9621095750128,
+              "MedianNanosecondsPerElement": 1.382738495263697,
+              "SpeedupVsScalar": 1.211441796550103
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 146.15975422427036,
+              "MedianNanosecondsPerElement": 0.28546826996927804,
+              "SpeedupVsScalar": 5.867927833245752
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 76.65130568356375,
+              "MedianNanosecondsPerElement": 0.14970958141321045,
+              "SpeedupVsScalar": 11.189044756179024
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 964.3625192012289,
+              "MedianNanosecondsPerElement": 1.8835205453149002,
+              "SpeedupVsScalar": 0.8893490495911649
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 871.1981566820276,
+              "MedianNanosecondsPerElement": 1.7015588997695852,
+              "SpeedupVsScalar": 0.9844544359223016
+            }
+          ]
+        },
+        {
+          "Count": 2048,
+          "InvocationsPerTrial": 976,
+          "ExpectedResult": 19,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 14743.647540983606,
+              "MedianNanosecondsPerElement": 7.199046650870901,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 8456.659836065573,
+              "MedianNanosecondsPerElement": 4.129228435578893,
+              "SpeedupVsScalar": 1.7434362770636198
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 586.4754098360655,
+              "MedianNanosecondsPerElement": 0.28636494620901637,
+              "SpeedupVsScalar": 25.139412997903566
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 324.69262295081967,
+              "MedianNanosecondsPerElement": 0.15854131980020492,
+              "SpeedupVsScalar": 45.40801514673398
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 3758.811475409836,
+              "MedianNanosecondsPerElement": 1.835357165727459,
+              "SpeedupVsScalar": 3.9224227225644657
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 3480.840163934426,
+              "MedianNanosecondsPerElement": 1.6996289862961065,
+              "SpeedupVsScalar": 4.23565772819592
+            }
+          ]
+        },
+        {
+          "Count": 16384,
+          "InvocationsPerTrial": 122,
+          "ExpectedResult": 155,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 153572.95081967214,
+              "MedianNanosecondsPerElement": 9.373349049052255,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 136731.1475409836,
+              "MedianNanosecondsPerElement": 8.345406954405737,
+              "SpeedupVsScalar": 1.123174591755989
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 4828.688524590164,
+              "MedianNanosecondsPerElement": 0.2947197585809426,
+              "SpeedupVsScalar": 31.80427771176371
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 2872.9508196721313,
+              "MedianNanosecondsPerElement": 0.1753510021772541,
+              "SpeedupVsScalar": 53.45477888730385
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 30936.06557377049,
+              "MedianNanosecondsPerElement": 1.8881875960553278,
+              "SpeedupVsScalar": 4.964204334693446
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 28283.60655737705,
+              "MedianNanosecondsPerElement": 1.7262943455430328,
+              "SpeedupVsScalar": 5.429751347591724
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "visibility-mask",
+      "Kernel": "Map/layer/faction/excluded-entity/square-range mask count over SoA columns",
+      "ProductionEvidence": "ObserverGrid consumes SpatialEntry AoS candidates and then performs HashSet/dictionary delta tracking and object-level visibility semantics.",
+      "Sizes": [
+        {
+          "Count": 29,
+          "InvocationsPerTrial": 68965,
+          "ExpectedResult": 1,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 41.61386210396578,
+              "MedianNanosecondsPerElement": 1.4349607622057166,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 55.27876459073443,
+              "MedianNanosecondsPerElement": 1.9061642962322218,
+              "SpeedupVsScalar": 0.7528001468929517
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 32.56579424345683,
+              "MedianNanosecondsPerElement": 1.1229584221881665,
+              "SpeedupVsScalar": 1.2778396188610355
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 24.165881244109332,
+              "MedianNanosecondsPerElement": 0.8333062497968735,
+              "SpeedupVsScalar": 1.722008880355214
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 128.35496266221998,
+              "MedianNanosecondsPerElement": 4.426033195248965,
+              "SpeedupVsScalar": 0.3242092182557614
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 125.191038932792,
+              "MedianNanosecondsPerElement": 4.316932376992828,
+              "SpeedupVsScalar": 0.3324028816975144
+            }
+          ]
+        },
+        {
+          "Count": 128,
+          "InvocationsPerTrial": 15625,
+          "ExpectedResult": 1,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 149.2864,
+              "MedianNanosecondsPerElement": 1.1663,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 234.8544,
+              "MedianNanosecondsPerElement": 1.8348,
+              "SpeedupVsScalar": 0.6356551122738172
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 92.2112,
+              "MedianNanosecondsPerElement": 0.7204,
+              "SpeedupVsScalar": 1.618961687951138
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 45.8112,
+              "MedianNanosecondsPerElement": 0.3579,
+              "SpeedupVsScalar": 3.258731489242805
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 487.8208,
+              "MedianNanosecondsPerElement": 3.8111,
+              "SpeedupVsScalar": 0.30602713127443515
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 443.648,
+              "MedianNanosecondsPerElement": 3.466,
+              "SpeedupVsScalar": 0.3364974033467974
+            }
+          ]
+        },
+        {
+          "Count": 512,
+          "InvocationsPerTrial": 3906,
+          "ExpectedResult": 9,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 600.2048131080389,
+              "MedianNanosecondsPerElement": 1.1722750256016385,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 992.1658986175115,
+              "MedianNanosecondsPerElement": 1.9378240207373272,
+              "SpeedupVsScalar": 0.6049440057800486
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 355.0179211469534,
+              "MedianNanosecondsPerElement": 0.6933943772401434,
+              "SpeedupVsScalar": 1.6906324367202712
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 158.26932923707116,
+              "MedianNanosecondsPerElement": 0.3091197836661546,
+              "SpeedupVsScalar": 3.792300226463928
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 1933.0517153097799,
+              "MedianNanosecondsPerElement": 3.775491631464414,
+              "SpeedupVsScalar": 0.3104959936428051
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 1728.2130056323604,
+              "MedianNanosecondsPerElement": 3.375416026625704,
+              "SpeedupVsScalar": 0.3472979378999763
+            }
+          ]
+        },
+        {
+          "Count": 2048,
+          "InvocationsPerTrial": 976,
+          "ExpectedResult": 38,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 3215.3688524590166,
+              "MedianNanosecondsPerElement": 1.5700043224897542,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 4271.926229508197,
+              "MedianNanosecondsPerElement": 2.0859014792520494,
+              "SpeedupVsScalar": 0.7526742456948242
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 1429.9180327868853,
+              "MedianNanosecondsPerElement": 0.6982021644467213,
+              "SpeedupVsScalar": 2.2486385783892233
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 743.9549180327868,
+              "MedianNanosecondsPerElement": 0.3632592373206967,
+              "SpeedupVsScalar": 4.321994215672773
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 7725.30737704918,
+              "MedianNanosecondsPerElement": 3.772122742699795,
+              "SpeedupVsScalar": 0.4162124166102999
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 7244.05737704918,
+              "MedianNanosecondsPerElement": 3.537137391137295,
+              "SpeedupVsScalar": 0.44386297417329074
+            }
+          ]
+        },
+        {
+          "Count": 16384,
+          "InvocationsPerTrial": 122,
+          "ExpectedResult": 252,
+          "Methods": [
+            {
+              "Method": "scalar-aos",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 114182.7868852459,
+              "MedianNanosecondsPerElement": 6.969164238601435,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "scalar-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 155277.868852459,
+              "MedianNanosecondsPerElement": 9.477408987576844,
+              "SpeedupVsScalar": 0.7353448867445458
+            },
+            {
+              "Method": "vector-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 16791.803278688523,
+              "MedianNanosecondsPerElement": 1.0248903368340163,
+              "SpeedupVsScalar": 6.799912135116666
+            },
+            {
+              "Method": "avx2-soa",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 10889.344262295082,
+              "MedianNanosecondsPerElement": 0.6646328285092213,
+              "SpeedupVsScalar": 10.485735792246896
+            },
+            {
+              "Method": "vector-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 73681.96721311475,
+              "MedianNanosecondsPerElement": 4.497190381659836,
+              "SpeedupVsScalar": 1.5496707159702756
+            },
+            {
+              "Method": "avx2-pack",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 67690.16393442624,
+              "MedianNanosecondsPerElement": 4.13147973232582,
+              "SpeedupVsScalar": 1.6868445908309315
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "ability-flat-clamp",
+      "Kernel": "Homogeneous signed flat-delta add and ushort clamp",
+      "ProductionEvidence": "A player has 29 script ability slots, but production recalculation is heterogeneous and processes one object at a time. This kernel is a SIMD upper bound.",
+      "Sizes": [
+        {
+          "Count": 29,
+          "InvocationsPerTrial": 68965,
+          "ExpectedResult": -19832528,
+          "Methods": [
+            {
+              "Method": "scalar",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 160.37555281664612,
+              "MedianNanosecondsPerElement": 5.530191476436073,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "vector",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 72.10759080693106,
+              "MedianNanosecondsPerElement": 2.486468648514864,
+              "SpeedupVsScalar": 2.2241147016831224
+            },
+            {
+              "Method": "avx2",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 56.92742695570217,
+              "MedianNanosecondsPerElement": 1.9630147226104195,
+              "SpeedupVsScalar": 2.8171930718288336
+            }
+          ]
+        },
+        {
+          "Count": 128,
+          "InvocationsPerTrial": 15625,
+          "ExpectedResult": 1556327388,
+          "Methods": [
+            {
+              "Method": "scalar",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 113.7024,
+              "MedianNanosecondsPerElement": 0.8883,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "vector",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 39.5712,
+              "MedianNanosecondsPerElement": 0.30915,
+              "SpeedupVsScalar": 2.8733624454148474
+            },
+            {
+              "Method": "avx2",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 14.1376,
+              "MedianNanosecondsPerElement": 0.11045,
+              "SpeedupVsScalar": 8.042553191489361
+            }
+          ]
+        },
+        {
+          "Count": 512,
+          "InvocationsPerTrial": 3906,
+          "ExpectedResult": 799147687,
+          "Methods": [
+            {
+              "Method": "scalar",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 445.8781362007168,
+              "MedianNanosecondsPerElement": 0.870855734767025,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "vector",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 144.75166410650283,
+              "MedianNanosecondsPerElement": 0.28271809395801334,
+              "SpeedupVsScalar": 3.0802971347718424
+            },
+            {
+              "Method": "avx2",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 69.63645673323093,
+              "MedianNanosecondsPerElement": 0.13600870455709166,
+              "SpeedupVsScalar": 6.402941176470588
+            }
+          ]
+        },
+        {
+          "Count": 2048,
+          "InvocationsPerTrial": 976,
+          "ExpectedResult": 143729253,
+          "Methods": [
+            {
+              "Method": "scalar",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 2030.7377049180327,
+              "MedianNanosecondsPerElement": 0.9915711449795082,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "vector",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 574.7950819672132,
+              "MedianNanosecondsPerElement": 0.2806616611168033,
+              "SpeedupVsScalar": 3.532976827094474
+            },
+            {
+              "Method": "avx2",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 302.35655737704917,
+              "MedianNanosecondsPerElement": 0.1476350377817623,
+              "SpeedupVsScalar": 6.716367333107421
+            }
+          ]
+        },
+        {
+          "Count": 16384,
+          "InvocationsPerTrial": 122,
+          "ExpectedResult": 566285287,
+          "Methods": [
+            {
+              "Method": "scalar",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 25488.524590163935,
+              "MedianNanosecondsPerElement": 1.555696080942623,
+              "SpeedupVsScalar": 1
+            },
+            {
+              "Method": "vector",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 6183.606557377049,
+              "MedianNanosecondsPerElement": 0.3774173924180328,
+              "SpeedupVsScalar": 4.121951219512195
+            },
+            {
+              "Method": "avx2",
+              "Supported": true,
+              "MedianNanosecondsPerBatch": 2959.0163934426228,
+              "MedianNanosecondsPerElement": 0.18060402792008196,
+              "SpeedupVsScalar": 8.613850415512466
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Limitations": [
+    "Production target and visibility candidates are AoS records with object, HashSet, dictionary, and semantic filtering work; the SoA kernels are an upper-bound proxy that excludes conversion cost.",
+    "The ability kernel models homogeneous flat delta plus clamp. Production RecalcAbilitys processes 29 heterogeneous slots, packed min/max values, percentages, items, scripts, random ranges, and callbacks.",
+    "Results are machine-local and must be rerun when CPU, runtime, source layout, candidate caps, or input distributions change.",
+    "Explicit AVX2 is measured only when supported. No production code or unsafe block is introduced by this evaluation."
+  ]
+}

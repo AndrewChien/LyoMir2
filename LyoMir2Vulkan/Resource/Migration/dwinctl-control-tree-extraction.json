@@ -1,0 +1,406 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "primarySourceFile": "SceneUI/DWinCtl.pas",
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "DWinCtl.pas 控件树、父子坐标、真实点击区域、透明区域穿透、直接绘制、拖动绘制、控件处理顺序、焦点捕获和主要控件状态机抽取。",
+  "boundary": "本文件只完成旧客户端行为抽取；新客户端 MirLegacyUiControl、按钮、输入框、网格、窗口管理器和逐窗口视觉迁移仍未实现。",
+  "types": [
+    {
+      "name": "TDControl",
+      "lines": "33-150",
+      "role": "旧 UI 控件基类，管理 DParent、DControls、WLib/FaceIndex、ImageSurface、Background、EnableFocus、DisableTransparent、FRightClick 和事件委托。"
+    },
+    {
+      "name": "TDButton",
+      "lines": "151-175",
+      "role": "按钮状态、点击音、点击节流、鼠标捕获和浮动拖动。"
+    },
+    {
+      "name": "TDCheckBox",
+      "lines": "176-195",
+      "role": "复选框 Checked/Arrived/Downed 状态和释放时切换。"
+    },
+    {
+      "name": "TDCustomControl",
+      "lines": "196-235",
+      "role": "带 Enabled、Transparent、FrameHot、FrameColor 等通用可交互控件状态。"
+    },
+    {
+      "name": "TDHint, TDGrid, TDWindow, TDWinManager, TDMoveButton",
+      "lines": "238-370",
+      "role": "提示列表、格子控件、窗口、全局 UI 管理器和滑块/拖动按钮。"
+    },
+    {
+      "name": "TDxCustomEdit, TDComboBox, TDListBox, TDMemo, TDLabel",
+      "lines": "371-629",
+      "role": "单行输入、组合框、列表、多行文本和标签。"
+    }
+  ],
+  "globals": {
+    "lines": "701-710",
+    "states": [
+      "g_DWinMan: TDWinManager",
+      "MouseCaptureControl: TDControl",
+      "FocusedControl: TDControl",
+      "MouseMoveControl: TDControl",
+      "ModalDWindow: TDControl",
+      "LastMenuControl: TDEdit",
+      "g_TranFrame: Boolean"
+    ],
+    "initialization": {
+      "lines": "5522-5528",
+      "rules": [
+        "initialization creates g_DWinMan := TDWinManager.Create",
+        "finalization calls FreeAndNil(g_DWinMan)"
+      ]
+    }
+  },
+  "controlTreeAndCoordinates": {
+    "procedures": [
+      {
+        "name": "TDControl.Create",
+        "lines": "749-786",
+        "rules": [
+          "inherited Visible is set to False while internal FVisible defaults to True",
+          "DControls is created as a TList",
+          "Background=False, FEnableFocus=False, FRightClick=False, FDisableTransparent=False"
+        ]
+      },
+      {
+        "name": "TDControl.Loaded",
+        "lines": "871-893",
+        "rules": [
+          "Scans sibling components owned by the same owner",
+          "For each TDControl whose DParent equals self, calls AddChild"
+        ]
+      },
+      {
+        "name": "TDControl.SurfaceX/SurfaceY",
+        "lines": "904-930",
+        "rules": [
+          "Adds parent Left/Top along the DParent chain to convert local coordinates to screen coordinates"
+        ]
+      },
+      {
+        "name": "TDControl.LocalX/LocalY",
+        "lines": "932-959",
+        "rules": [
+          "Subtracts parent Left/Top along the DParent chain to convert screen coordinates to local coordinates"
+        ]
+      },
+      {
+        "name": "TDControl.AddChild",
+        "lines": "960-963",
+        "rules": [
+          "Appends child to DControls without sorting"
+        ]
+      },
+      {
+        "name": "TDControl.ChangeChildOrder",
+        "lines": "964-982",
+        "rules": [
+          "Only floating TDWindow children are reordered",
+          "The child is deleted then appended, making it topmost for paint and hit testing"
+        ]
+      }
+    ]
+  },
+  "focusCaptureModal": {
+    "procedures": [
+      {
+        "name": "SetDFocus",
+        "lines": "718-727",
+        "rules": [
+          "Only EnableFocus controls can become FocusedControl",
+          "When focus changes, old focus Leave runs before new focus Enter"
+        ]
+      },
+      {
+        "name": "ReleaseDFocus",
+        "lines": "728-734",
+        "rules": [
+          "Calls Leave on old focused control, then clears FocusedControl"
+        ]
+      },
+      {
+        "name": "SetDCapture",
+        "lines": "735-742",
+        "rules": [
+          "nil releases focus",
+          "non-nil stores MouseCaptureControl"
+        ]
+      },
+      {
+        "name": "ReleaseDCapture",
+        "lines": "744-748",
+        "rules": [
+          "Clears MouseCaptureControl"
+        ]
+      },
+      {
+        "name": "TDWindow.Show/ShowModal",
+        "lines": "2146-2164",
+        "rules": [
+          "Show sets Visible=True, brings floating window to front, and focuses when enabled",
+          "ShowModal sets Visible=True, ModalDWindow=self, and focuses when enabled"
+        ]
+      }
+    ]
+  },
+  "realAreaHitTest": {
+    "procedure": "TDControl.InRange",
+    "lines": "984-1024",
+    "order": [
+      "Check rectangle: Left <= X < Left + Width and Top <= Y < Top + Height",
+      "If ssRight is present, require FRightClick=True",
+      "If OnInRealArea is assigned, call it with local X-Left/Y-Top and use its Boolean result",
+      "Else if DisableTransparent=False and ImageSurface exists, reject when pixel <= 0",
+      "Else if DisableTransparent=False and WLib.Images[FaceIndex] exists, reject when pixel <= 0",
+      "Otherwise rectangle hit succeeds"
+    ],
+    "migrationRule": "All legacy UI hit tests must support custom real-area callbacks and transparent-pixel pass-through, not just rectangular bounds."
+  },
+  "eventDispatch": {
+    "manager": {
+      "name": "TDWinManager",
+      "lines": "2165-2457",
+      "rules": [
+        "Process iterates visible DWinList controls in 0..Count-1 order, then processes visible ModalDWindow again",
+        "DirectPaint iterates visible DWinList controls in 0..Count-1 order, then paints visible ModalDWindow again",
+        "KeyPress and KeyDown send to visible ModalDWindow first; otherwise send only to visible FocusedControl",
+        "MouseMove/MouseDown/MouseUp/DblClick/Click send to visible ModalDWindow first; otherwise MouseCaptureControl first; otherwise visible DWinList 0..Count-1",
+        "Coordinates passed to modal or captured controls are converted through LocalX/LocalY"
+      ]
+    },
+    "control": {
+      "name": "TDControl",
+      "rules": [
+        "Keyboard, mouse, click and double-click traverse DControls from Count-1 downto 0",
+        "DirectPaint traverses DControls from 0 to Count-1",
+        "Background controls skip key handling and self hit handling, but MouseDown can run OnBackgroundClick and release focus",
+        "MouseMove fires OnMouseEnter before first in-range move and OnMouseLeave after leaving",
+        "MouseUp hides TDHint children before dispatching to them",
+        "Right mouse events require FRightClick for normal hit testing"
+      ],
+      "procedures": [
+        {
+          "name": "KeyPress",
+          "lines": "1025-1045"
+        },
+        {
+          "name": "KeyDown",
+          "lines": "1046-1066"
+        },
+        {
+          "name": "MouseMove",
+          "lines": "1077-1134"
+        },
+        {
+          "name": "MouseDown",
+          "lines": "1135-1195"
+        },
+        {
+          "name": "MouseUp",
+          "lines": "1196-1238"
+        },
+        {
+          "name": "DblClick",
+          "lines": "1239-1269"
+        },
+        {
+          "name": "Click",
+          "lines": "1270-1304"
+        }
+      ]
+    }
+  },
+  "paintModel": {
+    "procedures": [
+      {
+        "name": "TDControl.SetImgIndex",
+        "lines": "1305-1347",
+        "rules": [
+          "Stores WLib and FaceIndex",
+          "If image exists, Width and Height are set from image dimensions",
+          "If image is missing and control is not Background, ReloadTex=True"
+        ]
+      },
+      {
+        "name": "TDControl.DirectPaint",
+        "lines": "1372-1420",
+        "rules": [
+          "OnDirectPaint overrides default image draw",
+          "ReloadTex refreshes image dimensions when WLib.Images[FaceIndex] becomes available",
+          "Default draw uses dsurface.Draw(SurfaceX(Left), SurfaceY(Top), d.ClientRect, d, True)",
+          "Children are painted from first to last",
+          "OnDirectPaint2 runs after child painting",
+          "DragModePaint always runs at the end"
+        ]
+      },
+      {
+        "name": "TDControl.DragModePaint",
+        "lines": "1421-1444",
+        "rules": [
+          "When g_TranFrame=True, draws a lime frame around the control",
+          "If the control is FocusedControl, also draws a red inner frame"
+        ]
+      }
+    ]
+  },
+  "controls": [
+    {
+      "name": "TDButton",
+      "lines": "1452-1568",
+      "states": [
+        "Downed",
+        "Arrived",
+        "Floating",
+        "OnbtnState",
+        "ClickInv",
+        "ClickSound"
+      ],
+      "rules": [
+        "tdisable ignores mouse processing",
+        "MouseDown captures the mouse and stores SpotX/SpotY",
+        "MouseDown and MouseUp enforce a 150ms ClickInv throttle",
+        "MouseUp fires OnClickSound then OnClick only if Downed and still InRange",
+        "Floating button moves Left/Top while captured during MouseMove"
+      ]
+    },
+    {
+      "name": "TDCheckBox",
+      "lines": "1569-1631",
+      "rules": [
+        "MouseDown captures the mouse",
+        "MouseUp releases capture and toggles Checked only if still InRange",
+        "Click sound and OnClick run after Checked changes"
+      ]
+    },
+    {
+      "name": "TDCustomControl",
+      "lines": "1632-1746",
+      "rules": [
+        "Default Enabled=True and Transparent=True",
+        "MouseMove sets FrameHot when enabled and in range",
+        "MouseDown captures when enabled",
+        "MouseUp releases capture and triggers click only when enabled and in range"
+      ]
+    },
+    {
+      "name": "TDHint",
+      "lines": "1748-1986",
+      "rules": [
+        "Selected item is calculated from (-Top + Y - LineSpace2 + 2) div (-Font.Height + LineSpace2)",
+        "Objects[i] != nil marks a disabled/gray row",
+        "MouseUp may inject control characters into parent TDxCustomEdit",
+        "MouseUp calls OnChangeSelect and then hides the hint",
+        "DirectPaint fills BackColor, draws blue selected background and writes rows in black/white/silver"
+      ]
+    },
+    {
+      "name": "TDGrid",
+      "lines": "1987-2088",
+      "rules": [
+        "Default ColCount=8, RowCount=5, ColWidth=36, RowHeight=32",
+        "GetColRow requires InRange before calculating cell",
+        "MouseDown records SelectCell and captures mouse",
+        "MouseUp on the same cell sets Col/Row and calls OnGridSelect"
+      ]
+    },
+    {
+      "name": "TDWindow",
+      "lines": "2089-2164",
+      "rules": [
+        "Default Floating=False, MoveRange=False, EnableFocus=True, Size=120x120",
+        "Visible setter brings floating windows to front",
+        "Captured floating windows move by mouse delta"
+      ]
+    },
+    {
+      "name": "TDMoveButton",
+      "lines": "2458-2637",
+      "rules": [
+        "Default Floating=True, EnableFocus=False, Size=30x30, LeftToRight=True",
+        "MouseMove with left button and capture clamps movement to RLeft/RTop/SlotLen",
+        "Position is calculated from slider offset and Max",
+        "Reverse and LeftToRight change axis and direction",
+        "OnMouseMove fires when Position changes"
+      ]
+    },
+    {
+      "name": "TDxCustomEdit",
+      "lines": "2871-4084",
+      "rules": [
+        "Supports focus, selection, Ctrl+A/C/X/V, Backspace, Delete, Home, End, Left and Right",
+        "Uses AnsiTextLength, ByteType and CopyAnisText for DBCS-aware cursor movement",
+        "NomberOnly accepts only 0-9",
+        "PasswordChar masks displayed text",
+        "HotKey mode stores keyboard shortcuts instead of text",
+        "Caret blinks every 400ms",
+        "Mouse drag selection updates FSelStart/FSelEnd through FClickX",
+        "DirectPaint supports transparent and framed modes, blue selection background, FontSelColor, caret and input hint"
+      ]
+    },
+    {
+      "name": "TDComboBox",
+      "lines": "4095-4139",
+      "rules": [
+        "Default ShowCaret=False, Transparent=False, Enabled=False",
+        "MouseDown toggles DropDownList.Visible unless ChangingHero",
+        "DropDownList is positioned at Left, Top+Height and height is calculated from item count"
+      ]
+    },
+    {
+      "name": "TDx9CustomListBox/TDListBox",
+      "lines": "4141-4304",
+      "rules": [
+        "Selection row uses (-Top + Y) div (TextHeight('A') + LineSpace)",
+        "MouseUp updates ParentComboBox.Caption and tag from selected item",
+        "MouseUp calls OnChangeSelect, hides list and returns true",
+        "DirectPaint fills BackColor, draws SelectionColor row and black/white text"
+      ]
+    },
+    {
+      "name": "TDMemo",
+      "lines": "4340-5178",
+      "rules": [
+        "Line height is fixed at 14 pixels",
+        "Supports Ctrl+A/C/X/V and multi-line selection",
+        "ReadOnly prevents text mutation",
+        "Enter splits lines and uses Objects[i]=13 for real line breaks",
+        "RefListWidth soft-wraps by FontManager.Default.TextWidth > Width - 20",
+        "Mouse drag selection auto-scrolls every 50ms when outside bounds"
+      ]
+    },
+    {
+      "name": "TDLabel",
+      "lines": "5322-5448",
+      "rules": [
+        "Can draw WLib image before text",
+        "AutoSize uses FontManager.Default text metrics plus image size",
+        "Supports left, center and right text alignment",
+        "MouseUp triggers click sound and OnClick only when Downed and InRange"
+      ]
+    }
+  ],
+  "migrationRules": [
+    "Implement focus, capture, modal and z-order as first-class UI manager state.",
+    "Use parent-local coordinates internally and convert through SurfaceX/SurfaceY and LocalX/LocalY equivalents.",
+    "Paint children in forward order and dispatch events in reverse order.",
+    "Implement InRange with right-click gating, OnInRealArea override and transparent-pixel pass-through.",
+    "Preserve SetImgIndex image-size side effects and ReloadTex behavior.",
+    "Fire button and checkbox clicks on MouseUp while still inside the real hit area, not on MouseDown.",
+    "Preserve button ClickInv 150ms throttle and TClickSound categories.",
+    "Treat TDxCustomEdit cursor and max-length semantics as legacy ANSI/DBCS byte positions.",
+    "Model TDMemo true line breaks separately from soft-wrapped display lines.",
+    "Do not mark UI framework implementation complete until new C# controls pass these behavior rules."
+  ],
+  "notCoveredByThisExtraction": [
+    "SceneUI/WIL.pas resource loading, palette, transparent color, m_wPx/m_wPy offsets and package lookup.",
+    "MirClient/SoundUtil.pas and Library/sound2.lst complete audio ID mapping and playback timing.",
+    "MirClient/MShare.pas and Grobal2.pas complete constants table.",
+    "New C# legacy UI implementation.",
+    "Pixel-level restoration of each game window."
+  ]
+}

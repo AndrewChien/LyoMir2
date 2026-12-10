@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐他人摊位 DWUserStall 的物品存在性判断：旧端 DGridUserStall 绘制、选择和购买入口均以 s.Name <> '' 为准，而不是 MakeIndex。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖他人摊位查看窗口的物品名称存在性、重叠数量为 0 时的图标/数量绘制门控和购买入口选中解析；完整购买成功链路、旧控件完整事件和提示系统仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增 DGridUserStall 名称字段存在性子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "FState.pas:17274-17286",
+      "rule": "DGridUserStallGridPaint 先判断 uBlock.Items[idx].s.Name <> ''；只有名称非空才进入该格物品绘制、光效、选中态和提示相关分支。"
+    },
+    {
+      "source": "FState.pas:17282-17298",
+      "rule": "重叠物品只有 Overlap > 0 且 Dura > 0 时绘制图标和数量；非重叠物品直接绘制。"
+    },
+    {
+      "source": "FState.pas:17454-17477",
+      "rule": "DGridUserStallGridSelect 左键选择只检查 idx 范围和 uBlock.Items[idx].s.Name <> ''，再切换 uSelIdx。"
+    },
+    {
+      "source": "FState.pas:27871-27881",
+      "rule": "DBUserStallBuyClick 的选中物入口同样检查 s.Name = '' 时退出。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增 HasLegacyItemName 与 ShouldDrawLegacyItemIcon；SelectSlot/TryGetSelectedItem 改为按旧 s.Name 非空判断，而不是 MakeIndex。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DWUserStall 通用与经典绘制路径改为按 HasLegacyItemName 进入格子绘制/提示/选中态；图标和数量绘制额外遵守旧 Overlap/Dura 门控。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicUserStallItemPresenceFollowsNameField。"
+    }
+  ],
+  "covered": [
+    "MakeIndex 非零但 s.Name 为空的远端摊位物品不再可选、不可购买、不可绘制图标。",
+    "s.Name 非空时按旧端视为格内有物品，即使 MakeIndex 为 0 也可进入旧选择/购买候选规则。",
+    "Overlap > 0 且 Dura <= 0 时不绘制图标和数量。"
+  ],
+  "newTests": [
+    "ClassicUserStallItemPresenceFollowsNameField"
+  ],
+  "notCompleted": [
+    "他人摊位完整 TDGrid/TDButton 控件树、右键、双击、滚轮、真实透明命中和完整提示系统仍未完整迁移。",
+    "SM_BUYSTALLITEM 成功后的背包落点、金币/元宝刷新、失败回滚和选中态后续生命周期仍未完整迁移。",
+    "自己的摆摊格 DGridStore 名称字段占格和重叠数量基础门控已由 Resource/Migration/main-stall-item-name-state.md 阶段覆盖，但完整拖拽换位、旧暂存副作用和服务端回滚仍需继续审查。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 305,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

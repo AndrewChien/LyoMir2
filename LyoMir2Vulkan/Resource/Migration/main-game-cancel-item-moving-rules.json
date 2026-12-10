@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 g_MovingItem.Index 来源编码与 CancelItemMoving 的 world-owned 恢复分支，补齐玩家/英雄装备、主包、英雄包、交易、自身探索位等来源的统一规则与数据层恢复入口，并补入 BuildAcus 槽内物品继续携带原始来源索引的取消恢复链；摆摊、元宝寄售、仓库等仍由各自系统或窗口托管，本阶段不宣称全来源完成。",
+  "status": "main_game_cancel_item_moving_rules_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成快捷栏：物品单击/双击、拖拽放入/交换、英雄包转主包、可使用物品判断、技能键位、提示文本全量和按钮完整事件。",
+      "背包与英雄背包：旧窗口资源、分页、金币/扩展货币、重量、物品光效、数量文字、拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步和 CancelItemMoving 全来源。"
+    ],
+    "checked": false,
+    "reason": "当前只把旧 g_MovingItem.Index 的交易(-20..-29)、元宝寄售(-30..-38)、玩家装备负数、英雄装备负数-5000、主包 0..51、英雄包 5000+、摆摊 5550..5559、探索位 5561 这套来源编码固化为可测试规则，并让 Main/ClearItemDrag 对玩家装备、英雄装备、主包、英雄包、交易、自身探索位这些 world-owned 来源走统一恢复入口；本轮补齐 BuildAcus 槽内物品保留原始 movingIndex、槽内拿起/换手后取消仍按原来源恢复。摆摊、元宝寄售、仓库、金币拖拽和完整跨窗口极端组合仍未完整迁移，根计划继续保持未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4134-4177",
+      "summary": "CancelItemMoving 先按 g_MovingItem.Index 判断来源：-20..-29 AddDealItem，-30..-38 AddYbDealItem，其它负数先回玩家/英雄装备；非负数再判断探索位、摆摊、主包和英雄包，最后统一清 g_boItemMoving 与 g_MovingItem.item.s.Name。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "203-206,2370-2399",
+      "summary": "HERO_MIIDX_OFFSET=5000，SAVE_MIIDX_OFFSET=5500，STALL_MIIDX_OFFSET=5550，DETECT_MIIDX_OFFSET=5561；IsDetectItem/IsStallItem/IsBagItem 定义了旧移动物来源区间。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "13482-13489,17201-17207,18100-18107,20894-20912,26043-26051",
+      "summary": "交易格拿起使用 -idx-20，摆摊格拿起使用 idx+STALL_MIIDX_OFFSET，英雄包拿起使用 idx+HERO_MIIDX_OFFSET，探索位拿起使用 DETECT_MIIDX_OFFSET，元宝寄售格拿起使用 -idx-30。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4367-4443,25057-25068",
+      "summary": "BuildAcus 槽数组 g_BuildAcuses 保存 TMovingItem 而不是单独的 TClientItem；DBAcus1Click 把当前 g_MovingItem 整体放入槽位、换手时把槽内 TMovingItem 整体还给 g_MovingItem，关闭窗口则对槽内 item 执行 AddItemBag。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMovingItemRules.cs",
+      "summary": "新增旧移动物来源常量、来源分类枚举和 ResolveCancelRestore/slot decode 规则，统一表达 deal、YB post、玩家装备、英雄装备、detect、stall、bag、hero bag 的旧索引编码，不再在 Main.cs 中散落魔法数字。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryRestoreLegacyCancelledItemBySourceIndex，按旧来源索引把 world-owned 拖拽物恢复到玩家装备、英雄装备、探索位、主包、英雄包或交易格；主包/英雄包原槽被占用时继续复用旧 AddItemBag/HeroAddItemBag 风格的回退落点。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "ClearItemDrag 与 ClearClassicDealItemDrag 现在对 bag/use/detect/deal 这些 world-owned 来源改走统一的旧索引恢复入口，减少分散分支并保持旧取消移动语义；BuildAcus 拖拽使用额外槽号字段维持 UI 隐藏，同时让 _itemDragSourceIndex 保留原始 g_MovingItem.Index 并在取消时优先走旧来源恢复。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BuildAcusSystem.cs",
+      "summary": "BuildAcusSystem 为 8 个槽位新增 source movingIndex 状态；放入、换手、取出时都保留旧 TMovingItem.Index 语义，槽内物品再次成为移动物后可按原主包来源取消恢复。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMovingItemCancelRestoreRulesFollowOldSourceIndices、LegacyCancelItemMovingRestoreFollowsOldWorldOwnedSources 和 BuildAcusMovingItemsPreserveOldSourceIndex，覆盖旧来源编码、交易/装备/探索位/主包/英雄包取消恢复、原槽占用时的 AddItemBag/HeroAddItemBag 回退语义，以及 BuildAcus 槽内拿起/换手后保留原来源索引。"
+    }
+  ],
+  "coveredState": [
+    "旧交易移动物来源 -20..-29、元宝寄售来源 -30..-38、玩家装备负数、英雄装备负数-5000、摆摊 5550..5559、探索位 5561、主包 0..51 和英雄包 5000+ 的分类不再散落在 Main.cs 中。",
+    "右键取消移动物时，玩家装备、英雄装备、主包、英雄包、交易、自身探索位这些 world-owned 来源会按旧 g_MovingItem.Index 统一恢复。",
+    "主包/英雄包取消恢复在原槽为空时回原槽，原槽被占时继续按旧 AddItemBag/HeroAddItemBag 的空格扫描语义回退，不强塞回原槽。",
+    "交易拖拽物右键取消继续保持旧 AddDealItem 风格的 first-empty 恢复语义，但 now 由统一来源规则入口驱动。",
+    "探索位拖拽物右键取消继续回到自身探索位，不再在 Main.cs 中单独写死 RestoreDetectItem。",
+    "BuildAcus 槽位现在保存放入时的原始 movingIndex；从槽位拿起或槽内换手产生的新移动物取消时，会按原主包来源索引恢复，而不是把 BuildAcus 槽号误当来源或一律 AddItemBag。"
+  ],
+  "notCompleted": [
+    "摆摊来源虽然已固化旧 STALL_MIIDX_OFFSET 区间，但取消恢复仍由 StallSystem 持有槽数组，尚未统一到 MirWorldState；本阶段不宣称摆摊 CancelItemMoving 完整迁移。",
+    "元宝寄售来源虽然已固化旧 -30..-38 区间，但取消恢复仍由 YbDealPostDialogSystem 持有窗口槽数组；世界状态统一入口对该来源仅做分类，不直接恢复。",
+    "BuildAcus 已覆盖槽内物品保留原主包 movingIndex 的取消恢复链，但帮助/材料说明热区、槽位拖拽 hover 染色、锻造中跨回包交错和其它特殊窗口来源仍未完整收口。",
+    "仓库、精炼、藏宝图/解绑/书籍等特殊窗口的完整 g_MovingItem.Index 全来源模型仍未收口到同一规则层。",
+    "旧 -97/-98 金币拖拽、storage 5500+ 和更多跨窗口极端组合仍未完整迁移，因此根计划中的 CancelItemMoving 全来源继续保持未完成。"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 484
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-06-02",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移寄售出售前置 DMessageDlg、SM_MARKET_RESULT 旧文案/动作分支、ReadyToSell 打开 dmMaketSell 单槽以及寄售等待物恢复闭环。",
+  "status": "main_market_sell_result_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖新端已有市场出售入口的数量/价格/确认 DMessage 链路；旧 DItemMarketDlg 控件树、查找内嵌编辑框、分页、购买/取消/领取、完整拖拽来源和全部服务端弹框仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12871-12888",
+      "summary": "dmMaketSell 先用 [mbOk, mbAbort] 输入寄售金币价格，解析失败或越界弹出失败提示，合法后用 [mbOk, mbCancel] 确认再 SendMaketSellItem。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4749-4778",
+      "summary": "DMessageDlg 只为 mbCancel/mbNo/mbYes/mbOk 生成按钮；mbAbort 只设置 ViewDlgEdit := True 并显示 DxDlgEdit。"
+    },
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "1616-1617",
+      "summary": "MAX_MARKETPRICE = 100000000。"
+    },
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "1581-1601, 1611-1616",
+      "summary": "UMResult_* 结果码与 MARKET_ALLOW_LEVEL=10、MARKET_MAX_SELL_COUNT=15、MARKET_CHARGE_MONEY=1000、MARKET_MAX_TRUST_MONEY=100000000 保持旧端常量。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "11625-11694",
+      "summary": "SM_MARKET_RESULT 根据 UMResult_* 显示旧 DMessageDlg 文案；ReadyToSell 调 ClientGetSendUserMaketSell；LessMoney、DontSell、LessTrustMoney 恢复 g_SellDlgItemSellWait；SellOK 关闭 DSellDlg 并清等待物。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "13512-13519",
+      "summary": "ClientGetSendUserMaketSell 关闭 DSellDlg，设置 g_nCurMerchant 和 SpotDlgMode=dmMaketSell，打开 ShowShopSellDlg，并关闭 DItemMarketDlg。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25804-25814",
+      "summary": "DItemMarketCloseClick 清 g_Market、发送 SendMarketClose、隐藏 DItemMarketDlg 并刷新 LastestClickTime。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15474-15511, 25873-25884",
+      "summary": "寄售查找使用 DItemMarketDlg 内嵌 DEditItemFind，不是 DMessage 输入框。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "市场出售数量输入改为 LegacyDMessageClassic1 数字输入；价格输入改为旧提示、单 Ok 按钮和 legacy 布局；非法价格显示旧资源失败弹框；发送前新增旧资源 Ok/Cancel 确认。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMarketResultRules.cs",
+      "summary": "新增旧交易市场结果规则，集中映射 UMResult_* 名称、旧 DMessageDlg 文案、ReadyToSell、等待物恢复和 SellOK 关闭单槽动作。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMarketMessageHandlers.cs",
+      "summary": "SM_MARKET_RESULT 不再只打日志，改为按规则触发 onMarketResult、showLegacyMessage 和 onReadyToSell 回调。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MarketSystem.cs",
+      "summary": "新增寄售等待物状态；市场面板直连出售会先移出背包，叠加物按寄售数量拆出等待物并立即恢复余量，LessMoney/DontSell/LessTrustMoney 恢复等待物，SellOK 清等待物。"
+    },
+    {
+      "file": "MirClient.Core/World/MirMerchantMode.cs 与 MirClient.Core/Systems/MerchantSellDialogSystem.cs",
+      "summary": "新增 MaketSell 商人模式，复用 DSellDlg 单槽承载寄售选物，但禁止误发普通出售/修理询价和发送协议。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "ReadyToSell 关闭市场列表并打开 dmMaketSell 单槽；寄售单槽 OK 复用旧价格输入/确认链后进入市场等待物发送；市场结果失败弹框使用旧 DMessage 样式。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增市场结果文案/动作、SM_MARKET_RESULT 分发顺序、寄售等待物失败恢复测试。"
+    }
+  ],
+  "coveredState": [
+    "数量输入使用 LegacyDMessageClassic1、OkCancelAbort 和数字输入，保留初始数量。",
+    "价格输入使用旧提示“确认以多少金币寄售物品?”。",
+    "[mbOk, mbAbort] 价格输入映射为单可见 Ok 按钮，mbAbort 不被当作可见取消按钮。",
+    "非法价格不再夹取到 1..100000000，而是显示旧资源 Ok 失败弹框并停止发送。",
+    "合法价格在发送 CM_MARKET_SELL 前增加旧资源 Ok/Cancel 二次确认。",
+    "SM_MARKET_RESULT 的 Fail/ReadFail/WriteFail/OverSellCount/LessMoney/LessLevel/MaxBagItemCount/NoItem/DontSell/DontBuy/MarketNotReady/LessTrustMoney/MaxTrustMoney/CancelFail/OverMoney 旧文案已映射。",
+    "UMResult_ReadyToSell 会进入 MaketSell 商人模式，显示 DSellDlg 单槽、保持背包可见并发送 CM_MARKET_CLOSE 关闭市场列表。",
+    "市场面板直连寄售和 MaketSell 单槽寄售都会进入 MarketSystem 等待物；LessMoney、DontSell、LessTrustMoney 会恢复等待物，SellOK 会清等待物并关闭 MaketSell 单槽。",
+    "叠加物寄售数量小于原数量时，待寄售数量进入等待物，未寄售余量立即回到背包，失败恢复时按旧 AddItemBag 语义重新叠回。"
+  ],
+  "notCompleted": [
+    "新端市场出售入口已补 ReadyToSell -> dmMaketSell 单槽，但 DItemMarketDlg 列表窗口本体仍是新端阶段面板，不等价于旧端完整控件树。",
+    "数量输入提示文本仍是新端阶段文本，尚未完整审查旧端所有寄售数量来源和 g_SellDlgItem.Dura 形成过程。",
+    "旧 DItemMarketDlg 背景、列表、选中、查找框 DEditItemFind、按钮资源、键盘上下/回车、MouseDown 双模式处理和服务端分页仍未完整迁移。",
+    "旧价格解析 GetValidStrVal/Str_ToInt 与新端 ParseLegacyDialogInt 只做阶段近似，异常分支和本地化数字格式仍需继续核对。",
+    "UMResult_Fail/ReadFail/WriteFail 等旧端未恢复 g_SellDlgItemSellWait 的异常分支按旧代码保持不恢复，但真实服务端异常场景仍需后续协议驱动审查。",
+    "完整 ShowModal 阻塞循环、HideAllControls/RestoreHideControls 全控件链、点击音、透明命中和完整焦点链仍未完整迁移。"
+  ]
+}

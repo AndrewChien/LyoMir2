@@ -1,0 +1,13 @@
+﻿读取真实怪物数据: G:\DotnetGames\LyoMir2\LyoMir2\GameSvr\DataAssets\Envir\MonGen.txt
+生成行=3090, 忽略行=1, 怪物=26992
+Performance.EcsComparison.exe : System.InvalidOperationException: DefaultEcs 的 受控并行更新 在样本间不确定。
+At line:2 char:292
++ ... 0712.txt'); & $exe --candidate defaultecs --output '.\Performance\Bas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (System.InvalidO...受控并行更新 在样本间不确定。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at Performance.EcsComparison.EcsComparisonRunner.Measure(Func`1, IReadOnlyList`1, String, Int32, Func`2) + 0x2aa
+   at Performance.EcsComparison.EcsComparisonRunner.Run(MonsterWorkload) + 0x64a
+   at Performance.EcsComparison.Program.Main(String[] args) + 0x2dc
+exitCode=1

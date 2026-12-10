@@ -1,0 +1,61 @@
+{
+  "title": "经典登录框 legacy 控件接入阶段记录",
+  "updatedAt": "2026-05-23",
+  "legacySources": [
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\IntroScn.pas",
+      "members": [
+        "TLoginScene.EdLoginIdKeyPress",
+        "TLoginScene.EdLoginPasswdKeyPress",
+        "TLoginScene.OkClick",
+        "TLoginScene.PassWdFail"
+      ]
+    },
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\FState.pas",
+      "members": [
+        "TFrmDlg.Initialize",
+        "TFrmDlg.DLoginNewDirectPaint",
+        "TFrmDlg.DLoginNewClick",
+        "TFrmDlg.DLoginOkClick",
+        "TFrmDlg.DLoginChgPwClick",
+        "TFrmDlg.DLoginCloseClick"
+      ]
+    }
+  ],
+  "newImplementation": [
+    "MirClient.Core/LegacyUi/MirLegacyLoginInputRules.cs",
+    "MirClient/Main.LoginUi.Classic.cs",
+    "MirClient/Main.LoginUi.cs",
+    "MirClient/Main.cs"
+  ],
+  "coveredBranches": [
+    "经典登录框 DLogin 以 MirLegacyUiManager 建立实际根窗口和子控件树",
+    "账号输入框与密码输入框切换为 MirLegacyTextEdit 驱动的真实焦点、捕获、键盘与鼠标事件",
+    "DLoginNew/DLoginOk/DLoginChgPw/DLoginClose 改为 MirLegacyButton 驱动，保留 150ms 节流和 MouseUp 内部触发",
+    "账号框 Enter 仅在非空时切到密码框，Tab 始终切到密码框",
+    "密码框 Enter 在账号和密码均非空时触发登录；账号为空时回焦账号框；Tab 回到账号框",
+    "密码输入中的 '~' 与单引号按旧端规则改写为 '_'",
+    "登录提交前统一将账号转为小写，与旧端 m_sLoginId 处理保持一致",
+    "登录提交后设置旧 g_boSendLogin 等价状态，立即清空账号/密码 legacy 输入框，并由提交凭证继续驱动异步登录发送",
+    "经典登录框 MouseMove/MouseDown/MouseUp 接入 legacy 控件管理器，不再只依赖热区分支"
+  ],
+  "tests": [
+    {
+      "project": "MirClient.Core.LegacyUi.Tests",
+      "cases": [
+        "login account enter focuses password only when non-empty",
+        "login account tab always focuses password",
+        "login password enter submits or refocuses account",
+        "login password tab focuses account",
+        "login password remaps legacy punctuation"
+      ]
+    }
+  ],
+  "remainingBranches": [
+    "登录框文本仍是经典贴图上的自绘叠字，尚未实现旧 Win32/TDEdit 的真实选区高亮与系统光标外观",
+    "DxEditLoginIDMouseUp 右键 TDHint 菜单、剪贴板菜单弹出和菜单项禁用分支尚未接入登录窗口",
+    "Var_UI=176 登录框布局与资源分支仍未迁移到实际控件树",
+    "注册、改密、服务器选择、选角、创建角色等窗口尚未接入同一套实际 legacy 控件树"
+  ]
+}

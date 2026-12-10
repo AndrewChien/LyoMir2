@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "替换 MirClient/Main.cs 中 DStateWin 技能页快捷键设置弹框的 _whiteTexture 临时面板路径，改用旧 DKeySelDlg / DKs* 资源索引，并阶段性补齐旧 ShowModal 输入阻塞、HideAllControls 可见文本输入框隐藏恢复和 DKs* 按钮释放触发语义。",
+  "status": "main_state_magic_key_dialog_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现角色状态窗口：装备槽位、属性页、技能页、称号/内功/英雄页、装备拖拽、技能快捷键设置弹框。"
+    ],
+    "checked": false,
+    "reason": "当前替换 DStateWin 技能快捷键弹框的背景、按钮和选中态资源路径，让弹框打开时吞掉外部鼠标/键盘输入，按旧 HideAllControls 隐藏正在显示的聊天 IME TextBox，并补回 DKs* 按钮的透明像素命中、按下捕获、同按钮释放触发、150ms ClickInv 与 csStone 点击音；完整 TDWindow/TDButton 控件树层级、其它 WinForms 文本框分支、英雄技能页和完整技能页事件链仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawMagicKeyDialog 使用 WMain3[126/127/129]、WMain[232..246]、WMain3[132..146]；资源缺失时关闭弹框；弹框打开时鼠标点外不关闭且不冒泡，键盘只处理 Esc/Back/Delete/1..8/E..L/Enter，其它键全部消费；打开时隐藏可见聊天 IME TextBox，关闭、切页或关闭状态窗时恢复；DKs* 按钮按旧 TDButton 在 MouseDown 捕获、MouseUp 同按钮释放时触发，使用 FaceIndex 透明像素命中、150ms ClickInv 和 csStone 点击音。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMagicHotkeyRules.cs",
+      "summary": "集中旧技能键位合法范围：无快捷键、'1'..'8' 和 'E'..'L'，供快捷施法和 DKeySelDlg 输入共同使用。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充旧技能快捷键规则测试，覆盖 DKeySelDlg 允许/禁止的键位范围。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充状态窗技能快捷键弹框资源替换的阶段性范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DKeySelDlg 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DKeySelDlg 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2705-2765",
+      "rules": [
+        "DKeySelDlg.SetImgIndex(g_WMain3Images, 126)",
+        "DKsIcon.Left=51 Top=31",
+        "DKsF1..F8 使用 WMain[232/234/236/238/240/242/244/246]",
+        "DKsConF1..F8 使用 WMain3[132/134/136/138/140/142/144/146]",
+        "DKsOk 使用 WMain3[127]，DKsNone 使用 WMain3[129]"
+      ],
+      "newImplementation": "Main.DrawMagicKeyDialog 只在这些旧资源可用时绘制弹框并建立点击点。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "8673-8710",
+      "rules": [
+        "DStMag1Click 调用 SetMagicKeyDlg 后，若快捷键变化则清除其它技能相同快捷键并发送 SendMagicKeyChange。"
+      ],
+      "newImplementation": "Main 继续通过 TrySetStateMagicKeyAsync 先清理冲突键再发送 CM_MAGICKEYCHANGE / CM_HEROMAGICKEYCHANGE。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12899-13029",
+      "rules": [
+        "SetMagicKeyDlg 居中弹出 DKeySelDlg，调用 HideAllControls 后 ShowModal 并在关闭后 RestoreHideControls 返回 MagKeyCurKey。",
+        "DKeySelDlgDirectPaint 绘制背景和提示文本。",
+        "DKsIconDirectPaint 根据技能效果选择 MagIcon/MagIcon2/ui1。",
+        "DKsF1DirectPaint 使用 FaceIndex + 1 绘制当前选中态，DKsF1Click 只更新 MagKeyCurKey，DKsOkClick 关闭弹框。"
+      ],
+      "newImplementation": "Main.DrawMagicKeyDialog 使用旧资源绘制背景、技能图标、按钮和选中态；键位按钮释放后只更新 _stateMagicKeyDialogSelectedKey，确认按钮释放或 Enter 后发送；弹框打开期间优先消费鼠标和键盘，避免外部窗口/场景响应；Open/CloseStateMagicKeyDialog 按旧 HideAllControls/RestoreHideControls 子集隐藏和恢复可见聊天 IME TextBox。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "984-1035,1499-1567",
+      "rules": [
+        "TDControl.InRange 默认按 FaceIndex 图片透明像素判断命中。",
+        "TDButton.MouseDown 在未被 ClickInv 节流时设置 Downed 并 SetDCapture。",
+        "TDButton.MouseUp 只有 Downed 且释放点仍在 InRange 内才更新 ClickInv、播放 OnClickSound 并调用 OnClick；150ms 内重复点击会被吞掉。"
+      ],
+      "newImplementation": "DKeySelDlg 的 DKs* 点击点记录 FaceIndex 图像，按 TryHitTestArchiveOpaquePixel 做真实命中；MouseDown 仅捕获/置 pressed，MouseUp 同按钮释放后才更新键位或确认。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "DKsF1..DKsOk 控件属性",
+      "rules": [
+        "DKsF1..DKsNone 和 DKsOk 均配置 ClickCount=csStone、OnClickSound=DLoginNewClickSound。"
+      ],
+      "newImplementation": "DKs* 成功释放触发时播放 MirLegacyClickSound.Stone。"
+    }
+  ],
+  "stoppedSelfDrawPaths": [
+    "技能快捷键弹框不再绘制 _whiteTexture 黑底、内框和标题条。",
+    "技能快捷键弹框不再绘制临时红色关闭块。",
+    "无快捷键按钮和快捷键选中态不再使用 _whiteTexture 色块。",
+    "旧关键资源缺失时关闭弹框状态，不建立不可见点击热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DKeySelDlg.ShowModal 的输入阻塞已阶段接入；HideAllControls/RestoreHideControls 已覆盖聊天 IME TextBox 的可见隐藏恢复，其它 WinForms TEdit、完整控件树焦点和通用窗口层级仍未完整迁移。",
+    "DKs* 已阶段接入按下捕获、同按钮释放触发、透明像素命中、ClickInv 和 csStone 点击音；尚未接入通用 MirLegacyButton 控件树和完整 MouseMove enter/leave 事件。",
+    "旧字体颜色、文本精确度量和 FontManager.Default 语义仍未完整迁移。",
+    "英雄技能快捷键窗口、DStMagUS*、DHStateWin 技能页和其它 UI 分支仍未完整迁移。",
+    "DStateWin 技能页本身的列表背景、图标页、训练熟练度、分页按钮状态和完整事件顺序仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移角色状态窗口技能页。",
+    "本轮阶段性迁移技能快捷键弹框的 modal 输入吞掉、HideAllControls 可见文本输入框隐藏恢复和 DKs* TDButton 释放触发语义，尚未完整迁移 focus、通用 TDWindow/TDButton 控件树层级和所有文本控件隐藏来源。",
+    "Main.cs 仍有其它窗口背景、按钮、槽位、页签、滚动条和提示框临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段修正商人对话 SendMerchantDlgSelect 中 @@ 本地命令输入 DMessageDlg [mbOk, mbAbort] 的可见按钮集合，并恢复 @@ybbuylf 普通输入框语义。",
+  "status": "main_merchant_command_dmessage_input_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "商人/NPC 对话：头像、对白、命令链接、滚动、购买、出售、修理、特修、仓库、炼药、兑换、关闭、本地特殊命令和服务端刷新。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只修正商人 @@ 本地输入弹框的按钮集合与 @@ybbuylf 数字输入开关；商人对话控件树、特殊窗口入口、完整 ViewDlgEdit/ShowModal 和服务端回包仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "7130-7240",
+      "summary": "SendMerchantDlgSelect 进入前调用 FrmDlg.CancelItemMoving；@@ 命令分支按命令名显示输入弹框或打开对应特殊窗口。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "7200-7217",
+      "summary": "@@buildguildnow、@@ybbuylf、@@givezhh、@@kachu_M2、@@sdmarry、@@BuHero、@@BuHeroEx 均调用 DMessageDlg(..., [mbOk, mbAbort])。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "7232-7234",
+      "summary": "未知 @@ 命令调用 DMessageDlg('请输入信息：', [mbOk, mbAbort])，随后 param := Trim(FrmDlg.DlgEditText) 并追加到命令文本。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4721-4778",
+      "summary": "DMessageDlg 初始化 DxDlgEdit.NomberOnly，只有 nt = 1 时才临时启用数字输入；mbAbort 只设置 ViewDlgEdit := True 并显示输入框。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4749-4778",
+      "summary": "DMessageDlg 只为 mbCancel/mbNo/mbYes/mbOk 生成按钮；[mbOk, mbAbort] 可见按钮只有 Ok。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryGetLegacyMerchantInputPrompt 命中的 @@ 本地输入改为 UiTextPromptButtons.Ok；未知 @@ 输入同样改为单 Ok。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "@@ybbuylf 不再设置 numberOnly=true，匹配旧端未传 nt=1 的普通输入框。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DMessageDlg、DxDlgEdit、商人/NPC 对话和特殊物品窗口迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "建行会名称输入只显示 Ok。",
+    "兑换灵符数量输入只显示 Ok，且不再强制数字输入。",
+    "赠送角色和数量输入只显示 Ok。",
+    "逐出徒弟、求婚对象、英雄名字输入只显示 Ok。",
+    "未知 @@ 命令的兜底输入只显示 Ok。"
+  ],
+  "notCompleted": [
+    "新端仍对部分命令保留阶段性 maxGbkBytes 限制；旧端这组 DMessageDlg 未传 len，本轮不声明字节级完整等价。",
+    "@@TreasureIdentify、@@ExchangeBook、@@SecretProperty、@@dealybme 等特殊窗口入口只维持既有阶段实现，本轮未扩展完整窗口语义。",
+    "SendMerchantDlgSelect 的 CancelItemMoving 全来源、命令链接遮挡冒泡、点击音、服务端回包失败弹框和完整商人对话控件树仍未完整迁移。",
+    "完整 DMessageDlg 阻塞式 ShowModal、ViewDlgEdit、IME、右键菜单、焦点恢复和全部调用点仍未完整迁移。"
+  ]
+}

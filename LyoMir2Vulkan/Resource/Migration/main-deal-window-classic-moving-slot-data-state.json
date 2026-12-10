@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口我方 DDGrid 拿起交易物后的数据级清槽、固定 10 槽空洞保留，以及 ItemDragSource.Deal 取消移动时按旧 AddDealItem 语义恢复；后续已把通用点击/拖放释放到主背包格路径接回旧 DealItemReturnBag/CM_DEALDELITEM 协议入口，阶段覆盖可重叠交易物 del OK 不本地加包的提前退出分支，并补齐非重叠交易物拖回空主背包格的目标格预落、已有普通目标物时换手继续持有原目标物、目标格 NeedIdentify=5 时发包后保留交易移动物且 OK 不本地兜底加包、OK 不重复加包、FAIL/交易取消撤回预落并恢复目标格、同名可叠加目标格先 del 后 CM_ITEMSUMCOUNT 的阶段协议入口，以及同名叠加失败/发送失败/成功数量回包与 del OK/FAIL/取消的阶段 gate。",
+  "status": "main_deal_window_classic_moving_slot_data_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖本方交易物 -20..-29 来源的真实清槽、取消恢复、固定 10 槽空洞保留和取回发包分支；CancelItemMoving 其它来源、完整 TDGrid/TDButton 控件树、按钮 hover/disabled/点击音/透明命中仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "我方交易物改为固定 10 槽数组；新增 TryTakeDealMyMovingItem；add/del/counter/restore/cancel 路径改为保留空洞而不是 RemoveAt 压缩。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "拿起本方交易物时真实清槽；ClearItemDrag 增加交易物恢复分支；交易物拖回背包发送 del 成功后禁止自动恢复，失败或取消时恢复；后续通用点击/拖放释放到主背包格路径已接回 CM_DEALDELITEM，并阶段接入同名可叠加目标格先 del 后 CM_ITEMSUMCOUNT 及失败/发送失败/成功数量回包 gate。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ItemSumCountSystem.cs",
+      "summary": "新增已拿起移动物版本的 CM_ITEMSUMCOUNT 阶段入口，供交易物拖回同名可叠加目标格时复用；发送失败时延迟到交易 del OK 后恢复。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-drag-return-to-bag-state.md",
+      "summary": "记录通用点击/拖放释放到主背包格时已接回旧 DealItemReturnBag/CM_DEALDELITEM 协议入口，并阶段覆盖可重叠物 del OK 不本地加包、同名可叠加目标格先 del 后 CM_ITEMSUMCOUNT 和失败/发送失败/成功数量回包 gate。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮阶段迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-moving-slot-visual-state.md",
+      "summary": "标注前一阶段可视清空已由本轮推进为数据级清槽。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口状态审查记录和未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13476-13483",
+      "rules": [
+        "DDGridGridSelect 拿起本方交易物时设置 g_MovingItem.Index=-idx-20。",
+        "复制 g_DealItems[idx] 到 g_MovingItem.item 后清空 g_DealItems[idx].s.Name。"
+      ],
+      "newImplementation": "MirWorldState.TryTakeDealMyMovingItem 清空固定 10 槽数组中的来源槽；Main.TryBeginClassicDealItemDrag 保留 sourceIndex 到 ItemDragSource.Deal。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4136-4163",
+      "rules": [
+        "CancelItemMoving 对 -20..-29 的交易物调用 AddDealItem 恢复。"
+      ],
+      "newImplementation": "Main.ClearClassicDealItemDrag 和 ClearItemDrag 对 ItemDragSource.Deal 调用 MirWorldState.TryRestoreDealMyItem。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "636-649",
+      "rules": [
+        "AddDealItem 固定扫描 10 槽。",
+        "同名可重叠物先累加 Dura。",
+        "否则写入第一个空槽。"
+      ],
+      "newImplementation": "MirWorldState.TryRestoreDealMyItem 保持固定 10 槽、同名可重叠优先叠加、否则第一个空槽恢复。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "739-749",
+      "rules": [
+        "MoveDealItemToBag 遍历固定 10 槽并清空 g_DealItems。"
+      ],
+      "newImplementation": "MirWorldState.CancelDealAndRestoreGold 遍历固定 _dealMyItems 数组并清空。"
+    }
+  ],
+  "implementedStates": [
+    "我方交易数组现在固定为 10 槽，删除和移动不会压缩后续槽位。",
+    "本方交易物拿起后，来源槽数据真实清空，不再仅靠绘制层隐藏。",
+    "Esc、点回交易格、点空白、窗口资源缺失等普通取消路径会把正在移动的交易物恢复回我方交易数组。",
+    "拖回主背包并成功发送 CM_DEALDELITEM 后不会自动恢复交易槽，等待服务端 OK 加回背包或 FAIL 恢复交易格；目标格 NeedIdentify=5 时发包成功后阶段性保留交易移动物，OK 后不本地兜底加包，FAIL/取消时清理仍持有的保留拖拽，避免偏离旧端直接 Exit 的阶段时序。",
+    "通用点击路径和鼠标拖放释放路径命中主背包格时，已由后续记录接回 CM_DEALDELITEM，不再直接恢复交易槽。",
+    "非重叠交易物拖回主背包格时，已由后续记录补齐空目标格预落、已有普通目标物时换手继续持有原目标物、OK 不重复加包和 FAIL/交易取消撤回预落并恢复目标格。",
+    "非重叠交易物拖回已有同名可叠加主背包目标格时，已由后续记录阶段接入先 CM_DEALDELITEM、再 CM_ITEMSUMCOUNT 的协议入口。",
+    "同名可叠加目标格的失败/发送失败/成功数量回包阶段已由后续记录接入 del gate：失败先到时延迟到 del OK 后恢复，成功数量回包早于 del OK 时先标记完成并等待 del OK 后只清 pending，del FAIL/取消先到时清理同物品 item-sum pending。",
+    "交易物恢复按旧 AddDealItem 方向：同名可重叠物先叠加，否则写入第一个空槽。"
+  ],
+  "remainingSelfDrawPaths": [
+    "本轮只覆盖 g_MovingItem.Index=-20..-29 的交易物移动来源；装备、英雄装备、检测物、摊位、背包、元宝交易等 CancelItemMoving 其它分支仍未完整迁移。",
+    "交易取消/成功回包到达时若仍存在特殊移动物的全部旧时序仍需继续审查。",
+    "旧端非重叠交易物拖回背包且目标格已有物品时，基础换手继续持有目标物已阶段覆盖；继续持有目标物后的后续放置/取消/服务端全量背包回包交错、同名叠加成功后的完整移动/取消/失败极端组合、NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错、无空格时的旧换位，以及可重叠物服务端背包数量更新和失败后双边数组时序仍需继续审查。",
+    "旧 TDGrid/TDButton 完整控件树、透明真实命中、hover/selected、右键、双击、点击音和点击音仍未完整迁移；已确认旧端无确认后按钮禁用贴图规则。",
+    "旧 GetMouseItemInfoHint 全量文本、套装提示和 g_MouseItem 生命周期仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。",
+    "本轮没有完整迁移旧 TDGrid/TDButton 控件树。",
+    "本轮没有完整迁移确认后内容修改屏蔽之外的完整控件状态。"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移底栏聊天相关按钮 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild/DBAotoSay/DBCommand 的 csNorm 点击音，并固化 DBHideChat 的旧隐藏边界、DFM 坐标和 DBChat.Visible 切换语义。",
+  "status": "main_game_bottom_chat_buttons_click_sound_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成 UI 点击音 csStone、csGlass、csNorm、csNone 的全窗口按钮覆盖、透明命中、冒泡遮挡和自动化测试。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖已有新端入口的底栏聊天按钮 csNorm 点击音，并记录 DBHideChat 旧隐藏边界；完整 HUD、完整聊天窗口、完整 TDButton 控件树、透明命中、冒泡遮挡和 UI 点击音全窗口覆盖仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1495-1558",
+      "summary": "TDButton.MouseUp 在真实命中且通过 150ms ClickInv 后先触发 FOnClickSound，再触发 FOnClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "5074-5081",
+      "summary": "DLoginNewClickSound 将 csNorm 映射为 s_norm_button_click，csNone 不播放。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "binary dfm property stream",
+      "summary": "DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild/DBAotoSay/DBCommand/DBHideChat 均为 ClickCount=csNorm 且绑定 OnClickSound=DLoginNewClickSound。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2447",
+      "summary": "初始化显式 DBHideChat.Visible := False。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "21038-21041",
+      "summary": "DBHideChatClick 只切换 DBChat.Visible。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBHideChat binary object",
+      "summary": "DBHideChat 为 DParent=DBChatWin，DFM Left=252、Top=422、Width=18、Height=17、Caption=X。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatRefuseButtonRules.cs",
+      "summary": "新增拒收按钮 ButtonClickSound=MirLegacyClickSound.Normal。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomChatUtilityButtonRules.cs",
+      "summary": "新增自动喊话/命令/隐藏聊天按钮 ButtonClickSound=Normal，并固化 DBHideChat 默认隐藏、DFM 坐标尺寸和可见性切换 helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "拒收按钮、自动喊话按钮和命令按钮 MouseUp 成功触发业务前播放旧普通按钮点击音。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomChatButtonClickSoundsFollowOldDBottom，覆盖底栏聊天按钮 csNorm 点击音与 DBHideChat 隐藏边界。"
+    }
+  ],
+  "coveredState": [
+    "DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 成功 MouseUp 时播放 MirLegacyClickSound.Normal。",
+    "DBAotoSay 成功 MouseUp 时播放 MirLegacyClickSound.Normal。",
+    "DBCommand 成功 MouseUp 时播放 MirLegacyClickSound.Normal。",
+    "DBHideChat 不绘制、不建立热区；规则层记录旧默认隐藏、DFM 252,422,18,17 和 DBChat.Visible 取反语义。"
+  ],
+  "notCompleted": [
+    "DBHideChat 的完整旧控件树、父子坐标、透明命中和可见性来源仍未迁移。",
+    "DBRefuse*、DBAotoSay、DBCommand 仍未进入完整旧 TDButton 控件树，透明真实命中、hover/disabled、遮挡冒泡和 TDHint 完整行为仍未完成。",
+    "完整 DBChat/DBChatWin/DMBChat、聊天频道、IME、选区、右键菜单和系统剪贴板仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "passedChecks": 396,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release",
+    "buildResult": "passed"
+  }
+}

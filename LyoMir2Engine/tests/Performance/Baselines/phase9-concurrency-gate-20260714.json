@@ -1,0 +1,201 @@
+﻿{
+  "SchemaVersion": 1,
+  "SourceRevision": "1.0.0\u002Bdb244977a8cf40855320116a8523555c5264cbf8",
+  "StartedAtUtc": "2026-07-13T17:35:47.1972904+00:00",
+  "CompletedAtUtc": "2026-07-13T17:35:50.4952009+00:00",
+  "Environment": {
+    "CapturedAtUtc": "2026-07-13T17:35:47.1978089+00:00",
+    "MachineName": "DESKTOP-CFPCBVO",
+    "ProcessorName": "Intel(R) Core(TM) i9-9900 CPU @ 3.10GHz",
+    "LogicalProcessorCount": 16,
+    "NumaNodeCount": 1,
+    "TotalAvailableMemoryBytes": 68631302144,
+    "SystemDrive": "C:\\",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "OsArchitecture": "X64",
+    "Framework": ".NET 8.0.28",
+    "RuntimeArchitecture": "X64",
+    "ServerGc": false,
+    "DynamicCodeSupported": true,
+    "BuildConfiguration": "Release",
+    "ReadyToRun": null,
+    "TieredCompilation": null,
+    "DynamicPgo": null,
+    "EntryAssemblyVersion": "1.0.0.0"
+  },
+  "Options": {
+    "WorkerCount": 4,
+    "ContentionIterationsPerThread": 100000,
+    "PoolIterationsPerThread": 100000,
+    "ExecutorIterationsPerThread": 5000,
+    "Trials": 5,
+    "TimeoutSeconds": 120,
+    "OutputPath": ".\\Performance\\Baselines\\phase9-concurrency-gate-20260714.json"
+  },
+  "LockContention": {
+    "Trials": [
+      {
+        "Implementation": "legacy-monitor",
+        "Trial": 1,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 256.085,
+        "MonitorContentions": 351,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "current-single-writer-seqlock",
+        "Trial": 1,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 234.0074,
+        "MonitorContentions": 1,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "current-single-writer-seqlock",
+        "Trial": 2,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 234.6307,
+        "MonitorContentions": 0,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "legacy-monitor",
+        "Trial": 2,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 265.2663,
+        "MonitorContentions": 321,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "legacy-monitor",
+        "Trial": 3,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 262.6729,
+        "MonitorContentions": 208,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "current-single-writer-seqlock",
+        "Trial": 3,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 223.1567,
+        "MonitorContentions": 0,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "current-single-writer-seqlock",
+        "Trial": 4,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 225.6198,
+        "MonitorContentions": 0,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "legacy-monitor",
+        "Trial": 4,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 266.5357,
+        "MonitorContentions": 236,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "legacy-monitor",
+        "Trial": 5,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 266.0508,
+        "MonitorContentions": 403,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      },
+      {
+        "Implementation": "current-single-writer-seqlock",
+        "Trial": 5,
+        "Operations": 400000,
+        "ElapsedMilliseconds": 235.8925,
+        "MonitorContentions": 1,
+        "FinalStateHash": 10528988825857183130,
+        "Completed": true,
+        "Errors": []
+      }
+    ],
+    "LegacyMedianContentions": 321,
+    "CurrentMedianContentions": 0,
+    "LegacyContentionsPerMillionOperations": 802.5,
+    "CurrentContentionsPerMillionOperations": 0,
+    "ContentionReductionPercent": 100,
+    "FinalStatesEquivalent": true,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "SerialExecutor": {
+    "OuterOperations": 20000,
+    "NestedOperations": 77,
+    "MaximumConcurrentOperations": 1,
+    "FinalPendingCount": 0,
+    "ElapsedMilliseconds": 11.0868,
+    "Completed": true,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "ObjectPools": {
+    "SocketRentReturns": 400000,
+    "AoeRentReturns": 400000,
+    "SocketCapacity": 2,
+    "FinalSocketAvailable": 2,
+    "AoeCapacity": 2,
+    "FinalAoeAvailable": 2,
+    "SocketResetCount": 400002,
+    "StaleAoeLeaseRejected": true,
+    "ElapsedMilliseconds": 540.8875,
+    "Completed": true,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "PathWorker": {
+    "TargetRequests": 4000,
+    "AcceptedRequests": 4000,
+    "ConsumedResults": 4000,
+    "DroppedResults": 0,
+    "DuplicateResults": 0,
+    "InvalidResults": 0,
+    "FinalPendingRequests": 0,
+    "FinalPendingResults": 0,
+    "ElapsedMilliseconds": 10.1402,
+    "Completed": true,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "OwnershipBoundaries": {
+    "ForeignRobotWriterRejected": true,
+    "WorkerOwnedPathDirectExecutionRejected": true,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "LockDiagnostics": {
+    "Acquisitions": 816190,
+    "OrderViolations": 0,
+    "LongHolds": 0,
+    "RecordedEvents": 0,
+    "Passed": true,
+    "FailedChecks": []
+  },
+  "Passed": true,
+  "FailedChecks": []
+}

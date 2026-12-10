@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝寄售发起窗 DWYBDealDlg 的 DGridYBDeal 旧 TDGrid MouseDown 捕获、MouseUp 同格释放触发和 180x66 控件命中规则。",
+  "status": "main_ybdeal_tdgrid_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有网格、列表和滚动控件补齐 hover、选中、拖拽、分页、双击、右键、滚轮、数据绑定和逐窗口绘制。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DWYBDealDlg 的 DGridYBDeal MouseDown/MouseUp 同格触发和底部额外控制区消费；右键、双击、透明命中、完整提示、完整移动来源和真实控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1987-2065",
+      "summary": "TDGrid MouseDown 命中控件后记录 SelectCell/DownPos 并捕获；MouseUp 只有释放格与 SelectCell 相同才调用 OnGridSelect。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2007",
+      "summary": "GetColRow 使用 FColWidth/FRowHeight 计算 ACol/ARow。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1987-1996",
+      "summary": "TDGrid 默认 ColWidth=36、RowHeight=32。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3592-3595",
+      "summary": "DGridYBDeal 使用 Left=15 Top=29 Width=36*5 Height=33*2。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "1190",
+      "summary": "DGridYBDeal 为 5x2，ColWidth=36，RowHeight=32。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26016-26058",
+      "summary": "DGridYBDealGridSelect 仅在 idx in [0..9] 时处理金刚石、寄售物拿起或移动物放入。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealPostWindowRules.cs",
+      "summary": "新增 LegacyYbDealPostGridHit 与 TryHitGridLocal，区分 180x66 控件命中和 5x2 可见业务格，并修正 GridRowHeight=32、GridControlHeight=66。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 DGridYBDeal captured/index 状态，MouseDown 只捕获，MouseUp 同格才调用 TryHandleYbDealPostSlotClick，底部额外 2 像素只消费事件。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealPostGridRulesFollowLegacyTDGrid，覆盖坐标、行高、控件高度、可见格命中和底部额外区域消费规则。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 TDGrid/TDEdit/TDButton 控件树和特殊物品窗口迁移项继续保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "追加 DGridYBDeal 阶段审查记录，并保留右键、双击、透明命中、完整提示和全来源移动等未完成边界。"
+    }
+  ],
+  "coveredState": [
+    "DGridYBDeal 可见格不再在 MouseDown 立即执行业务。",
+    "MouseUp 仍在同一格时才触发拿起、放入或金刚石输入。",
+    "MouseDown 后移到其它格或控件外释放会消费事件但不执行业务。",
+    "控件底部额外 2 像素被消费，但不会误触发第 2 行可见业务格。",
+    "背包物品或元宝寄售移动物放入网格仍复用原有 TryHandleYbDealPostSlotClick 数据路径。"
+  ],
+  "notCompleted": [
+    "旧 TDGrid 的右键、双击、透明真实命中、选中态绘制、滚轮和完整事件冒泡仍未完整迁移。",
+    "DGridYBDealGridMouseMove 的完整 GetMouseItemInfoHint、套装提示、颜色片段和拖拽中屏蔽细节仍未完整迁移。",
+    "g_MovingItem.Index=-30..-39 与主背包、摊位、交易、装备等全来源 CancelItemMoving 分支仍未完整迁移。",
+    "旧 TDEdit 的 IME、选区、鼠标定位、右键菜单，以及三颗按钮的透明真实命中、hover/disabled 仍未完整迁移。"
+  ]
+}

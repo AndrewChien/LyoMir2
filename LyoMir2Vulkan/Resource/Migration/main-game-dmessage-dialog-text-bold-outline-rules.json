@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入 classic modal 与 LegacyDMessageClassic1 的 DMessage 正文旧 BoldTextOut 四向描边 pass。",
+  "status": "main_game_dmessage_text_bold_outline_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只把 DMessage 正文 pass 从阶段性 +1,+1 黑底影改为旧 BoldTextOut 四向描边；旧字体栅格、DxBoldTextOut_1..6、输入框 IME、骰子框完整状态、ShowModal、完整控件树和全部调用点仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4867-4898",
+      "summary": "DMsgDlgDirectPaint 对非空正文段调用 dsurface.BoldTextOut(..., clWhite, clBlack, data)，每段后 ly += 14。"
+    },
+    {
+      "source": "SceneUI/uGameEngine.pas",
+      "lines": "716-732",
+      "summary": "BoldTextOut 默认使用 FontManager.Default.TextOut(Text) 生成文字纹理，并调用 DrawBoldText。"
+    },
+    {
+      "source": "SceneUI/uGameEngine.pas",
+      "lines": "846-856",
+      "summary": "DrawBoldText 按左、右、上、下四个背景 pass 后绘制前景 pass。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4688-4713",
+      "summary": "DialogSize=0/1/2 设置 WMain[381/360/380] 背景、msglx/msgly 和按钮行位置。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 DrawMode = LegacyTextDrawMode.BoldOutline。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "DrawLegacyDMessageVisualLine 改为调用 DrawLegacyText，并使用 DMessage DrawMode 绘制正文。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充 DMessage 正文 pass 顺序断言。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "新增 P0 阶段记录，完整迁移项保持未勾选。"
+    }
+  ],
+  "renderPass": {
+    "drawMode": "BoldOutline",
+    "foreground": "clWhite",
+    "outline": "clBlack",
+    "fontSizeDip": 12,
+    "lineHeight": 14,
+    "passes": [
+      { "offsetX": -1, "offsetY": 0, "foreground": false },
+      { "offsetX": 1, "offsetY": 0, "foreground": false },
+      { "offsetX": 0, "offsetY": -1, "foreground": false },
+      { "offsetX": 0, "offsetY": 1, "foreground": false },
+      { "offsetX": 0, "offsetY": 0, "foreground": true }
+    ]
+  },
+  "coveredState": [
+    "Classic DMessageDlg modal 正文使用旧 BoldTextOut 四向描边 pass。",
+    "LegacyDMessageClassic1 输入弹框正文使用旧 BoldTextOut 四向描边 pass。",
+    "正文仍按反斜杠分段，空段保留 14px 行距但不绘制文字。",
+    "DialogSize=0/1/2 的正文坐标、背景资源和按钮行位置沿用已有规则。"
+  ],
+  "notCompleted": [
+    "旧 FontManager.Default.TextOut 的真实字体纹理栅格、字距、抗锯齿和缓存尚未复刻。",
+    "MirClient/ClFunc.pas 的 DxBoldTextOut_1..6、bk=2 尺寸扩展、Alpha 和 bold 参数分支尚未迁移。",
+    "DxDlgEdit/ViewDlgEdit 的 IME、组合输入、密码、MiniCaret、完整右键菜单和完整焦点链仍未完成。",
+    "骰子动画、骰子资源偏移、结束隐藏和全部骰子状态仍未完整迁移。",
+    "DMsgDlg.ShowModal 阻塞式事件循环、完整 HideAllControls/RestoreHideControls、拖动置顶、遮挡、按钮 hover/disabled、点击音全覆盖和全部调用点仍未完成。",
+    "缩放倍率下的 1px 描边 pass 尚未做截图或像素级对照。"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 角色状态窗口 DStateWin 的 _whiteTexture 主背景 fallback，只在旧 WMain[800/806]、WMain[371] 与 WMain[802..805] 资源可用时绘制主框架。",
+  "status": "main_state_window_frame_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现角色状态窗口：装备槽位、属性页、技能页、称号/内功/英雄页、装备拖拽、技能快捷键设置弹框。"
+    ],
+    "checked": false,
+    "reason": "当前只停用 DStateWin 主框架背景、关闭按钮和页签条资源缺失 fallback；装备槽、人物纸娃娃、属性页、技能页、经络页、英雄/他人状态窗口、快捷键弹框、拖拽协议和旧控件事件顺序仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawStateWindowUi 要求旧 WMain[800/806]、WMain[371] 与 WMain[802..805] 均可用后才绘制主框架；资源不可用时返回 false 并清空热区；删除状态窗主背景 _whiteTexture fallback。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充角色状态窗口主框架自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-state-window-selfdraw-removal.md",
+      "summary": "新增角色状态窗口主框架自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-state-window-selfdraw-removal.json",
+      "summary": "新增角色状态窗口主框架自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DStateWin 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DStateWin 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2037-2044",
+      "rules": [
+        "DStateWin.SetImgIndex(g_WMainImages, 800)",
+        "DStateWin.Left = SCREENWIDTH - 232, Top = 0",
+        "DBState.SetImgIndex(g_WMainImages, 802, 3, 62)"
+      ],
+      "newImplementation": "Main.TryDrawStateWindowUi 使用 WMain[800] 作为默认状态窗背景，并按窗口宽度右锚到屏幕右侧。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2076-2078",
+      "rules": [
+        "DCloseState.SetImgIndex(g_WMainImages, 371, 8, 39)",
+        "DStPageUp.SetImgIndex(g_WMainImages, 398, 213, 113)",
+        "DStPageDown.SetImgIndex(g_WMainImages, 396, 213, 143)"
+      ],
+      "newImplementation": "Main.TryDrawStateWindowUi 要求 WMain[371] 可用后才绘制主框架并建立关闭热区；技能页翻页按钮继续由 DrawMagicPage 阶段逻辑处理。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5371-5396",
+      "rules": [
+        "DStateWinDirectPaint 普通页使用 WLib.Images[800]",
+        "StatePage=1 时使用 WLib.Images[806]",
+        "随后调用 DBStateDirectPaint 绘制页签"
+      ],
+      "newImplementation": "Main.TryDrawStateWindowUi 按 _stateWindowPage 选择 WMain[800/806]，资源缺失时返回未绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27060-27101",
+      "rules": [
+        "DBStateDirectPaint 绘制 WLib.Images[FaceIndex + StatePage]",
+        "UI_0508 下 FaceIndex 为 802，状态页范围为 802..805"
+      ],
+      "newImplementation": "Main.TryDrawStateWindowUi 要求 WMain[802..805] 当前页签资源可用后才绘制页签条。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "状态窗口背景缺失时不再绘制 _whiteTexture 深色临时面板。",
+    "关闭按钮 WMain[371] 缺失时不再继续绘制无关闭贴图的状态窗口。",
+    "页签 WMain[802..805] 缺失时不再继续显示只有文字的临时页签区域。"
+  ],
+  "remainingSelfDrawPaths": [
+    "装备页 DStMag0..6、DSWWeapon/Dress/Helmet/... 槽位贴图、真实命中、拖拽/卸装协议和物品点击音尚未完整迁移。",
+    "人物纸娃娃 WMain3[29/30]、头发/衣服/武器叠加、时装与特殊外观分支仍需逐项核对旧源码。",
+    "状态/属性/技能页的旧文字颜色、旧字体、WMain[111/112/900] 技能页底图、技能分页和快捷键设置弹框仍未完整迁移。",
+    "内功/经络页 WMain[820..864]、DBState2、DBV1..4、DBP* 和 CM_TRAINVENATION/CM_BREAKPOINT 完整事件顺序仍未完整迁移。",
+    "英雄状态窗口 DHStateWin、他人状态窗口 DUserState1、新 UI 分支 g_Wui[3220/3235] 尚未完整迁移。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移角色状态窗口装备槽、属性页、技能页、内功/经络页、英雄/他人状态窗口和快捷键弹框。",
+    "尚未完整迁移装备拖拽、卸装、物品提示、点击音和旧 TDControl/TDButton 事件顺序。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

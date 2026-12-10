@@ -1,0 +1,379 @@
+{
+    "generatedAt":  "2026-05-31",
+    "sourceRoot":  "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+    "encodingNote":  "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+    "scope":  "建立资源选择规则的阶段性审查基线：旧源码已给出资源库、图片索引、坐标或状态时，新客户端不得使用 _whiteTexture 或 C# 临时矩形绘制替代。",
+    "status":  "audit_partial",
+    "todoStatus":  {
+                       "rootPlanItem":  "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+                       "checked":  false,
+                       "latestPhase":  "已追加 DStateWin 内功技能页 WMain2[743]、WMain[398/396/112/111]、MagIcon[btEffect*2]，连击页 WMain[900/901/903..911]、Wui[1297]、GetSeriesSkillIcon、DListBoxSSkill、暴击率公式、随机组合入口，DBConKey 打开 DWGameConfig 第 4 页快捷设置入口和 g_ptHotkey 基础布局，DxEditSSkill 释放连击自定义热键阶段录入/保存/显示/触发，DWGameConfig 第 4 页 1..8 行自定义快捷键阶段录入、保存、显示和运行时动作触发，英雄独立 DHStateWin 的 WMain[808] 主框架、页签、关闭、基础装备/能力/属性/技能页，DHStateWin 装备页 DHSW* 槽位接入 TryHitTestHeroStateUseItemSlot、TryHandleHeroStateUseSlotDropAsync、CM_HEROTAKEONITEM/CM_HEROTAKEOFFITEM 和 Alt+点击卸装，DHStateWin 内功态基础/技能/经络/连击页阶段绘制和 hero 参数协议入口，以及 DHStateWin 英雄纸娃娃发型、衣服、武器、普通头盔基础图和 reserve[3] 光效，U_HELMETEX=13 斗笠槽位、StdMode=16 穿戴解析、Source=0 压制普通头盔、-14/-5014 装备移动物索引，UI_0508 主角 DStateWin 装备页 g_sHumAttr 人物属性字样，以及 UI_0508 他人状态窗 DUserState1/UserState1 的 WMain[800]、WMain[371]、WMain3[29/30]、WMain[440 + Hair mod 10]、装备槽、姓名/行会、五行字样和行会名点击回填聊天阶段入口；未覆盖项仍见 reason。",
+                       "reason":  "本轮只建立审查基线并额外停用行会主窗口 DGuildDlg、任务主窗口 DWMissions、底栏任务入口 DBMissionOpen、稀有宝箱 DWBoxBKGnd、书籍窗口 DWBookBkgnd、等级排行 DWRank、元宝交易明细 DWYbDealItems、精炼窗口 DWRefine、设置窗口 DWGameConfig（含基础页 DMBVolume / EffectSoundLevel 音量滑块和八个基础复选框）、商城窗口 DGameShop、角色状态窗口 DStateWin 主框架和纸娃娃衣服/武器 reserve[3] 光效、普通头盔纸娃娃光效、内功基础页 WMain2[744/745/741/752] 资源、英雄独立 DHStateWin 的 WMain[808] 主框架/WMain[802..805] 页签/WMain[371] 关闭/WMain2[746/747] 切换/WMain3[380/381] 纸娃娃背景/Left+31,Top+96 英雄纸娃娃叠加锚点/发型/衣服/武器/普通头盔基础图和 reserve[3] 光效/WMain2[751/741/743/752] 技能和内功基础资源、经络页 WMain[820..823/830/840/850..]、连击页 WMain[900/901/903..911]、新端独立技能列表/经络连击调试面板、状态窗技能快捷键弹框 DKeySelDlg、classic 登录/改密/注册/服务器选择/选角/创建角色/恢复删除角色主屏幕、classic 登录/选角 modal 的旧 DMessageDlg 基础资源框、按钮 FaceIndex+1 按下态和 150ms ClickInv 节流、SM_PLAYDICE 的 DialogSize=0 WMain[381] 骰子弹框，以及经典主/英雄背包 DItemBag/DHeroItemBag/DItemGrid/DHeroItemGrid/DrawMovingObject 的临时 fallback，并补回经典主背包 NeedIdentify=4/5 的旧 FillRectAlpha 状态遮罩，迁移经典主/英雄背包叠加数量的旧右对齐坐标和 clSilver 前景色，补回经典主/英雄背包及拖拽物品 reserve[3] 光效，补回经典主背包 DGold 的 WMain[29] 金币图标、WMain[30] 按下态和 GetGoldStr 文本格式，补回 DGoldClick 的 -98 金币移动入口、s_money 和 Items[115] 金币拖拽图标，补回 DRefineItem/DRefurbishItem 的 FaceIndex+1 按下态、MouseUp 同区域触发和 DRefurbishItem 的 CM_QUERYBAGITEMS,0 刷新协议，补回 DCloseBag/DCloseHeroBag 的 WMain[371] 按下态叠绘和 MouseUp 同区域触发，补回经典主背包 DBGameGold 的 WMain2[182] 图标、底部扩展货币显示分支和 MouseUp 同区域消费事件，补回英雄背包 DHeroItemBagDirectPaint 的 ALT+B 刷新英雄包裹固定提示，补回金币移动后的 DBackgroundBackgroundClick 丢金币输入与 CM_DROPGOLD 协议发送，补回 DDGoldClick/DealZeroGold 交易金币 Index=-97/-98 与 CM_DEALCHGGOLD 协议链，补回丢金币/交易金币数量输入的旧 DMessageDlg DialogSize=1 资源框和确定按钮阶段布局，继续把 SM_QUERYVALUE mode 0/1/2 接入旧 DialogSize=1 阶段布局并纠正 mbAbort 为输入框显示标记，阶段接入经典交易窗口 DDealDlg/DDealRemoteDlg 的 WMain[389/390] 背景、WMain[28/391/64] 基础按钮、金币/姓名文本和前 5x2 格基础绘制，阶段接入 DDealOk/DDealClose/DDGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域触发和 150ms ClickInv 节流，并阶段接入 DDGrid 与交易中主背包格的 MouseDown 捕获、MouseUp 同格触发、我方 DDGrid 空白格和控件区域事件消费、基础 add/del 和部分可重叠物数量输入，后续继续补齐交易 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 应用和 add FAIL 重叠失败旧提示，后续继续补齐 DDealOkClick 确认发送成功后的 _legacyDealEndSent、4000ms 阻塞和移动交易物回填，后续继续补齐 SM_COUNTERITEMCHANGE 对交易中可重叠物数量的 g_boDealEnd 分支，后续继续补齐旧 g_DealDlgItem 待确认预清与失败退回，本轮继续补齐 SM_DEALADDITEM_FAIL/SM_DEALCANCEL 中 pending add 按旧 AddItemBag 默认落点回包，本轮继续补齐本方交易物拿起后的来源格可视清空，并继续推进为数据级清槽、固定 10 槽和 -20..-29 取消恢复，后续已把本方交易物通用拖回主背包格路径接回旧 DealItemReturnBag/CM_DEALDELITEM 协议入口，阶段性迁移查看他人摆摊 DWUserStall 的 NewopUI/opUI[80] 背景、WMain2[275] 购买按钮、WMain[64] 关闭按钮、WMain3[616] 选中态、物品缺图不占位和 reserve[3] 光效，并阶段性迁移自己的摆摊设置 DWHeroStore 与底栏 DBotStore 的 NewopUI/opUI[80] 背景、WMain2[275] 开摊/收摊按钮、WMain[64] 关闭按钮、NewopUI[84] 底栏按钮、物品缺图不占位和 reserve[3] 光效；后续继续阶段性迁移自己的摆摊定价窗口 DWStoreItemPrice 的 NewopUI/opUI[81/82/83/46] 与 WMain2[277] 旧资源、基础输入和旧价格校验，并阶段性接入 DGridStore 基础拖拽到定价窗、摊位物品拖回背包侧下架入口、g_WaitingStallItem/UpdateBagStallItem 核心等待项、主背包 NeedIdentify=4 非营业摊位物品撤回拿起、营业中 SM_UPDATESTALLITEM add 本地恢复失败回退和 remove 失败恢复槽位，以及主/英雄背包左键 Shift 拆分输入和 CM_DISMANTLEITEM 真实数量发送；Main.cs、Main.LoginUi.cs 和 Main.LoginUi.Classic.cs 仍有大量 _whiteTexture 绘制、资源缺失兜底和未迁移窗口，完整输入框/网格/按钮状态和旧提示系统也未迁移，因此不能标记完成。"
+                   },
+    "rule":  {
+                 "mustUseLegacyResourceWhenKnown":  true,
+                 "knownLegacyContainers":  [
+                                               "WIL",
+                                               "WIS",
+                                               "WZL",
+                                               "PackData",
+                                               "PNG",
+                                               "Light"
+                                           ],
+                 "forbiddenWhenLegacyRuleKnown":  [
+                                                      "_whiteTexture window background fallback",
+                                                      "_whiteTexture button or tab fallback",
+                                                      "_whiteTexture slot or grid fallback",
+                                                      "C# dynamic panel, border, title bar and scrollbar substitute"
+                                                  ],
+                 "allowedOnlyWhenDocumented":  [
+                                                   "纯色遮罩或选择高亮且旧源码同样是绘制状态叠加",
+                                                   "旧客户端没有对应资源的新增功能，但必须在迁移记录中单独标注",
+                                                   "资源尚未解码完成时返回未绘制，不建立不可见热区"
+                                               ]
+             },
+    "currentSelfDrawCounters":  [
+                                    {
+                                        "file":  "MirClient/Main.cs",
+                                        "whiteTextureRefs":  117,
+                                        "whiteTextureDraws":  85,
+                                        "setBlendModeCalls":  34
+                                    },
+                                    {
+                                        "file":  "MirClient/Main.LoginUi.cs",
+                                        "whiteTextureRefs":  37,
+                                        "whiteTextureDraws":  33,
+                                        "setBlendModeCalls":  0
+                                    },
+                                    {
+                                        "file":  "MirClient/Main.LoginUi.Classic.cs",
+                                        "whiteTextureRefs":  9,
+                                        "whiteTextureDraws":  6,
+                                        "setBlendModeCalls":  0
+                                    }
+                                ],
+    "legacyResourceEvidenceExamples":  [
+                                           {
+                                               "window":  "DGuildDlg",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2821-2823, 15345-15349, 15627-15649",
+                                               "legacyResource":  "g_WMainImages[180]",
+                                               "legacyCoordinates":  "初始化 Left=0 Top=0；ShowGuildDlg 显示 Left=0 Top=-3；文本 Guild at Left+320 Top+13，正文 Left+24 Top+41，行高 14。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawGroupGuildUi 只在 WMain[180] 可用时绘制，资源缺失时清空热区并返回未绘制。"
+                                           },
+                                           {
+                                               "window":  "DWMissions",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "3359-3397, 26405-26549",
+                                               "legacyResource":  "g_WMainImages[280] 背景，g_WMainImages[64] 关闭按钮，g_WMainImages[286/287] 页签，g_WMain2Images[292/294] 滚动按钮",
+                                               "legacyCoordinates":  "DWMissions Left=SCREENWIDTH-328 Top=0；关闭按钮 Left=308 Top=4；页签 Left=20+56*i Top=40；滚动按钮 Left=288 Top=140/160/305/325；任务标题 Left+27 Top+71，详情 Left+27 Top+220，行高 16。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawMissionUi 只在 WMain[280/64/286/287] 和 WMain2[292/294] 可用时绘制，资源缺失时返回未绘制，不再退回临时左右分栏窗口。"
+                                           },
+                                           {
+                                               "window":  "DBMissionOpen",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/MShare.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:2537-2539,22942-22979; MShare.pas:783-785; ClMain.pas:9084-9130,15028-15029; Grobal2.pas:2978-3006",
+                                               "legacyResource":  "g_WMainImages[283] 常态，FaceIndex+1 即 WMain[284] 新任务闪烁态，FaceIndex+2 即 WMain[285] 按下态。",
+                                               "legacyCoordinates":  "DBMissionOpen Left=SCREENWIDTH-199 Top=64；新任务时每 500ms 翻转 g_boFlashMission；点击清 g_boNewMission，任务窗可见则关闭，否则 ShowMissionDlg(1)。ClientConf.Button_Mission 控制 g_Button_Mission 可见性。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawBottomBarUi.DrawMissionButton 只在 WMain[283/284/285] 可用时绘制底栏任务按钮，坐标为 screenW-199,bottomTop+64；资源缺失时清空热区，不退回临时按钮；_world.NewMissionPending 触发 500ms 闪烁，MouseDown/MouseMove/MouseUp 接入按下态、同区域触发和 150ms ClickInv，点击时 ClearNewMissionPending 并打开第 1 类任务或关闭当前任务窗；当前短结构扩展位或旧 Delphi TClientConf 偏移显式 Button_Mission=false 时不绘制、不建热区/提示并清理捕获状态。"
+                                           },
+                                           {
+                                               "window":  "DBDetectBox",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas; Common/Grobal2.pas",
+                                               "lines":  "FState.pas:8865-8872; ClMain.pas:15026-15027; Grobal2.pas:2978-3011",
+                                               "legacyResource":  "g_Wui[896] 灵媒窗体背景。",
+                                               "legacyCoordinates":  "Button_DetectBox 控制 DBDetectBox.Visible；可见时绘制于 0,SCREENHEIGHT-152-79。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawBottomBarUi 按当前短结构扩展位或旧 Delphi TClientConf 偏移消费 Button_DetectBox；显式 false 时不绘制 ui1/Wui[896] 灵媒背景，未携带该位时继续兼容显示。完整灵媒窗口交互、检测物品移动、提示和 CancelItemMoving 分支仍未完成。"
+                                           },
+                                           {
+                                               "window":  "DBotFriend/DFriendDlg",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "MShare.pas:792-793; FState.pas:3716-3745,13355-13358,16488-16556,25342-25486; ClMain.pas:15032-15033",
+                                               "legacyResource":  "DBotFriend 使用 WMain3[34]；DFriendDlg 使用 WMain3[475]；关闭/翻页使用 WMain[64/398/396]；页签/添加/删除/memo 使用 WMain3[481/482/483/485/484/478]。",
+                                               "legacyCoordinates":  "DBotFriend Left=209+30*4 Top=104；DFriendDlg Left=160 Top=120；列表 x=40,y=50,lineH=13,visible=13；点击 lx=42..140 inclusive。",
+                                               "newImplementation":  "MirClient/Main.cs 按 Button_Friend 门控绘制 WMain3[34] 并切换好友窗口；TryDrawFriendWindowUi 绘制 WMain3[475] 和旧按钮/页签/memo；Friends.txt/BlackList.txt 读取后按旧行高与颜色显示，支持选择、翻页、增删和双击回填。完整控件树、透明真实命中、师徒页、黑名单拒收协议和服务端同步仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DBotGroup/DGroupDlg",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "MShare.pas:2090; FState.pas:2768-2786,13195-13320,26363-26369; ClMain.pas:7444-7555,11190-11335,13651-13662",
+                                               "legacyResource":  "DBotGroup 使用 WMain[128/129]；DGroupDlg 使用 WMain[120]；关闭 WMain[64]；组队开关 WMain[121/122]；创建/添加/删除 WMain[123/124/125]。",
+                                               "legacyCoordinates":  "DBotGroup Left=209+30*3 Top=104；DGroupDlg 按旧名义 276x242 居中；关闭 260,0；组队开关 20,18；创建/添加/删除 22/97/172,203；成员文字 first 28,80，后续两列从 28,96 开始。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawGroupWindowUi 绘制 WMain[120]、旧按钮和成员列表；底栏组队按钮左键切换窗口、右键切换组队模式；MirGroupGuildMessageHandlers 接入旧失败弹框、组队模式聊天提示、SM_CREATEGROUP_OK 开启本地组队开关和回包释放冷却。完整控件树、透明真实命中、hover/down/disabled、MouseUp 同控件释放、阻塞式 DMessage、底栏 299/309 坐标差异清理和完整服务端同步仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DBotPlusAbil/DAdjustAbility",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "MShare.pas:2095; FState.pas:2877-2939,4317-4323,9115-9134,15805-15920,16018-16090,16252-16299,16411-16412; ClMain.pas:7620-7626,12016-12027,15240-15249",
+                                               "legacyResource":  "DBotPlusAbil 使用 WMain[140..142]；DAdjustAbility 使用 WMain[226]；关闭/确定/加减使用 WMain[64/224/212/214]。",
+                                               "legacyCoordinates":  "DBotPlusAbil Left=209+30*8 Top=104；DAdjustAbility Left=0 Top=0；关闭 316,1；确定 220,298；加号 x=217；减号 x=237；九项属性 y=101,121,140,160,181,201,220,240,261。",
+                                               "newImplementation":  "MirClient/Main.cs 按剩余属性点大于 0 绘制 WMain[140..142] 并建立属性调整提示/点击入口；TryDrawAdjustAbilityWindowUi 绘制 WMain[226]、旧按钮和旧文本；加减点使用旧 AdjustAb 与 Ctrl 步长，确定发送 CM_ADJUST_BONUS 和 TNakedAbility 编码体。完整控件树、透明真实命中、hover/down/disabled、MouseUp 同控件释放、服务端失败回退和真实字体栅格仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DWBoxBKGnd",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "3457-3521, 24846-24982",
+                                               "legacyResource":  "g_WMain3Images[510] 背景，g_WMain3Images[511] 刷新按钮，g_WMain3Images[513/514] 物品按钮",
+                                               "legacyCoordinates":  "DWBoxBKGnd Left=SCREENWIDTH div 2 - 152 Top=SCREENHEIGHT - 510；刷新按钮 Left=27 Top=175；物品按钮按 30/80/130,26/76/126 与中心 75,71 排列。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawOpenBoxUi 只在 WMain3[510/511/513/514] 可用时绘制，资源缺失时返回未绘制，不再退回临时矩形面板、文字按钮和说明文本。"
+                                           },
+                                           {
+                                               "window":  "DWBookBkgnd",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "3453-3455, 24072-24186, 24713-24803",
+                                               "legacyResource":  "g_opui[70] 背景，g_opui[71/72] 关闭按钮，g_opui[73/74] 下一页，g_opui[75/76] 上一页，g_opui[100/101] 确认按钮，页面图按 (path*10+page)+100 或 (path*10+page+1)+100",
+                                               "legacyCoordinates":  "DWBookBkgnd Left=(SCREENWIDTH-528)/2 Top=(SCREENHEIGHT-371-200)/2；path=1 页面 40,30，关闭 506,2，上一页 310,286，下一页 375,286，确认 325,286；其它 path 关闭 524,3。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawBookUi 只在 NewopUI/opUI 页面、背景和按钮资源可用时绘制，资源缺失时返回未绘制，不再退回临时说明面板、动态缩放图片面板和文字按钮。"
+                                           },
+                                           {
+                                               "window":  "DWRank",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas",
+                                               "lines":  "MShare.pas:2093; FState.pas:3405-3451, 22560-22656, 22659-22725, 22732-22750, 23135-23202",
+                                               "legacyResource":  "DBotLevelRank 使用 g_WMain3Images[460]；DWRank 使用 g_WMain3Images[420] 背景、g_WMainImages[371] 关闭、g_WMain3Images[443/444/445] 页签、g_WMain3Images[427/431/433/435] 与 430/437/439/441 分类按钮、g_WMain3Images[423/424/425] 选中标题、g_WMain3Images[450/452/454/456/458] 分页按钮",
+                                               "legacyCoordinates":  "DBotLevelRank Left=209+30*6 Top=104；DWRank Left=(SCREENWIDTH-344)/2 Top=(SCREENHEIGHT-419-120)/2；页签 30/124/220,60；分类 90,115/165/215/265；关闭 325,47；分页按钮 23/79/131/183/235,345；玩家排行列 46/118/255，英雄排行列 30/65/160/260，行距 22。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawBottomBarUi 绘制 WMain3[460] 并建立等级排行入口；TryDrawLevelRankUi 按旧资源绘制背景、关闭、页签、分类、选中标题、分页按钮和排行文本，资源缺失时不退回临时矩形面板、标题条或快捷键说明；SM_LEVELRANK page<0 已接入旧弹框文本。"
+                                           },
+                                           {
+                                               "window":  "DWYbDealItems",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "3598-3616, 26135-26216, 26221-26270, 26316-26359",
+                                               "legacyResource":  "g_WMain3Images[277] 背景，g_WMainImages[64] 关闭，g_WMain3Images[247/249/251] 购买/取消收购/取消出售按钮",
+                                               "legacyCoordinates":  "DWYbDealItems Left=0 Top=176；关闭 291,0；购买/取消收购/取消出售按钮 35/115/195,182；文本标签列 20，值列 80，物品列 180，行距 20。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawYbDealUi 只在 WMain3[277/247/249/251] 和 WMain[64] 可用时绘制，资源缺失时返回未绘制，不再退回临时矩形面板、英文标题、快捷键说明和文字按钮。"
+                                           },
+                                           {
+                                               "window":  "DWRefine",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2397-2412, 21654-21696, 21710-21721, 22000-22018",
+                                               "legacyResource":  "g_WMain3Images[462] 背景，g_WMain3Images[463] 确定，g_WMainImages[64] 关闭",
+                                               "legacyCoordinates":  "DWRefine Left=SCREENWIDTH div 4 Top=(SCREENHEIGHT-212) div 2；确定 90,175；关闭 231,0；槽位 110,41 / 49,118 / 170,119。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawRefineUi 只在 WMain3[462/463] 和 WMain[64] 可用时绘制，资源缺失时返回未绘制，不再退回临时说明文字、等待提示、物品名称列表和缺图占位色块。"
+                                           },
+                                           {
+                                               "window":  "DWGameConfig",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/MShare.pas",
+                                               "lines":  "FState.pas:3005-3008,3055-3057,3169-3197,22212-22231,23211-23246; MShare.pas:242-304",
+                                               "legacyResource":  "g_opui/NewopUI[40] 背景，NewopUI[46] 关闭，NewopUI[44/45] 页签，NewopUI[48/49] 复选框，WMain2[302/303/297] 音量滑块",
+                                               "legacyCoordinates":  "DWGameConfig Left=(SCREENWIDTH-416)/2 Top=(SCREENHEIGHT-261)/2；关闭 394,1；页签 10+48*index,15；当前八个基础项沿用 g_ptGeneral[0/1/2/4/8/10/11/12]。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawSettingsWindowUi 只在 NewopUI[40/44/45/46/48/49] 可用时绘制，资源缺失时返回未绘制，不再退回临时深色面板、红色关闭块、灰/绿色复选框色块和操作说明；当前基础页已按旧坐标接入 [0/1/2/4/8/10/11/12]，其中 [10] 屏幕震动读写角色 .Set 的 Basic/ShakeScreen，[11] 音效读写 lscfg.ini [Setup] EffectSound，[12] 怪物简装读写旧 Setup.EffectBKGSound；DMBVolume 也已接入旧 WMain2[302/303/297] 滑块、拖动和 EffectSoundLevel 读写。"
+                                           },
+                                           {
+                                               "window":  "DGameShop",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/FState.dfm; Common/Grobal2.pas; MirClient/ClMain.pas; SceneUI/DWinCtl.pas",
+                                               "lines":  "FState.pas:1984-2030,2528-2530,4909-4925,16447-16486,16515-16545,16754-16833,16837-16982,17476-17499; FState.dfm:513-552,760-834; Grobal2.pas:2978-3006; ClMain.pas:15030-15031; DWinCtl.pas:984-1009,1372-1399,1466-1562,1987-2065",
+                                               "legacyResource":  "g_WMain3Images[298] 背景，g_WMainImages[64] 关闭，g_WMain3Images[299..306] 分类/购买/赠送/关闭按钮，g_WMainImages[388/387] 翻页按钮",
+                                               "legacyCoordinates":  "DButtonShop 使用 WMain3[297]，Left=SCREENWIDTH-47 Top=203；DGameShop Left=0 Top=0；关闭 606,5；分类按钮 177+58*index,14；购买/赠送/关闭 329/387/445,365；上一页/下一页 197/287,349；主格 180,58,328x266；热销格 518,66,88x320；页码文字 Left+230 Top+351；入口、关闭、分类、购买、赠送和底部关闭 ClickCount=csNorm；上一页/下一页 ClickCount=csGlass；DButtonShopEffect 无 OnClickSound；入口/关闭/购买/赠送/翻页按钮 DirectPaint 只在 Downed 时叠绘，分类按钮只在 Tag=1 时叠绘。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawMallUi 只在 WMain3[298..306] 与 WMain[64/387/388] 可用时绘制，资源缺失时返回未绘制，不再退回临时深色面板、分类描边和商品选择/悬停色块；购买/赠送前置弹框已阶段接入旧 DMessageDlg DialogSize=1；主/热销商品格已阶段接入旧 TDGrid 基础布局、说明区、价格后缀、选择音和商品展示特效、MouseDown 捕获、MouseUp 同格释放触发、右键同格选择和无 MouseMove/双击/滚轮专属业务边界；入口按钮已阶段接入 WMain3[297]、绝对 Top=203、首次打开分类 0 请求、MouseDown 捕获/MouseMove/MouseUp 同按钮释放、150ms ClickInv、csNorm 点击音、Downed 叠绘、可选 Button_Shop 扩展位隐藏消费、旧 Delphi TClientConf 偏移读取和 WMain3[297] 不透明像素命中；商城内关闭、分类、翻页、购买、赠送、底部关闭按钮已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发、150ms ClickInv、旧点击音类别、Downed/Tag=1 叠绘、页码文字和旧资源不透明像素命中，并确认这些回调无 hover/disabled 图片分支；DButtonShopEffect 保持无声边界，其无业务捕获消费仍未完整迁移。"
+                                           },
+                                           {
+                                               "window":  "DStateWin/DHStateWin",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2037-2044, 2068-2078, 2102-2159, 4077-4082, 5408-5801, 5819-5920, 17778-17782, 18545-188xx, 27060-27242, 7980-8175, 4134-4170, 11470-11480; ClMain.pas:14389-14413",
+                                               "legacyResource":  "g_WMainImages[800] 默认背景，g_WMainImages[806] 状态页背景，g_WMainImages[371] 关闭按钮，g_WMainImages[802..805] 页签条，g_WMain3Images[32] 属性页背景，g_WMain2Images[743] 技能页/内功技能页背景，g_WMainImages[398/396] 技能翻页按钮，g_WMainImages[112/111] 技能等级/经验图标，g_WMain3Images[148..163] 快捷键图标，纸娃娃 WMain3[29/30]、WMain[440+] 发型、GetWStateImg 对应 stateitem/stateitem2/StateEffect/ShineEffect、头盔光效 g_Wui[220+] 与 g_StateEffect[580+]；内功经络页使用 WMain[820..823] 背景、WMain[830+tag] 标题、WMain[860+tag*10+level] 光效、WMain[840+tag] 覆盖图、WMain[812/813] 经络按钮、WMain[814] 训练按钮和 WMain[850/851/853/852+level] 穴位按钮；内功连击页使用 WMain[900] 背景、WMain[901] 随机/快捷键按钮、WMain[903..910] 槽、WMain[911] 列表框、Wui[1297] 第四空槽优先图和 GetSeriesSkillIcon 对应 WMain 图标；英雄 DHStateWin 使用 WMain[808] 主背景、WMain[802..805] 页签、WMain[371] 关闭、WMain2[746/747] 基础/内功切换、WMain3[380/381] 纸娃娃背景、WMain2[751] 基础技能页背景，并在内功态复用 WMain2[741/752/743]、WMain[820..823/830/840/850..] 和 WMain[900/901/903..911]；英雄纸娃娃复用 WMain[440+] 发型、GetWStateImg 四段资源、衣服/武器 reserve[3] 光效和普通 U_HELMET 光效规则",
+                                               "legacyCoordinates":  "DStateWin Left=SCREENWIDTH-232 Top=0；关闭 8,39；DBState 3,62；页签按 47 像素行距绘制文字；属性页背景 38,50，文字 58,60、值列 +75、行高 14；技能页和内功技能页背景 38,50，DStMag1..6 为 46,57/94/132/169/206/243，翻页按钮 213,113/143，页码 bbx+210,bby+273；纸娃娃底图 38,50，叠加锚点 31,94；内功经络页 DBV1..4 位于 174,70+23*i，DBTrainVenation 位于 42,259，DBP/DBPH 坐标来自旧 g_VaInfos；内功连击页背景 38,50，DBConRandom/DBConKey 位于 82,97 和 140,97，DSeMag1..4 位于 56+34*i,60，DStMag3..6 复用第 3..6 行技能坐标；DHStateWin Left=SCREENWIDTH-232*2 Top=0，关闭 8,39，页签 3,62，DBHState2 at 36,31，纸娃娃背景 38,52，叠加锚点 31,96，英雄名 Left+122,Top+53，能力页 Left+110,Top+98，属性页 Left+58,Top+62，基础技能页背景 39,51；英雄内功态页签沿用 70..102/116..152/162..198/208..244 命中区。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawStateWindowUi 只在 WMain[800/806]、WMain[371] 与当前 WMain[802..805] 可用时绘制主框架，资源缺失时返回未绘制，不再退回 232x362 _whiteTexture 深色面板；LegacyStateWindowRules 固化页签文字/命中、装备槽矩形、WMain3[32] 属性页 16 行属性/货币/恢复文字、WMain2[743] 技能页和内功技能页 6 行布局、WMain[398/396] 翻页、WMain[112/111] 等级/熟练度图标、WMain3[148..163] 快捷键图标、旧分页公式、纸娃娃底图/叠加锚点/普通发型/GetWStateImg 分段/衣服与武器 reserve[3] 光效、普通 U_HELMET 基础图和头盔三类光效、玩家/英雄装备移动物负数索引，以及 DSW*/DHSW* 装备槽裸右键不命中边界；后续阶段已固化内功经络页资源、DBV/DBP/DBPH/DBTrainVenation 坐标、旧经络/穴位文案、门槛和确认后 CM_TRAINVENATION/CM_BREAKPOINT 入口；后续阶段继续固化内功技能页 MagIcon 绘制、连击页 WMain[900/901/903..911]、Wui[1297]、GetSeriesSkillIcon、DListBoxSSkill、暴击率公式和随机组合入口；后续继续接入 DBConKey 打开 DWGameConfig 第 4 页快捷设置入口、旧提示文本、g_ptHotkey 基础快捷页和自定义快捷键动作；本阶段继续接入 LegacyHeroStateWindowRules 与 Main.cs TryDrawHeroStateWindowUi，使用 WMain[808]、WMain[371]、WMain[802..805]、WMain2[746]、WMain3[380/381]、WMain2[751] 绘制英雄独立 DHStateWin 的基础装备页、能力页、属性页和技能页，并让 N 键按旧 ClientHeroState 条件打开独立窗口。装备槽拖拽开始会清空来源装备槽，取消恢复原槽，拖到背包使用 detached 卸装 pending；右键存在移动物时按旧 ClMain._DXDrawMouseDown 在窗口分发前取消并恢复来源；后续新增 TryHitTestHeroStateUseItemSlot、TryHitTestHeroStatePanel 和 TryHandleHeroStateUseSlotDropAsync，让英雄包视图下 DHStateWin 装备页 DHSW* 槽位参与现有英雄装备 pending/协议链；后续继续让 DHStateWin 内功态绘制英雄内功基础、技能、经络、连击四页，并接入英雄经络训练/打穴和英雄连击槽设置入口；本轮继续让 DHStateWin 装备页按英雄锚点绘制发型、衣服、武器、普通头盔基础图和 reserve[3] 光效，并使用独立英雄纸娃娃光效帧状态；后续继续接入 U_HELMETEX=13 斗笠槽位、StdMode=16 穿戴解析、Source=0 压制普通头盔和 -14/-5014 装备移动物索引；透明命中、完整 TDButton/TDListBox/TDEdit 控件树、时装/内力状态图、完整 DrawBlend 像素校准、热键录入/注册/释放触发、双 tooltip、完整点击音/tooltip、他人状态窗和快捷键弹框完整 modal 仍未完整迁移。"
+                                           },
+                                           {
+                                               "window":  "DStateWin 人物属性字样",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/MirClinet.dproj",
+                                               "lines":  "MShare.pas:209; FState.pas:5810-5816; MirClinet.dproj:122,148",
+                                               "legacyResource":  "旧端使用 g_sHumAttr[1..5] 文本，不依赖图片资源；UI_0508 主角 DStateWin 装备页调用 BoldTextOut(..., [], 24, '隶书')。",
+                                               "legacyCoordinates":  "g_Myself.m_btAttribute in [1..5] 时绘制到 Left+170,Top+52；颜色为 GetRGB(149/221/147/057/045)。非 UI_0508 分支为 Left+28,Top+88，本轮不覆盖。",
+                                               "newImplementation":  "LegacyStateWindowRules.TryBuildHumAttributeTextLine 固化金/木/水/火/土、调色板颜色、Left+170,Top+52 和 24 号字号；Main.TryDrawStatePaperDoll 在主角装备页排队该文字，后续 DUserState1/UserState1 阶段也已复用该规则。当前文本管线尚不能指定真实 隶书 字体族，非 UI_0508 坐标分支和英雄状态窗是否需要同类规则仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DUserState1/UserState1",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:2161-2193,4084-4091,13983+,15032-15045,15189-15191; ClMain.pas:14031-14055",
+                                               "legacyResource":  "WMain[800] 背景，WMain[371] 关闭，WMain3[29/30] 纸娃娃底图，WMain[440 + Hair mod 10] 发型，GetWStateImg 四段装备资源。",
+                                               "legacyCoordinates":  "Left=SCREENWIDTH-232 Top=0；关闭 8,39；纸娃娃 38,52；叠加 31,96；姓名 Left+122,Top+23；行会 Left+45,Top+58；装备槽复用 DSW*。",
+                                               "newImplementation":  "LegacyUserStateWindowRules 固化旧资源、右锚、关闭按钮、纸娃娃底图/叠加锚点、他人专用发型、姓名/行会、装备槽、五行属性字样和行会名点击热区；Main.TryDrawUserStateWindowUi 在 LastUserState 新快照到达时自动打开，绘制背景、关闭、姓名/行会、WMain3[29/30] 纸娃娃、WMain[440 + Hair mod 10] 发型、装备槽和五行字样，并复用主角/英雄纸娃娃的衣服/武器/头盔/斗笠阶段光效；面板点击旧 X>42,X<201,Y>54,Y<71 行会名热区时按旧端把行会名本身填入聊天输入。完整 TDWindow/TDButton、透明命中、hover/down/disabled、点击音、时装/内功/扩展页、非 UI_0508 分支、真实字体栅格和截图级对照仍未完成。"
+                                           },
+                                           {
+                                               "window":  "StandaloneMagicWindow/SeriesSkillDebugPanel",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/MShare.pas",
+                                               "lines":  "FState.pas:2037-2078,4948-5054,6038-6117,12775-12835,17503-17609,27842-27865; MShare.pas:1310-1312",
+                                               "legacyResource":  "旧端没有独立技能列表或经络/连击调试窗口；技能页、经络页和连击列表属于 DStateWin/DHStateWin 控件树。",
+                                               "legacyCoordinates":  "DStMag0..6 位于状态窗内；DBState2、DBV1..4、DBP*、DListBoxSSkill 和 DHListBoxSSkill 均为状态窗子控件。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawMagicWindowUi 与 TryDrawSeriesSkillUi 直接返回未绘制；K 和 Ctrl+V 不再打开新端独立调试面板，只关闭残留可见状态并记录日志。"
+                                           },
+                                           {
+                                               "window":  "DKeySelDlg",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2705-2765, 12899-13029",
+                                               "legacyResource":  "g_WMain3Images[126] 背景，g_WMainImages[232..246] 数字键，g_WMain3Images[132..146] 组合键，g_WMain3Images[127] 确认，g_WMain3Images[129] 无快捷键",
+                                               "legacyCoordinates":  "DKeySelDlg 居中；DKsIcon 51,31；数字键 25/57/89/121/160/192/224/256,78；组合键同 X 位于 120；确认 296,120；无快捷键 296,78。",
+                                               "newImplementation":  "MirClient/Main.cs DrawMagicKeyDialog 使用旧资源绘制快捷键弹框；资源缺失时关闭弹框，不再退回 _whiteTexture 黑底、关闭块、无快捷键色块或选中高亮。"
+                                           },
+                                           {
+                                               "window":  "DItemBag/DHeroItemBag",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:2345-2394,11097-11113,17796-17838,18387-18390; ClMain.pas:15037-15038",
+                                               "legacyResource":  "g_WMain2Images[180] 主背包背景，g_WMain3Images[375] 英雄背包背景，g_WMain2Images[182] 扩展货币按钮，g_WMain2Images[183/184] 精炼入口常态/按下态，g_WMainImages[1614/1615] 刷新按钮常态/按下态，g_WMainImages[371] 关闭按钮热区，g_WMainImages[29/30] 金币按钮常态/按下态，g_WBagItemImages[115] 金币拖拽图标",
+                                               "legacyCoordinates":  "DItemBag Left=0 Top=60；DGold 18,218；金币文本 Left+72,Top+212；DBGameGold 218,207；底部信息 Left+77,Top+243；DRefineItem 299,212,32x32；DRefurbishItem 238,260；DCloseBag 336,59,14x20；DHeroItemBag Left=28 Top=100；DHeroItemBag 提示 Left+13,Top+d.Height-54；DCloseHeroBag 208,0,14x20。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 只在 WMain2[180] 或 WMain3[375] 可用时绘制经典背包；背景资源缺失时清空热区并阻断通用自绘背包 fallback；WMain2[183]、WMain[1614] 缺失或 Button_baoguo=false 时不绘制占位块也不建立按钮热区；DRefineItem/DRefurbishItem 已阶段接入 FaceIndex+1 按下态、MouseMove 离开/移回、MouseUp 同区域触发和 150ms ClickInv，刷新按钮改回 3 秒节流发送 CM_QUERYBAGITEMS,0；DCloseBag/DCloseHeroBag 已阶段接入 WMain[371] 按下态叠绘、MouseUp 同区域关闭和 150ms ClickInv；WMain[29] 可用时绘制主背包金币图标，按下时优先绘制 WMain[30]，金币文本按 GetGoldStr 三位逗号格式输出；金币按钮 MouseUp 同区域才启动/取消专用金币移动状态，金币移动图标使用 Items[115]，并已阶段接入 150ms ClickInv；金币移动后点击背包外区域会弹出丢弃金币数量输入并发送 CM_DROPGOLD；WMain2[182] 可用时绘制扩展货币按钮，并按旧 g_showgamegoldinfo 语义切换底部扩展货币三行或刷新提示；DBGameGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv，但未新增旧源码未证实的点击业务或按下态贴图；英雄背包背景成功绘制时按旧 Left+13,Top+d.Height-54 输出 ALT+B 刷新英雄包裹。"
+                                           },
+                                           {
+                                               "window":  "DBGameGold",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2360-2363,11085-11091,11564-11567,22068-22072",
+                                               "legacyResource":  "g_WMain2Images[182] 扩展货币按钮",
+                                               "legacyCoordinates":  "DBGameGold Left=218 Top=207；底部信息 Left+77 Top+243，行距 14；英雄刷新提示第二行使用 Top+243+16。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 绘制 WMain2[182]，鼠标位于 _bagGameGoldRect 时显示金刚石数/灵符数量/元宝数量，否则显示 CTRL+B/ALT+B 刷新提示；底部非旧端物品摘要路径已移除；DBGameGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv，但不新增未证实的点击业务、点击音或 FaceIndex+1 按下贴图。"
+                                           },
+                                           {
+                                               "window":  "DGold",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClFunc.pas",
+                                               "lines":  "FState.pas:2356-2358,11061,11780-11796,13937-13972,15789-15799; SceneUI/DWinCtl.pas:1466-1560; ClFunc.pas:239-256; ClMain.pas:1524-1536,7518-7524,11416-11431; SoundUtil.pas:100",
+                                               "legacyResource":  "g_WMainImages[29] 金币按钮常态，FaceIndex+1 即 WMain[30] 为按下态；金币拖拽图标旧 DrawMovingObject 使用 g_WBagItemImages[115]；交易金币使用 Index=-97/-98 和 CM_DEALCHGGOLD；金币数量输入使用 DMessageDlg DialogSize=1 和 DxDlgEdit；s_money=106。",
+                                               "legacyCoordinates":  "DGold Left=18 Top=218；金币文本 Left+72 Top+212，GetGoldStr 三位逗号分组，clWhite。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 绘制 WMain[29] 金币图标并用 FormatLegacyGold 输出金币文本，MouseDown 按下时优先绘制 WMain[30]，MouseMove 离开热区取消按下态，MouseUp 仍在热区才执行金币移动/取消，并已阶段接入 150ms ClickInv；TryReleaseLegacyBagGoldButtonAsync 迁移 DGoldClick 的 -98 金币移动入口与取消分支，播放 SndMoney=106；DrawDragOverlay 金币移动时绘制 Items[115]；金币移动后点击背包外区域会按 DBackgroundBackgroundClick 打开丢金币输入并发送 CM_DROPGOLD；背包金币 -98 放到交易金币按钮时输入数量并发送 CM_DEALCHGGOLD，交易金币 -97 放回主背包金币按钮时发送 0，金币变更回包释放旧动作阻塞，远端金币变化播放 SndMoney；两条金币数量输入已阶段性使用 WMain[360] 背景、WMain[361/362] 确定按钮和旧 DxDlgEdit 坐标。DBGameGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv；金币拆分、完整交易窗口控件树、ViewDlgEdit 完整焦点、DxDlgEdit DirectPaint/选区/IME、DGold hover/disabled/透明命中和其它背包按钮完整状态仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DDealDlg/DDealRemoteDlg",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas; MirClient/ClFunc.pas",
+                                               "lines":  "FState.pas:2789-2810,11480-11556,13360-13385,13416-13455,13469-13538,13700-13730,13905-13935; FState.dfm DDGrid/DDRGrid 组件属性; SceneUI/DWinCtl.pas:1372-1398,1466-1560,1999-2087; ClMain.pas:6948-6955,7510-7515,11373-11409,13963-13981; ClFunc.pas:751-775",
+                                               "legacyResource":  "g_WMainImages[389] 我方交易背景，g_WMainImages[390] 远端交易背景，g_WMainImages[28] 金币按钮，g_WMainImages[391] 确认按钮，g_WMainImages[64] 关闭按钮。",
+                                               "legacyCoordinates":  "打开时 Left=SCREENWIDTH-236-100，远端 Top=0，我方 Top=DDealRemoteDlg.Height-15；DDGrid/DDRGrid Left=21 Top=56 Width=36*5 Height=33*2，DFM ColWidth=36、RowHeight=32；金币文本 Left+64 Top+131；姓名按 Left+59+(106-TextWidth(name))/2 Top+6；DDealOk、DDealClose、DDGold 继承 TDButton MouseDown/MouseMove/MouseUp 和 ClickInv 150ms 节流；TDGrid MouseDown 不检查格内业务内容，命中控件矩形即记录按下格并捕获，MouseUp 同格触发 OnGridSelect；DDGridGridSelect 处理交易物品拿起、放入、取回、拿起后清空 g_DealItems[idx].s.Name 和 mi=-98 交易金币分支；DDGridGridPaint/DDRGridGridPaint 物品图标按 Rect.Left + (ColWidth - d.Width) div 2 - 1、Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制完整贴图；DItemGridGridSelect 在移动物 mi\u003c=-20 \u0026\u0026 mi\u003e-30 时调用 DealItemReturnBag，DealItemReturnBag 设置 g_DealDlgItem、发送 SendDelDealItem 并设置 4000ms 动作阻塞；若移动交易物 Overlap\u003e0，发送 del 后立即清空移动物并退出，不继续背包格本地放置/换位；非重叠移动交易物继续执行目标背包格逻辑，目标格为空时直接写入 g_ItemArr[idx] 并清空移动物，目标格 NeedIdentify=5 时直接 Exit，同名可叠加目标格发送 SendItemSumCount；SendDelDealItem 使用 CM_DEALDELITEM，Recog=MakeIndex、Param=0、Tag=0、Series=Dura 并附带物品名；SendItemSumCount 使用目标物 MakeIndex 作为 Recog，移动物 MakeIndex 拆到 Param/Tag，Series=boHero；DDGridGridMouseMove/DDRGridGridMouseMove 只在 g_MovingItem.item.s.Name=\u0027\u0027 时按 Left+ACol*36、Top+(ARow+1)*34 显示提示；ClMain.pas:11373-11409 定义 add/del OK/FAIL 后释放动作阻塞、add OK 使用 ResultDealItem(g_DealDlgItem,msg.Recog,msg.Param)、add FAIL 可能提示重叠失败、del FAIL 放回交易格；ClMain.pas:13963-13981 定义远端交易物品 add/del；ClFunc.pas:751-763 的 AddDealRemoteItem 扫描 0..19，同名且 Overlap\u003e0 时更新已有槽 MakeIndex 后继续扫描，遇到第一个空名槽写入本次物品；ClFunc.pas:765-775 的 DelDealRemoteItem 清空匹配槽；FState.pas:13373-13378,13739-13751 定义远端 20 项数组初始化和 DDRGridGridPaint 绘制前合并同名可重叠远端项并清理同名同 MakeIndex 的非重叠重复项，清理时保留空洞；SceneUI/DWinCtl.pas:1999-2087 定义 TDGrid 按 FColWidth/FRowHeight 计算命中和绘制，ViewTopLine 不参与交易格；无专用 OnDirectPaint 时默认只绘制 FaceIndex。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 的经典交易分支绘制 WMain[390] 和 WMain[389] 两个窗口，绘制 WMain[28/391/64] 基础按钮常态贴图，按旧坐标输出金币和双方姓名，并绘制双方前 5x2 格物品；交易格物品图标已按旧 -1/+1 偏移绘制完整贴图，不再裁切到 36x32；关键背景资源缺失时清空交易窗口热区，不再接收通用 _whiteTexture 临时交易面板命中；我方金币、确认、取消按钮和前 10 格命中优先使用旧坐标；DDealOk/DDealClose/DDGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域触发和 150ms ClickInv 节流，不新增未证实的 FaceIndex+1 可视按下贴图；DDGrid 与交易中主背包格已阶段接入 MouseDown 捕获、MouseUp 同格触发、基础交易物品 add/del、部分可重叠物数量输入和 add/del 回包释放阻塞；交易中主背包格拖拽 add 已阶段接入数据级清源格，拿起先从主背包槽 detach，放入交易格时通过已持有移动物构造 pending，不再二次查找背包槽，叠加物部分数量会恢复剩余；我方 DDGrid 空白格和底部额外控件区域已按旧 TDGrid.MouseDown 捕获并消费 MouseUp，空格不执行业务；本方交易物拿起后来源格已阶段性不再绘制图标、数量、光效和 tooltip，并已推进为数据级清槽、固定 10 槽和 -20..-29 取消恢复；本方交易物通用点击或拖放释放到主背包格时已调用 ReturnClassicDealDragToBagAsync 发送 CM_DEALDELITEM，不再直接恢复交易槽，可重叠交易物 del OK 兜底不再本地 AddItemBag，非重叠物拖回空主背包格会预落目标格且 FAIL/交易取消撤回预落格；非重叠物拖回已有普通目标物时，会按旧换手语义预落交易物到目标格、把原目标物转为新的背包移动物继续持有，并在 FAIL/取消时撤回预落、恢复目标格并清理仍持有的目标物拖拽，NeedIdentify=4 目标物预落成功后会移除本地未营业摊位槽并降为 0；目标格 NeedIdentify=5 时发包成功后阶段性保留交易移动物，del OK 不本地 AddItemBag 或另找空格，del FAIL/取消时清理仍持有的保留拖拽；同名可叠加目标格已阶段接入先 CM_DEALDELITEM、再 CM_ITEMSUMCOUNT 的协议入口，NeedIdentify=4 目标物发 item-sum 前先撤掉本地未营业摊位标记；同名叠加失败/发送失败/成功数量回包已阶段接入 del gate，失败先到时延迟到 del OK 后恢复，成功数量回包早于 del OK 时先标记完成并等待 del OK 后只清 pending，del FAIL/取消先到时清理同物品 item-sum pending；双方交易格基础 hover 提示已按旧坐标锚点显示，拖拽中不显示；后续已按旧 RowHeight=32 修正双方前 5x2 格绘制和普通可见格命中，并保留 Height=33*2 的控件消费区，底部额外 2 像素不再误命中可见物品格；后续失败回包阶段已让 add OK 使用服务端 Recog/Param 更新交易项 MakeIndex 与背包剩余，并补 add FAIL 重叠失败提示；后续确认锁定阶段已补 DDealOkClick 确认发送成功后的 _legacyDealEndSent、4000ms 阻塞和移动交易物回填；数量回包阶段已补 SM_COUNTERITEMCHANGE 未确认时更新交易数组、确认后屏蔽交易数组与动作释放；pending rollback 阶段已补 add 发包前预扣背包、del 发包前预清交易格，以及 send 失败、FAIL 回包和交易取消的 pending 恢复，其中 SM_DEALADDITEM_FAIL/SM_DEALCANCEL 中 pending add 已按旧 AddItemBag 默认落点回包，不优先原来源槽；远端交易数组已阶段接入 add/del/未确认数量回包后的同名可重叠规范化、非重叠重复清理、固定 20 槽、空洞保留和 add 扫描顺序；旧源码已确认 20 槽只是内部数组容量，DDGrid/DDRGrid 只可见 5x2 格；旧 GetMouseItemInfoHint 全量文本、套装提示、非重叠交易物拖回已有物品格后继续持有目标物的后续放置/取消/服务端全量背包回包交错、同名叠加成功后的完整移动/取消/失败极端组合、NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错、CancelItemMoving 其它来源和完整控件树仍未完整迁移。"
+                                           },
+                                           {
+                                               "window":  "DDealOk/DDealClose 确认后按钮动作",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "FState.pas:13389-13413,13469-13538,13937-13977",
+                                               "legacyResource":  "复用 DDealDlg 的 WMain[391] 确认按钮与 WMain[64] 关闭按钮。",
+                                               "legacyCoordinates":  "DDealOk Left=155 Top=128；DDealClose Left=220 Top=42；两个按钮的 OnClick 只检查 g_dwDealActionTick，不检查 g_boDealEnd；DDGridGridSelect、DDGoldClick 和 DealZeroGold 才使用 not g_boDealEnd 阻止确认后内容修改。",
+                                               "newImplementation":  "MirClient/Main.cs 已拆分 IsLegacyDealButtonActionReady 与 IsLegacyDealMutationReady：确认/取消按钮只受交易打开、pending 和 4000ms 冷却约束；交易格 add/del、交易物取回、交易金币输入和交易金币按钮继续受 _legacyDealEndSent 内容修改锁定。后续已阶段补齐旧 DDealCloseClick 本地先 CloseDealDlg、再 SendCancelDeal 的显示时序；取消按钮动作检查通过后本地先隐藏交易窗口，并让取消发送跳过新端 120ms 短节流。"
+                                           },
+                                           {
+                                               "window":  "DDealCloseClick 本地 CloseDealDlg",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:13382-13387,13408-13413; ClMain.pas:11358-11370",
+                                               "legacyResource":  "复用 DDealDlg/DDealRemoteDlg 交易窗口可见状态，不新增资源。",
+                                               "legacyCoordinates":  "CloseDealDlg 只隐藏 DDealDlg 和 DDealRemoteDlg 并 ArrangeItembag；SM_DEALCANCEL 才退回 g_DealItems、g_DealDlgItem 和 g_nDealGold。",
+                                               "newImplementation":  "MirClient/Main.cs 新增 _legacyDealLocallyClosed、IsLegacyDealWindowVisible 和 CloseLegacyDealDialogLocally；取消按钮动作检查通过后立即清空交易窗口热区并停止绘制/命中，再发送取消包，但不调用 world.CancelDealAndRestoreGold，等待 SM_DEALCANCEL 恢复 pending、本方交易物和金币。DealSystem.TrySendCancelAsync 增加 ignoreShortCooldown，旧交易取消路径跳过新端 120ms 短节流。CloseDealDlg 调用的旧 ArrangeItembag 包裹数组整理已在 main-bag-classic-arrange-itembag-state 记录中阶段补齐。"
+                                           },
+                                           {
+                                               "window":  "DItemGrid/DHeroItemGrid/DrawMovingObject",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:11385-11460,11606-11775,18079-18107,18179-18339; ClMain.pas:1520-1546,6976-6984,14335-14360",
+                                               "legacyResource":  "frmMain.GetWBagItemImg 按 Items/Items2/ShineItems 解析物品图标；只有 d \u003c\u003e nil 时绘制图标或拖拽物品；金币拖拽使用 g_WBagItemImages[115]；主背包 NeedIdentify=4/5 使用 FillRectAlpha 状态遮罩；拖拽数量输出到鼠标 +14,+2；主/英雄背包叠加数量在 Overlap \u003e 0 时用 BoldTextOut 输出 Dura；主/英雄背包和 DrawMovingObject 按 StdMode、Shape=190 与 reserve[3] 绘制 ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems 光效；主/英雄背包左键 Shift 拆分通过 DMessageDlg DialogSize=1 输入数量，SendDismantleItem 使用 CM_DISMANTLEITEM 的 dropcnt 参数。",
+                                               "legacyCoordinates":  "主背包格子按 DItemGrid Rect 居中偏移 -1,+1，NeedIdentify 遮罩为 Rect.Left+(ColWidth-36)/2、Rect.Top+(RowHeight-28)/2、33x30；主/英雄背包叠加数量为 Rect.Left+33-FontManager.Default.TextWidth(Dura)、Rect.Top+20；英雄背包格子同样居中偏移 -1,+1；拖拽物品按鼠标位置减图标半宽半高绘制，叠加数量位于鼠标右下；光效同样以贴图半宽半高居中，背包格子额外沿用 -1,+1 偏移。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 不再在主/英雄背包图标缺失或拖拽图标无法解析时绘制 _whiteTexture 色块、白边和物品名首字标签；拖拽成功图标不再绘制 _whiteTexture 白边或半透明贴图，叠加数量改到鼠标右下；金币移动时绘制旧 Items[115]；主背包 NeedIdentify=4/5 按旧 FillRectAlpha 规则绘制 33x30 半透明状态遮罩；经典主/英雄背包叠加数量按旧右对齐坐标和 clSilver 前景色输出；主/英雄背包和拖拽物品按 reserve[3] 分支绘制 ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems Blend 光效；左键 Shift 点击可叠加且 Dura\u003e1 的主/英雄背包物品时，阶段性复用旧 DialogSize=1 输入框并按真实数量发送 CM_DISMANTLEITEM。旧 FontManager 度量、BoldTextOut 黑边、旧 DMessageDlg DirectPaint/选区/IME 和完整 TDGrid 事件仍未完整等价。"
+                                           },
+                                           {
+                                               "window":  "ArrangeItembag/ArrangeHeroItembag",
+                                               "oldSource":  "MirClient/ClFunc.pas; MirClient/ClMain.pas",
+                                               "lines":  "ClFunc.pas:301-403,537-600; ClMain.pas:12252-12388",
+                                               "legacyResource":  "不涉及贴图资源；这是主/英雄包裹数组整理和移动物品状态规则。",
+                                               "legacyCoordinates":  "主背包整理按同名同 MakeIndex 去重/叠加，并把 46..MAXBAGITEMCL-1 前移到 6..45 的空格；主/英雄整理时若同名同 MakeIndex 的非重叠移动物品已回到对应包裹，则清空 g_MovingItem/g_boItemMoving。",
+                                               "newImplementation":  "MirWorldState.ApplyBagItems/TryApplyBagLayout/ApplyHeroBagItems 在全量回包或缓存布局恢复后执行旧整理收尾；AddItemBag/HeroAddItemBag/ArrangeBagItems 按同名同 MakeIndex 条件处理重复和叠加；Main.HandleBagItemsApplied/HandleHeroBagItemsApplied/Handle*BagItemAdded 在非重叠拖拽物已经重新出现在主/英雄包时清空拖拽状态。普通拖拽数据级清源格已由 main-bag-classic-moving-slot-data-state 阶段覆盖；CancelItemMoving 全分支仍未完整迁移。"
+                                           },
+                                           {
+                                               "window":  "DItemGrid/DHeroItemGrid 普通移动物数据模型",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:DItemGridGridSelect/DHeroItemGridGridSelect; ClMain.pas:SM_DROPITEM_FAIL/SM_HERODROPITEM_FAIL",
+                                               "legacyResource":  "不涉及新增贴图资源；这是普通背包拖拽的 g_MovingItem/g_ItemArr/g_HeroItemArr 数据状态规则。",
+                                               "legacyCoordinates":  "主背包来源格直接使用 DItemGrid idx；英雄背包来源格使用 idx+HERO_MIIDX_OFFSET；空格放置结束移动，已有目标格换位后目标物继续成为移动物。",
+                                               "newImplementation":  "MirWorldState.TryDetachBagItemForLegacyDrag/TryRestoreLegacyDraggedBagItem/TryPlaceLegacyDraggedBagItem 与 Main.ClearItemDrag 已阶段覆盖主/英雄背包普通拖拽清源格、取消恢复、空格落格、已有格换位继续持有；已 detach 移动物的叠加、使用、穿戴和丢弃避免二次删包，丢弃失败按来源槽恢复；交易中主背包格拖拽 add 已由 main-deal-window-classic-bag-moving-add-state 阶段接入数据级清源格。摆摊价格窗、部分旧对话和特殊窗口仍未统一到完整 g_MovingItem.Index 全来源模型。"
+                                           },
+                                           {
+                                               "window":  "DWUserStall",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas",
+                                               "lines":  "MShare.pas:934-939; FState.pas:3631-3638,3663-3674,17234-17266,17274-17447,21980-22000,27871-27910",
+                                               "legacyResource":  "g_opui[g_WStall=80] 背景；g_WMain2Images[275] 购买按钮；g_WMainImages[64] 关闭按钮；g_WMain3Images[616] 选中态；物品图标使用 GetWBagItemImg 对应 Items/Items2/ShineItems；reserve[3] 光效使用 ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems。",
+                                               "legacyCoordinates":  "DWUserStall Left=100 Top=280；DGridUserStall Left=28 Top=55 Width=38*5+2 Height=35*2+2，5列2行，格子 38x35；DBUserStallBuy Left=120 Top=143；DBUserStallClose Left=239 Top=1；摊位名 Left+30 Top+36；数量 Rect.Left+33-TextWidth(Dura), Rect.Top+20。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 在他人摊位打开时优先绘制 NewopUI/opUI[80]、WMain2[275] 和 WMain[64]；关键资源缺失时清空面板/按钮热区并返回已处理，不再落到通用 _whiteTexture 摊位面板；物品缺图不再绘制占位，选中态使用 WMain3[616]，reserve[3] 按旧 DGridUserStallGridPaint 分支绘制，NeedIdentify=4/5 购买前接入旧 DMessageDlg DialogSize=1 阶段确认；他人摊位提示已阶段接入拖拽命名物品时屏蔽、DWUserStall Top=280 锚点和 NeedIdentify=4/5 售价颜色片段，金币与元宝均按旧 GetGoldStr 三位分组。"
+                                           },
+                                           {
+                                               "window":  "DWHeroStore/DBotStore",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas",
+                                               "lines":  "MShare.pas:934-940,2087-2093; FState.pas:2500-2507,3631-3660,9143-9174,16987-172xx,26387-26400,27302-274xx",
+                                               "legacyResource":  "g_opui[g_WStall=80] 背景；g_WMain2Images[275] 开摊/收摊按钮；g_WMainImages[64] 关闭按钮；g_opui[g_StallBot0=84/g_StallBot1=85] 底栏摆摊按钮；g_WStallPrice=81、g_PStallPrice0=82、g_PStallPrice1=83 为价格窗口资源；物品图标使用 GetWBagItemImg 对应 Items/Items2/ShineItems；reserve[3] 光效使用 ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems。",
+                                               "legacyCoordinates":  "DWHeroStore Left=100 Top=160；DxEditStoreName Left=30 Top=36；DGridStore Left=28 Top=55 Width=38*5+2 Height=35*2+2，5列2行，格子 38x35；DBStoreBuy Left=47 Top=143；DBStoreCancel Left=126 Top=143；DBStoreClose Left=239 Top=1；DBotStore Left=209+30*7 Top=104；数量 Rect.Left+33-TextWidth(Dura), Rect.Top+20。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 在自己的摆摊窗口打开时优先绘制 NewopUI/opUI[80]、WMain2[275] 和 WMain[64]；关键资源缺失时清空面板/名称/按钮热区并阻断通用 _whiteTexture 摊位面板；物品缺图不再绘制占位，数量和 reserve[3] 按旧 DGridStoreGridPaint 分支绘制；TryHitTestStallSlot/Button/Panel 改用旧窗口缓存热区；底栏 DBotStore 使用 NewopUI[84] 并补回旧默认摊位名；DGridStore 基础拖拽入口、等待项和摊位已有物品移动状态后续已阶段接入；自己摊位提示已阶段接入拖拽命名物品时屏蔽、DWHeroStore Top=160 锚点和 GoldType=4/5 旧售价颜色片段。"
+                                           },
+                                           {
+                                               "window":  "DWStoreItemPrice",
+                                               "oldSource":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/FState.dfm",
+                                               "lines":  "MShare.pas:906-907,934-940; FState.pas:3677-3711,17185-17218,21770-21813,27363-27483; FState.dfm 二进制组件数据",
+                                               "legacyResource":  "g_opui[g_WStallPrice=81] 价格窗背景；g_opui[g_PStallPrice0=82] 未激活页签；g_opui[g_PStallPrice1=83] 激活页签；g_opui[g_sGameConfigClose1=46] 关闭按钮；g_WMain2Images[277] 确定/取消按钮。",
+                                               "legacyCoordinates":  "DWStoreItemPrice Left=(SCREENWIDTH-324)/2 Top=((SCREENHEIGHT-40)-Height)/2；DBStorePage1 10,15 Tag=4；DBStorePage2 110,15 Tag=5 且默认 PageActive=True；DxEditStoreItemPrice 128,80 MaxLength=9 NomberOnly=True；确定 180,106；取消 232,106；关闭 302,1。",
+                                               "newImplementation":  "MirClient/Main.cs TryDrawClassicBagUi 在自己的摆摊设置窗口之后绘制 DWStoreItemPrice：要求 NewopUI/opUI[81/82/83/46] 和 WMain2[277] 可用，资源缺失时清空价格窗热区且不退回临时 PromptTextAsync；主背包拖到 DGridStore 与 Alt+点击阶段入口均打开旧资源价格窗；价格窗成功绘制后优先拦截键鼠，支持页签切换、数字输入、粘贴、Enter 确认和 Esc 取消；确认时按旧 DBStoreItemPriceOkClick 对金币/元宝都校验 1..150000000，非营业上架成功和营业中 add 回包本地恢复成功后请求 ItemClickSound。"
+                                           },
+                                           {
+                                               "window":  "DGridStore 基础拖拽入口、等待项与背包侧撤回",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "FState.pas:4134-4163,11385-11460,17185-17218,27363-27423; ClFunc.pas:419-431,689-724; ClMain.pas:8559-8627",
+                                               "legacyResource":  "复用 DWHeroStore 的 DGridStore 旧格子和 DWStoreItemPrice 旧价格窗资源。",
+                                               "legacyCoordinates":  "DGridStore Left=28 Top=55 Width=38*5+2 Height=35*2+2，5列2行，格子 38x35；背包移动物品来源必须为 6..MAXBAGITEM-1；主背包点击撤回同样只作用于格 6+。",
+                                               "newImplementation":  "MirClient/Main.cs TryHandleStallDragClickAsync 阶段性接入：主背包实际格子 6 及以上物品拖到 DGridStore 格子会打开旧资源价格窗；摊位已有物品可作为 ItemDragSource.Stall 拿起，StallSystem.TryBeginSlotDrag 真实清空本地槽，ClearItemDrag 普通取消时自动按旧 AddStallItem 语义恢复，释放到主背包侧走 TryDropDraggedSlotToBagAsync 按营业状态下架或等待回包；旧 AddStallItem 不按释放格指定落点，而是同 MakeIndex 替换/首空槽扫描。MirClient.Core/Systems/StallSystem.cs 已阶段接入 g_WaitingStallItem/UpdateBagStallItem 核心等待项和主背包 NeedIdentify=0/4/5 标记规则；普通背包点击与摆摊界面背包点击现在会对主背包格 6+ 的 NeedIdentify=4 先执行 TryDetachInactiveBagStallItem，按旧规则恢复背包标记并从本地摊位槽删除，再继续普通拿起，NeedIdentify=5 仍阻止；营业中 SM_UPDATESTALLITEM add 本地恢复失败回退和 remove 失败恢复槽位已阶段覆盖；完整旧 TDGrid 回包/换位和其它背包操作分支仍未迁移。"
+                                           },
+                                           {
+                                               "window":  "DMerchantDlg",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "2661-2668, 11815-12112",
+                                               "legacyResource":  "g_WMainImages[384] 或 g_WMainImages[402]",
+                                               "newImplementation":  "已在 main-merchant-dialog-selfdraw-removal 记录中停用临时矩形 fallback。"
+                                           },
+                                           {
+                                               "window":  "DWTI",
+                                               "oldSource":  "MirClient/FState.pas",
+                                               "lines":  "1814-1855, 21817-21833, 27485-27834",
+                                               "legacyResource":  "g_Wui[880,883,885,922,924]、g_WMain2Images[590]、g_WMain3Images[233]",
+                                               "newImplementation":  "已在 main-treasure-dialog-selfdraw-removal 记录中停用临时矩形 fallback。"
+                                           },
+                                           {
+                                               "window":  "ClassicLoginAndSelectCharacter",
+                                               "oldSource":  "MirClient/IntroScn.pas; MirClient/FState.pas",
+                                               "lines":  "IntroScn.pas:975-1019; FState.pas:3835-4014",
+                                               "legacyResource":  "登录背景 WChrSel[22]、开门帧 WChrSel[103+frame-80]；登录框 WMain3[18]；注册/改密 WMain[63/50]；服务器选择 WMain[256]/WMain[64]/WMain3[2]；选角 WMain3[400]、WMain[66..80/405] 和 opUI[g_sDscStart0]。",
+                                               "legacyCoordinates":  "登录框居中 296x314，账号/密码 125,75,136x16 与 125,107,136x16；服务器按钮 x=65，y 按服务器数量调整；选角背景以 800x600 基准居中，创建角色框 WMain[73]。",
+                                               "newImplementation":  "MirClient/Main.LoginUi.cs TryDrawLoginUi 在 classic 登录/选角主屏幕旧资源分支未绘制成功时清空 classic 热区并返回未绘制，不再退回通用 _whiteTexture 面板、列表、输入框和按钮；AppendLoginUiText 与鼠标命中只在 classic 画面成功绘制后继续。"
+                                           },
+                                           {
+                                               "window":  "DMessageDlg 登录/选角 modal、骰子、金币数量输入与 SM_QUERYVALUE",
+                                               "oldSource":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                               "lines":  "FState.pas:4599-4656,4688-4805,4867-4898,1538-1542,4326-4341,13960-13977; ClMain.pas:8794-8820,11600-11616",
+                                               "legacyResource":  "DialogSize=0 使用 WMain[381] 和 Items[376..] 骰子图；DialogSize=1 使用 WMain[360]；DialogSize=2 使用 WMain[380]；Ok/Yes/Cancel/No 使用 WMain[361/363/365/367]。",
+                                               "legacyCoordinates":  "DialogSize=0 名义尺寸 188x105、消息 39,38、按钮起点 90,36，骰子按弹框宽度居中排列；DialogSize=1 消息 39,38，按钮 XBase=330、ly=126，DxDlgEdit 为 40,80,375,18；DialogSize=2 消息 23,20，按钮 lx=90、ly=305；按钮按 Cancel/No/Yes/Ok 从右向左每 92 像素排列；按钮按下时绘制 FaceIndex+1，MouseUp 后设置 DialogResult 并隐藏；正文按 GetValidStr3(Str, data, ['\\']) 拆分，非空段 BoldTextOut(clWhite, clBlack)，每段后 ly += 14；mbAbort 用于设置 ViewDlgEdit=True，不是可见 Abort 按钮；SM_QUERYVALUE 使用 LoByte/HiByte 作为 mode/最大长度。",
+                                               "newImplementation":  "MirClient/Main.LoginUi.cs DrawLoginUiModal 对 classic 登录/选角默认 modal 使用 DialogSize=1，公告使用 DialogSize=2；旧背景资源未绘制成功时不再显示 _whiteTexture modal 背景/按钮，也不绘制 modal 文本或接收旧按钮点击；按钮 MouseDown 进入 FaceIndex+1 按下态并捕获鼠标，MouseUp 释放捕获且仍在同一按钮区域时才触发结果；Ok/Yes/Cancel/No 分别保存 ClickInv 并按 150ms 规则节流。MirClient/Main.cs 已将 SM_PLAYDICE 接入 DialogSize=0 的 WMain[381] 背景、Items[376..] 骰子图、旧点数帧节奏和延迟关闭后发送 CM_MERCHANTDLGSELECT。本轮丢金币、交易金币数量输入和 SM_QUERYVALUE mode 0/1 已接入 DialogSize=1 的旧背景、按钮和 DxDlgEdit 坐标；SM_QUERYVALUE mode 1 已阶段性数字过滤，mode 2 使用无输入确认框；mbAbort 不再误画第三个按钮；classic modal 和 legacy text prompt 正文已按旧反斜杠分行、空段占 14px 行距、白字和黑色底影绘制。输入框 DirectPaint、选区、IME、ViewDlgEdit 完整焦点和旧 FontManager.Default 度量/GDI-PXL 字体栅格仍未完整迁移。"
+                                           }
+                                       ],
+    "remainingHighRiskWindows":  [
+                                    "登录/选角 classic 主屏幕已停用通用 _whiteTexture 面板 fallback，classic modal 已阶段性接入旧 DMessageDlg 的 DialogSize=1/2 背景、按钮贴图、FaceIndex+1 按下态、MouseUp 同按钮区域触发、150ms ClickInv 节流、csStone 点击音，以及正文白字黑底影、反斜杠分行、空段占行和 14px 行距；SM_PLAYDICE 已阶段接入 DialogSize=0 骰子弹框并在动画结束后发送 CM_MERCHANTDLGSELECT；丢金币、交易金币数量输入和 SM_QUERYVALUE 已阶段性接入旧 DialogSize=1 资源框和按钮贴图；但登录输入框、注册/改密输入框、旧 DMessageDlg 的 TDButton hover/disabled、DxDlgEdit DirectPaint/选区/IME、ViewDlgEdit 完整焦点、旧 FontManager.Default 度量/GDI-PXL 字体栅格、阻塞式事件循环、HideAllControls/RestoreHideControls、Var_UI=176、透明命中和其它弹框调用仍未完整迁移。",
+                                     "主 HUD、聊天面板、HP/MP/EXP/负重 fallback、语音气泡和底栏局部状态叠加仍存在 _whiteTexture 路径。",
+                                     "好友窗口已阶段覆盖 DBotFriend 与 DFriendDlg 旧资源入口、本地 Friends/BlackList 列表、选择、翻页、增删和双击回填；但完整 TDWindow/TDButton 控件树、透明真实命中、窗口拖动、师徒页、黑名单拒收协议、服务端同步和完整聊天窗口联动仍未完整迁移。",
+                                     "属性调整窗口已阶段覆盖 DBotPlusAbil 与 DAdjustAbility 旧资源入口、底栏剩余点强制显示/闪烁、基础文本、加减点、属性提示和 CM_ADJUST_BONUS 发送；但完整 TDWindow/TDButton 控件树、透明真实命中、hover/down/disabled、MouseUp 同控件释放、窗口拖动、服务端失败回退、真实字体栅格和完整焦点链仍未完整迁移。",
+                                    "排行页签/分类/行选中、旧 DStateWin 透明命中/完整装备拖拽极端组合/纸娃娃特效/技能快捷键完整弹框、DStateWin/DHStateWin 完整内功技能/经络/连击列表/英雄与他人状态、元宝交易发起寄售/物品格/输入框、任务页签/滚动/命令链接、宝箱开箱动画/状态机、书籍按钮 down 态/事件状态机、精炼完整拖拽/提示/状态机、背包金币丢弃输入框 DirectPaint/选区/IME、ViewDlgEdit 完整焦点、金币拆分/完整交易窗口控件树/交易按钮 hover/disabled/其它未覆盖点击音/交易格和其它控件透明真实命中/CancelItemMoving 其它来源/旧 GetMouseItemInfoHint 全量文本/套装提示/远端完整提示系统/DGold hover/disabled/透明命中/DBGameGold down 视觉和点击业务/完整拖拽状态机、经典背包按钮 hover/disabled/透明命中/完整点击音、状态窗纸娃娃时装/他人状态窗等其他同类物品光效、经典背包叠加数量旧 FontManager 度量和 BoldTextOut 粗体黑边、商城商品格选中态完整绘制/完整事件冒泡/入口端到端可见性/旧字体度量/服务端失败弹框全量审查、设置完整页签/输入框/滑块等窗口仍有临时面板、按钮或选择高亮。经典主/英雄包裹已阶段补齐 ArrangeItembag/ArrangeHeroItembag 的同名同 MakeIndex 去重/叠加、主包 46+ 前移和回包后非重叠移动物品清理，并阶段覆盖普通拖拽立即清空源格、取消/失败恢复、空格放置和已有目标格换位继续持有；交易中主背包拖拽 add 已阶段接入同一清源格模型；状态窗装备移动物已阶段接入清空来源装备槽、玩家/英雄负数索引、取消恢复和右键取消移动物；但完整 CancelItemMoving 全分支、交易/摊位/特殊窗口全来源 g_MovingItem.Index、分页、重量和完整物品操作状态机仍未完整迁移。",
+                                    "查看他人摆摊 DWUserStall 已阶段覆盖旧背景、购买/关闭按钮、格子基础绘制、选中态、购买确认、reserve[3] 光效和基础提示售价；自己的摆摊设置 DWHeroStore 与底栏 DBotStore 已阶段覆盖旧背景、基础按钮、格子基础绘制、默认底栏按钮、reserve[3] 光效和基础提示售价；自己的摆摊定价窗口 DWStoreItemPrice 已阶段覆盖旧背景、页签、输入、确定/取消/关闭基础热区和旧价格范围校验和成功上架后的 ItemClickSound；本轮已阶段接入 DGridStore 基础拖拽到定价窗、摊位物品拿起清槽/取消恢复/拖回背包侧下架、g_WaitingStallItem/UpdateBagStallItem 核心等待项、主背包侧 NeedIdentify=4 非营业摊位物品撤回并继续拿起、营业中 SM_UPDATESTALLITEM add 本地恢复失败回退和 remove 失败恢复槽位，以及撤回后的左键 Shift 物品拆分输入和 CM_DISMANTLEITEM 真实数量发送。旧源码中摊位移动物放回不按释放格指定落点；摊位格其它异常组合、右键/双击等背包物品操作、旧 TDEdit/TDGrid/TDButton 全状态、完整点击音规则和旧提示系统仍未迁移。",
+                                     "经典主背包 DRefineItem/DRefurbishItem 已阶段性迁移常态/按下态资源、MouseMove 离开/移回、MouseUp 同区域触发和 150ms ClickInv，DRefurbishItem 已改回 CM_QUERYBAGITEMS,0 刷新协议；DCloseBag/DCloseHeroBag 已阶段性迁移 WMain[371] 按下态叠绘、MouseUp 同区域触发和 150ms ClickInv；DBGameGold 已阶段性迁移 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv。但 hover、disabled、透明真实命中、完整点击音类别和通用 TDButton 接入仍未完整迁移。",
+                                     "仓库、交易、寄售、摆摊、背包格子/分页/拖拽/物品操作、角色状态装备槽/属性页/技能页/经络页/英雄与他人状态窗和部分商人/物品处理状态机尚未统一接入 legacy UI 控件树。"
+                                 ],
+    "audioRuleUpdates":  [
+                             {
+                                 "name":  "SoundUtil.ItemClickSound 阶段接入",
+                                 "oldSource":  "MirClient/SoundUtil.pas:1357-1375; MirClient/FState.pas:11430,11476,11498,11524,11530,11555,13485,13490,17204",
+                                 "newImplementation":  "MirClient/Main.cs 新增 TryPlayLegacyItemClickSound 和 ResolveLegacyItemClickSoundId，已迁移交易物品拿起/放入/取回/拖回背包、通用主/英雄背包拖拽入口、摊位槽拿起入口和自己的摆摊定价成功上架入口按旧 StdMode/AniCount/Name 播放 108/111/112/113/114/115/116/117/118；自己的摆摊定价成功音效仅在非营业本地 AddStallItem 成功或营业中 SM_UPDATESTALLITEM add 回包本地恢复成功后播放，恢复失败会回退背包标记且不播放。",
+                                 "notCompleted":  "未覆盖所有格子窗口、右键、双击、快捷栏、装备槽、仓库、寄售、商人和状态窗入口；旧 TDButton 点击音类别和 TSoundMgr 混音/节流/距离衰减/停止语义仍未完整迁移。"
+                             },
+                             {
+                                 "name":  "SoundUtil.ItemUseSound 当前使用路径修正",
+                                 "oldSource":  "MirClient/SoundUtil.pas:1378-1385",
+                                 "newImplementation":  "MirClient/Main.cs 新增 ResolveLegacyItemUseSoundId，当前 BagUseSystem 使用路径按 StdMode=0 -\u003e 108、1/2 -\u003e 107、其它 -\u003e 118 播放。",
+                                 "notCompleted":  "未宣称完成所有右键、快捷栏、自动使用和其它物品使用分支。"
+                             },
+                             {
+                                 "name":  "TDButton TClickSound 阶段接入",
+                                 "oldSource":  "SceneUI/DWinCtl.pas:17,1553-1554; MirClient/FState.pas:5074-5081; MirClient/FState.dfm",
+                                 "newImplementation":  "MirClient/Main.cs 新增 TryPlayLegacyClickSound，按 csNorm=103、csStone=104、csGlass=105、csNone 不播放映射；已接入 classic DMessageDlg、底栏 DMyState/DMyBag/DMyMagic/DOption、经典背包 DRefineItem/DRefurbishItem/DCloseBag/DCloseHeroBag、经典交易 DDealOk/DDealClose、摆摊窗口、底栏聊天按钮、底栏英雄按钮和商城按钮。DDGold/DBGameGold/DButtonShopEffect 按旧 DFM 未绑定 OnClickSound 保持无按钮点击音。",
+                                 "notCompleted":  "未覆盖全部窗口按钮；完整 TDButton 控件树、hover/disabled、透明真实命中、冒泡遮挡、统一 MirLegacyButton.ClickSoundRequested 接入和自动化命中测试仍未完整迁移。"
+                             }
+                         ],
+    "notCompleted":  [
+                         "尚未逐窗口清零 _whiteTexture 窗口背景、按钮、边框、槽位、页签、滚动条和提示框底图替代。",
+                         "尚未建立编译期或运行期阻止新窗口继续新增临时旧资源替代路径的机制。",
+                         "尚未把所有资源选择与坐标规则迁移到统一数据驱动表。",
+                         "尚未完成登录输入框、登录 modal 完整 DMessageDlg 行为、SM_PLAYDICE 的阻塞式 ShowModal/HideAllControls/RestoreHideControls 等完整弹框行为、选角完整状态机、HUD、背包格子/分页/完整物品操作、背包完整 CancelItemMoving 全分支、交易/摊位/特殊窗口全来源 g_MovingItem.Index、背包金币丢弃输入框 DirectPaint/选区/IME、ViewDlgEdit 完整焦点、金币拆分/完整交易窗口、交易按钮 hover/disabled/未覆盖点击音/交易格和其它控件透明真实命中、DBGameGold down 视觉和点击业务、背包数量旧字体黑边、角色状态装备槽/属性页/技能页/完整内功技能页/经络页/连击列表/英雄与他人状态窗、仓库、交易、摆摊完整输入框、旧 TDGrid 完整换位/回包状态、旧 TDButton 全状态中的透明命中和完整控件树、任务页签/滚动/命令链接、宝箱开箱动画/状态机、商城商品格选中态完整绘制、完整事件冒泡、DButtonShopEffect 无业务捕获消费、入口端到端可见性、旧字体度量、服务端失败弹框全量审查、设置完整页签/输入框/滑块等窗口的资源选择规则迁移；状态窗纸娃娃时装/他人状态窗等其他同类物品光效仍需继续覆盖。"
+                     ]
+}

@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 旧 TDButton MouseMove 拖出/拖回按下态。",
+  "status": "main_game_dmessage_button_move_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 classic DMessageDlg、LegacyDMessageClassic1 和行会公告编辑弹框中已有按钮的 MouseMove 拖出/拖回 Downed 视觉状态；完整 TDButton 状态、完整控件树、阻塞式 ShowModal 和所有调用点仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1484",
+      "summary": "TDButton.MouseMove 在 MouseCaptureControl=self 时按 InRange 更新 Downed，拖出清除按下态，拖回恢复按下态。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "summary": "TDButton.MouseDown 设置 Downed 并捕获；MouseUp 在 Downed 且 InRange 时触发点击并写入 ClickInv。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4854-4863",
+      "summary": "DMsgDlgOkDirectPaint 按 Downed 选择 FaceIndex 或 FaceIndex+1 绘制旧 WMain 按钮。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 ShouldKeepButtonDownOnMouseMove，表达旧 MouseMove 捕获期间保持按下态的条件。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "为 legacy modal 和 text prompt 拆分 pressed result 与 down result，MouseMove 期间按旧资源真实命中更新 FaceIndex+1 绘制状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyDMessageButtonRulesFollowOldModalButtons，覆盖拖出、拖回、释放、丢失捕获和非按钮起点边界。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DMessageDlg 和完整按钮状态迁移项继续保持未勾选。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "dotnet build LyoMir2Client.sln -c Release"
+    ],
+    "result": "passed",
+    "passedChecks": 368,
+    "build": "Release 全量编译通过，0 警告 0 错误。"
+  },
+  "notCompleted": [
+    "旧 TDButton hover、disabled、checked、完整焦点和父子冒泡仍未完整迁移。",
+    "阻塞式 ShowModal、HideAllControls/RestoreHideControls 全量控件列表和所有 DMessageDlg 调用点仍未完整迁移。",
+    "DxDlgEdit/ViewDlgEdit 的 IME、MiniCaret、非透明输入框、完整 TDHint 和旧字体栅格仍未完整迁移。",
+    "完整按钮透明像素命中和渲染截图像素对照仍需后续阶段补齐。"
+  ]
+}

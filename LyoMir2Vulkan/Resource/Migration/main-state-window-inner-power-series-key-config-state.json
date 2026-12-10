@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 内功态连击页 DBConKey 打开 DWGameConfig 第 4 页快捷键设置入口，并补快捷页 g_ptHotkey 基础布局和 Hotkey 配置读写；后续 DxEditSSkill 单行与 1..8 行自定义快捷键动作阶段见 main-state-window-hotkey-custom-actions-state。",
+  "status": "main_state_window_inner_power_series_key_config_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前记录只覆盖 DStateWin 连击页 DBConKey 到 DWGameConfig 第 4 页的阶段入口、快捷页基础文字/复选框展示和 Hotkey 配置读写；后续热键阶段编辑/触发虽已继续推进，但完整 TDEdit、系统级注册/冲突、英雄独立 DHStateWin、他人状态窗、完整 TDWindow/TDButton/TDEdit 控件树、透明命中和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacySettingsHotkeyPageRules.cs",
+      "summary": "新增旧 DWGameConfig tag=4 快捷页表头、g_ptHotkey 行坐标、默认快捷键、配置键、英雄行显隐和连击行颜色规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "固化 DBConKey 目标设置页为第 4 页，以及旧鼠标提示文本。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "新增 [Hotkey] 的 UseHotkey、HeroCallHero、HeroSetAttackState、HeroSetGuard、HeroSetTarget、HeroUnionHit、SwitchAttackMode、SwitchMiniMap、SerieSkill 读写。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "连击页快捷键按钮建立点击热区，点击后打开设置窗口第 4 页；设置页第 4 页阶段绘制旧快捷页行并支持 UseHotkey 开关保存。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 SettingsHotkeyPageRulesFollowLegacyConfigPage，覆盖快捷页坐标、默认快捷键、英雄行显隐和 DBConKey 目标页。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 连击快捷设置入口阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24649-24659",
+      "rules": [
+        "DBConKeyClick 调用 DOptionClick() 后再 DBGCActivePage1Click(DBGCActivePage4,0,0)。",
+        "DBConKeyMouseMove 注释说明提示为“设置施展连击的快捷键”。"
+      ],
+      "newImplementation": "Main.cs 连击页 KeyConfig 点击调用 OpenSettingsWindowToPage(4)，并用 LegacyStateWindowRules.InnerPowerSeriesKeyConfigHint 作为提示。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22074-22166",
+      "rules": [
+        "DBGCActivePage1Click 清空所有页签 active，设置 TDButton(Sender).PageActive=True 并写 DWGameConfig.tag。",
+        "tag=4 时显示攻击模式、小地图、连击释放以及英雄快捷键编辑控件。"
+      ],
+      "newImplementation": "Main.cs 使用 _settingsActivePage=4 表达第 4 页；LegacySettingsHotkeyPageRules.BuildVisibleRows 按有无英雄隐藏 1..5 行。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23211-23344,23492-23548",
+      "rules": [
+        "DWGameConfigDirectPaint tag=4 绘制三列表头、g_ptHotkey[0] 复选框和快捷行文字。",
+        "DWGameConfigClick tag=4 只点击 g_ptHotkey[0] 切换 g_gcHotkey[0] 并播放普通按钮音。"
+      ],
+      "newImplementation": "Main.cs DrawHotkeyPage 绘制快捷页基础文字和 UseHotkey 复选框；UseCustomHotkey 点击切换并保存。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3108-3244",
+      "rules": [
+        "默认快捷键编辑框和自定义快捷键编辑框均为 100x16。",
+        "释放连击默认快捷键 DxEditSSkillPre.Caption='Ctrl+D'，自定义编辑框位于 g_ptHotkey[8].Left+205。"
+      ],
+      "newImplementation": "LegacySettingsHotkeyPageRules 固化默认/自定义列坐标和 Ctrl+D 默认文字。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "466-486,3645-3652",
+      "rules": [
+        "g_ptHotkey 定义 0..8 行坐标，g_caHotkey 定义行文字，g_clHotkey[8]=clLime。",
+        "角色 .Set 的 [Hotkey] 读取 UseHotkey、Hero*、SwitchAttackMode、SwitchMiniMap、SerieSkill。"
+      ],
+      "newImplementation": "LegacySettingsHotkeyPageRules 和 ClientSetIni.HotkeySettings 固化同名布局和配置键。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24050-24057",
+      "rules": [
+        "SaveGameConfig 写回 [Hotkey] UseHotkey 与 SerieSkill 等快捷键整数。"
+      ],
+      "newImplementation": "TrySaveClientSetForCurrentCharacter 调用 ClientSetIni.SaveHotkeys 写回同名键。"
+    }
+  ],
+  "newTests": [
+    "SettingsHotkeyPageRulesFollowLegacyConfigPage"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 381
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed_before_commit"
+    }
+  },
+  "notCompleted": [
+    "后续已阶段接入 DxEditSSkill 单行，并继续补齐 1..8 行自定义快捷键阶段录入、保存、显示和运行时动作触发；完整旧 TDEdit.IsHotKey DirectPaint、选区、IME、HotKeyToText 本地化、RegisterHotKey/UnregisterHotKey 和冲突链仍未完成。",
+    "UseHotkey 开关已与 1..8 行自定义触发形成内部按键匹配闭环；完整战斗/英雄动作失败回退、注册冲突处理和完整控件链路仍未完成。",
+    "设置窗口第 4 页只绘制基础文字和复选框；完整 TDWindow/TDButton/TDEdit 控件树、hover/down/disabled、透明像素命中、旧 hint 位置、输入框背景/光标/选区仍未完成。",
+    "英雄独立 DHStateWin 的 DBConKey、他人状态窗和完整状态窗控件树仍未迁移。",
+    "DListBoxSSkill 完整列表行为、截图级像素对照和旧字体栅格仍未完成。"
+  ]
+}

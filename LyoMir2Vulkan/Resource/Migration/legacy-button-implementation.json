@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core.LegacyUi 中实现 MirLegacyButton，覆盖旧 TDButton 的按钮状态、图片索引字段、点击节流、鼠标捕获、浮动拖动、点击音类别和 MouseUp 释放触发规则。",
+  "status": "button_core_partial",
+  "todoStatus": {
+    "rootPlanItem": "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+    "checked": false,
+    "reason": "当前只完成 core 层按钮类，尚未接入真实窗口、旧资源库尺寸回填、按钮绘制函数和完整音频播放映射；本轮新增自动化测试继续覆盖 core 层状态图片索引 fallback、禁用输入、MouseUp 内外部点击/点击音边界、150ms 节流、冷却期 MouseDown 不进入 Downed/捕获/Spot 更新分支，以及捕获 MouseMove 移出按钮后保持 Downed/Arrived 的旧边界，尚未覆盖真实资源透明命中和真实窗口按钮链路，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+      "summary": "新增按钮控件，覆盖旧 TDButton 鼠标状态机、点击节流、释放触发、浮动拖动和点击音事件。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyInput.cs",
+      "summary": "新增 MirLegacyButtonState、MirLegacyClickSound 和点击音事件参数。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+      "summary": "补充 FaceIndex/MoveIndex/DownIndex/DisabledIndex/CheckedIndex 资源索引字段，并开放受保护点击触发入口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 TDButton 冷却期 MouseDown 和捕获 MouseMove 移出按钮后 Arrived/Downed 状态的 core 行为测试。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "16-17",
+      "rules": ["TDBtnState=(tnor,tdown,tmove,tdisable)", "TClickSound=(csNone,csStone,csGlass,csNorm)"],
+      "newImplementation": "MirLegacyButtonState, MirLegacyClickSound"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "76-80",
+      "rules": ["TDControl 保留 FaceIndex/MoveIndex/DownIndex/DisabledIndex/CheckedIndex 资源索引字段"],
+      "newImplementation": "MirLegacyUiControl resource index properties"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1452-1465",
+      "rules": ["TDButton 默认 EnableFocus=True", "ClickSound 默认 csNone", "OnbtnState 默认 tnor", "ClickInv=0", "Clicked=True"],
+      "newImplementation": "MirLegacyButton constructor defaults"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1498",
+      "rules": ["禁用状态忽略 MouseMove", "非禁用时 MouseMove 重置按钮状态为 normal", "Arrived 保存基类命中结果", "捕获状态下 inherited MouseMove 返回 true 时不进入 not Result 分支清理 Downed", "Floating 且捕获时按鼠标位移移动 Left/Top"],
+      "newImplementation": "MirLegacyButton.MouseMove"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1528",
+      "rules": ["禁用状态忽略 MouseDown", "MouseDown 先执行 inherited", "GetTickCount-ClickInv<=150 时只消费事件并提前返回", "非冷却命中后设置 Downed 并 SetDCapture(self)", "Floating 时 ChangeChildOrder", "记录 SpotX/SpotY"],
+      "newImplementation": "MirLegacyButton.MouseDown"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1568",
+      "rules": ["禁用状态忽略 MouseUp", "只有 Downed 且释放仍在 InRange 内才触发点击音和 OnClick", "MouseUp 内再次执行 150ms 节流", "释放捕获并清除 Downed"],
+      "newImplementation": "MirLegacyButton.MouseUp"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5074-5081",
+      "rules": ["csNorm 映射 s_norm_button_click", "csStone 映射 s_rock_button_click", "csGlass 映射 s_glass_button_click"],
+      "newImplementation": "MirLegacyButton.ClickSoundRequested event exposes category for later audio-system binding"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 MirLegacyButton 接入登陆、选角、HUD 或游戏内弹框窗口。",
+    "尚未把旧 WLib.Images[FaceIndex + n] 的逐窗口自定义绘制函数迁移到新渲染层。",
+    "尚未把 MirLegacyClickSound 映射到 MirClient.Audio 的实际音效播放。",
+    "尚未实现按钮贴图加载后的尺寸自动回填和真实资源透明像素命中测试。",
+    "已新增 core 层状态图片索引 fallback、禁用输入、MouseUp 内/外部点击音、150ms 节流、冷却期 MouseDown 提前返回和捕获 MouseMove 移出按钮状态测试；尚未覆盖真实资源透明命中、实际窗口按钮和完整拖动置顶组合。"
+  ]
+}

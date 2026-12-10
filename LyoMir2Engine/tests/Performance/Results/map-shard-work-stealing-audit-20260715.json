@@ -1,0 +1,355 @@
+{
+  "GeneratedAtUtc": "2026-07-15T04:13:47.78529+00:00",
+  "Options": {
+    "MinimumWorkItems": 256,
+    "MinimumTotalBusyMilliseconds": 1000,
+    "MinimumShardsPerWorker": 2,
+    "MinimumWorkerImbalanceRatio": 1.5,
+    "MaximumLargestShardBusyShare": 0.25
+  },
+  "SafetyBoundary": "\u8BC4\u4F30\u53EA\u751F\u6210\u5EFA\u8BAE\uFF0C\u4E0D\u542F\u7528\u751F\u4EA7\u5DE5\u4F5C\u7A83\u53D6\uFF1B\u540C\u4E00\u5206\u7247\u7EE7\u7EED\u7531\u7A33\u5B9A Worker \u548C\u5355\u5199\u8005\u79DF\u7EA6\u4E32\u884C\u6267\u884C\u3002",
+  "Scenarios": [
+    {
+      "Name": "balanced",
+      "Observations": [
+        {
+          "ShardId": "balanced-00",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-01",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-02",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-03",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-04",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-05",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-06",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-07",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-08",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-09",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-10",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-11",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-12",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-13",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-14",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        },
+        {
+          "ShardId": "balanced-15",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 100
+        }
+      ],
+      "Evaluation": {
+        "Recommendation": "KeepStableAffinity",
+        "WorkerCount": 4,
+        "DistinctShardCount": 16,
+        "WorkItems": 1024,
+        "TotalBusyMilliseconds": 1600,
+        "AverageWorkerBusyMilliseconds": 400,
+        "MaximumWorkerBusyMilliseconds": 400,
+        "WorkerImbalanceRatio": 1,
+        "LargestShardBusyShare": 0.0625,
+        "EstimatedMovableBusyMilliseconds": 0,
+        "Reason": "Worker \u8D1F\u8F7D\u503E\u659C\u672A\u8FBE\u5230\u5B9E\u9A8C\u9608\u503C\uFF0C\u5DE5\u4F5C\u7A83\u53D6\u6536\u76CA\u4E0D\u8DB3\u4EE5\u8986\u76D6\u8C03\u5EA6\u548C\u786E\u5B9A\u6027\u6210\u672C\u3002"
+      }
+    },
+    {
+      "Name": "movable-skew",
+      "Observations": [
+        {
+          "ShardId": "movable-00",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-01",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-02",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-03",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-04",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-05",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-06",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-07",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 140
+        },
+        {
+          "ShardId": "movable-08",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-09",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-10",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-11",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-12",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-13",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-14",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        },
+        {
+          "ShardId": "movable-15",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 60
+        }
+      ],
+      "Evaluation": {
+        "Recommendation": "CandidateForCanary",
+        "WorkerCount": 4,
+        "DistinctShardCount": 16,
+        "WorkItems": 1024,
+        "TotalBusyMilliseconds": 1600,
+        "AverageWorkerBusyMilliseconds": 400,
+        "MaximumWorkerBusyMilliseconds": 1120,
+        "WorkerImbalanceRatio": 2.8,
+        "LargestShardBusyShare": 0.0875,
+        "EstimatedMovableBusyMilliseconds": 720,
+        "Reason": "\u5B58\u5728\u7531\u591A\u4E2A\u72EC\u7ACB\u5206\u7247\u9020\u6210\u7684\u6301\u7EED Worker \u503E\u659C\uFF0C\u53EF\u8FDB\u5165\u9ED8\u8BA4\u5173\u95ED\u7684\u7070\u5EA6\u5B9E\u9A8C\u3002"
+      }
+    },
+    {
+      "Name": "single-hot-shard",
+      "Observations": [
+        {
+          "ShardId": "ordinary-00",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-01",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-02",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-03",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-04",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-05",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-06",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-07",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-08",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-09",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-10",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-11",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-12",
+          "WorkerIndex": 1,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-13",
+          "WorkerIndex": 2,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "ordinary-14",
+          "WorkerIndex": 3,
+          "WorkItems": 64,
+          "BusyMilliseconds": 40
+        },
+        {
+          "ShardId": "single-hot",
+          "WorkerIndex": 0,
+          "WorkItems": 64,
+          "BusyMilliseconds": 1400
+        }
+      ],
+      "Evaluation": {
+        "Recommendation": "KeepStableAffinity",
+        "WorkerCount": 4,
+        "DistinctShardCount": 16,
+        "WorkItems": 1024,
+        "TotalBusyMilliseconds": 2000,
+        "AverageWorkerBusyMilliseconds": 500,
+        "MaximumWorkerBusyMilliseconds": 1400,
+        "WorkerImbalanceRatio": 2.8,
+        "LargestShardBusyShare": 0.7,
+        "EstimatedMovableBusyMilliseconds": 900,
+        "Reason": "\u8D1F\u8F7D\u4E3B\u8981\u96C6\u4E2D\u5728\u4E0D\u53EF\u5E76\u53D1\u5199\u7684\u5355\u4E00\u70ED\u70B9\u5206\u7247\uFF0C\u5DE5\u4F5C\u7A83\u53D6\u4E0D\u80FD\u62C6\u5206\u8BE5\u5206\u7247\u3002"
+      }
+    }
+  ]
+}

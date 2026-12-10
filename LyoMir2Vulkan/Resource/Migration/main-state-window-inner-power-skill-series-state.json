@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 内功态 m_nIPStatePage=1 内功技能页和 m_nIPStatePage=3 连击页的旧资源、坐标、连击槽、连击技能行、下拉选择和随机组合入口。",
+  "status": "main_state_window_inner_power_skill_series_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖 DStateWin 内功技能页和连击页的基础绘制、翻页、连击槽下拉、空/随机/技能选择和随机组合入口；英雄独立 DHStateWin、他人状态窗、完整 TDWindow/TDButton/TDListBox 控件树、透明命中、hover/down/disabled、完整快捷键编辑控件、g_IPMagicList 协议 class 解码和截图级像素对照仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "新增连击页资源索引、按钮/槽位/列表/技能行坐标、连击技能 ID 和 GetSeriesSkillIcon 映射、暴击率公式、槽位图 fallback 与连击文字构建规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/SeriesSkillSystem.cs",
+      "summary": "TrySetSeriesSkillSlot 增加可选 ignoreCooldown，支持旧随机组合入口一次设置多个槽位。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "内功页新增技能页和连击页分支，绘制旧资源、连击槽、技能行、下拉列表并处理翻页、槽位选择和随机组合。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStateInnerPowerSeriesRulesFollowOldDStateWinPaint，覆盖连击页资源、坐标、图标、槽位和暴击率公式。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 内功技能与连击页阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5920-6170",
+      "rules": [
+        "m_nIPStatePage=1 使用 WMain2[743] 技能页背景、IPMagicPage*6 翻页和 WMain[112/111] 等级/熟练度图标。",
+        "m_nIPStatePage=3 使用 WMain[900] 背景、g_MagicList2 前 4 个连击技能、行号 i+2 和暴击文字。"
+      ],
+      "newImplementation": "Main.cs DrawInnerPowerSkillPage 和 DrawInnerPowerSeriesPage 按旧页分支绘制，LegacyStateWindowRules 固化布局与文字规则。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2046-2063",
+      "rules": [
+        "DBConRandom/DBConKey 使用 WMain[901] at 82,97 和 140,97。",
+        "DSeMag1..4 使用 WMain[903] at 56+34*i,60。",
+        "DListBoxSSkill 使用 WMain[911]，Left=56 Top=60。"
+      ],
+      "newImplementation": "LegacyStateWindowRules GetInnerPowerSeries*Rect 固化按钮、槽位和列表锚点。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "8313-8440,12759-12845",
+      "rules": [
+        "内功技能页图标使用 g_WMagIconImages[btEffect*2]。",
+        "连击行图标使用 GetSeriesSkillIcon(pm.Def.btEffect)，绘制在 DStMag3..6.Left-1,Top+7。",
+        "连击槽 0 为空、1 为随机、其它为技能，第四空槽优先 g_Wui[1297]，下拉列表排除其它槽已占用技能。"
+      ],
+      "newImplementation": "Main.cs 绘制 MagIcon 内功技能图标、WMain 连击图标、四个槽位和 DListBoxSSkill 下拉选择。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "2417-2437",
+      "rules": [
+        "GetSeriesSkillIcon 映射 100..112 到 WMain[930..956] 系列图标。"
+      ],
+      "newImplementation": "LegacyStateWindowRules.GetInnerPowerSeriesSkillIconImageIndex 固化映射。"
+    },
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "4127-4128",
+      "rules": [
+        "g_VPoDamageExRate=(10,15,25,30)。",
+        "g_VLvDamageExRate=(0,5,10,20,30,50...)。"
+      ],
+      "newImplementation": "LegacyStateWindowRules.GetInnerPowerSeriesSkillCriticalRateBonus 固化暴击加成公式。"
+    }
+  ],
+  "newTests": [
+    "LegacyStateInnerPowerSeriesRulesFollowOldDStateWinPaint"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 380
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed_before_commit"
+    }
+  },
+  "notCompleted": [
+    "英雄独立 DHStateWin 仍未完整迁移；当前只是现有共享状态窗路径读取英雄内功技能/连击数据。",
+    "他人状态窗仍未迁移。",
+    "完整 TDWindow/TDButton/TDListBox 控件树、透明像素命中、hover/down/disabled、真实点击音和遮挡冒泡仍未完整迁移。",
+    "DListBoxSSkill 的选择高亮、鼠标 hover、真实字体/行高、遮挡冒泡和完整 listbox 键鼠行为仍未完整迁移。",
+    "DBConKey 打开设置快捷页的阶段链路见后续 main-state-window-inner-power-series-key-config-state.md；完整快捷键编辑控件、热键注册和释放连击触发仍未迁移。",
+    "g_IPMagicList 的协议 class 解码仍需复查；当前只按新端已有 MyIpMagics/HeroIpMagics 绘制，若服务端未正确填充内功技能 class，页面可能为空。",
+    "内功技能页提示、快捷键设置、完整熟练度等级边界和旧字体栅格仍未完整迁移。",
+    "截图级像素对照未完成。"
+  ]
+}

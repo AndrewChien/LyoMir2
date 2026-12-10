@@ -1,0 +1,979 @@
+@page "/modules/services"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject HttpClient Http
+
+<PageTitle>服务控制台</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>服务控制台</h1>
+        <div class="muted">面向 GM 和运维值班人员控制 Build 运行目录下的服务端程序启停。</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="metric-grid">
+    <div class="metric">
+        <div class="metric-label">服务数量</div>
+        <div class="metric-value">@FormatMetric(overview?.ServiceCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">运行中</div>
+        <div class="metric-value">@FormatMetric(overview?.RunningCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">未运行</div>
+        <div class="metric-value">@FormatMetric(GetStoppedCount())</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">依赖满足</div>
+        <div class="metric-value">@FormatMetric(overview?.DependencyReadyCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">依赖阻塞</div>
+        <div class="metric-value">@FormatMetric(overview?.DependencyBlockedCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">端口核验</div>
+        <div class="metric-value">@FormatMetric(overview?.PortCheckCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">端口异常</div>
+        <div class="metric-value">@FormatMetric(overview?.PortWarningCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">未发布</div>
+        <div class="metric-value">@FormatMetric(GetMissingCount())</div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>控制操作</h2>
+        <span class="muted">@FormatBuildRoot()</span>
+    </div>
+    <div class="surface-body">
+        <AuthorizeView Policy="@AdminPermissionNames.ServiceControl">
+            <Authorized>
+                <div class="toolbar">
+                    <select class="text-input" @bind="selectedServiceKey">
+                        @foreach (var service in overview?.Services ?? Array.Empty<AdminServiceControlItemDto>())
+                        {
+                            <option value="@service.ServiceKey">@service.DisplayName</option>
+                        }
+                    </select>
+                    <input class="text-input" @bind="reason" @bind:event="oninput" placeholder="填写启动或停止原因" />
+                    <label class="check-row">
+                        <input type="checkbox" @bind="forceStop" />
+                        <span>仅非主引擎必要时强制结束</span>
+                    </label>
+                    <label class="check-row">
+                        <input type="checkbox" @bind="includeDependencies" />
+                        <span>连同依赖启动</span>
+                    </label>
+                    <label class="check-row">
+                        <input type="checkbox" @bind="includeDependents" />
+                        <span>同时停止下游</span>
+                    </label>
+                    <button class="action-button" @onclick="StartSelectedAsync" disabled="@isBusy">启动</button>
+                    <button class="secondary-button" @onclick="RequestStopChallengeAsync" disabled="@isBusy">停止前确认</button>
+                    <button class="action-button" @onclick="StartAllAsync" disabled="@isBusy">一键启动全部</button>
+                    <button class="danger-button" @onclick="RequestStopAllChallengeAsync" disabled="@isBusy">一键停止全部确认</button>
+                </div>
+                <div class="muted">一键启动会按启动顺序逐个处理；一键停止会按停止顺序逐个处理。主引擎停服只走优雅退出，不会被强制结束。</div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="notice warning">当前账号只有查看能力，不能启动或停止服务。</div>
+            </NotAuthorized>
+        </AuthorizeView>
+
+        @if (SelectedService is { } selectedService)
+        {
+            <div class="field-grid">
+                <label class="field">
+                    <span>当前服务</span>
+                    <input class="cell-input" value="@selectedService.DisplayName" readonly />
+                </label>
+                <label class="field">
+                    <span>启动顺序</span>
+                    <input class="cell-input" value="@selectedService.StartOrder" readonly />
+                </label>
+                <label class="field">
+                    <span>前置依赖</span>
+                    <input class="cell-input" value="@FormatServiceKeys(selectedService.DependsOnServiceKeys)" readonly />
+                </label>
+                <label class="field">
+                    <span>下游服务</span>
+                    <input class="cell-input" value="@FormatServiceKeys(selectedService.DependentServiceKeys)" readonly />
+                </label>
+                <label class="field">
+                    <span>端口状态</span>
+                    <input class="cell-input" value="@selectedService.PortStatusText" readonly />
+                </label>
+                <label class="field field-wide">
+                    <span>操作提示</span>
+                    <input class="cell-input" value="@selectedService.ControlHint" readonly />
+                </label>
+            </div>
+        }
+
+        @if (pendingStopChallenge is not null)
+        {
+            <div class="notice warning">@pendingStopChallenge.Summary</div>
+            <div class="page-actions">
+                <button class="action-button" @onclick="ConfirmStopAsync" disabled="@isBusy">确认停止</button>
+                <button class="secondary-button" @onclick="CancelStopChallenge" disabled="@isBusy">取消</button>
+            </div>
+        }
+
+        @if (pendingStopAllChallenge is not null)
+        {
+            <div class="notice warning">@pendingStopAllChallenge.Summary</div>
+            @if (!string.IsNullOrWhiteSpace(pendingStopAllChallenge.Detail))
+            {
+                <div class="muted">@pendingStopAllChallenge.Detail</div>
+            }
+            <div class="muted">确认码有效期至 @pendingStopAllChallenge.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</div>
+            <div class="page-actions">
+                <button class="danger-button" @onclick="ConfirmStopAllAsync" disabled="@isBusy">确认一键停止</button>
+                <button class="secondary-button" @onclick="CancelStopAllChallenge" disabled="@isBusy">取消</button>
+            </div>
+        }
+
+        @if (lastResult is not null)
+        {
+            <div class="@BuildResultNoticeClass(lastResult)">@lastResult.Message</div>
+            @if (lastResult.VerificationMessages.Count > 0)
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>核验项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var message in lastResult.VerificationMessages)
+                            {
+                                <tr>
+                                    <td>@message</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (lastResult.RelatedResults.Count > 0)
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>相关服务</th>
+                                <th>动作</th>
+                                <th>结果</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in lastResult.RelatedResults)
+                            {
+                                <tr>
+                                    <td>@result.DisplayName</td>
+                                    <td>@result.Operation</td>
+                                    <td>@result.Result</td>
+                                    <td>@result.Message</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+        @if (lastBulkResult is not null)
+        {
+            <div class="@BuildBulkResultNoticeClass(lastBulkResult)">@lastBulkResult.Message</div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>顺序</th>
+                            <th>服务</th>
+                            <th>动作</th>
+                            <th>结果</th>
+                            <th>说明</th>
+                            <th>端口核验</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var result in lastBulkResult.Results)
+                        {
+                            <tr>
+                                <td>@FormatBulkOrder(result)</td>
+                                <td><strong>@result.DisplayName</strong></td>
+                                <td>@result.Operation</td>
+                                <td><span class="@BuildResultStatusClass(result.Result)">@FormatResultName(result.Result)</span></td>
+                                <td>@result.Message</td>
+                                <td>@FormatResultPortSummary(result)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>服务列表</h2>
+        <span class="muted">@FormatGeneratedAt()</span>
+    </div>
+    @if (overview is null)
+    {
+        <div class="surface-body">
+            <AdminStatePanel RenderSurface="false"
+                             Message="正在加载服务状态。" />
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>服务</th>
+                        <th>状态</th>
+                        <th>进程</th>
+                        <th>端口</th>
+                        <th>依赖</th>
+                        <th>下游</th>
+                        <th>程序</th>
+                        <th>配置</th>
+                        <th>目录</th>
+                        <th>提示</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in overview.Services)
+                    {
+                        <tr>
+                            <td><strong>@service.DisplayName</strong></td>
+                            <td><span class="@GetServiceStatusClass(service)">@service.StatusText</span></td>
+                            <td>@FormatProcessList(service)</td>
+                            <td><span class="@GetPortStatusClass(service)">@service.PortStatusText</span></td>
+                            <td><span class="@GetDependencyStatusClass(service)">@service.DependencyStatusText</span></td>
+                            <td>@FormatServiceKeys(service.RunningDependentKeys.Count > 0 ? service.RunningDependentKeys : service.DependentServiceKeys)</td>
+                            <td>@(service.ExecutableExists ? "已发布" : "未发布")</td>
+                            <td>@(service.ConfigExists ? "已发现" : "未找到")</td>
+                            <td class="code-cell">@service.RelativeDirectory</td>
+                            <td>@service.ControlHint</td>
+                            <td>
+                                <button class="secondary-button" @onclick="() => SelectService(service.ServiceKey)" disabled="@isBusy">选中</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>端口健康核验</h2>
+        <span class="muted">@FormatPortOverview()</span>
+    </div>
+    @if (overview is null)
+    {
+        <div class="surface-body">
+            <AdminStatePanel RenderSurface="false"
+                             Message="正在加载端口健康状态。" />
+        </div>
+    }
+    else if (GetPortRows().Count == 0)
+    {
+        <div class="surface-body">
+            <AdminStatePanel RenderSurface="false"
+                             State="empty"
+                             Title="暂无端口核验项"
+                             Message="当前服务未配置需要核验的监听端口。" />
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>服务</th>
+                        <th>端口</th>
+                        <th>状态</th>
+                        <th>监听进程</th>
+                        <th>来源</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in GetPortRows())
+                    {
+                        <tr>
+                            <td><strong>@row.ServiceName</strong></td>
+                            <td>@row.Port.DisplayName：@row.Port.Port</td>
+                            <td><span class="@GetPortStatusClass(row.Port)">@row.Port.StatusText</span></td>
+                            <td>@FormatPortListeners(row.Port)</td>
+                            <td>@FormatPortSource(row.Port)</td>
+                            <td>@row.Port.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>能力边界</h2>
+        <span class="status status-warning">继续推进</span>
+    </div>
+    <div class="surface-body">
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>能力</th>
+                        <th>当前状态</th>
+                        <th>下一步</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>服务启停</td>
+                        <td>已接入 Build 目录下预设服务程序的单服务启停、一键启停、主引擎优雅停服保护、依赖处理、进程核验、端口级健康核验和记录。</td>
+                        <td>继续补失败重试和服务间业务状态回看。</td>
+                    </tr>
+                    <tr>
+                        <td>配置读写</td>
+                        <td>运行配置、Envir 配置和部分结构化业务配置已在后台维护。</td>
+                        <td>继续补服务重载、热更发布和更多配置文件结构化编辑。</td>
+                    </tr>
+                    <tr>
+                        <td>运行态和数据库读写</td>
+                        <td>GameSvr 运行态、角色库、账号库、邮件、商城、备份恢复已分模块接入。</td>
+                        <td>继续把高频 GM 控制动作收敛到控制台，并补执行后结果核验。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private AdminServiceControlOverviewDto? overview;
+    private AdminSensitiveActionChallengeDto? pendingStopChallenge;
+    private AdminSensitiveActionChallengeDto? pendingStopAllChallenge;
+    private AdminServiceControlResultDto? lastResult;
+    private AdminServiceBulkControlResultDto? lastBulkResult;
+    private string selectedServiceKey = string.Empty;
+    private string reason = string.Empty;
+    private bool forceStop;
+    private bool includeDependencies = true;
+    private bool includeDependents;
+    private bool isBusy;
+    private string? error;
+    private string? notice;
+
+    private AdminServiceControlItemDto? SelectedService =>
+        overview?.Services.FirstOrDefault(item => string.Equals(item.ServiceKey, selectedServiceKey, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            overview = await Http.GetFromJsonAsync<AdminServiceControlOverviewDto>("/api/admin/services");
+            if (overview is null)
+            {
+                throw new InvalidOperationException("未收到服务状态。");
+            }
+
+            if (string.IsNullOrWhiteSpace(selectedServiceKey)
+                || overview.Services.All(item => !string.Equals(item.ServiceKey, selectedServiceKey, StringComparison.OrdinalIgnoreCase)))
+            {
+                selectedServiceKey = overview.Services.FirstOrDefault()?.ServiceKey ?? string.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task StartSelectedAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastResult = null;
+        lastBulkResult = null;
+        try
+        {
+            var payload = BuildRequest(allowEmptyReason: true);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/services/start");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "服务启动失败。");
+            }
+
+            lastResult = await response.Content.ReadFromJsonAsync<AdminServiceControlResultDto>();
+            notice = lastResult?.Message;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task RequestStopChallengeAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastResult = null;
+        lastBulkResult = null;
+        try
+        {
+            var payload = BuildRequest(allowEmptyReason: false);
+            var service = FindSelectedService();
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingStopChallenge = await SensitiveActionService.CreateChallengeAsync(
+                state.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.ServiceForceStop,
+                    Target = BuildServiceControlTarget(payload.ServiceKey),
+                    Summary = "确认停止 " + service.DisplayName + (payload.Force ? "（强制）" : string.Empty),
+                    Detail = BuildStopChallengeDetail(service, payload)
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ConfirmStopAsync()
+    {
+        if (pendingStopChallenge is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastBulkResult = null;
+        try
+        {
+            var payload = BuildRequest(allowEmptyReason: false);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/services/stop");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingStopChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "服务停止失败。");
+            }
+
+            lastResult = await response.Content.ReadFromJsonAsync<AdminServiceControlResultDto>();
+            pendingStopChallenge = null;
+            notice = lastResult?.Message;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task StartAllAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastResult = null;
+        lastBulkResult = null;
+        pendingStopChallenge = null;
+        pendingStopAllChallenge = null;
+        try
+        {
+            var payload = BuildBulkRequest(allowEmptyReason: true);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/services/start-all");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "一键启动失败。");
+            }
+
+            lastBulkResult = await response.Content.ReadFromJsonAsync<AdminServiceBulkControlResultDto>();
+            notice = lastBulkResult?.Message;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task RequestStopAllChallengeAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastResult = null;
+        lastBulkResult = null;
+        pendingStopChallenge = null;
+        try
+        {
+            var payload = BuildBulkRequest(allowEmptyReason: false);
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingStopAllChallenge = await SensitiveActionService.CreateChallengeAsync(
+                state.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.ServiceForceStop,
+                    Target = BuildServiceBulkControlTarget(),
+                    Summary = "确认一键停止全部服务" + (payload.Force ? "（非主引擎必要时强制）" : string.Empty),
+                    Detail = BuildStopAllChallengeDetail(payload)
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ConfirmStopAllAsync()
+    {
+        if (pendingStopAllChallenge is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        lastResult = null;
+        lastBulkResult = null;
+        try
+        {
+            var payload = BuildBulkRequest(allowEmptyReason: false);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/services/stop-all");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingStopAllChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "一键停止失败。");
+            }
+
+            lastBulkResult = await response.Content.ReadFromJsonAsync<AdminServiceBulkControlResultDto>();
+            pendingStopAllChallenge = null;
+            notice = lastBulkResult?.Message;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private AdminServiceControlRequestDto BuildRequest(bool allowEmptyReason)
+    {
+        var service = FindSelectedService();
+        var normalizedReason = (reason ?? string.Empty).Trim();
+        if (!allowEmptyReason && string.IsNullOrWhiteSpace(normalizedReason))
+        {
+            throw new InvalidOperationException("请填写操作原因。");
+        }
+
+        return new AdminServiceControlRequestDto
+        {
+            ServiceKey = service.ServiceKey,
+            Reason = normalizedReason,
+            Force = forceStop,
+            IncludeDependencies = includeDependencies,
+            IncludeDependents = includeDependents
+        };
+    }
+
+    private AdminServiceBulkControlRequestDto BuildBulkRequest(bool allowEmptyReason)
+    {
+        var normalizedReason = (reason ?? string.Empty).Trim();
+        if (!allowEmptyReason && string.IsNullOrWhiteSpace(normalizedReason))
+        {
+            throw new InvalidOperationException("请填写操作原因。");
+        }
+
+        return new AdminServiceBulkControlRequestDto
+        {
+            Reason = normalizedReason,
+            Force = forceStop
+        };
+    }
+
+    private AdminServiceControlItemDto FindSelectedService()
+    {
+        return overview?.Services.FirstOrDefault(item => string.Equals(item.ServiceKey, selectedServiceKey, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("请选择服务。");
+    }
+
+    private void SelectService(string serviceKey)
+    {
+        selectedServiceKey = serviceKey;
+        error = null;
+        notice = null;
+        pendingStopChallenge = null;
+        pendingStopAllChallenge = null;
+    }
+
+    private void CancelStopChallenge()
+    {
+        pendingStopChallenge = null;
+        error = null;
+    }
+
+    private void CancelStopAllChallenge()
+    {
+        pendingStopAllChallenge = null;
+        error = null;
+    }
+
+    private int? GetStoppedCount()
+    {
+        return overview is null ? null : overview.Services.Count(item => item.ExecutableExists && !item.IsRunning);
+    }
+
+    private int? GetMissingCount()
+    {
+        return overview is null ? null : overview.Services.Count(item => !item.ExecutableExists);
+    }
+
+    private string FormatBuildRoot()
+    {
+        return overview is null ? "尚未加载" : overview.BuildRoot;
+    }
+
+    private string FormatGeneratedAt()
+    {
+        return overview is null ? "尚未加载" : overview.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    private static string GetServiceStatusClass(AdminServiceControlItemDto item)
+    {
+        if (!item.ExecutableExists)
+        {
+            return "status status-failed";
+        }
+
+        return item.IsRunning ? "status status-ok" : "status status-warning";
+    }
+
+    private static string GetDependencyStatusClass(AdminServiceControlItemDto item)
+    {
+        if (!item.DependenciesSatisfied)
+        {
+            return "status status-warning";
+        }
+
+        return "status status-ok";
+    }
+
+    private static string GetPortStatusClass(AdminServiceControlItemDto item)
+    {
+        if (item.PortCount == 0)
+        {
+            return "status status-warning";
+        }
+
+        if (item.Ports.Any(static port => port.IsConflict))
+        {
+            return "status status-failed";
+        }
+
+        return item.PortsHealthy ? "status status-ok" : "status status-warning";
+    }
+
+    private static string GetPortStatusClass(AdminServicePortHealthDto port)
+    {
+        if (port.IsHealthy)
+        {
+            return "status status-ok";
+        }
+
+        return port.IsConflict ? "status status-failed" : "status status-warning";
+    }
+
+    private static string FormatProcessList(AdminServiceControlItemDto item)
+    {
+        return item.Processes.Count == 0
+            ? "-"
+            : string.Join(", ", item.Processes.Select(process => process.ProcessId.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    private string FormatPortOverview()
+    {
+        if (overview is null)
+        {
+            return "尚未加载";
+        }
+
+        return "核验 " + overview.PortCheckCount.ToString("N0", CultureInfo.InvariantCulture)
+            + " / 正常 " + overview.PortHealthyCount.ToString("N0", CultureInfo.InvariantCulture)
+            + " / 异常 " + overview.PortWarningCount.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private IReadOnlyList<ServicePortRow> GetPortRows()
+    {
+        return overview?.Services
+            .SelectMany(service => service.Ports.Select(port => new ServicePortRow(service.DisplayName, service.StartOrder, port)))
+            .OrderBy(row => row.StartOrder)
+            .ThenBy(row => row.Port.Port)
+            .ToArray()
+            ?? Array.Empty<ServicePortRow>();
+    }
+
+    private static string FormatPortListeners(AdminServicePortHealthDto port)
+    {
+        if (port.Listeners.Count == 0)
+        {
+            return "-";
+        }
+
+        return string.Join("；", port.Listeners.Select(static listener =>
+        {
+            var process = listener.ProcessId.HasValue
+                ? "PID " + listener.ProcessId.Value.ToString(CultureInfo.InvariantCulture)
+                : "PID 未知";
+            if (!string.IsNullOrWhiteSpace(listener.ProcessName))
+            {
+                process += " " + listener.ProcessName;
+            }
+
+            return listener.Address + " " + process;
+        }));
+    }
+
+    private static string FormatPortSource(AdminServicePortHealthDto port)
+    {
+        return port.Source + " / " + port.ConfigKey;
+    }
+
+    private static string FormatServiceKeys(IReadOnlyList<string> keys)
+    {
+        return keys.Count == 0 ? "-" : string.Join("、", keys);
+    }
+
+    private static string BuildStopChallengeDetail(AdminServiceControlItemDto service, AdminServiceControlRequestDto payload)
+    {
+        var detail = "停止服务会影响玩家登录、连接或游戏运行，请确认当前维护窗口、依赖关系和原因。";
+        if (service.RunningDependentKeys.Count > 0)
+        {
+            detail += " 当前仍在运行的下游服务：" + FormatServiceKeys(service.RunningDependentKeys) + "。";
+        }
+
+        if (payload.IncludeDependents)
+        {
+            detail += " 本次会按停止顺序同时处理下游服务。";
+        }
+
+        return detail;
+    }
+
+    private string BuildStopAllChallengeDetail(AdminServiceBulkControlRequestDto payload)
+    {
+        var orderedServices = overview?.Services
+            .OrderBy(static item => item.StopOrder)
+            .Select(static item => item.DisplayName)
+            .ToArray()
+            ?? Array.Empty<string>();
+        var detail = "系统会按停止顺序逐个处理：" + (orderedServices.Length == 0 ? "尚未加载服务清单" : string.Join(" -> ", orderedServices)) + "。";
+        detail += " 主引擎只写入优雅停机信号并等待退出，不会被强制结束；如果主引擎未能退出，会跳过角色库、登录服务等上游服务。";
+        if (payload.Force)
+        {
+            detail += " 强制结束选项仅作用于非主引擎服务。";
+        }
+
+        return detail;
+    }
+
+    private static string BuildResultNoticeClass(AdminServiceControlResultDto result)
+    {
+        return string.Equals(result.Result, "Success", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(result.Result, "Pending", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(result.Result, "Skipped", StringComparison.OrdinalIgnoreCase)
+                ? "notice ok"
+                : "notice error";
+    }
+
+    private static string BuildBulkResultNoticeClass(AdminServiceBulkControlResultDto result)
+    {
+        return result.FailedCount == 0 ? "notice ok" : "notice error";
+    }
+
+    private static string BuildResultStatusClass(string result)
+    {
+        if (string.Equals(result, "Success", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(result, "Pending", StringComparison.OrdinalIgnoreCase))
+        {
+            return "status status-ok";
+        }
+
+        if (string.Equals(result, "Skipped", StringComparison.OrdinalIgnoreCase))
+        {
+            return "status status-warning";
+        }
+
+        return "status status-failed";
+    }
+
+    private static string FormatResultName(string result)
+    {
+        return result switch
+        {
+            "Success" => "成功",
+            "Pending" => "等待核验",
+            "Skipped" => "已跳过",
+            "Failed" => "失败",
+            "PartialFailed" => "部分失败",
+            _ => result
+        };
+    }
+
+    private static string FormatBulkOrder(AdminServiceControlResultDto result)
+    {
+        var service = result.Service;
+        if (service is null)
+        {
+            return "-";
+        }
+
+        return string.Equals(result.Operation, "停止", StringComparison.OrdinalIgnoreCase)
+            ? service.StopOrder.ToString("N0", CultureInfo.InvariantCulture)
+            : service.StartOrder.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatResultPortSummary(AdminServiceControlResultDto result)
+    {
+        var service = result.Service;
+        if (service is null || service.PortCount == 0)
+        {
+            return "-";
+        }
+
+        return service.HealthyPortCount.ToString("N0", CultureInfo.InvariantCulture)
+            + "/"
+            + service.PortCount.ToString("N0", CultureInfo.InvariantCulture)
+            + " 正常，"
+            + service.WarningPortCount.ToString("N0", CultureInfo.InvariantCulture)
+            + " 异常";
+    }
+
+    private static string BuildServiceControlTarget(string serviceKey)
+    {
+        return "Service:" + (serviceKey ?? string.Empty).Trim();
+    }
+
+    private static string BuildServiceBulkControlTarget()
+    {
+        return "Service:All";
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string FormatMetric(int? value)
+    {
+        return value.HasValue ? value.Value.ToString("N0", CultureInfo.InvariantCulture) : "-";
+    }
+
+    private sealed record ServicePortRow(string ServiceName, int StartOrder, AdminServicePortHealthDto Port);
+}

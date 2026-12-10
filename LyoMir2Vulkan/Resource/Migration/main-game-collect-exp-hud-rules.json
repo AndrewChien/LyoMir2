@@ -1,0 +1,56 @@
+{
+  "id": "main-game-collect-exp-hud-rules",
+  "scope": "阶段迁移游戏场景聚灵/经验池 HUD：SM_COLLECTEXPSTATE 控制 DWCollectExp/DBCollectState/DBCollectExp/DBCollectIPExp 旧 WMain 资源、坐标、裁剪、提示和释放经验点击。",
+  "rootPlanItems": [
+    {
+      "item": "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "completed": false,
+      "reason": "本轮只覆盖聚灵/经验池窗口这一类状态 HUD；主 HUD 头像、PK/安全区、其它状态图标、完整控件树、透明命中、捕获冒泡和全量遮挡顺序仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "8757-8790",
+      "summary": "SM_COLLECTEXP 更新 g_dwCollectExp/g_dwCollectIPExp 并在未满时触发 20 次闪烁；SM_COLLECTEXPSTATE 设置等级和上限，等级 0 隐藏 DWCollectExp/DBCollectState，等级 1..4 显示 DWCollectExp，等级 2..4 显示 DBCollectState；资源索引为 DWCollectExp=WMain[463+level]、DBCollectState=WMain[466+level*2]、经验和内功条 WMain[474+level*2]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1924-1934",
+      "summary": "DWCollectExp.Left=10，Top=((SCREENHEIGHT-250)-Height) div 2；DBCollectState 相对 11,27；DBCollectExp 相对 16,62；DBCollectIPExp 相对 27,62。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24498-24575",
+      "summary": "DBCollectExpDirectPaint 绘制 FaceIndex(+shine) 底图，再绘制 FaceIndex+8(+shine) 剩余覆盖层，rc.Bottom 按 Round(height/max*current) 从顶部裁掉；闪烁时同步推进 WMain[495+(level-1)*8+frame] 或满级满池 WMain[525+frame] Blend 光效。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24577-24640",
+      "summary": "经验/内功条提示为“经验: 当前/上限\\内功: 当前/上限”；DBCollectState 提示为“点击释放经验及内功经验”，MouseUp 在等级 >=2 时发送 CM_RELEASECOLLECTEXP。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyCollectExpHudRules.cs",
+      "summary": "固化聚灵窗口等级可见性、WMain 图片索引、旧坐标、条形覆盖裁剪、闪烁光效索引、提示文本和释放条件。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "使用旧 WMain 资源绘制 DWCollectExp、DBCollectState、经验条和内功条；资源缺失时不回退 _whiteTexture；移除临时聚灵调试文字；鼠标按下捕获 DBCollectState，MouseUp 同按钮释放时发送 CM_RELEASECOLLECTEXP。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增行为测试覆盖等级可见性、图片索引、坐标、裁剪、光效和提示文本。"
+    }
+  ],
+  "notCompleted": [
+    "DBCollectState 暂按矩形命中，尚未核对 TDButton OnInRealArea 或透明像素命中。",
+    "聚灵窗口只迁移旧资源绘制、基础动画、提示和释放入口；完整 Legacy 控件树、父子冒泡、鼠标进入离开状态和点击音仍未统一到 DWinCtl 框架。",
+    "主 HUD 其它状态图标、PK/安全区、头像、完整提示热区和遮挡顺序仍未完成，根计划不得勾选。"
+  ],
+  "verification": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "dotnet build LyoMir2Client.sln -c Release"
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-19T11:34:29+08:00",
+  "sourceRevision": "755c051ad40041a424d47b8b9664aa4f30501a27",
+  "environment": {
+    "machine": "DESKTOP-CFPCBVO",
+    "processor": "Intel(R) Core(TM) i9-9900 CPU @ 3.10GHz",
+    "physicalCores": 8,
+    "logicalProcessors": 16,
+    "framework": ".NET 8.0.29",
+    "gcMode": "Concurrent Workstation",
+    "buildConfiguration": "Release",
+    "tieredCompilation": false,
+    "readyToRun": false,
+    "preflightCpuAveragePercent": 8.82,
+    "preflightCpuMaximumPercent": 12.57,
+    "preflightAvailableMemoryGiB": 45.02
+  },
+  "finalPerformanceGate": {
+    "passed": true,
+    "samples": 7,
+    "repeats": 4,
+    "aggregateSpeedup": 3.7541,
+    "aggregateMinimumSampleSpeedup": 3.6709,
+    "monsterCombatSpeedup": 6.6108,
+    "cpuRatio": 0.2759,
+    "allocationRatio": 0.0168,
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "移动与视野广播",
+        "actors": 2000,
+        "ticks": 500,
+        "operationsPerBatch": 9255008,
+        "medianElapsedMilliseconds": 146.54,
+        "medianOperationsPerSecond": 63155751,
+        "worstP99Milliseconds": 0.1532,
+        "worstP999Milliseconds": 0.2209,
+        "medianAllocatedBytes": 133848
+      },
+      {
+        "id": "S2",
+        "name": "怪物 AI 决策",
+        "actors": 10000,
+        "ticks": 1000,
+        "operationsPerBatch": 40000000,
+        "medianElapsedMilliseconds": 35.26,
+        "medianOperationsPerSecond": 1134545785,
+        "worstP99Milliseconds": 0.0324,
+        "worstP999Milliseconds": 0.0829,
+        "medianAllocatedBytes": 886456
+      },
+      {
+        "id": "S3",
+        "name": "群战与脚本触发",
+        "actors": 4000,
+        "ticks": 800,
+        "operationsPerBatch": 13120000,
+        "medianElapsedMilliseconds": 26.77,
+        "medianOperationsPerSecond": 490086213,
+        "worstP99Milliseconds": 0.0262,
+        "worstP999Milliseconds": 0.0931,
+        "medianAllocatedBytes": 2871928
+      },
+      {
+        "id": "S4",
+        "name": "登录与存档往返",
+        "actors": 1000,
+        "ticks": 50,
+        "operationsPerBatch": 400000,
+        "medianElapsedMilliseconds": 33.96,
+        "medianOperationsPerSecond": 11777002,
+        "worstP99Milliseconds": 0.3401,
+        "worstP999Milliseconds": 0.3401,
+        "medianAllocatedBytes": 623000
+      }
+    ]
+  },
+  "gcSoak": {
+    "passed": true,
+    "cycles": 200,
+    "operations": 3138750002,
+    "elapsedMilliseconds": 12430.4119,
+    "operationsPerSecond": 252505712,
+    "allocatedBytes": 8976632,
+    "bytesPerOperation": 0.00285994,
+    "gen0Collections": 1,
+    "gen1Collections": 1,
+    "gen2Collections": 1,
+    "gcPauseMilliseconds": 0.547,
+    "peakManagedHeapBytes": 6342768,
+    "peakWorkingSetBytes": 51752960,
+    "retainedHeapBytes": 1294928
+  },
+  "mapShard": {
+    "legacyMeanMilliseconds": 8.046,
+    "authorityMeanMilliseconds": 1.992,
+    "speedup": 4.039,
+    "authorityAllocatedBytesPerOperation": 2053,
+    "legacyConfidenceInterval999Milliseconds": [7.678, 8.414],
+    "authorityConfidenceInterval999Milliseconds": [1.808, 2.175]
+  },
+  "ecs": {
+    "passed": true,
+    "monsterCount": 26992,
+    "activeMonsterCount": 24292,
+    "mapCount": 223,
+    "representativeElapsedRatio": 0.59,
+    "cachedQueryElapsedRatio": 0.3869,
+    "parallelElapsedRatio": 0.7228,
+    "retainedManagedBytesRatio": 0.7666,
+    "candidateRetainedManagedBytes": 3040176,
+    "baselineRetainedManagedBytes": 3966000
+  },
+  "concurrency": {
+    "passed": true,
+    "workerCount": 16,
+    "legacyMedianContentions": 486,
+    "currentMedianContentions": 14,
+    "contentionReductionPercent": 97.1193
+  },
+  "robotLinearity": {
+    "initialShortSamplePassed": false,
+    "initialFailureReason": "1,000 和 5,000 档 CPU 信号低于 30ms",
+    "extendedSamplePassed": true,
+    "decisionsPerRobot": 200,
+    "robotCounts": [1000, 5000, 10000],
+    "processedDecisions": [200000, 1001938, 2008359],
+    "managedBytesPerSessionSlope": 1162.49498412698,
+    "privateBytesPerSessionSlope": 1398.17967213115,
+    "privateFixedBytesIntercept": 3079319.08196721,
+    "managedMaximumRelativeDeviation": 0.0151338423935033,
+    "privateMaximumRelativeDeviation": 0.246207718782571,
+    "runtimeThreadDeltaSpread": 2,
+    "cpuFitMaximumRelativeDeviation": 1.90493038723434
+  },
+  "capacityModel": {
+    "entityAiPlanningPerPhysicalCore": 280000,
+    "playerWorldPlanningPerPhysicalCore": 35000,
+    "currentShortSampleRobotPlanningPerPhysicalCore": 32430,
+    "recommendedRobotPlanningPerPhysicalCore": 1422,
+    "recommendedRobotReason": "当前 10,000 档 CPU 归一化信号无效，保留既有保守系数",
+    "memoryProfiles": [
+      {
+        "id": "human-player-empty",
+        "planningBytesPerSession": 68757,
+        "fixedPrivateBytes": 14438400,
+        "planningSessionsPerGiB": 10150
+      },
+      {
+        "id": "in-process-robot-empty",
+        "planningBytesPerSession": 71383,
+        "fixedPrivateBytes": 15233024,
+        "planningSessionsPerGiB": 9777
+      },
+      {
+        "id": "protocol-robot-logic-session",
+        "planningBytesPerSession": 3924,
+        "fixedPrivateBytes": 11030528,
+        "planningSessionsPerGiB": 177862
+      }
+    ]
+  },
+  "gatewayPressure": {
+    "transport": "controlled-in-process",
+    "passed": true,
+    "connections": [1000, 5000, 10000],
+    "messagesPerConnection": 64,
+    "payloadBytes": 256,
+    "trials": 3,
+    "slowClientMedianMilliseconds": [109.78, 511.77, 970.32],
+    "slowClientOperationsPerSecond": [582420, 625156, 659514],
+    "equivalentPayloadMiBPerSecond": [142.19, 152.63, 161.01],
+    "connectionStormOperationsPerSecond": [657901, 646839, 666206],
+    "realTcpValidated": false
+  },
+  "mysqlValidation": {
+    "server": "127.0.0.1:3306",
+    "temporaryDatabasePrefix": "LyoMir2_",
+    "emptySchemaPassed": true,
+    "schemaVersion": 18,
+    "businessTableCount": 19,
+    "playDataRoundtripPassed": true,
+    "marketIdempotencyRepeatCount": 64,
+    "resilienceGatePassed": true,
+    "cleanupRemainingDatabaseCount": 0,
+    "firstInsertTransactionMilliseconds": 369,
+    "updateTransactionMilliseconds": 29,
+    "warmInsertTransactionMilliseconds": [22, 23, 34],
+    "migrationRoundtripPassed": false,
+    "migrationFailure": "TransactionId 从 SQLite TEXT 推断为 MySQL LONGTEXT 后无法作为无前缀长度主键"
+  },
+  "practicalTiers": [
+    {
+      "concurrentSessions": 1000,
+      "emptyHumanPlanningMiB": 79.34,
+      "internalBandwidthMbpsAt10Hz268BodyBytes": 23.04,
+      "savesPerSecondAt60Seconds": 16.67,
+      "savesPerSecondAt300Seconds": 3.33,
+      "recommendation": "完整服务拓扑首个验收档"
+    },
+    {
+      "concurrentSessions": 2000,
+      "emptyHumanPlanningMiB": 144.91,
+      "internalBandwidthMbpsAt10Hz268BodyBytes": 46.08,
+      "savesPerSecondAt60Seconds": 33.33,
+      "savesPerSecondAt300Seconds": 6.67,
+      "recommendation": "1,000 档所有停止线稳定后进入"
+    },
+    {
+      "concurrentSessions": 5000,
+      "emptyHumanPlanningMiB": 341.63,
+      "internalBandwidthMbpsAt10Hz268BodyBytes": 115.2,
+      "savesPerSecondAt60Seconds": 83.33,
+      "savesPerSecondAt300Seconds": 16.67,
+      "recommendation": "当前只有空会话与受控 transport 证据"
+    },
+    {
+      "concurrentSessions": 10000,
+      "emptyHumanPlanningMiB": 669.49,
+      "internalBandwidthMbpsAt10Hz268BodyBytes": 230.4,
+      "savesPerSecondAt60Seconds": 166.67,
+      "savesPerSecondAt300Seconds": 33.33,
+      "recommendation": "已验证结构下界，未验证真人协议、真实 TCP 与数据库容量"
+    }
+  ],
+  "regression": {
+    "releaseBuildPassed": true,
+    "releaseBuildWarnings": 0,
+    "releaseBuildErrors": 0,
+    "protocolSelfTestPassed": true,
+    "deterministicReplayPassed": true,
+    "deterministicReplayHash": "6E0B3BE7A70555DC",
+    "simulationTests": {
+      "passed": 161,
+      "failed": 0
+    },
+    "robotCoreTests": {
+      "passed": 131,
+      "failed": 2
+    },
+    "scriptCompatibilityTests": {
+      "passed": 2431,
+      "failed": 30
+    }
+  },
+  "limitations": [
+    "内部 operations/s 不是业务 QPS 或真人在线数",
+    "网关压力使用受控进程内 transport，不是真实 TCP",
+    "MySQL 验证是单流程功能验证，不是并发 TPS/P99 基准",
+    "会话内存不含完整角色内容、地图资源、Socket 和内核缓冲",
+    "尚未执行完整服务拓扑 8 至 24 小时长稳"
+  ]
+}

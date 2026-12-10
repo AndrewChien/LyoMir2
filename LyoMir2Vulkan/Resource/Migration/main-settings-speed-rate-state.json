@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移设置窗口基本页的 DMBHitSpeed/DMBMagSpeed/DMBMoveSpeed 三条速度倍率滑块：旧 WMain2 资源、坐标、显隐门控、拖动取值、数值输入框显示和 .Set 配置读写。",
+  "status": "main_settings_speed_rate_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖设置基本页中的三条速度倍率 TDMoveButton 子集；DWGameConfig 完整 TDWindow/TDEdit/TDButton 控件树、其它设置页、输入框编辑、透明像素命中、ClickInv、声音、焦点和服务端配置联动尚未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3020-3052",
+      "summary": "DMBHitSpeed/DMBMagSpeed/DMBMoveSpeed 使用 g_WMain2Images[297]，Left 分别为 35、35+120、35+120*2，Top=220，SlotLen=64+4，Max=64+4；DxEdit* 位于 Left+72、Top+1，高 16。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12325-12351",
+      "summary": "DMBHitSpeedDirectPaint 在 g_boSpeedRate and g_boSpeedRateShow 时绘制 WMain2[302] 背景、WMain2[303] 按 Round(width / Max * rate) 裁剪填充、WMain2[297] 滑块。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12355-12370",
+      "summary": "DMBHitSpeedMouseMove 读取 TDMoveButton.Position，分别写入 DxEditHitSpeed/DxEditMagSpeed/DxEditMoveSpeed.Caption 和 g_HitSpeedRate/g_MagSpeedRate/g_MoveSpeedRate。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "22111-22129",
+      "summary": "DBGCActivePage1Click 默认隐藏三条速度滑块；基本页 tag=1 且 g_boSpeedRate and g_boSpeedRateShow 时显示三条滑块和三个 TDEdit。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "3589-3591",
+      "summary": "角色 .Set 文件 Basic 节读取 HitSpeedRate、MagSpeedRate、MoveSpeedRate。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "23915-23926,23977-23979",
+      "summary": "OpenSoundOption 打开时按当前 g_*SpeedRate UpdatePos 并刷新 Caption；SaveGameConfig 写回 Basic 节三项速度倍率。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9706-9715",
+      "summary": "SM_SERVERCONFIG/SM_SERVERCONFIG3 控制 g_boSpeedRate/g_boSpeedRateShow；SM_SERVERCONFIG3 series 低字节大于 0 时用服务端下发值覆盖三项速度倍率并隐藏设置页滑块。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySettingsSpeedRateRules.cs",
+      "summary": "新增速度倍率规则类，固化三条滑块的旧坐标、Max/SlotLen=68、WMain2 图像索引、显隐门控、拖动映射、填充裁剪和数值编辑框布局。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 ApplyLocalSpeedRates/ApplyLocalSpeedRate，使本地配置和设置页拖动能更新 HitSpeedRate/MagSpeedRate/MoveSpeedRate，同时不改变 SpeedRateEnabled/SpeedRateShow 门控。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 增加 HitSpeedRate/MagSpeedRate/MoveSpeedRate 的 .Set Basic 节读写，默认 0。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "设置窗口基本页在 SpeedRateEnabled && SpeedRateShow 时绘制三条速度滑块和数值文本；鼠标按下/拖动/释放更新世界状态并在释放时保存角色 .Set。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacySettingsSpeedRateRulesFollowOldMoveButtons 测试，覆盖显隐、坐标、资源索引、取值裁剪、拖动映射和填充裁剪。"
+    }
+  ],
+  "coveredState": [
+    "设置基本页仅在 SpeedRateEnabled 与 SpeedRateShow 同时为真时显示三条速度倍率滑块，对齐旧 g_boSpeedRate and g_boSpeedRateShow。",
+    "DMBHitSpeed/DMBMagSpeed/DMBMoveSpeed 使用 WMain2[302] 背景、WMain2[303] 填充和 WMain2[297] 滑块，缺图时不使用白图替代。",
+    "三条滑块局部坐标为 (35,220)、(155,220)、(275,220)，SlotLen/Max 均为 68；数值文本位于各自 Left+72、Top+1。",
+    "拖动使用旧 TDMoveButton 等价的 Round((SlotLen-thumbWidth)/Max*Position) 和反向映射，值限定 0..68。",
+    "角色 .Set 的 Basic/HitSpeedRate、Basic/MagSpeedRate、Basic/MoveSpeedRate 已加载到 MirWorldState；设置页释放滑块后写回相同字段。"
+  ],
+  "notCompleted": [
+    "尚未迁移 DxEditHitSpeed/DxEditMagSpeed/DxEditMoveSpeed 的完整 TDEdit 编辑、选区、焦点、键盘输入和 IME 行为；当前只按旧 MouseMove Caption 显示数值。",
+    "速度滑块还未进入统一 TDMoveButton 控件树，透明像素命中、ClickInv、Downed/Arrived 细节和父子冒泡仍未完整迁移。",
+    "DWGameConfig 其它页、保护页输入框、技能页、英雄页和完整保存时机仍未宣称完成。",
+    "SM_SERVERCONFIG3 隐藏滑块时仍按旧端保留服务端下发速度值，但没有把完整服务端配置窗口交互标为完成。",
+    "根计划设置窗口大项未勾选。"
+  ]
+}

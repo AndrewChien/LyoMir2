@@ -1,0 +1,1136 @@
+@page "/modules/robots/control"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject IAdminAuditLogReader AuditLogReader
+@inject HttpClient Http
+
+<PageTitle>假人控制</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>假人控制</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/robots">返回假人</a>
+        <a href="/modules/robots/runtime">运行页</a>
+        <a href="/modules/robots/recovery">恢复处置</a>
+        <a href="/modules/robots/operations">控制结果</a>
+        <a href="/modules/robots/logs">日志列表</a>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    ErrorClass="@BuildErrorNoticeClass(error)"
+                    Notice="@notice" />
+
+@if (isLoading)
+{
+    <AdminStatePanel Message="正在加载假人控制台。" />
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">活动假人</div>
+            <div class="metric-value">@runtimeRobots.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待上线队列</div>
+            <div class="metric-value">@runtimeRobots.QueueCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">最近控制</div>
+            <div class="metric-value">@controlRows.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">警告/失败</div>
+            <div class="metric-value">@controlRows.Count(item => item.ResultName != "成功")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">批量动作</div>
+            <div class="metric-value">@controlRows.Count(item => item.BatchKind == "批量动作")</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>基础操作</h2>
+            <span class="muted">停止 / 重载 / 补足 / 清队列 / 保存恢复</span>
+        </div>
+        <div class="surface-body">
+            <div class="notice">所有操作都会写入后台记录。批量、恢复和清队列等高影响动作需要弹框提示。</div>
+            <div class="grid-two-columns">
+                <label>
+                    <span>操作对象</span>
+                    <input class="cell-input" @bind="controlTarget" placeholder="角色名，或从下方列表点选带入" />
+                </label>
+                <label>
+                    <span>补足目标数量</span>
+                    <input type="number" min="1" max="999" class="cell-input" @bind="startCount" />
+                </label>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(controlTarget))
+            {
+                <div class="toolbar">
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Runtime(controlTarget)">核对运行态</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Logs(controlTarget)">查看日志</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Recovery(controlTarget)">异常处置</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Operations(controlTarget)">控制结果</a>
+                </div>
+            }
+            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                <Authorized>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="SaveRobotRuntimeSnapshotAsync" disabled="@isActionBusy">保存运行态</button>
+                        <button class="secondary-button" @onclick="ReloadTargetConfigAsync" disabled="@isActionBusy">重载单个配置</button>
+                        <button class="secondary-button" @onclick="KickTargetAsync" disabled="@isActionBusy">停止当前角色</button>
+                        <button class="action-button" @onclick="BeginStartAsync" disabled="@isActionBusy">补足上线数量</button>
+                        <button class="secondary-button" @onclick="BeginClearQueueAsync" disabled="@isActionBusy">清空待上线队列</button>
+                        <button class="secondary-button" @onclick="BeginReloadAllAsync" disabled="@isActionBusy">重载全部配置</button>
+                        <button class="secondary-button" @onclick="BeginRestoreStateAsync" disabled="@isActionBusy">恢复最近运行态</button>
+                        <button class="danger-button" @onclick="BeginKickAllAsync" disabled="@isActionBusy">停止全部假人</button>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="muted">当前账号没有假人配置与控制能力，仅可查看运行情况和控制结果。</div>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    @if (pendingChallenge is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                                  Busy="@isActionBusy"
+                                  Title="操作确认"
+                                  StatusText="待确认"
+                                  OnConfirm="ConfirmActionAsync"
+                                  OnCancel="CancelAction" />
+    }
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>活动假人</h2>
+                <span class="muted">点击带入对象</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>角色名</th>
+                            <th>地图位置</th>
+                            <th>账号</th>
+                            <th>AI</th>
+                            <th>配置文件</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in runtimeRobots.Active.Take(20))
+                        {
+                            <tr class="@(string.Equals(controlTarget, item.CharacterName, StringComparison.OrdinalIgnoreCase) ? "selected-row" : null)" @onclick="() => SelectTarget(item.CharacterName)">
+                                <td class="code-cell">@item.CharacterName</td>
+                                <td class="code-cell">@item.MapName (@item.X,@item.Y)</td>
+                                <td class="code-cell">@item.Account</td>
+                                <td>@(item.AiStarted ? "已启动" : "未启动")</td>
+                                <td class="code-cell">@item.ConfigFileName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>待上线队列</h2>
+                <span class="muted">点击带入对象</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>角色名</th>
+                            <th>地图位置</th>
+                            <th>来源</th>
+                            <th>配置文件</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in runtimeRobots.Queued.Take(20))
+                        {
+                            <tr class="@(string.Equals(controlTarget, item.CharacterName, StringComparison.OrdinalIgnoreCase) ? "selected-row" : null)" @onclick="() => SelectTarget(item.CharacterName)">
+                                <td class="code-cell">@item.CharacterName</td>
+                                <td class="code-cell">@item.MapName (@item.X,@item.Y)</td>
+                                <td>@(item.HasRuntimeState ? "运行态恢复" : "配置排队")</td>
+                                <td class="code-cell">@item.ConfigFileName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>操作边界</h2>
+                <span class="muted">确认与影响范围</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>操作</th>
+                            <th>范围</th>
+                            <th>确认</th>
+                            <th>结果回看</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetOperationBoundaryRows())
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Scope</td>
+                                <td>@item.Confirmation</td>
+                                <td>@item.Result</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>最近控制回执</h2>
+                <span class="muted">最近 12 条</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>动作</th>
+                            <th>对象</th>
+                            <th>结果</th>
+                            <th>摘要</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in controlRows.Take(12))
+                        {
+                            <tr>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.ActionName</td>
+                                <td class="code-cell">@FormatValue(item.Target)</td>
+                                <td><span class="@ResultClass(item.ResultName)">@item.ResultName</span></td>
+                                <td>@item.Summary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近逐对象结果</h2>
+            <span class="muted">最近 24 条角色级回执</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>动作</th>
+                        <th>角色</th>
+                        <th>来源</th>
+                        <th>结果</th>
+                        <th>地图</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetRecentOperationItemRows().Take(24))
+                    {
+                        <tr>
+                            <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.ActionName</td>
+                            <td class="code-cell">@FormatValue(item.CharacterName)</td>
+                            <td>@FormatValue(item.Source)</td>
+                            <td><span class="@ResultClass(GetOperationItemStatus(item.Result))">@FormatValue(item.Result)</span></td>
+                            <td class="code-cell">@FormatValue(item.MapName)</td>
+                            <td>@FormatValue(item.Detail)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private GameServerAdminRobotListDto runtimeRobots = new();
+    private IReadOnlyList<RobotControlAuditRow> controlRows = Array.Empty<RobotControlAuditRow>();
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingRobotAction? pendingAction;
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private string controlTarget = string.Empty;
+    private int startCount = 1;
+    private bool isLoading = true;
+    private bool isActionBusy;
+
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? QueryTarget { get; set; }
+
+    [SupplyParameterFromQuery(Name = "character")]
+    public string? QueryCharacter { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ApplyQueryParameters();
+        await ReloadAsync();
+    }
+
+    private void ApplyQueryParameters()
+    {
+        var target = FirstText(QueryTarget, QueryCharacter);
+        if (!string.IsNullOrWhiteSpace(target))
+        {
+            controlTarget = target;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        error = null;
+        try
+        {
+            await RefreshRuntimeAndAuditAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            subtitle = "读取失败";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveRobotRuntimeSnapshotAsync()
+    {
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/state-snapshot",
+            new { },
+            "已保存假人运行态。");
+    }
+
+    private async Task ReloadTargetConfigAsync()
+    {
+        var target = controlTarget.Trim();
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            error = "请先输入或从列表选中要操作的假人角色名。";
+            return;
+        }
+
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/reload-configs",
+            new GameServerAdminRobotConfigReloadRequestDto { Target = target },
+            "已请求重载假人配置：" + target);
+    }
+
+    private async Task KickTargetAsync()
+    {
+        var target = controlTarget.Trim();
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            error = "请先输入或从列表选中要停止的假人角色名。";
+            return;
+        }
+
+        await SendRobotControlAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = target },
+            "已请求停止假人：" + target);
+    }
+
+    private Task BeginStartAsync()
+    {
+        if (startCount <= 0)
+        {
+            error = "补足目标数量必须大于 0。";
+            return Task.CompletedTask;
+        }
+
+        return BeginBulkActionAsync(
+            "/api/admin/runtime/robots/start",
+            new GameServerAdminRobotStartRequestDto { Count = startCount },
+            "即将按数量补足上线假人，目标数量：" + startCount + "。",
+            "系统会尽量从 AutoLogin 配置中补足目标数量，并自动跳过已在线、重复或地图不合法的角色。");
+    }
+
+    private Task BeginClearQueueAsync()
+    {
+        return BeginBulkActionAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = "queue" },
+            "即将清空待上线队列。",
+            "该操作只影响待上线队列，不会停止已经在线的活动假人。");
+    }
+
+    private Task BeginReloadAllAsync()
+    {
+        return BeginBulkActionAsync(
+            "/api/admin/runtime/robots/reload-configs",
+            new GameServerAdminRobotConfigReloadRequestDto { Target = "all" },
+            "即将重载全部活动假人的配置。",
+            "该操作会按当前配置对全部活动假人执行配置热重载，并写入执行结果。");
+    }
+
+    private Task BeginRestoreStateAsync()
+    {
+        return BeginBulkActionAsync(
+            "/api/admin/runtime/robots/state-restore",
+            new GameServerAdminRobotStateRestoreRequestDto(),
+            "即将根据最近一次运行态记录恢复待上线队列。",
+            "系统会读取最近一次保存的假人运行态，将符合条件的角色重新补回待上线队列。");
+    }
+
+    private Task BeginKickAllAsync()
+    {
+        return BeginBulkActionAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = "all" },
+            "即将停止全部活动假人，并清理待上线队列。",
+            "该操作会同时影响当前活动中的假人和待上线队列，请确认当前业务窗口允许执行。");
+    }
+
+    private async Task BeginBulkActionAsync(string url, object payload, string summary, string detail)
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingRobotAction
+        {
+            Url = url,
+            Payload = payload,
+            SuccessMessage = summary
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = GetChallengeTarget(payload),
+                Summary = summary,
+                Detail = detail
+            });
+    }
+
+    private async Task ConfirmActionAsync()
+    {
+        if (pendingChallenge is null || pendingAction is null)
+        {
+            return;
+        }
+
+        isActionBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, pendingAction.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingAction.Payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人批量操作失败。");
+            }
+
+            notice = BuildRobotControlNotice(pendingAction.SuccessMessage, responseBody);
+            pendingChallenge = null;
+            pendingAction = null;
+            await RefreshRuntimeAndAuditAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isActionBusy = false;
+        }
+    }
+
+    private void CancelAction()
+    {
+        pendingChallenge = null;
+        pendingAction = null;
+        error = null;
+    }
+
+    private async Task SendRobotControlAsync(string url, object payload, string successMessage)
+    {
+        isActionBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, url);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人控制操作失败。");
+            }
+
+            notice = BuildRobotControlNotice(successMessage, responseBody);
+            await RefreshRuntimeAndAuditAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isActionBusy = false;
+        }
+    }
+
+    private async Task RefreshRuntimeAndAuditAsync()
+    {
+        runtimeRobots = await RuntimeProxyService.GetRobotsAsync(null, CancellationToken.None);
+        var auditPage = await AuditLogReader.GetRecentAsync(120, CancellationToken.None);
+        controlRows = auditPage.Items
+            .Where(IsRobotControlAudit)
+            .Select(BuildRobotControlAuditRow)
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ToArray();
+        subtitle = "生成于 " + runtimeRobots.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+        if (string.IsNullOrWhiteSpace(controlTarget))
+        {
+            controlTarget = runtimeRobots.Active.FirstOrDefault()?.CharacterName
+                ?? runtimeRobots.Queued.FirstOrDefault()?.CharacterName
+                ?? string.Empty;
+        }
+    }
+
+    private void SelectTarget(string characterName)
+    {
+        controlTarget = characterName;
+    }
+
+    private static string? FirstText(params string?[] values)
+    {
+        return values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+    }
+
+    private static IReadOnlyList<OperationBoundaryRow> GetOperationBoundaryRows()
+    {
+        return
+        [
+            new OperationBoundaryRow("保存运行态", "当前活动与队列快照", "即时执行", "写入控制记录，可在控制结果页回看。"),
+            new OperationBoundaryRow("重载单个配置", "指定角色", "即时执行", "写入控制记录，回显 GameSvr 返回摘要。"),
+            new OperationBoundaryRow("停止当前角色", "指定角色", "即时执行", "写入控制记录，运行页可核对对象是否离线。"),
+            new OperationBoundaryRow("补足上线数量", "AutoLogin 池与队列", "弹框提示", "显示逐角色排队或跳过原因。"),
+            new OperationBoundaryRow("清空待上线队列", "全部队列对象", "弹框提示", "显示逐队列角色移除明细。"),
+            new OperationBoundaryRow("重载全部配置", "全部活动假人", "弹框提示", "显示逐活动假人重载明细。"),
+            new OperationBoundaryRow("恢复最近运行态", "最近快照可恢复对象", "弹框提示", "显示逐角色恢复或跳过原因，字段级恢复对比仍待补。"),
+            new OperationBoundaryRow("停止全部假人", "活动假人与队列", "弹框提示", "显示活动与队列逐对象处置状态。")
+        ];
+    }
+
+    private static bool IsRobotControlAudit(AdminAuditLogEntryDto item)
+    {
+        return item.Target.StartsWith("GameSvr:Robots:", StringComparison.OrdinalIgnoreCase)
+            || item.Action.StartsWith("ControlGameServerRobots", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static RobotControlAuditRow BuildRobotControlAuditRow(AdminAuditLogEntryDto item)
+    {
+        var actionName = ResolveAction(item);
+        return new RobotControlAuditRow(
+            item.OccurredAtUtc,
+            actionName,
+            ResolveResult(item),
+            ResolveBatchKind(item),
+            BuildTarget(item),
+            BuildSummary(item),
+            BuildRobotOperationItemRows(item, actionName));
+    }
+
+    private IReadOnlyList<RobotOperationItemRow> GetRecentOperationItemRows()
+    {
+        return controlRows
+            .SelectMany(item => item.ItemResults)
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ToArray();
+    }
+
+    private static string ResolveAction(AdminAuditLogEntryDto item)
+    {
+        if (item.Action.Contains("Start", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains(":Start:", StringComparison.OrdinalIgnoreCase))
+        {
+            return "补足上线";
+        }
+
+        if (item.Action.Contains("SaveStateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存运行态";
+        }
+
+        if (item.Action.Contains("RestoreStateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        if (item.Action.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase))
+        {
+            return item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase)
+                ? "重载全部配置"
+                : "重载单个配置";
+        }
+
+        if (item.Action.Contains("Kick", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains(":Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase))
+            {
+                return "停止全部假人";
+            }
+
+            if (item.Target.EndsWith(":queue", StringComparison.OrdinalIgnoreCase))
+            {
+                return "清空待上线队列";
+            }
+
+            return "停止单个假人";
+        }
+
+        return "其他控制动作";
+    }
+
+    private static string ResolveResult(AdminAuditLogEntryDto item)
+    {
+        var detailResult = ResolveRobotOperationResultFromDetail(item.Detail);
+        if (!string.IsNullOrWhiteSpace(detailResult))
+        {
+            return detailResult;
+        }
+
+        var summary = string.Join(" | ", item.Result, item.Exception, item.Detail);
+        if (item.Result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || ContainsNonZeroSignal(summary, "Errors", "ErrorCount", "Failed", "FailedCount")
+            || summary.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "失败";
+        }
+
+        if (ContainsNonZeroSignal(
+                summary,
+                "Warnings",
+                "WarningCount",
+                "Skipped",
+                "SkippedCount",
+                "SkippedGhost",
+                "DuplicateCount",
+                "ExistingOnlineCount",
+                "MapInvalidCount",
+                "LimitSkippedCount",
+                "KeptPrevious")
+            || summary.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("Ghost", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "成功";
+    }
+
+    private static string? ResolveRobotOperationResultFromDetail(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (!TryGetJsonProperty(document.RootElement, "Result", out var resultElement))
+            {
+                return null;
+            }
+
+            var success = TryGetJsonBoolean(resultElement, "Success");
+            if (success == false
+                || HasNonEmptyJsonArray(resultElement, "Errors")
+                || HasPositiveJsonNumber(resultElement, "Failed", "FailedCount", "ErrorCount")
+                || HasOperationItemStatus(resultElement, "失败"))
+            {
+                return "失败";
+            }
+
+            if (HasNonEmptyJsonArray(resultElement, "Warnings")
+                || HasPositiveJsonNumber(
+                    resultElement,
+                    "SkippedCount",
+                    "SkippedGhost",
+                    "DuplicateCount",
+                    "ExistingOnlineCount",
+                    "MapInvalidCount",
+                    "LimitSkippedCount",
+                    "KeptPrevious")
+                || HasOperationItemStatus(resultElement, "警告"))
+            {
+                return "警告";
+            }
+
+            return success == true ? "成功" : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string ResolveBatchKind(AdminAuditLogEntryDto item)
+    {
+        var action = ResolveAction(item);
+        return action.Contains("全部", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("清空", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("补足", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("恢复", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("保存", StringComparison.OrdinalIgnoreCase)
+            ? "批量动作"
+            : "单对象动作";
+    }
+
+    private static string BuildTarget(AdminAuditLogEntryDto item)
+    {
+        var target = item.Target.Trim();
+        const string prefix = "GameSvr:Robots:";
+        if (target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[prefix.Length..];
+        }
+
+        if (target.StartsWith("Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["Kick:".Length..];
+        }
+        else if (target.StartsWith("ReloadConfig:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["ReloadConfig:".Length..];
+        }
+        else if (target.StartsWith("Start:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = "目标数量 " + target["Start:".Length..];
+        }
+
+        return target switch
+        {
+            "all" => "全部假人",
+            "queue" => "待上线队列",
+            "StateSnapshot" => "运行态快照",
+            "StateRestore" => "最近运行态",
+            "" => item.Target,
+            _ => target
+        };
+    }
+
+    private static string BuildSummary(AdminAuditLogEntryDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Exception))
+        {
+            return TrimText(item.Exception, 120);
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.Detail))
+        {
+            return TrimText(item.Detail, 120);
+        }
+
+        return string.IsNullOrWhiteSpace(item.Result) ? "已记录后台控制动作。" : item.Result;
+    }
+
+    private static IReadOnlyList<RobotOperationItemRow> BuildRobotOperationItemRows(AdminAuditLogEntryDto item, string actionName)
+    {
+        if (string.IsNullOrWhiteSpace(item.Detail))
+        {
+            return Array.Empty<RobotOperationItemRow>();
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(item.Detail);
+            if (!TryGetJsonProperty(document.RootElement, "Result", out var resultElement)
+                || !TryGetJsonProperty(resultElement, "Items", out var itemsElement)
+                || itemsElement.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<RobotOperationItemRow>();
+            }
+
+            var rows = new List<RobotOperationItemRow>();
+            foreach (var entry in itemsElement.EnumerateArray())
+            {
+                rows.Add(new RobotOperationItemRow(
+                    item.OccurredAtUtc,
+                    actionName,
+                    ReadJsonString(entry, "CharacterName"),
+                    ReadJsonString(entry, "Source"),
+                    ReadJsonString(entry, "Result"),
+                    ReadJsonString(entry, "Detail"),
+                    ReadJsonString(entry, "MapName"),
+                    ReadJsonString(entry, "ConfigFileName")));
+            }
+
+            return rows.ToArray();
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<RobotOperationItemRow>();
+        }
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string BuildRobotControlNotice(string fallback, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString() ?? fallback;
+            }
+
+            if (root.TryGetProperty("summary", out var summaryElement))
+            {
+                return summaryElement.GetString() ?? fallback;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return fallback;
+    }
+
+    private static string GetChallengeTarget(object payload)
+    {
+        return payload switch
+        {
+            GameServerAdminRobotKickRequestDto kick => "GameSvr:Robots:Kick:" + (kick.Target ?? string.Empty).Trim(),
+            GameServerAdminRobotStartRequestDto start => "GameSvr:Robots:Start:" + start.Count,
+            GameServerAdminRobotConfigReloadRequestDto reload => "GameSvr:Robots:ReloadConfig:" + (reload.Target ?? string.Empty).Trim(),
+            GameServerAdminRobotStateRestoreRequestDto => "GameSvr:Robots:StateRestore",
+            _ => "GameSvr:Robots:Bulk"
+        };
+    }
+
+    private static string ResultClass(string result)
+    {
+        return result switch
+        {
+            "成功" => "status status-ok",
+            "失败" => "status status-failed",
+            _ => "status status-warning"
+        };
+    }
+
+    private static string GetOperationItemStatus(string result)
+    {
+        if (result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("NotFound", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Error", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "失败";
+        }
+
+        if (result.Contains("Skipped", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Ghost", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Warning", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Kept", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("警告", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "成功";
+    }
+
+    private static string BuildErrorNoticeClass(string? message)
+    {
+        return !string.IsNullOrWhiteSpace(message)
+            && (message.Contains("GameSvr 本地管理 API Token", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("未配置", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("401", StringComparison.OrdinalIgnoreCase))
+            ? "notice warning"
+            : "notice error";
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string ReadJsonString(JsonElement root, string propertyName)
+    {
+        return TryGetJsonProperty(root, propertyName, out var value)
+            ? value.ValueKind switch
+            {
+                JsonValueKind.String => value.GetString() ?? string.Empty,
+                JsonValueKind.Number => value.ToString(),
+                JsonValueKind.True => "true",
+                JsonValueKind.False => "false",
+                _ => string.Empty
+            }
+            : string.Empty;
+    }
+
+    private static bool TryGetJsonProperty(JsonElement root, string propertyName, out JsonElement value)
+    {
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in root.EnumerateObject())
+            {
+                if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = property.Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
+    private static bool? TryGetJsonBoolean(JsonElement root, string propertyName)
+    {
+        if (TryGetJsonProperty(root, propertyName, out var value)
+            && value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return value.GetBoolean();
+        }
+
+        return null;
+    }
+
+    private static bool HasPositiveJsonNumber(JsonElement root, params string[] propertyNames)
+    {
+        foreach (var propertyName in propertyNames)
+        {
+            if (TryGetJsonProperty(root, propertyName, out var value)
+                && value.ValueKind == JsonValueKind.Number
+                && value.TryGetInt32(out var result)
+                && result > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasNonEmptyJsonArray(JsonElement root, params string[] propertyNames)
+    {
+        foreach (var propertyName in propertyNames)
+        {
+            if (TryGetJsonProperty(root, propertyName, out var value)
+                && value.ValueKind == JsonValueKind.Array
+                && value.GetArrayLength() > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasOperationItemStatus(JsonElement root, string status)
+    {
+        if (!TryGetJsonProperty(root, "Items", out var itemsElement)
+            || itemsElement.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
+
+        foreach (var item in itemsElement.EnumerateArray())
+        {
+            var itemStatus = GetOperationItemStatus(ReadJsonString(item, "Result"));
+            if (string.Equals(itemStatus, status, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string TrimText(string value, int maxLength)
+    {
+        var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static bool ContainsNonZeroSignal(string text, params string[] labels)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        foreach (var label in labels)
+        {
+            var index = 0;
+            while ((index = text.IndexOf(label, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                var afterLabel = index + label.Length;
+                if (afterLabel < text.Length && IsIdentifierChar(text[afterLabel]))
+                {
+                    index = afterLabel;
+                    continue;
+                }
+
+                if (TryReadCounterAfterLabel(text, afterLabel, out var counter))
+                {
+                    if (counter > 0)
+                    {
+                        return true;
+                    }
+
+                    index = afterLabel;
+                    continue;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadCounterAfterLabel(string text, int startIndex, out int counter)
+    {
+        counter = 0;
+        var index = startIndex;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        if (index >= text.Length || (text[index] != '=' && text[index] != ':' && text[index] != '：'))
+        {
+            return false;
+        }
+
+        index++;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        var numberStart = index;
+        while (index < text.Length && char.IsDigit(text[index]))
+        {
+            index++;
+        }
+
+        return index > numberStart && int.TryParse(text[numberStart..index], out counter);
+    }
+
+    private static bool IsIdentifierChar(char value)
+    {
+        return char.IsLetterOrDigit(value) || value == '_';
+    }
+
+    private sealed class PendingRobotAction
+    {
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+
+        public string SuccessMessage { get; init; } = string.Empty;
+    }
+
+    private sealed record RobotControlAuditRow(
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string ResultName,
+        string BatchKind,
+        string Target,
+        string Summary,
+        IReadOnlyList<RobotOperationItemRow> ItemResults);
+
+    private sealed record RobotOperationItemRow(
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string CharacterName,
+        string Source,
+        string Result,
+        string Detail,
+        string MapName,
+        string ConfigFileName);
+
+    private sealed record OperationBoundaryRow(
+        string Name,
+        string Scope,
+        string Confirmation,
+        string Result);
+}

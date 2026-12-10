@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入旧 BoldText/BoldTextOut 四向描边 pass 到系统消息、跑马灯和底栏关键文字实际绘制路径。",
+  "status": "main_game_bold_text_render_pass_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只把旧 BoldText/BoldTextOut 的四向描边 pass 接入系统消息、跑马灯和底栏部分文字；真实字体栅格、GBK 换行、裁剪、DxBoldTextOut 和全部文字调用点仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "846-853",
+      "rules": [
+        "DrawBoldText 按左、右、上、下四向背景 pass 绘制。",
+        "最后绘制前景 pass。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules.BoldOutline passes + Main.DrawLegacyText。"
+    },
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "1385-1391, 1411-1428, 1458-1464",
+      "rules": [
+        "顶部、左下、右下和中心系统消息均使用 BoldText。",
+        "右下和中心仍按旧字体宽度计算 x 坐标。"
+      ],
+      "newImplementation": "Main.AppendSystemMessageOverlay 对 LegacySystemMessageVisualLine 使用 DrawLegacyText(..., BoldOutline)。"
+    },
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "1312-1337",
+      "rules": [
+        "顶部跑马灯使用 FontManager.GetFont('宋体',11,[fsBold]) 度量。",
+        "绘制使用 BoldTextOut(...,[fsBold],11)。"
+      ],
+      "newImplementation": "Main.AppendSystemMessageOverlay 对跑马灯使用 11 DIP bold 字体参数和 BoldOutline pass。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "8875-8878",
+      "rules": [
+        "底栏 HP/MP/地图坐标使用 BoldText(..., clWhite, clBlack)。"
+      ],
+      "newImplementation": "NameDrawInfo.FromLegacyBottomHud 将 line.Bold 映射为 LegacyTextRenderingRules.ResolveDrawMode(...)=BoldOutline。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyTextRenderingRules.cs",
+      "summary": "新增 ResolveDrawMode，旧 BoldText 来源优先解析为 BoldOutline。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 DrawLegacyText 并让系统消息、跑马灯、底栏关键文字通过统一 pass 绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充 ResolveDrawMode 断言，防止旧 BoldText 退化为单阴影。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "记录本轮 BoldText 绘制 pass 阶段入口，保持未完成项未勾选。"
+    }
+  ],
+  "coveredState": [
+    "系统上方、左下、右下和中心消息实际绘制改为四向描边 pass。",
+    "顶部跑马灯实际绘制改为四向描边 pass，并保留阶段性 11 号 bold 字体参数。",
+    "底栏 HP/MP/地图坐标实际绘制改为四向描边 pass。",
+    "普通默认 UI/场景文字仍保持单阴影，避免误把未审查调用点改成 BoldText。"
+  ],
+  "notCompleted": [
+    "旧 FontManager.Default 字体纹理栅格、度量、字距和缓存尚未完整复刻。",
+    "缩放倍率下的 1px pass 偏移尚未做截图或像素级对照。",
+    "RectText 裁剪、DrawBoldTextInRect、DxBoldTextOut_1..6、bk=2 和 Alpha 分支尚未接入实际绘制。",
+    "聊天正文、DMessage 正文、角色/怪物/NPC 名称、伤害数字、快捷栏数字和提示框富文本仍未逐调用点完整迁移。"
+  ]
+}

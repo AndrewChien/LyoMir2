@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典主背包 DBGameGold 的旧 TDButton MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费事件顺序和 ClickInv 150ms 节流。",
+  "status": "main_bag_classic_gamegold_button_event_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态：normal、hover、down、disabled、checked、focus、caption、hint、real-area hit test。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典主背包 DBGameGold 的鼠标捕获、MouseMove 离开/移回、MouseUp 同区域消费和后续补充的 150ms ClickInv 节流；旧源码未找到独立点击业务或明确按下态贴图，因此没有新增协议、点击音或错误的 FaceIndex+1 绘制。hover、disabled、透明真实命中、完整点击音类别、通用 TDButton 接入和背包完整状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "ClassicBagButton 新增 GameGold 分支，复用经典背包按钮 MouseDown/MouseMove/MouseUp 捕获链。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续为 DBGameGold 保存 ClickInv，按旧 TDButton 的 150ms 规则节流。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DBGameGold MouseUp 同区域只消费事件，不触发未证实业务或点击音；资源缺失时清空捕获状态。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DBGameGold 按钮事件阶段迁移范围，保持大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gamegold-info.md",
+      "summary": "同步扩展货币信息记录中的按钮事件阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gamegold-info.json",
+      "summary": "同步扩展货币信息记录中的按钮事件阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DBGameGold 资源审查条目的事件阶段状态。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DBGameGold 资源审查条目的事件阶段状态。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2360-2363",
+      "rules": [
+        "DBGameGold.SetImgIndex(g_WMain2Images, 182)。",
+        "DBGameGold.Left=218 Top=207。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 继续只绘制 WMain2[182]，不臆造按下态贴图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22068-22072",
+      "rules": [
+        "DBGameGoldMouseMove 设置 g_showgamegoldinfo=True。"
+      ],
+      "newImplementation": "鼠标位于 _bagGameGoldRect 时继续显示扩展货币信息。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1560",
+      "rules": [
+        "TDButton.MouseDown 在 InRange 且未禁用时设置 Downed=True 并捕获鼠标。",
+        "TDButton.MouseMove 在捕获状态下按 InRange 更新 Downed。",
+        "TDButton.MouseUp 只有 Downed 且仍 InRange 时触发 OnClick。"
+      ],
+      "newImplementation": "ClassicBagButton.GameGold 复用 _classicBagButtonCaptured/_classicBagButtonPressed，MouseUp 同区域时消费事件。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "rules": [
+        "TDButton.MouseDown 和 MouseUp 都按 ClickInv 做 150ms 节流。"
+      ],
+      "newImplementation": "_classicBagGameGoldClickInvMs 保存冷却；冷却内 MouseDown 只消费事件不进入内部按下态，MouseUp 同区域清空冷却且不触发业务。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1401",
+      "rules": [
+        "默认 TDControl.DirectPaint 只绘制 WLib.Images[FaceIndex]，不会自动使用 FaceIndex+1。"
+      ],
+      "newImplementation": "没有把 WMain2[183] 错当作 DBGameGold 按下态。"
+    }
+  ],
+  "implementedStates": [
+    "DBGameGold MouseDown 后进入经典背包按钮捕获链，不让事件穿透到窗口拖动或地图点击。",
+    "MouseMove 离开按钮热区时取消内部按下状态，移回时恢复。",
+    "MouseUp 仍在 DBGameGold 热区时消费该按钮事件。",
+    "150ms ClickInv 冷却内 MouseDown 只消费事件不进入内部按下状态，MouseUp 同区域清空冷却且不触发业务。",
+    "旧 WMain2[182] 图标和底部扩展货币/刷新提示切换保持不变。",
+    "资源缺失或切换到英雄背包时清空 DBGameGold 捕获状态。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧源码未找到 DBGameGoldClick，扩展货币点击业务或协议发送未迁移。",
+    "旧源码未找到 DBGameGold 独立按下态绘制，down 视觉未迁移且不臆造 FaceIndex+1。",
+    "DBGameGold hover、disabled、透明真实命中和完整点击音类别未完整迁移。",
+    "旧物品提示系统、重量、金币拆分/交易、背包 TDGrid 控件树和完整物品操作状态机仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有迁移未证实的 DBGameGold 点击业务。"
+  ]
+}

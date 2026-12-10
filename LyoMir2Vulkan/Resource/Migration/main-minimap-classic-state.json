@@ -1,0 +1,554 @@
+{
+    "generatedAt":  "2026-05-28",
+    "encodingNote":  "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+    "scope":  "阶段性迁移游戏主界面普通小地图状态、请求门控、回包处理、换图重拉、右上角 120/200 绘制规则、局部 actor 点颜色/可判定过滤、g_ShowMiniMapXY 坐标提示、左键/右键/中键点击交互、可映射旧鼠标动作状态清理，以及设置辅助页 DBMiniMap 最小绘制/请求/路点编辑、旧 WayPoint.txt 读写、全图小地图路径点绘制、辅助页 g_ptAss/g_gcAss 基础复选框、TimerAutoPlay 自动拾取过滤、普通 AutoPickUp 当前格拾取分支、设置物品页拾取开关、回城触发条件、自动寻怪目标选择与阶段追击/普通攻击入口、路线偏离回归状态 4、AP_findpath/g_APPathList 首步消费、g_nTargetX 忙碌门控、非移动消费退出、动作确认 ActionBlocked 与跑步选择、ServerAcceptNextAction 的 ActionLock 基础状态来源、MoveBusy/MoveErr 阶段重试、ActionFailLock/IsUnLockAction 阶段门控、SM_MOVEFAIL/ActionFailed 可映射回退链路、randomtag 无目标随机巡走、死亡清理分支、英雄召回/反召分支、HeroAttackTagget 安全攻击子集、法师群攻与 TargetCount 子集、法师 9/10 穿透与 m_btMagPassTh 阶段规则、道士远程攻击子集、道士自身/英雄/召唤物辅助施法规则模型、道士召唤 55/30/17 阶段接入、近身解围施法子集、近身避怪跑位目标选择子集、XP 合击、31 智能盾和连击触发子集。地图/小地图总大项仍未完成。",
+    "rootPlanItems":  [
+                          {
+                              "item":  "基于旧客户端/服务端源码实现地图/小地图窗口：地图贴图、NPC/怪物/传送点/队友/任务标记、缩放、拖动、点击寻路。",
+                              "checked":  false,
+                              "reason":  "本轮覆盖普通游戏小地图的状态机、请求回包门控、基础绘制、局部 actor 点旧颜色和可判定过滤、MapDesc 筛选、局部路径点、g_ShowMiniMapXY 坐标提示、透明切换、左/右/中键基础点击交互，以及可映射的自动挖/自动割肉本地状态清理；任意鼠标键停止普通自动移动路径也已接入；前序继续补回设置辅助页 DBMiniMap 的最小 200x200 绘制、g_nApMiniMap 请求分支、悬停坐标、左键添加挂机路点、右键清空路线状态、TimerAutoPlay 路线终点闭环/原路返回判断，并阶段覆盖旧 WayPoint.txt 的地图 section 和坐标串读写格式、普通全图小地图中 g_APMapPath/g_MapPath 路径点旧绘制语义、辅助页 g_ptAss/g_gcAss 基础复选框、TimerAutoPlay 自动拾取过滤、普通 AutoPickUp 当前格拾取分支、设置物品页拾取开关、回城触发条件、自动寻怪目标选择、路线偏离回归状态 4、死亡清理分支、英雄召回/反召分支、HeroAttackTagget 安全攻击子集、法师群攻与 TargetCount 子集、法师 9/10 穿透与 m_btMagPassTh 阶段规则、道士远程攻击子集、道士自身/英雄/召唤物辅助施法规则模型、道士召唤 55/30/17 阶段接入、近身解围施法子集、近身避怪跑位目标选择子集、XP 合击、31 智能盾和连击触发子集；本轮继续阶段覆盖旧 AP_findpath/g_APPathList 压缩节点首步消费、g_nTargetX 忙碌门控、非移动消费后的 fallback 抑制、动作确认 ActionBlocked、ServerAcceptNextAction 的 ActionLock/+GD/>5000ms 基础状态来源、MoveBusy/MoveErr 阶段重试、ActionFailLock/IsUnLockAction 阶段门控、SM_MOVEFAIL/ActionFailed 可映射回退链路和 caWalk/caRun 选择，并补入 TimerAutoPlay 状态 3 无目标 randomtag 随机巡走子集。但完整地图窗口、完整分类标记、地图切换/角色切换完整保存读取时序、完整自动攻击、完整 TimerAutoPlay 状态、拖动与缩放仍未完整迁移。"
+                          }
+                      ],
+    "legacyEvidence":  [
+                           {
+                               "source":  "MirClient/ClMain.pas:2322-2363",
+                               "rule":  "SwitchMiniMap 使用 g_boViewMiniMap 与 g_nViewMinMapLv，在关闭态首次打开时发送 SendWantMiniMap 并把 g_dwQueryMsgTick 设为当前 tick 加 3000ms。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:11441-11450",
+                               "rule":  "SM_READMINIMAP_OK/FAIL 都把 g_dwQueryMsgTick 更新为当前 tick；失败提示“没有小地图”并清 g_nMiniMapIndex。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:13985-14020",
+                               "rule":  "ClientGetReadMiniMap 按服务器 map index 设置 g_boViewMiniMap/g_nMiniMapIndex，并按当前地图和 FullMap 筛选 g_xCurMapDescList。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:882-1085",
+                               "rule":  "普通小地图局部视图固定右上 120x120，全图固定右上 MINIMAPSIZE=200；资源按 g_nMiniMapIndex\u003e=300 切到 g_opui[index+1]。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:1018-1055",
+                               "rule":  "全图小地图在 g_boOpenAutoPlay 且 g_APMapPath 存在时先绘制挂机路线点，坐标按 d.Width/(MINIMAPSIZE*1.5) 与 d.Height/MINIMAPSIZE 投影，点大小 2x2、颜色 GetRGB(249)；随后绘制当前自动行走 g_MapPath，点大小 1x1、颜色 GetRGB(224)。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:3612-3617",
+                               "rule":  "换地图时若小地图打开，则清 g_nMiniMapIndex 并重新请求当前地图小地图。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5269-5335",
+                               "rule":  "中键命中普通小地图时，局部图按当前坐标和裁剪矩形换算目标，全图按 Map.m_MapHeader 与 MINIMAPSIZE 比例换算目标，随后 Map.FindPath 成功启用 TimerAutoMove 并提示“自动移动至坐标...”，失败提示“不可到达”。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5351-5371",
+                               "rule":  "右键命中小地图只切换 g_DrawMiniBlend 并退出，不执行自动移动。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5476-5510",
+                               "rule":  "左键命中小地图只调整 g_nViewMinMapLv：大于等于 1 时递减，否则递增；该分支不会清 g_boViewMiniMap。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5373-5382, 5513-5522, 6849-6862, 7170-7184, 7808-7830, 15589-15609",
+                               "rule":  "旧端在小地图、普通右键移动和自动走路路径回调里，任意鼠标键命中后会清目标坐标、关闭 TimerAutoMove、清空 g_MapPath 并提示“停止自动移动”。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5348-5350, 5469-5471, 5545-5573, 5954-5967",
+                               "rule":  "旧端左/右键会清 ProcMagic.nTargetX、g_boAutoDig、g_boAutoSit；左键矿镐重击设置 g_boAutoDig，Alt+左键割肉设置 g_boAutoSit，后续逻辑帧继续发送挖矿/割肉动作。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:937-965",
+                               "rule":  "局部小地图 actor 点只绘制非自己、非死亡、可见、占位且距离自己 10 格内的 actor；颜色按 m_btRace/m_btNameColor 分支，12/24/50 为 250，54/55/81 为 0，玩家 race 0 默认 251 或名称色，NameColor=253 覆盖。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:4705-4724",
+                               "rule":  "鼠标移动时仅在 g_boViewMiniMap 且 g_DrawingMiniMap 的命中矩形内把 g_ShowMiniMapXY 置真；局部图命中宽度固定右侧 120，高度使用当前 g_MiniMapRC 裁剪高度。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:970-980,1068-1082",
+                               "rule":  "g_ShowMiniMapXY 为真时绘制鼠标对应地图坐标；局部图用自己坐标和裁剪尺寸换算，全图用 Map.m_MapHeader.wWidth/wHeight 与 MINIMAPSIZE=200 换算，文本贴右下角。"
+                           },
+                           {
+                               "source":  "MirClient/FState.pas:22179-22181; MirClient/ClMain.pas:13985-14005",
+                               "rule":  "设置页 tag=5 时 DBMiniMap.Visible=True，设置 g_nApMiniMap=True 并发送 SendWantMiniMap；该回包只更新 g_nMiniMapIndex，不设置 g_boViewMiniMap。"
+                           },
+                           {
+                               "source":  "MirClient/FState.pas:22762-22937",
+                               "rule":  "DBMiniMap 在 g_boOpenAutoPlay 开启时绘制 200x200 小地图、自己闪烁点、g_APMapPath 路点和悬停提示；左键按运行中/可达性/距离规则追加挂机路点，右键清 TimerAutoPlay、g_gcAss[0]、g_APMapPath、g_APMapPath2、g_APStep 和 g_APLastPoint。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:1999-2050",
+                               "rule":  "自动挂机路线到达当前 g_APMapPath[g_APStep] 附近 3 格后推进：2 点路线循环；3 点以上到终点时用终点与起点距离比较，任一方向 \u003e=36 则 g_APGoBack=True 并原路返回，否则回到起点闭环。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:2399-2418",
+                               "rule":  "GetNearPoint 在启动挂机路线时按与当前角色坐标的曼哈顿距离选择最近路点，重置 g_APLastPoint.X=-1。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:6149-6218",
+                               "rule":  "SaveWayPoint/LoadWayPoint 使用 .\\Config\\\u003cServer\u003e.\u003cUser\u003e.WayPoint.txt，按当前 g_sMapTitle section 读写 WayPoint=x,y ...；空路线写空字符串，加载时按空格和逗号解析路点。"
+                           },
+                           {
+                               "source":  "MirClient/MShare.pas:434-462",
+                               "rule":  "辅助页 g_ptAss[0..6] 坐标、g_caAss 标题、g_gcAss 默认值和 g_clAss 文本颜色固定；0 是开启挂机，1..4 是药品/背包回城，5/6 是自定物品/怪物过滤。"
+                           },
+                           {
+                               "source":  "MirClient/FState.pas:23349-23377,23550-23599,24060-24066",
+                               "rule":  "DWGameConfig 第 5 页在 g_boOpenAutoPlay=True 时绘制并点击 g_ptAss[0..6]，否则只绘制并点击 g_ptAss[5]；点击播放普通按钮音，0 控制 TimerAutoPlay，5/6 打开过滤编辑，保存配置时写 [Ass] 1..6，不保存 [Ass] 0。"
+                           },
+                           {
+                               "source":  "MirClient/MShare.pas:3565-3568,3657-3681",
+                               "rule":  ".Set 中 Basic/PickUpAllItem 读取 g_boPickUpAll；启用 g_gcAss[5] 时读取 Config\\\u003cServer\u003e.\u003cUser\u003e.ItemFilterEx.txt 到 g_APPickUpList，每行按逗号/空格/Tab 分出物品名，剩余文本非空则作为 boNonSuch。"
+                           },
+                           {
+                               "source":  "MirClient/MShare.pas:499-500,3565-3567",
+                               "rule":  "g_boAutoPickUp=True，g_boPickUpAll=False；角色 .Set 中 Basic/AutoPickUp 与 Basic/PickUpAllItem 读写普通自动拾取和全部拾取。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:5987-6014",
+                               "rule":  "普通自动拾取分支使用 g_dwAutoPickupTime=100 严格 \u003e100ms 门控，只扫描当前格 GetXYDropItems(g_MySelf.m_nCurrX,m_nCurrY)，g_boPickUpAll or DropItem.boPickUp 时 SendPickup。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:12506-12547",
+                               "rule":  "新掉落物先默认 boShowName := Filter.dat 不包含、boPickUp := boShowName；自定义过滤开启时只允许 g_APPickUpList 内物品拾取，带后缀项为极品红字但不显示普通名称；否则使用 g_ItemsFilter_All 的 rare/pick/show。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:420-527",
+                               "rule":  "GetDropItemsDis 只在 g_boPickUpAll 或 d.boPickUp 时参与，跳过自身格 dx=0 并选择最近物品；GetAutoPalyStation 在物品与怪物都存在时以 ItemDistance + 2 \u003e= Mobdistance 优先怪物，否则拾取物品。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:15847-15872",
+                               "rule":  "TimerAutoPlay 状态 2 对 g_AutoPicupItem 建路，提示“物品目标...正在去拾取”，并进入自动移动状态。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:285-365,438-452",
+                               "rule":  "GetAutoPalyStation 先调用 IsBackToSafeZone；g_gcAss[1] 缺红药、g_gcAss[2] 缺蓝药、g_gcAss[4] 包满、g_gcAss[3] 缺符或缺毒药均返回状态 0 回城。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:3973-3998,15812-15828",
+                               "rule":  "回城状态按 EatItemName 顺序尝试“回城卷/回城卷包/盟重传送石/比奇传送石”，跳过 NeedIdentify\u003e=4 物品；无回城物时提示用完，随后停止 TimerAutoPlay 并清 g_APTagget/g_AutoPicupItem/g_nAPStatus/g_nTargetX。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:15771-15783",
+                               "rule":  "TimerAutoPlay 中 g_MySelf.m_boDeath 时关闭 g_gcAss[0]/TimerAutoPlay，清 g_APTagget/g_AutoPicupItem/g_nAPStatus/g_nTargetX，WaitAndPass(2000) 后清提示并 Application.Terminate。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:15785-15807; FState.pas:17721-17760; HeroActor.pas:641-657",
+                               "rule":  "TimerAutoPlay 中英雄存在时，GetTickCount - m_dwUnRecallHeroTick \u003e 3000 且英雄 HP != 0、Round(HP / MaxHP * 100) \u003c 20 时更新 tick、置 g_pbRecallHero 并调用 ClientCallHero 发送 CM_UNRECALLHERO；英雄不存在时，\u003e62000ms 且 TargetHumCount(g_MySelf) \u003c= 3 时发送 CM_RECALLHERO。TargetHumCount 使用 abs(dx)\u003c8 or abs(dy)\u003c8 的 OR 筛选，统计非死亡且 race=0 或 btIsHero=1 的 actor。ClientCallHero 内部还有 500ms 发送节流，并附带 EncodeMessage 副本按角色名 GBK 字节低半位异或的校验体。"
+                           },
+                           {
+                               "source":  "MirClient/MShare.pas:3684-3693; MirClient/FState.pas:15617-15624",
+                               "rule":  "启用 g_gcAss[6] 时读取 Config\\\u003cServer\u003e.\u003cUser\u003e.MonFilter.txt 到 g_APMobList，空行和 ; 注释跳过，过滤编辑器确认后保存并重建列表。"
+                           },
+                           {
+                               "source":  "MirClient/PlayScn.pas:3389",
+                               "rule":  "g_boOpenAutoPlay 且 g_gcAss[6] 时，actor 创建阶段按 g_APMobList.IndexOf(m_sUserName)\u003e=0 设置 m_btAFilter。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:373-418",
+                               "rule":  "IsProperTarget/SearchTarget 要求目标非空、race 非 0/12/50、名字非空、非死亡/非石化、名字不含 (、可见、未删除、非 m_btAFilter，且 g_gcAss[6] 开启并不在 g_APMobList；SearchTarget 先保留已被自己攻击过且未死/可见/未删除的 g_APTagget，再遍历 actor 列表选距离最近的合格目标。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:490-527",
+                               "rule":  "GetAutoPalyStation 清理死亡/删除目标；搜索怪物节流为 \u003e4000ms 全量刷新，或目标为空时 \u003e300ms 搜索；随后用怪物距离与物品距离进入旧 ItemDistance + 2 \u003e= Mobdistance 仲裁。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:15830-15846",
+                               "rule":  "TimerAutoPlay 状态 1 先调用 HeroAttackTagget(g_APTagget)；若不能立即攻击，则对目标坐标 AP_findpath，设置 g_nAPStatus=1 与 g_boAPAutoMove=True。"
+                           },
+                           {
+                               "source":  "MirClient/ClMain.pas:15720-15759,15875-15939",
+                               "rule":  "randomtag() 无目标巡走先用当前方向，Random(28)=0 时改随机方向；最多 16 次尝试，两格目标在地图内且可走时移动，两格越界时尝试正前方一格，两格越界且一格也不可走时发送 CM_TURN 随机转向，两格在图内但不可走时换随机方向；TimerAutoPlay 状态 3 无路线或单点路线时使用该随机巡走分支。"
+                           },
+                           {
+                              "source":  "MirClient/HeroActor.pas:160-282; MirClient/ClMain.pas:15990-16063,1995-2281",
+                              "rule":  "AP_findpath 清 g_APPathList 后按路径构建压缩节点；TimerAutoPlay 在 g_APPathList.Count\u003e0 且 g_nTargetX=-1 或已到目标时取 g_APPathList[0]，状态 1..4 下首节点相邻且 CanWalk 才继续；状态 2 且拾取物已相邻时只删首节点并退出；count\u003e2 时用 g_APPathList[2] 计算跑步方向，否则用首节点；GetNextRunXY 两格目标可移动且无 CrashMan 时设置 caRun，否则 caWalk 到首节点；移动后删除首节点，g_boAPAutoMove 且仍有剩余路径时 Init_Queue2；后续行动循环仅在 CanNextAction 与 ServerAcceptNextAction 通过时才真正发送移动。"
+                           },
+                           {
+                              "source":  "MirClient/ClMain.pas:6906-6928,7668-7685,2061-2076,15614-15682,16250-16270",
+                              "rule":  "SendActMsg 发送后设置 ActionLock 和 ActionLockTime；SendSpellMsg 在 bLock=True 时同样置锁；ServerAcceptNextAction 自己摆摊中直接返回 False，ActionLock 未超过 5000ms 返回 False，超过 5000ms 清锁但当次仍返回 False，下一次才放行；TimerAutoMove 发起移动时置 g_MoveBusy，未收到 +GD 时 g_MoveErr 每严格超过 60ms 递增，超过 10 后清忙碌并重建自动移动路径；+GD 回包更新服务器时间并清 ActionLock、g_MoveBusy 和 g_MoveErr。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:45-57,529-603,623-638,641-710,746-935,959-1250; MirClient/ClFunc.pas:938-990; MirClient/ClMain.pas:3134-3411,4482-4559,6995-7020,7637-7655",
+                               "rule":  "HeroAttackTagget 中法师低于 7 级回落 AttackTarget，远距离且在 g_nMagicRange 内先处理 TargetCount3\u003e=15 的 22 火墙落点和 ET_FIRE 跳过，再按旧 CheckMagPassThrough 尝试距离 8 的 10 与距离 5 的 9，常规阈值 3，旧 m_btMagPassTh\u003e0 时先消费并把阈值降到 1，随后才按旧随机门控选择 58/33/47/23 群攻，最后回落 11、5、1；法师自身 8 和道士自身 48 成功后在 m_btMagPassTh\u003c=0 时增长 1+Random(2)；TargetCount 统计目标八邻格合格目标，TargetCount2/3 使用旧 OR 距离筛选；道士低于 18 级、无 13 或符药不足回落 AttackTarget，满足远距离条件时阶段覆盖 50 -\u003e 6/18 -\u003e 57/13 优先级，并保留 90 秒/3500ms tick、目标红绿毒状态位、自身隐身状态位、TargetCount2\u003e=7、Random(4)、Random(10) 和 HP 四舍五入低血量门控；道士 m_dwRecallTick 6 秒窗口先刷新，自己无召唤物且有符时按 55 -\u003e 30 -\u003e 17 选择召唤魔法，召唤点为自己朝 g_APTagget 前方一格；道士 m_dwSpellTick 5 秒窗口先 14 魔防、再 15 双防、再 2 治疗，先自身后英雄再召唤物，英雄防御使用 X-only 距离，英雄和召唤物治疗使用 +2 距离，常规阈值 \u003c=80，fallback 3 秒窗口治疗阈值 \u003c85；目标近身时使用 TargetCount(g_MySelf)，法师 nTag\u003e=5 强攻解围优先 58/33/47/23 后 11/5/1、nTag\u003e=4 可自身 8，道士 nTag\u003e=5 复用远程 50 -\u003e 6/18 -\u003e 57/13 强攻解围、nTag\u003e=3 可自身 48；未被强攻解围或自身 8/48 抢占时，按 GetBackPosition/GetBackPosition2 选择背向一格/两格可走点，两格可走优先，两格阻挡回退一格，首方向不可走时 Inc(tdir); tdir mod 8 顺时针换方向；XPATTACK 要求英雄存在、能量类型不为 2、能量满、3000ms 冷却、英雄拥有组合魔法、动作门控通过，战士要求 CanNextHit，法师/道士要求 CanNextSpell，并按玩家/英雄职业映射 60/61/62/63/64/65；31 智能盾要求旧状态位 $00100000 未设置并拥有魔法 31，施法使用自身坐标和空 actor target；连击触发保留战士 g_SeriesSkillReady 直接尝试，法师/道士要求魔法锁目标存活；CanNextSpell 使用严格 \u003e 边界并受 g_dwMagicDelayTime 与 g_MagSpeedRate*20 修正，UseMagic 按 EffectType=0 清 0、其它 200+Def.DelayTime 设置 delay。"
+                           },
+                           {
+                               "source":  "MirClient/HeroActor.pas:10,466-487; MirClient/ClMain.pas:15940-15961,2166-2229",
+                               "rule":  "旧 overdisc=22；GetAutoPalyStation 在 g_nOverAPZone\u003e0 时直接返回状态 4。若当前路线点偏离 22 格，或已有 g_APLastPoint 且上一点和当前点都偏离 22 格，则设置 g_nOverAPZone := 14 并进入状态 4。状态 4 优先对 g_APLastPoint 建路，否则回当前 g_APMapPath[g_APStep]；实际发送 walk/run/horse run 后才递减 g_nOverAPZone。"
+                           }
+                       ],
+    "newImplementation":  [
+                              {
+                                  "file":  "MirClient.Core/Systems/MiniMapSystem.cs",
+                                  "summary":  "新增 LocalViewLevel、FullViewLevel、LocalSize、FullSize、NextRequestAllowedMs 和请求完成/发送辅助方法，按旧 g_boViewMiniMap/g_nViewMinMapLv/g_dwQueryMsgTick 建模。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Messages/MirMiniMapMessageHandlers.cs",
+                                  "summary":  "SM_READMINIMAP_OK/FAIL 回包释放查询门控；OK 在有效 map index 时确保视图等级可见，FAIL 关闭小地图状态并保留旧“没有小地图”提示。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "底栏小地图按钮、M、Ctrl+M 使用旧打开状态语义切换；换图时在小地图打开状态下清当前索引并重拉。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "普通小地图绘制恢复右上局部 120x120、全图 200x200、资源分支、自己闪烁点、局部近 10 格 actor 点、MapDesc 筛选、全图路径点和鼠标坐标；本轮进一步按旧 g_APMapPath 2x2/GetRGB(249) 与 g_MapPath 1x1/GetRGB(224) 校准全图路径点。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增小地图切换等待回包、回包释放查询门控和 MapDesc.FullMap 视图筛选测试。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/MiniMapSystem.cs",
+                                  "summary":  "新增 StepViewLevelByMapClick，并把 Tick 改为按 IsOpen 推进闪烁，覆盖旧端点击小地图可降到 ViewLevel=0 但仍保持打开态的分支。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "保存局部小地图 source rect，ViewLevel=0 打开态继续按全图分支绘制；局部图支持旧 DrawAlpha 120 透明、GetRGB(224) 路径点和左/右/中键小地图命中处理。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 minimap click level follows legacy decrement cycle，验证左键小地图降级但不关闭打开态，快捷键可从 0 回到局部。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/MiniMapActorMarkerRules.cs",
+                                  "summary":  "新增局部小地图 actor 点旧规则 helper，集中实现 10 格范围、自己/死亡动作过滤和 race/name color 颜色索引。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "局部小地图 actor 点绘制改用 MiniMapActorMarkerRules，商人 race=50 不再被跳过，玩家默认名称色 255 按旧端绘制为 251。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 minimap local actor color/filter 测试，覆盖旧 race/name color、商人绘制、自己/死亡动作/范围过滤。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/LegacyAutoMoveStopRules.cs",
+                                  "summary":  "新增鼠标点击是否停止旧自动移动的纯函数规则，便于在 Main.cs 与测试中复用。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "在游戏场景鼠标点击链路中接入自动移动停止分支，命中非 UI 点击时取消当前自动移动并提示“停止自动移动”。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增自动移动停止规则与 Cancel 清理路径快照测试。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/LegacyMouseActionStateRules.cs",
+                                  "summary":  "新增旧鼠标动作状态清理和自动挖/自动割肉 Tick 保留/节流纯函数规则。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "左/右键非 UI 游戏场景分支清当前可映射自动挖/自动割肉/自动攻击追击/拾取/持续移动状态；左键矿镐重击和 Alt+左键割肉分别设置持续自动挖/自动割肉状态并按动作冷却重复发送。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增旧鼠标动作状态清理与自动挖/自动割肉 Tick 节流测试。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/MiniMapHoverRules.cs",
+                                  "summary":  "新增普通小地图 g_ShowMiniMapXY 命中矩形、局部坐标换算和全图地图尺寸换算规则。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "小地图坐标提示改为 MouseMove/上一鼠标位置驱动的旧 g_ShowMiniMapXY 状态；局部图使用裁剪高度，全图坐标换算使用当前地图宽高，不再按小地图贴图宽高推导。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 minimap hover coordinate follows legacy hit and map scaling，验证 g_ShowMiniMapXY 命中和坐标换算。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayMiniMapRules.cs",
+                                  "summary":  "新增旧 DBMiniMap 200x200 坐标换算、贴图路点投影、悬停文本、路点添加拒绝原因和清空状态规则。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayMiniMapRules.cs",
+                                  "summary":  "校准旧 g_APStep/g_APLastPoint/g_APGoBack 路线推进：启动时按曼哈顿距离选最近路点，到达终点时按终点到起点的旧 36 格阈值决定闭环或原路返回。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayMiniMapRules.cs",
+                                  "summary":  "新增旧 g_nOverAPZone 路线偏离回归规则：按 overdisc=22 判断偏离，进入状态 4 后保留 14 次移动门控，已有 g_APLastPoint 时优先返回上一路点。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoMoveSendSystem.cs",
+                                  "summary":  "Pump 返回本帧是否实际发送移动命令，供 g_nOverAPZone 等价门控只在 AutoMove 步进发包后递减。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayDeathRules.cs",
+                                  "summary":  "新增旧 TimerAutoPlay 死亡分支清理决策，固化停止定时器、清目标、清拾取、重置状态、清移动目标，以及 WaitAndPass(2000) 后终止程序的旧策略记录。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayHeroRecallRules.cs",
+                                  "summary":  "新增旧 TimerAutoPlay 英雄召回/反召规则，固化无英雄 62000ms 召回、有英雄低于 20% HP 3000ms 反召、开启挂机无英雄时 58000ms 初始 tick 偏移和 TargetHumCount 的 OR 距离/人英雄统计语义。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/HeroRecallSystem.cs",
+                                  "summary":  "新增旧 ClientCallHero 发包入口，按 500ms 节流发送 CM_RECALLHERO/CM_UNRECALLHERO，并附带 EncodeMessage 副本的 GBK 角色名低半字节异或校验体。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/MiniMapSystem.cs",
+                                  "summary":  "新增 AutoPlayRequestPending 与 MarkAutoPlayRequestSent，按旧 g_nApMiniMap 建模挂机小地图请求回包不打开普通右上小地图的分支。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Messages/MirMiniMapMessageHandlers.cs",
+                                  "summary":  "SM_READMINIMAP_OK/FAIL 在 AutoPlayRequestPending 时只更新共享小地图索引和提示，不调用 EnsureVisibleLevel/Close 修改普通小地图打开状态。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "设置窗口页签保留当前页；切到第 5 页时请求挂机小地图，并在 OpenAutoPlay 开启时绘制 DBMiniMap 最小 200x200 控件、自己闪烁点、挂机路点、悬停文本和左键/右键路点编辑。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 minimap auto play reply does not open normal view、auto play minimap coordinate follows legacy 200 map、auto play minimap path rules follow legacy waypoint edits、auto play minimap terminal route follows legacy loop or return，覆盖 g_nApMiniMap 请求、DBMiniMap 路点规则和 TimerAutoPlay 终点闭环/原路返回分支。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/WayPointIni.cs",
+                                  "summary":  "旧 WayPoint.txt 读写不再依赖 WinAPI INI，按项目内 INI 解析保留 [地图标题]/WayPoint=x,y ... 格式，读取兼容旧 GBK 文件，写入固定 UTF-8 无 BOM。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 waypoint ini preserves legacy section format with utf8 text，覆盖中文地图 section、旧 GBK 读取、UTF-8 无 BOM 保存、其它地图段保留和空路线写回。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayAssistantRules.cs",
+                                  "summary":  "新增旧辅助页 g_ptAss[0..6] 坐标、标题、开放挂机时显示全部和未开放挂机时只显示 g_ptAss[5] 的可见规则。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "设置第 5 页按旧 g_ptAss 坐标绘制辅助复选框，点击 0 复用 ToggleAutoPlayRoute，点击 1..6 切换本地 g_gcAss 状态并保存到 .Set 的 [Ass] 1..6。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/ClientSetIni.cs",
+                                  "summary":  "阶段补齐旧 .Set 中 [Ass] 1..6 的读取和保存；[Ass] 0 按旧端注释掉的保存逻辑不持久化。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 auto play assistant options follow legacy ass page layout，覆盖 g_ptAss 坐标、标题和开放/未开放挂机可见性。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/AutoPlayItemFilterStore.cs",
+                                  "summary":  "新增旧 ItemFilterEx.txt 自定义拾取列表读取器，兼容旧 GBK 文本，启用过滤时创建 UTF-8 无 BOM 空文件。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/LegacyNameList.cs",
+                                  "summary":  "新增旧 Filter.dat 名称列表读取器，供掉落物默认 boShowName/boPickUp 初始值使用。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayPickupRules.cs",
+                                  "summary":  "新增旧 DropItem.boPickUp/boNonSuch/boShowName 判定、g_boPickUpAll、自定义拾取列表优先级、默认物品过滤表回退、GetDropItemsDis 最近物品选择和 GetAutoPalyStation 物品/怪物距离优先级规则。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/LegacyAutoPickupRules.cs",
+                                  "summary":  "新增普通 AutoPickUp 当前格拾取规则、旧 100ms 严格门控和物品页 g_ptItemsA/g_ptAutoPickUp 坐标。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/ClientSetIni.cs",
+                                  "summary":  "阶段补齐旧 .Set 中 Basic/PickUpAllItem 与 Basic/AutoPickUp 的读取和保存。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "地面物品名称绘制复用旧掉落物判定；挂机开启后 Tick 先寻找最近可拾取掉落物，近身发送 CM_PICKUP，远处启动自动走近并沿用现有 pending pickup 重试；普通 AutoPickUp 只扫描当前格并按旧 100ms 门控发送拾取。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 auto play item filter ex reads legacy custom list、auto play pickup rules follow legacy drop item priority 和 legacy auto pickup rules follow old current-cell tick，覆盖自定义拾取列表读取、掉落物判定、最近物品选择、物品/怪物优先级、普通自动拾取当前格与旧坐标。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayReturnTownRules.cs",
+                                  "summary":  "新增旧 IsBackToSafeZone 红药/蓝药/符毒/包满回城条件、EatItemName 回城物品优先级和 NeedIdentify\u003c4 过滤规则。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "挂机 Tick 在拾取和路线移动前先判断回城条件；触发后停止挂机路线、移动和拾取状态，并复用 BagUseSystem.TryEatAsync 发送回城物品使用。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 auto play return town rules follow legacy assistant triggers，覆盖缺红/缺蓝/包满/缺符/缺毒药回城顺序、回城物品查找顺序和 NeedIdentify\u003e=4 跳过。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/LocalConfig/AutoPlayMonsterFilterStore.cs",
+                                  "summary":  "新增旧 MonFilter.txt 自定义怪物过滤列表读取器，兼容旧 GBK 文本，启用过滤时创建 UTF-8 无 BOM 空文件。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayTargetRules.cs",
+                                  "summary":  "新增旧 IsProperTarget/SearchTarget 目标过滤、当前目标保留、最近怪选择和 \u003e4000ms/\u003e300ms 搜索节流规则。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "挂机 Tick 先按旧规则搜索怪物，再用 GetAutoPalyStation 物品/怪物距离优先级决定攻击或拾取；怪物近身复用 BasicHitSystem 普通攻击，远处优先通过旧式 APPathList 首步规则追击目标。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "挂机 Tick 在回城后、寻怪/拾取前优先处理路线偏离回归状态 4，目标为 g_APLastPoint 或当前路线点，并优先通过旧式 APPathList 首步规则发起移动；实际发送 AutoMove 步进后递减 g_nOverAPZone 等价门控。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "主逻辑帧发现自己死亡且挂机运行中时，停止挂机路线，清自动寻怪/拾取运行态，取消 AutoMove 和可映射动作状态，并记录旧端等待 2 秒后终止程序的剩余策略。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "挂机启动时若无英雄按旧 GetTickCount - 58000 初始化召回 tick；挂机 Tick 在回城之后、路线偏离回归/寻怪/拾取之前执行英雄召回/反召，触发后本帧不继续寻路、攻击或拾取。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayHeroAttackRules.cs",
+                                  "summary":  "新增并扩展旧 HeroAttackTagget 阶段攻击规则，覆盖法师远距离 11/5/1、法师 TargetCount* 与 22/23/33/47/58 群攻子集、法师 9/10 穿透和旧 m_btMagPassTh 阶段状态、法师近身强攻解围和自身 8、法师/道士近身避怪背向格选择与 DodgeRun 决策、道士远距离 50/6/18/57/13 子集、道士近身强攻解围和自身 48、道士 14/15/2 自身与英雄辅助施法子集、道士召唤 55/30/17、召唤物治疗规则模型、XP 合击、31 智能盾、连击触发标记、职业低等级/缺技能/缺符药回落、道士 U_ARMRINGL 与背包 6 号之后的符药扫描、UseMagic delay 来源，以及 CanNextSpell 严格边界。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/HeroJoinAttackSystem.cs",
+                                  "summary":  "新增旧 XPATTACK 合击发包入口，按旧顺序构造并发送 CM_HEROSETTARGET 与 CM_HERORJOINTATTACK。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/SpellCastSystem.cs",
+                                  "summary":  "新增非快捷栏 TrySendSpell，供自动挂机施法复用 CM_SPELL 发包入口并避免污染 F 键快捷栏日志语义；发送 CM_SPELL 后按旧 SendSpellMsg 阶段置 ActionLock，并在旧 IsUnLockAction 失败锁或地图切换期间拒绝发包。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/World/MirWorldState.cs",
+                                  "summary":  "阶段接入旧 ServerAcceptNextAction 的 ActionLock、MoveBusy、ActionFailLock 和 MoveFail 可映射状态：发送动作/施法后置锁，+GD 清锁并清 g_MoveBusy/g_MoveErr，自己摆摊早退，严格 >5000ms 超时清锁但当次仍拒绝；自动移动发包后按旧端置 g_MoveBusy，并按严格 >60ms 与 >10 次规则阶段重置路径；ActionFailLock 按旧 >=1000ms 解锁，IsUnLockAction 同时受 g_boMapMoving/g_boServerChanging 阻断；SM_MOVEFAIL/ActionFailed 回退预测移动前的坐标/方向，并清理阶段性施法等待字段。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/ActSendSystem.cs",
+                                  "summary":  "可映射 SendActMsg 动作 CM_TURN/WALK/RUN/HIT 等发送后按旧端设置 ActionLock，等待 +GD 或超时释放。"
+                              },
+                              {
+                                  "file":  "MirClient/Main.cs",
+                                  "summary":  "挂机攻击分支先评估 AutoPlayHeroAttackRules，满足职业施法时发送 CM_SPELL 并记录 _autoPlayLastSpellMs；前序新增法师群攻 tactical state、22 火墙坐标覆盖和 _autoPlayLastMagicDelayMs；前序新增法师 8/5 距离穿透计数、_autoPlayMagicPassThroughBoostCount 和随机增量注入，并在决策后维护旧 m_btMagPassTh 的消费与增长；前序新增道士 90 秒/3500ms tick、状态位、HP 和随机门控注入，以及施法成功/旧毒 tick fallback 后的 tick 回写；前序新增 TargetCount(g_MySelf) 注入和自身 8/48 target id/坐标覆盖；前序新增近身避怪背向点 tactical state 注入；本轮 DodgeRun 决策、远处追击、拾取走近、路线移动和偏离回归均优先通过旧式 APPathList 首步规则发起；TargetBusy、PickupReached、PathConsumed 和 ActionBlocked 视为旧端已处理并抑制普通 AutoMove fallback，其它失败时才回退普通 AutoMove；前序注入英雄职业/能量、合击冷却、CanNextAction/ServerAcceptNextAction 门控和连击状态，处理 HeroJoinAttack 并发送自用 CM_FIRESERIESSKILL；本轮自动移动发包前、挂机路径起步和 HeroAttackTagget 决策均改用 MirWorldState.ServerAcceptNextAction/IsUnLockAction，自动移动发包后维护旧 g_MoveBusy/g_MoveErr 并在超过旧次数后重置路径；SM_MOVEFAIL 时按旧 ActionFailed 链路清 ActionLock、回退主角、普通 AutoMove 重算、旧式单帧路径取消，并立即清 ActionFailLock 后继续应用 SM_TURN 包体；前序新增道士召唤 tick 和保守召唤状态，避免缺旧 m_SlaveObject 归属字段时重复召唤。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayPathMoveRules.cs",
+                                  "summary":  "新增旧 AP_findpath/g_APPathList 阶段移动规则，从完整路径构建旧式压缩节点列表，按状态 1..4、首节点相邻、状态 2 拾取近身退出、g_APPathList[2] 跑步方向、GetNextRunXY 两格 caRun 和 CrashMan/阻挡回退 caWalk 产出本帧移动决策。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoPlayWanderRules.cs",
+                                  "summary":  "新增旧 TimerAutoPlay randomtag 无目标巡走规则，覆盖当前方向起步、Random(28) 随机改向、16 次尝试、两格优先、两格越界一格回退、越界且一格阻挡时 CM_TURN 随机转向和两格阻挡随机换向分支。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoMoveSystem.cs",
+                                  "summary":  "新增 TryStartLegacyAutoPlayPathStep，把 APPathList 决策转换为单步/两步 AutoMove 路径，并让 TryGetSendCandidate 暴露 CM_WALK/CM_RUN 候选；旧式单步禁止 replan，g_nTargetX 未到达时返回 TargetBusy 且保留已有旧式路径；状态 2 拾取物已相邻返回 PickupReached，旧端消费首节点但不移动返回 PathConsumed；动作动画或服务端动作锁未通过时返回 ActionBlocked；legacy pending 步超时后不取消路径，允许按旧 g_MoveBusy/g_MoveErr 语义重发同一候选；SM_MOVEFAIL 后普通 AutoMove 从回退格到原目标重算，旧式单帧 mouse/APPathList 步取消等待下一轮旧逻辑重建。"
+                              },
+                              {
+                                  "file":  "MirClient.Core/Systems/AutoMoveStartSystem.cs",
+                                  "summary":  "新增 TryStartLegacyAutoPlayPathMove 入口，供 Main.cs 自动挂机相关移动复用旧式路径列表首步规则，并向上层透传 TargetBusy、PickupReached、PathConsumed、ActionBlocked 等旧端已处理状态。"
+                              },
+                              {
+                                  "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                                  "summary":  "新增 auto play monster filter reads legacy custom list、auto play target rules follow legacy search target priority、auto play hero attack rules follow staged legacy career branches、auto play target count rules follow legacy hero attack helpers、auto play wizard grouped magic follows legacy priority、auto play wizard pass-through magic follows legacy priority、auto play taoist ranged magic follows legacy priority、auto play taoist support magic follows legacy priority、auto play taoist summon and slave heal follow legacy priority、auto play close-range relief magic follows legacy priority、auto play close-range dodge run follows legacy priority、auto play path list movement follows legacy consumption、server accept next action follows legacy action lock、action fail lock follows legacy unlock gate、move fail rollback follows legacy action failed chain、auto play hero attack XP smart shield and series follow legacy gates、auto play can next spell follows legacy strict cooldown、auto play over zone route follows legacy return gate、auto play death rules stop legacy timer state、auto play hero recall rules follow legacy timer branches 和 hero recall system builds legacy client call hero body，覆盖 MonFilter 读取、IsProperTarget 过滤、当前目标保留/最近目标替换、搜索节流、HeroAttackTagget 法师/道士阶段攻击子集、TargetCount*、法师群攻、法师 9/10 穿透、道士远程攻击、道士辅助施法、道士召唤/召唤物治疗规则模型、近身解围施法、近身避怪跑位目标选择、AP_findpath/g_APPathList 首步消费与跑步选择、ServerAcceptNextAction 的 ActionLock/+GD/>5000ms 状态、MoveBusy/MoveErr 阶段计数重试、ActionFailLock/IsUnLockAction 阶段门控、SM_MOVEFAIL/ActionFailed 可映射回退、XP 合击、31 智能盾、连击触发、UseMagic delay、路线偏离回归门控、死亡清理、英雄召回/反召冷却、TargetHumCount 和旧 ClientCallHero 校验体。"
+                              }
+                          ],
+    "covered":  [
+                    "旧局部、全图、关闭三态切换。",
+                    "首次打开和换图重拉的 CM_WANTMINIMAP 请求路径。",
+                    "旧 3000ms 查询门控与 OK/FAIL 回包释放。",
+                    "SM_READMINIMAP_FAIL 的“没有小地图”提示、打开状态关闭和索引清理。",
+                    "局部 120x120 与全图 200x200 的右上角普通小地图绘制。",
+                    "g_nMiniMapIndex\u003e=300 使用 NewopUI[index+1]，否则使用 mmap[index]。",
+                    "自己点 300ms 闪烁。",
+                    "局部图近 10 格 actor 点阶段绘制。",
+                    "MapDesc.FullMap 按局部/全图视图筛选。",
+                    "全图自动行走路径点和鼠标坐标换算。",
+                    "全图小地图按旧 g_APMapPath 2x2/GetRGB(249) 绘制挂机路线点，并按旧 g_MapPath 1x1/GetRGB(224) 绘制当前自动行走路径点，不再使用临时黄点/红色终点强调。",
+                    "ViewLevel=0 且 IsOpen=true 时按旧 DrawMiniMap 非局部分支继续绘制全图。",
+                    "左键命中小地图按旧端 Dec/Inc(g_nViewMinMapLv)，不清 IsOpen。",
+                    "右键命中小地图只切换局部透明绘制，不触发全图右键自动移动。",
+                    "局部小地图透明使用旧 DrawAlpha(..., 120) 对应 alpha。",
+                    "中键命中局部/全图小地图按旧公式换算目标，并启动自动寻路成功/失败提示。",
+                    "局部小地图绘制自动行走路径点，颜色使用旧 GetRGB(224)。",
+                    "局部小地图 actor 点按旧 race/name color 颜色规则绘制，商人 race=50 不再跳过，当前可判定的自己、死亡动作和 10 格范围过滤已接入。",
+                    "普通游戏小地图 g_ShowMiniMapXY 坐标提示按旧 MouseMove 命中开关显示，局部图使用右侧 120 命中宽度和裁剪高度，全图使用当前地图宽高与 MINIMAPSIZE=200 换算。",
+                    "任意鼠标键停止普通自动移动路径并清空当前路径快照。",
+                    "左/右键非 UI 游戏场景清理当前可映射自动挖、自动割肉、自动攻击追击、拾取和持续移动状态。",
+                    "左键矿镐重击设置持续自动挖状态，Alt+左键割肉设置持续自动割肉状态，并按动作冷却重复发送 CM_HEAVYHIT/CM_BUTCH/CM_SITDOWN。",
+                    "设置页第 5 页按旧 g_nApMiniMap 发送小地图请求，回包只更新共享小地图索引，不打开普通右上小地图。",
+                    "DBMiniMap 最小 200x200 控件按旧资源分支绘制地图、自己闪烁点和 g_APMapPath 路点。",
+                    "DBMiniMap 悬停提示按旧 (鼠标左键设路点,右键清除)x:y 格式和 200x200 地图头比例换算。",
+                    "DBMiniMap 左键添加路点覆盖 TimerAutoPlay 运行中、不可达、首点过远、后续点过远/过近和成功追加分支；右键清空路线状态。",
+                    "AutoPlayMiniMapPathState 阶段覆盖旧 GetNearPoint 最近路点选择和 g_APStep/g_APLastPoint/g_APGoBack 路线推进：到达当前点 3 格内才推进，2 点循环，3 点以上在终点按“终点到起点任一方向 \u003e=36”决定原路返回，否则闭环到起点。",
+                    "AutoPlayMiniMapPathState 阶段覆盖旧 g_nOverAPZone 路线偏离回归：按 overdisc=22 判断偏离，进入状态 4 后保留 14 次移动门控，已有 g_APLastPoint 时优先返回上一路点；Main.cs 只在实际发出 AutoMove 步进后递减门控。",
+                    "AutoPlayPathMoveRules 阶段覆盖旧 AP_findpath/g_APPathList 路径列表消费：从完整路径构建压缩节点列表，消费首节点时按 g_nTargetX=-1 或已到目标、状态 1..4、首节点相邻/可走、状态 2 拾取物相邻退出、g_APPathList[2] 跑步方向、两格 caRun 和 CrashMan/阻挡回退 caWalk 规则产出本帧移动决策。",
+                    "Main.cs 的自动挂机路线移动、路线偏离回归、追怪、拾取和近身避让优先通过 TryStartLegacyAutoPlayPathMove 发起旧式首步移动；TargetBusy、PickupReached、PathConsumed 和 ActionBlocked 视为旧端已处理，停止普通 AutoMove fallback，其它失败时才回退普通 AutoMove。",
+                    "MirWorldState.ServerAcceptNextAction 阶段覆盖旧 ActionLock 基础状态来源：SendActMsg/SendSpellMsg 后置锁，+GD 清锁，自己摆摊早退，严格 >5000ms 超时清锁但当次仍拒绝；Main.cs 自动移动发包前、挂机路径起步和 HeroAttackTagget 决策复用该门控。",
+                    "MirWorldState/AutoMoveSystem/Main.cs 阶段覆盖旧 g_MoveBusy/g_MoveErr：自动移动发包后置忙碌，+GD 清忙碌，legacy pending 步超时后允许重发，MoveErr 严格 >60ms 递增且 >10 后清忙碌并重置 AutoMove 路径。",
+                    "MirWorldState/Main.cs/SpellCastSystem 阶段覆盖旧 ActionFailLock/IsUnLockAction：失败锁按旧 ActionFailed 记录 tick，>=1000ms 解锁，并按 g_boMapMoving/g_boServerChanging 阻断自动移动、挂机路径起步、HeroAttackTagget 动作门控和施法发包。",
+                    "MirWorldState/AutoMoveSystem/Main.cs 阶段覆盖旧 SM_MOVEFAIL/ActionFailed 可映射回退链路：预测移动失败回退到移动前坐标/方向，清 ActionLock，普通 AutoMove 重算到原目标，旧式单帧路径取消，立即清 ActionFailLock 后继续按 SM_TURN 应用回包。",
+                    "WayPointIni 阶段覆盖旧 WayPoint.txt 文件格式：按中文地图标题 section 保存 WayPoint=x,y ...，读取兼容旧 GBK 文件，写入固定 UTF-8 无 BOM；空路线写回 WayPoint= 并保留其它地图 section。",
+                    "AutoPlayAssistantRules 阶段覆盖旧 g_ptAss[0..6] 坐标、标题、开放挂机时显示 0..6、未开放挂机时只显示 g_ptAss[5] 的辅助页可见门控。",
+                    "Main.cs 第 5 页辅助设置按旧 g_ptAss 坐标绘制基础复选框；点击 0 复用当前 ToggleAutoPlayRoute，点击 1..6 切换本地 g_gcAss 对应状态并保存旧 .Set 的 [Ass] 1..6 键。",
+                    "AutoPlayItemFilterStore 阶段读取旧 ItemFilterEx.txt 自定义拾取列表，兼容旧 GBK 文本，启用自定物品过滤时会按旧端创建空文件，写入固定 UTF-8 无 BOM。",
+                    "AutoPlayPickupRules 阶段覆盖旧 DropItem.boPickUp/boNonSuch/boShowName 判定、g_boPickUpAll、自定义拾取列表优先级、默认物品过滤表回退、GetDropItemsDis 最近物品选择和 GetAutoPalyStation 中物品/怪物距离优先级。",
+                    "Main.cs 地面物品名称绘制复用上述掉落物规则；挂机开启后 Tick 会优先寻找最近可拾取掉落物，近身发送 CM_PICKUP，远处启动自动走近并沿用现有 pending pickup 重试。",
+                    "LegacyAutoPickupRules 阶段覆盖普通 AutoPickUp 当前格拾取分支：按旧 \u003e100ms 门控，只在当前人物所在格扫描掉落物，沿用同一拾取规则判定 PickUpAllItem、自定义拾取列表和默认过滤表，命中后发送 CM_PICKUP。",
+                    "设置窗口第 7 页阶段接入物品页“全部拾取”和“自动拾取(~)”两个开关，按旧 g_ptItemsA/g_ptAutoPickUp 坐标绘制、点击并写回 .Set。",
+                    "AutoPlayReturnTownRules 阶段覆盖旧 IsBackToSafeZone 的红药/蓝药/符毒/包满回城条件、EatItemName 回城物品优先级和 NeedIdentify\u003c4 过滤。",
+                    "Main.cs 挂机 Tick 在拾取和路线移动之前先判断回城条件；触发后停止当前挂机路线、移动和拾取状态，并复用现有 BagUseSystem.TryEatAsync 发送回城物品使用。",
+                    "AutoPlayMonsterFilterStore 阶段读取旧 MonFilter.txt 自定义怪物过滤列表，兼容旧 GBK 文本，启用怪物过滤时会按旧端创建空 UTF-8 无 BOM 文件。",
+                    "AutoPlayTargetRules 阶段覆盖旧 IsProperTarget/SearchTarget 的目标过滤、当前目标保留、最近怪选择和 \u003e4000ms/\u003e300ms 搜索节流规则。",
+                    "Main.cs 挂机 Tick 现在先按旧规则搜索怪物，再用 GetAutoPalyStation 物品/怪物距离优先级决定本帧攻击或拾取；怪物近身时复用现有 BasicHitSystem 发送普通攻击，远处追击优先复用旧式 APPathList 首步移动。",
+                    "AutoPlayDeathRules 阶段覆盖旧 TimerAutoPlay 死亡清理决策；Main.cs 发现自己死亡且挂机运行中时停止挂机路线、清自动寻怪/拾取运行态、取消 AutoMove 和可映射动作状态。",
+                    "AutoPlayHeroRecallRules 阶段覆盖旧 TimerAutoPlay 英雄召回/反召决策：开启挂机且无英雄时按旧 GetTickCount - 58000 初始化首次召回 tick，无英雄分支要求 \u003e62000ms 且 TargetHumCount\u003c=3 后召回，有英雄分支要求 \u003e3000ms 且 HP 四舍五入百分比 \u003c20 后反召，TargetHumCount 保留旧 OR 距离条件。",
+                    "HeroRecallSystem 阶段覆盖旧 ClientCallHero 发包入口：按 CM_RECALLHERO/CM_UNRECALLHERO 发送主消息，保留 500ms 节流，并在 body 中附带旧 EncodeMessage 副本的 GBK 角色名低半字节异或校验体。",
+                    "AutoPlayHeroAttackRules 阶段覆盖旧 HeroAttackTagget 子集：法师远距离按 11 -\u003e 5 -\u003e 1 选择魔法，法师低于 7 级回落 AttackTarget；前序继续覆盖 TargetCount/TargetCount2/TargetCount3、法师 22 火墙密集目标分支、58/33/47/23 群攻随机分支和 UseMagic 的 g_dwMagicDelayTime 来源；前序继续覆盖法师 9/10 穿透和本地 m_btMagPassTh 阶段状态，远距离 22 火墙后先按 CheckMagPassThrough 尝试魔法 10/9，常规阈值 3，已有穿透计数时消费并降阈值到 1，法师 8/道士 48 成功后按 1+Random(2) 增长；道士低于 18 级、无 13 或无符药回落 AttackTarget，前序继续覆盖道士远程 50 -\u003e 6/18 -\u003e 57/13 优先级和 90 秒/3500ms tick、目标红绿毒状态位、自身隐身状态位、TargetCount2\u003e=7、Random(4)、Random(10) 与 HP 四舍五入低血量门控；前序继续覆盖道士 14/15/2 自身与英雄辅助施法、5 秒/3 秒 m_dwSpellTick、target id 覆盖、状态位、距离和治疗阈值差异；前序继续覆盖道士 6 秒 m_dwRecallTick、55 -\u003e 30 -\u003e 17 召唤优先级、自己朝 g_APTagget 前方一格召唤点、已有召唤物或无召唤魔法仍刷新 recall tick，以及召唤物治疗顺序、死亡/HP=0/+2 范围过滤、常规 \u003c=80 与 fallback \u003c85 阈值规则模型；前序继续覆盖近身目标下 TargetCount(g_MySelf)、法师 nTag\u003e=5 强攻解围优先 58/33/47/23 后 11/5/1、法师 nTag\u003e=4 自身 8、道士 nTag\u003e=5 复用远程 50 -\u003e 6/18 -\u003e 57/13 强攻解围和道士 nTag\u003e=3 自身 48；本轮继续覆盖近身避怪目标选择，未被强攻解围或自身 8/48 抢占时按旧 GetBackPosition/GetBackPosition2 选背向一格/两格，两格优先、阻挡回退一格、首方向不可走时顺时针换方向，并产出 DodgeRun 决策；前序继续覆盖 XP 合击职业组合魔法映射、英雄能量/冷却/动作门控、31 智能盾旧状态位与自身坐标施法、战士/法师/道士连击触发条件和合击消息参数；CanNextSpell 使用严格 \u003e 边界并覆盖变速修正。",
+                    "Main.cs 近身避怪 DodgeRun 决策已接入自动移动；本轮改为优先使用旧式 APPathList 首步移动发起避让，仍不包含 g_nTargetX/g_nMouseCurrX/g_boAPAutoMove 完整副作用和服务端拒绝后的完整状态回退。",
+                    "AutoPlayWanderRules 阶段覆盖旧 randomtag() 无目标巡走：使用当前主角方向作为初始方向，保留 Random(28) 随机改向、16 次尝试、两格优先、两格越界才尝试一格、两格越界且一格也不可走时按旧端发送 CM_TURN 随机转向、两格在图内但不可走时随机换向的分支；Main.cs 在没有怪物、拾取物和有效路线移动时按状态 3 接入该分支。"
+                ],
+    "notCompleted":  [
+                         "旧 m_boVisible/m_boHoldPlace actor 过滤尚未完整迁移，死亡也仅按当前 SM_DEATH/SM_NOWDEATH/SM_SKELETON 动作过滤。",
+                         "NPC、怪物、队友、任务、传送点完整分类标记仍未迁移。",
+                         "旧 ProcMagic.nTargetX/nTargetY/xTarget/fContinue/fUnLockMagic 延迟施法状态尚未完整建模；当前只清理新端可映射的自动挖/自动割肉本地状态。",
+                         "旧 CanNextAction/ServerAcceptNextAction/IsUnLockAction 已阶段接入自动挂机路径起步阻断，并覆盖 ActionLock、+GD 清锁、摆摊早退、5000ms 超时清锁当次拒绝、MoveBusy/MoveErr 基础计数重试、ActionFailLock >=1000ms 解锁和地图/服务器切换阻断；SM_MOVEFAIL/ActionFailed 已阶段覆盖可映射的 MoveFail 位置/方向回退、普通 AutoMove 重算和转身回包顺序；旧 Map.FindPath 路径锁/目标回写细节、m_boUseCboLib 真实字段、g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用、旧 g_MapPath/g_MoveStep/TimerAutoMove 内存级状态、MoveBusy/MoveErr 完整重寻路语义、AP_findpath/Init_Queue2 完整队列副作用、人物占位过滤和服务端拒绝后的完整状态机仍未完整迁移。",
+                         "普通游戏小地图 g_ShowMiniMapXY 已迁移；DBMiniMap 已阶段覆盖最小绘制/路点编辑/清空、请求分支、最近路点选择、路线终点闭环/原路返回推进、路线偏离回归状态 4、旧 WayPoint.txt 基础读写格式、辅助页 g_ptAss/g_gcAss 基础复选框、TimerAutoPlay 自动拾取目标选择、回城触发条件、自动寻怪目标选择、无目标随机巡走、AP_findpath/g_APPathList 首步消费、g_nTargetX 忙碌门控、非移动消费退出、动作确认 ActionBlocked 与跑步选择、死亡清理、英雄召回/反召决策与发包入口，以及 HeroAttackTagget 安全攻击子集、法师群攻与 TargetCount 子集、法师 9/10 穿透阶段规则、道士部分远程攻击分支、道士自身/英雄/召唤物辅助施法规则模型、道士召唤 55/30/17 阶段接入、近身解围施法子集、近身避怪跑位目标选择子集、XP 合击、31 智能盾和连击触发子集；但地图切换/角色切换完整保存读取时序、完整自动攻击和完整挂机状态仍未完整迁移。",
+                         "设置窗口第 5 页已接入辅助页基础复选框布局与点击状态；第 7 页已阶段接入 PickUpAllItem/AutoPickUp 两个拾取开关；旧 DWGameConfig 的过滤列表编辑器窗口、完整物品过滤页、完整启动/停止副作用和完整控件树仍未完整迁移。",
+                         "自动寻怪本轮只覆盖 MonFilter.txt 读取、IsProperTarget/SearchTarget、搜索节流、怪物/物品距离仲裁、可映射的近身普通攻击和目标追击，以及 HeroAttackTagget 的法师远距离 11/5/1、法师 TargetCount* 与 22/23/33/47/58 部分群攻、法师 9/10 穿透与本地 m_btMagPassTh 阶段规则、法师近身 nTag\u003e=5 强攻解围和自身 8、法师/道士近身避怪目标选择与 DodgeRun 发起、道士远程 50/6/18/57/13 子集、道士近身 nTag\u003e=5 强攻解围和自身 48、道士 14/15/2 自身与英雄辅助施法子集、道士召唤 55/30/17 阶段接入、召唤物治疗规则模型、XP 合击、31 智能盾、连击触发和职业低等级/缺技能/缺符药回落分支；路线偏离回归只覆盖旧状态 4 的目标选择和 g_nOverAPZone 门控；AP_findpath/g_APPathList 本轮只覆盖压缩节点首步消费、g_nTargetX 忙碌门控、跑步选择、拾取近身退出、非移动消费后的 fallback 抑制和动作确认 ActionBlocked；ServerAcceptNextAction/IsUnLockAction 只阶段覆盖 ActionLock、+GD 清锁、摆摊早退、5000ms 超时清锁当次拒绝、MoveBusy/MoveErr 基础计数重试、失败锁 >=1000ms 解锁和地图/服务器切换阻断；SM_MOVEFAIL/ActionFailed 只阶段覆盖可映射的 MoveFail 位置/方向回退、普通 AutoMove 重算和转身回包顺序；英雄召回/反召只覆盖旧定时条件、TargetHumCount、500ms 发送节流和校验体构造。旧 HeroAttackTagget 的 g_SeriesSkillFire 真实状态、m_boUseCboLib、完整 g_MagicLockActor、旧 CheckMagPassThrough 完整地图边界和 FindActorXY 占位语义、g_nTargetX/g_nMouseCurrX 与 g_boAPAutoMove 完整运行时副作用、旧 m_SlaveObject/召唤物 owner 归属字段、运行时召唤物治疗候选接入、召唤物死亡/消失后重新召唤闭环、完整施毒资源消耗和提示、ProcMagic 延迟施法链、g_dwMagicPKDelayTime、ActionFailed 的 m_boUseCboLib/g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用、旧 g_MapPath/g_MoveStep/TimerAutoMove 内存级状态、MoveBusy/MoveErr 完整重寻路语义、完整旧 AP_findpath 搜索队列/Init_Queue2 真实队列内存副作用/人物占位过滤和服务端确认后的完整拒绝状态机仍未完整迁移。",
+                         "自动拾取已阶段覆盖 TimerAutoPlay 走近拾取、近身 CM_PICKUP、旧 APPathList 状态 2 的首步移动/近身退出规则、ActionBlocked 起步阻断，以及普通 AutoPickUp 当前格 100ms 拾取分支；旧 CanNextAction 完整状态来源、ServerAcceptNextAction 中 MoveBusy/MoveErr 只完成基础计数重试，拒绝回退、拾取失败后的完整状态回退仍未完整迁移。",
+                         "死亡清理本轮只覆盖停止挂机和清目标/拾取/状态/移动目标；旧 WaitAndPass(2000)、DScreen.ClearHint 与新客户端进程终止策略未实际迁移，避免运行时直接退出客户端。",
+                         "回城触发本轮只覆盖 IsBackToSafeZone 条件和回城物品使用入口；英雄召回/反召已阶段覆盖旧定时条件和发包入口，但服务端 C# 源码未找到 CM_RECALLHERO/CM_UNRECALLHERO 命名常量和完整处理链路，旧校验副本是否被当前服务端使用仍需联调确认；g_boAPAutoMove 副作用、完整 TimerAutoPlay 状态机和服务端回包后的极端状态回退仍未完整迁移。",
+                         "完整地图窗口、拖动、缩放和全量分类点击寻路仍未完成。"
+                     ],
+    "tests":  [
+                  "minimap toggle waits for server reply before cycling",
+                  "minimap response releases legacy query gate",
+                  "minimap auto play reply does not open normal view",
+                  "minimap map-desc filter follows legacy view level",
+                  "minimap click level follows legacy decrement cycle",
+                  "minimap hover coordinate follows legacy hit and map scaling",
+                  "auto play minimap coordinate follows legacy 200 map",
+                  "auto play minimap path rules follow legacy waypoint edits",
+                  "auto play minimap terminal route follows legacy loop or return",
+                  "auto play over zone route follows legacy return gate",
+                  "auto play path list movement follows legacy consumption",
+                  "server accept next action follows legacy action lock",
+                  "action fail lock follows legacy unlock gate",
+                  "move fail rollback follows legacy action failed chain",
+                  "auto play assistant options follow legacy ass page layout",
+                  "auto play item filter ex reads legacy custom list",
+                  "auto play pickup rules follow legacy drop item priority",
+                  "legacy auto pickup rules follow old current-cell tick",
+                  "auto play return town rules follow legacy assistant triggers",
+                  "auto play monster filter reads legacy custom list",
+                  "auto play target rules follow legacy search target priority",
+                  "auto play hero attack rules follow staged legacy career branches",
+                  "auto play target count rules follow legacy hero attack helpers",
+                  "auto play wizard grouped magic follows legacy priority",
+                  "auto play wizard pass-through magic follows legacy priority",
+                  "auto play taoist ranged magic follows legacy priority",
+                  "auto play taoist support magic follows legacy priority",
+                  "auto play taoist summon and slave heal follow legacy priority",
+                  "auto play close-range relief magic follows legacy priority",
+                  "auto play close-range dodge run follows legacy priority",
+                  "auto play hero attack XP smart shield and series follow legacy gates",
+                  "auto play can next spell follows legacy strict cooldown",
+                  "auto play death rules stop legacy timer state",
+                  "auto play hero recall rules follow legacy timer branches",
+                  "hero recall system builds legacy client call hero body",
+                  "waypoint ini preserves legacy section format with utf8 text",
+                  "minimap local actor color follows legacy race and name rules",
+                  "minimap local actor filter skips self death and outside range",
+                  "legacy auto move mouse down stop rules follow old play scene branch",
+                  "auto move cancel clears path snapshot",
+                  "legacy mouse action state clears on old left and right branches",
+                  "legacy auto dig sit tick gates repeated sends",
+                  "auto play wander rules follow legacy randomtag"
+              ],
+    "build":  {
+                  "command":  "dotnet build LyoMir2Client.sln -c Release",
+                  "result":  "passed",
+                  "errors":  0
+              }
+}

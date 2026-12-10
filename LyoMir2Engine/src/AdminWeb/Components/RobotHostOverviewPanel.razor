@@ -1,0 +1,150 @@
+﻿@if (Overview is not null)
+{
+    <div class="surface robot-host-overview">
+        <div class="surface-header">
+            <h2>机器人宿主可观测性</h2>
+            <span class="@StatusClass(Overview.IsValid && Overview.Faults.Count == 0 ? "Running" : "Faulted")">
+                当前模式：@ModeText(Overview.SelectedMode)
+            </span>
+        </div>
+        <div class="surface-body">
+            <div class="metric-grid">
+                <div class="metric">
+                    <div class="metric-label">宿主模式</div>
+                    <div class="metric-value">@ModeText(Overview.SelectedMode)</div>
+                    <div class="muted">@(Overview.IsExplicit ? "显式配置" : "默认配置") · @(Overview.IsValid ? "有效" : "无效回退")</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">进程内状态</div>
+                    <div class="metric-value">@StateText(Overview.InProcess.State)</div>
+                    <div class="muted">活动 @Overview.InProcess.ActiveCount · 排队 @Overview.InProcess.QueueCount</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">协议状态</div>
+                    <div class="metric-value">@StateText(Overview.Protocol.State)</div>
+                    <div class="muted">连接 @Overview.Protocol.ConnectedCount / @Overview.Protocol.RequestedCount · PID @Overview.Protocol.ProcessId</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">当前故障</div>
+                    <div class="metric-value">@Overview.Faults.Count</div>
+                    <div class="muted">错误 @Overview.Faults.Count(item => item.Severity == "Error") · 警告 @Overview.Faults.Count(item => item.Severity != "Error")</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>宿主</th>
+                            <th>是否选中</th>
+                            <th>状态</th>
+                            <th>实时预算</th>
+                            <th>队列/节流</th>
+                            <th>生命周期/心跳</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>进程内 GameSvr</strong><div class="muted">Core @Overview.InProcess.CoreAuthority</div></td>
+                            <td>@YesNo(Overview.InProcess.Selected)</td>
+                            <td><span class="@StatusClass(Overview.InProcess.State)">@StateText(Overview.InProcess.State)</span></td>
+                            <td>
+                                每 Tick @Overview.InProcess.DecisionBudget.ScheduledThisTick / @Overview.InProcess.DecisionBudget.MaxDecisionsPerTick，剩余 @Overview.InProcess.DecisionBudget.RemainingThisTick
+                                <div class="muted">生命周期/快/普通/慢：@Overview.InProcess.DecisionBudget.LifecycleScheduledThisTick / @Overview.InProcess.DecisionBudget.FastScheduledThisTick / @Overview.InProcess.DecisionBudget.NormalScheduledThisTick / @Overview.InProcess.DecisionBudget.SlowScheduledThisTick</div>
+                            </td>
+                            <td>
+                                预算延迟 @Overview.InProcess.DecisionBudget.TotalBudgetDeferred · 调度拒绝 @Overview.InProcess.DecisionBudget.TotalScheduleRejected
+                                <div class="muted">Core 命令接受/拒绝：@Overview.InProcess.CoreCommandsAccepted / @Overview.InProcess.CoreCommandsRejected · 世界输入：@Overview.InProcess.WorldInputPipeline</div>
+                            </td>
+                            <td>
+                                热重载：@EnabledText(Overview.InProcess.Lifecycle.HotReloadRunning) · 监视 @Overview.InProcess.Lifecycle.WatchedFileCount 文件
+                                <div class="muted">运行态脏：@YesNo(Overview.InProcess.Lifecycle.RuntimeStateDirty) · 保存 @Overview.InProcess.Lifecycle.RuntimeSaveOperations 次</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>协议 RobotSvr</strong><div class="muted">@Overview.Protocol.WorkloadKind · @Overview.Protocol.Endpoint</div></td>
+                            <td>@YesNo(Overview.Protocol.Selected)</td>
+                            <td><span class="@StatusClass(Overview.Protocol.State)">@StateText(Overview.Protocol.State)</span></td>
+                            <td>
+                                最大连接 @Overview.Protocol.MaxConnections · 登录 @Overview.Protocol.LoginRatePerSecond/s · 动作 @Overview.Protocol.ActionRatePerSecond/s
+                                <div class="muted">请求 @Overview.Protocol.RequestedCount · 完成 @Overview.Protocol.CompletedCount · 失败 @Overview.Protocol.FailedCount</div>
+                            </td>
+                            <td>
+                                容量 @Overview.Protocol.QueueCapacity · 峰值登录/动作 @Overview.Protocol.PeakLoginQueueDepth / @Overview.Protocol.PeakActionQueueDepth
+                                <div class="muted">节流登录/动作 @Overview.Protocol.ThrottledLoginCount / @Overview.Protocol.ThrottledActionCount</div>
+                            </td>
+                            <td>
+                                @FormatHeartbeat(Overview.Protocol.HeartbeatAtUtc)
+                                <div class="muted">遥测：@(Overview.Protocol.TelemetryAvailable ? "可用" : "不可用") · 优雅退出：@NullableYesNo(Overview.Protocol.GracefulShutdownCompleted)</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Overview.Faults.Count == 0)
+            {
+                <div class="notice success">进程内与协议机器人宿主当前没有可报告故障。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>级别</th><th>来源</th><th>故障码</th><th>说明</th><th>时间</th></tr></thead>
+                        <tbody>
+                            @foreach (GameServerAdminRobotFaultDto fault in Overview.Faults)
+                            {
+                                <tr>
+                                    <td><span class="@StatusClass(fault.Severity == "Error" ? "Faulted" : "Warning")">@SeverityText(fault.Severity)</span></td>
+                                    <td>@fault.Source</td>
+                                    <td><code>@fault.Code</code></td>
+                                    <td>@fault.Message</td>
+                                    <td>@(fault.OccurredAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public GameServerAdminRobotHostOverviewDto Overview { get; set; } = new();
+
+    private static string ModeText(string mode) => mode == "Protocol" ? "协议 RobotSvr" : "进程内 GameSvr";
+
+    private static string StateText(string state) => state switch
+    {
+        "Running" => "运行中",
+        "Standby" => "待命",
+        "Draining" => "排空中",
+        "Completed" => "已完成",
+        "Canceled" => "已取消",
+        "Faulted" => "故障",
+        "Stale" => "心跳过期",
+        _ => "不可用"
+    };
+
+    private static string StatusClass(string state) => state switch
+    {
+        "Running" or "Completed" => "status status-ok",
+        "Standby" => "status",
+        "Warning" or "Draining" or "Canceled" => "status status-warning",
+        _ => "status status-error"
+    };
+
+    private static string YesNo(bool value) => value ? "是" : "否";
+
+    private static string EnabledText(bool value) => value ? "启用" : "关闭";
+
+    private static string NullableYesNo(bool? value) => value is null ? "未知" : YesNo(value.Value);
+
+    private static string SeverityText(string severity) => severity == "Error" ? "错误" : "警告";
+
+    private static string FormatHeartbeat(DateTimeOffset? heartbeat) => heartbeat is null
+        ? "尚无心跳"
+        : "心跳 " + heartbeat.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+}

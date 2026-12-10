@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 中英雄独立状态窗口 DHStateWin 的 UI_0508 主框架、页签、关闭、拖动、装备页、能力页、属性页和基础技能页。",
+  "status": "main_hero_state_window_classic_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 DHStateWin 的阶段入口、独立窗口框架、关闭/拖动/页签、基础装备页/能力页/属性页/技能页文本；英雄纸娃娃全 Blend 特效、英雄内功态经络/连击完整页、英雄装备拖拽和卸装独立交互、完整 TDWindow/TDButton/TDListBox 控件树、透明像素命中、hover/down/disabled、完整点击音、他人状态窗和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroStateWindowRules.cs",
+      "summary": "新增旧 DHStateWin 资源索引、默认锚点、关闭/页签/内功切换坐标、英雄纸娃娃背景、能力页与属性页文字规则，以及 ClientHeroState 打开条件 helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增独立英雄状态窗可见状态、页签、技能分页、拖动位置和绘制入口；N 键按旧条件打开/关闭 DHStateWin，并绘制装备页、能力页、属性页和技能页基础内容。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 行为测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DHStateWin 英雄独立状态窗阶段记录，保持角色状态窗口大项未完成。"
+    },
+    {
+      "file": "Resource/Migration/main-hero-state-window-classic-state.md",
+      "summary": "新增本轮人类可读迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "扩展 DStateWin/DHStateWin 资源选择审计记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "扩展 DStateWin/DHStateWin 资源选择机器可读审计记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "记录新增 DHStateWin 规则行为测试并更新测试数量。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "记录新增 DHStateWin 规则行为测试并更新测试数量。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2102-2159",
+      "rules": [
+        "DHStateWin 使用 WMain[808]，初始锚点 SCREENWIDTH - 232 * 2, 0。",
+        "DHCloseState 使用 WMain[371] at 8,39。",
+        "DBHState 使用 WMain[802] at 3,62。",
+        "DHSW* 英雄装备槽沿用主状态窗装备槽坐标。"
+      ],
+      "newImplementation": "LegacyHeroStateWindowRules 固化窗口、关闭、页签和装备槽旧规则，Main.cs 独立绘制 DHStateWin。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4077-4082",
+      "rules": [
+        "OpenHeroStatus 先检查 g_boHero。",
+        "打开前调用 HeroPageChanged。",
+        "DHStateWin.Visible 取反。"
+      ],
+      "newImplementation": "Main.cs 的 N 键入口按旧条件打开/关闭 _heroStateWindowVisible，并在打开时重置到装备页和技能第一页。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17778-17782",
+      "rules": [
+        "ClientHeroState 要求 g_Myself <> nil。",
+        "ClientHeroState 要求 g_Myself.m_HeroObject <> nil。",
+        "ClientHeroState 要求 g_boHero。"
+      ],
+      "newImplementation": "LegacyHeroStateWindowRules.CanOpenClientHeroState 固化三个旧前置条件。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18545-187xx",
+      "rules": [
+        "装备页使用 WMain3[380/381] 英雄纸娃娃背景。",
+        "英雄纸娃娃叠加锚点为 Left+31,Top+96。",
+        "英雄名绘制于 Left+122 居中、Top+53。",
+        "能力页文本起点为 Left+110,Top+98。",
+        "属性页文本起点为 Left+58,Top+62，英雄属性页没有玩家货币行。"
+      ],
+      "newImplementation": "Main.cs 的 TryDrawHeroStateWindowUi 阶段绘制英雄装备页、能力页和属性页基础文字。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "185xx-188xx",
+      "rules": [
+        "英雄基础技能页使用 WMain2[751] 背景。",
+        "技能翻页按钮复用 WMain[398/396]。",
+        "技能列表复用 6 行旧状态窗技能布局。"
+      ],
+      "newImplementation": "Main.cs 的英雄技能页绘制 WMain2[751]、翻页按钮、英雄技能名、等级、熟练度和页码。"
+    }
+  ],
+  "newTests": [
+    "LegacyHeroStateWindowRulesFollowOldDHStateWinDialog"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "英雄装备页当前只绘制基础背景、英雄名、装备图标和 tooltip；衣服/武器/头盔/时装/内力状态图的全量 DrawBlend、GetWStateImg 分支和像素校准仍未完成。",
+    "英雄装备槽独立拖拽、卸装、右键边界、失败回滚、点击音和完整 DHSW* TDButton 事件树仍未完成。",
+    "英雄内功态 WMain2[747]、英雄内功技能页、经络页、连击页、DHListBoxSSkill 和完整 TDListBox 仍未完成。",
+    "当前页签/关闭/翻页使用矩形热区，尚未接入旧资源透明像素命中、hover/down/disabled、模态遮挡和完整点击音。",
+    "他人状态窗、完整字体栅格、真实旧截图像素对照和完整 TDWindow/TDButton/TDListBox/TDEdit 控件树仍未完成。"
+  ]
+}

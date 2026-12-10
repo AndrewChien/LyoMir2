@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移经典主/英雄背包普通拖拽的数据级移动物模型，并补入 DItemGrid/DHeroItemGrid 无修饰右键主包到英雄包、英雄包到主包的等待项、清槽、成功回包路径和英雄包同源双击旧门控。",
+  "status": "main_bag_classic_moving_slot_right_click_and_hero_double_click_gate_partial",
+  "todoStatus": {
+    "rootPlanItem": "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+    "checked": false,
+    "reason": "当前阶段覆盖主/英雄背包普通拖拽核心移动物数据状态、主/英雄背包格无修饰右键互转，以及英雄包同源双击进入 HeroEatItem 前的一段旧门控；旧 CancelItemMoving 全分支、TDGrid 完整事件、双击 Ctrl 回包、分页、重量、提示、快捷栏同步和跨窗口极端组合仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增主/英雄背包普通拖拽 detach、取消恢复和 legacy 放置/换位 helper，按数据模型清空来源槽并维护索引。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主/英雄背包拖拽开始改为立即移出来源槽；ClearItemDrag 增加已清源格背包物品恢复开关；背包内放置、换位、叠加、使用、穿戴、丢弃和对话槽接手路径按旧移动物模型收口；无修饰右键接入主包到英雄包、英雄包到主包的旧等待项互转入口；英雄包同源双击在发送 HeroEatItem 前补入旧 DHeroItemGridDblClick 的 StdMode=3/31 预过滤。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroBagExchangeRules.cs",
+      "summary": "新增主包右键转英雄包的旧格子范围和 NeedIdentify 清零 pending 规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBagDoubleClickRules.cs",
+      "summary": "新增 DItemGrid/DHeroItemGrid 双击范围规则，以及英雄包 StdMode=3 Shape、StdMode=31 AniCount 的旧双击预过滤规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BagUseSystem.cs",
+      "summary": "新增已 detach 移动物品吃药协议入口，不再二次从背包删除。"
+    },
+    {
+      "file": "MirClient.Core/Systems/EquipSystem.cs",
+      "summary": "新增已 detach 移动物品穿戴协议入口，不再二次从背包删除。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ItemSumCountSystem.cs",
+      "summary": "新增已 detach 移动物品叠加协议入口，不再二次从背包删除。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DropItemSystem.cs",
+      "summary": "拖拽丢弃返回发送结果，并把来源槽写入 pending。"
+    },
+    {
+      "file": "MirClient.Core/Systems/InventoryPendingSystem.cs",
+      "summary": "丢弃失败 pending 保存移动物、主/英雄标记和来源槽，失败回包按旧移动物恢复语义回包。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "补充按物品身份清理本地摊位槽的入口，用于 SM_ADDITEMTOHEROBAG 成功时复刻旧 DelStallItem。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "SM_DROPITEM_FAIL/SM_HERODROPITEM_FAIL 改为恢复丢弃 pending 物品，成功回包仍清 pending；SM_ADDITEMTOHEROBAG/1 成功时向 UI 层通知旧 DelStallItem 清理。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增主/英雄背包普通拖拽数据模型测试，并补主包右键 NeedIdentify 清零、成功回包 pending、主/英雄包双击范围和英雄包双击预过滤测试。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DItemGridGridSelect",
+      "rules": [
+        "普通拿起主背包物品时设置 g_boItemMoving=True。",
+        "g_MovingItem.Index 保存主背包来源格。",
+        "g_MovingItem.item 保存被点击物品。",
+        "立即清空 g_ItemArr[idx].s.Name。"
+      ],
+      "newImplementation": "MirWorldState.TryDetachBagItemForLegacyDrag(hero:false) 拿起时清空主背包槽并重建索引；Main.TryBeginBagItemDragFromSlot 保存来源格、移动物和已 detach 标记。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DHeroItemGridGridSelect",
+      "rules": [
+        "普通拿起英雄背包物品时设置 g_MovingItem.Index=idx+HERO_MIIDX_OFFSET。",
+        "g_MovingItem.item 保存被点击英雄包物品。",
+        "立即清空 g_HeroItemArr[idx].s.Name。"
+      ],
+      "newImplementation": "MirWorldState.TryDetachBagItemForLegacyDrag(hero:true) 清空英雄背包槽并重建索引；Main.TryBeginBagItemDragFromSlot 保存 hero 来源状态。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "CancelItemMoving",
+      "rules": [
+        "背包移动物取消时按来源恢复。",
+        "原格不可用时回落 AddItemBag/HeroAddItemBag 语义。"
+      ],
+      "newImplementation": "Main.ClearItemDrag 默认对已 detach 背包来源调用 MirWorldState.TryRestoreLegacyDraggedBagItem，优先原槽，否则走旧新增包裹语义。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DItemGridGridSelect/DHeroItemGridGridSelect",
+      "rules": [
+        "移动物放入空格后结束移动。",
+        "移动物放入已有物品格时，被替换的目标物成为新的 g_MovingItem 并继续移动。"
+      ],
+      "newImplementation": "MirWorldState.TryPlaceLegacyDraggedBagItem 返回 displaced；Main 在 displaced 为空时 ClearItemDrag(restoreBagItem:false)，否则把 displaced 写回 _itemDragItem 并更新来源格继续移动。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "procedure": "SM_DROPITEM_FAIL/SM_HERODROPITEM_FAIL",
+      "rules": [
+        "丢弃失败后恢复等待丢弃物品。"
+      ],
+      "newImplementation": "InventoryPendingSystem drop pending 保存 item、hero 和 sourceIndex；失败回包通过 TryRestoreLegacyDraggedBagItem 恢复。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DItemGridGridSelect",
+      "rules": [
+        "无修饰右键主背包格时要求 g_Myself 和 m_HeroObject 存在，摆摊营业中退出。",
+        "g_WaitingUseItem.item.s.Name 非空时退出。",
+        "idx 只接受 DItemGrid 的 6..MAXBAGITEM-1 主背包格。",
+        "发送 CM_PLAYERADDITEMTOHERO 前把 g_WaitingUseItem.item.s.NeedIdentify 置 0，并清空 g_ItemArr[idx].s.Name/NeedIdentify。",
+        "发送后播放 ItemClickSound 并 ArrangeHeroItembag。"
+      ],
+      "newImplementation": "Main.TryHandleClassicBagRightClickExchangeAsync 在无修饰右键命中主背包格 6+ 时检查英雄对象、主角对象、本人摆摊营业和 exchange pending，使用 MirWorldState.TryDetachBagItemForLegacyDrag 精确清源格，LegacyHeroBagExchangeRules.CreateMainBagRightClickPendingItem 清零 NeedIdentify 后通过 HeroBagExchangeSystem.TrySendDetachedExchangeAsync 发送 CM_PLAYERADDITEMTOHERO。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DHeroItemGridGridSelect",
+      "rules": [
+        "无修饰右键英雄背包格时要求 g_WaitingUseItem.item.s.Name 为空。",
+        "idx 只接受 0..g_nHeroBagSize-1 的英雄背包格。",
+        "设置 g_WaitingUseItem 为英雄包物品，发送 CM_HEROADDITEMTOPLAYER，清空 g_HeroItemArr[idx].s.Name 并播放 ItemClickSound。",
+        "发送后 ArrangeItembag。"
+      ],
+      "newImplementation": "Main.TryHandleClassicBagRightClickExchangeAsync 在英雄背包视图无修饰右键命中英雄包格时复用精确 detach 和 detached exchange，发送 CM_HEROADDITEMTOPLAYER；发送失败恢复原英雄包来源格。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DItemGridDblClick",
+      "rules": [
+        "idx := DItemGrid.Col + DItemGrid.Row * DItemGrid.ColCount + 6。",
+        "主背包双击格只接受 6..MAXBAGITEM-1。"
+      ],
+      "newImplementation": "LegacyBagDoubleClickRules.IsMainBagGridDoubleClickSlot 固化 DItemGrid 双击格范围并由测试覆盖；实际 DWinCtl 双击分发、Ctrl 双击 AddItemBag 和完整主背包双击状态机仍未完整迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DHeroItemGridDblClick",
+      "rules": [
+        "idx := DHeroItemGrid.Col + DHeroItemGrid.Row * DHeroItemGrid.ColCount。",
+        "英雄背包双击格只接受 0..g_nHeroBagSize-1。",
+        "正常双击或移动物同源双击进入 HeroEatItem 前，StdMode=3 且 Shape 为 1、2、3、5、11 时退出。",
+        "正常双击或移动物同源双击进入 HeroEatItem 前，StdMode=31 且 AniCount 不在 0..3 时退出。"
+      ],
+      "newImplementation": "LegacyBagDoubleClickRules.IsHeroBagGridDoubleClickSlot/ShouldBlockHeroBagGridDoubleClickUse 固化英雄包双击范围和旧预过滤；Main 的英雄包同源快速双击分支在 ResolveHeroMovingUseAction/CM_HEROEAT 前应用该门控，命中禁用条件时保持当前移动物并不发送协议。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "procedure": "SM_ADDITEMTOHEROBAG/SM_GETITEMFROMHEROBAG/SM_HEROEXCHGBAGITEM_FAIL",
+      "rules": [
+        "SM_ADDITEMTOHEROBAG 使用 g_WaitingUseItem.Item 执行 DelStallItem 后 HeroAddItemBag。",
+        "SM_GETITEMFROMHEROBAG 使用 g_WaitingUseItem.Item 执行 AddItemBag。",
+        "SM_HEROEXCHGBAGITEM_FAIL 根据 Recog=0/2 恢复到主包，Recog=1 恢复到英雄包。"
+      ],
+      "newImplementation": "MirInventoryMessageHandlers 对 SM_ADDITEMTOHEROBAG/1、SM_GETITEMFROMHEROBAG/1 和 SM_HEROEXCHGBAGITEM_FAIL 复用 InventoryPendingSystem 的 HeroBagExchangePending；新增 onPlayerItemMovedToHeroBag 回调，在成功放入英雄包时通知 StallSystem.TryForgetBagStallItemByIdentity 复刻 DelStallItem。"
+    }
+  ],
+  "implementedStates": [
+    "主/英雄背包普通拖拽开始时真实清空来源槽。",
+    "普通取消、释放到背包面板空白、非法目标或协议发送失败时恢复已清源格移动物。",
+    "放到空背包格会直接结束拖拽，放到已有格会把目标物作为新的移动物继续持有。",
+    "主背包目标格 NeedIdentify=5 阶段拒绝放入，NeedIdentify=4 放置时归零。",
+    "已 detach 的移动物使用、穿戴、叠加和丢弃不再二次从背包删除。",
+    "SM_DROPITEM_FAIL/SM_HERODROPITEM_FAIL 可恢复拖拽丢弃的主/英雄背包移动物。",
+    "主背包无修饰右键命中 6+ 格时按旧端发送 CM_PLAYERADDITEMTOHERO，pending 物品 NeedIdentify 清零，源格立即清空，发送失败恢复原格。",
+    "英雄背包无修饰右键按旧端发送 CM_HEROADDITEMTOPLAYER，源格立即清空，发送失败恢复原格。",
+    "SM_ADDITEMTOHEROBAG/1 成功时对 pending 物品触发本地摊位槽身份清理，补齐旧 DelStallItem 成功回包路径。",
+    "主/英雄包双击格范围已有 Core 规则和测试；英雄包同源快速双击在旧端禁用 StdMode=3 Shape 和 StdMode=31 AniCount 时保持移动物，不发送 HeroEatItem。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 CancelItemMoving 的装备、英雄装备、检测、摊位、交易、元宝交易、金币和其它来源全分支仍未完整迁移。",
+    "交易中主背包格拖拽 add 已由 main-deal-window-classic-bag-moving-add-state 阶段接入数据级清源格；摆摊价格窗、部分旧对话和特殊窗口仍有历史阶段入口，尚未统一到完整 g_MovingItem.Index 全来源模型。",
+    "背包 TDGrid 控件树、双击 Ctrl 回包、非移动物 DblClick 精确事件、分页、重量、旧提示系统、快捷栏同步、仓库/交易/摆摊/寄售联动、其它右键入口和跨窗口极端失败/取消时序仍未完整迁移。",
+    "叠加数量旧 FontManager 度量、BoldTextOut 黑边、真实贴图透明命中和按钮 hover/disabled/完整点击音仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDGrid 与完整物品操作状态机。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。"
+  ]
+}

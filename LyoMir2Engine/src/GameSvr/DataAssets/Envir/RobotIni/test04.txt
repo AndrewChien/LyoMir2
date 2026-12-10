@@ -1,0 +1,21 @@
+;; test04 示例：近战巡猎型，主动搜索附近目标，同时拾取近处物品。
+[Info]
+Job=0
+Gender=Man
+Level=35
+ProtectStatus=NO
+AttatckMode=6
+
+[RobotCore]
+HealthItemThresholdPercent=40
+HealthItemCooldownTicks=10
+AttackRange=1
+PickUpRange=2
+SearchRange=14
+EnableItemPickup=YES
+EnableWander=YES
+WanderRadius=8
+WanderIntervalTicks=6
+
+[MonSay]
+0=正在附近巡猎。

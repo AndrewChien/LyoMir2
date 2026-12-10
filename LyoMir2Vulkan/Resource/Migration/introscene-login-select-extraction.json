@@ -1,0 +1,715 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "primarySourceFile": "MirClient/IntroScn.pas",
+  "relatedSourceFiles": [
+    "MirClient/FState.pas",
+    "MirClient/ClMain.pas",
+    "MirClient/MShare.pas"
+  ],
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "IntroScn.pas 登录、公告、服务器选择、角色选择场景切换、贴图索引、按钮坐标、输入框坐标、焦点和错误提示抽取。",
+  "boundary": "IntroScn.pas 持有 Intro/Login/SelectChr/LoginNotice 场景状态和流程；登录/选角控件贴图与坐标在 FState.pas 初始化；登录公告由 ClMain.pas 的 DrawGameNotice 绘制；协议错误提示由 ClMain.pas 处理并调用 LoginScene 或 SelectChrScene。",
+  "constantsAndTypes": {
+    "oldFile": "MirClient/IntroScn.pas",
+    "lines": "10-31",
+    "constants": [
+      {
+        "name": "SELECTEDFRAME",
+        "value": 16,
+        "role": "选中角色待机动画帧数。"
+      },
+      {
+        "name": "FREEZEFRAME",
+        "value": 13,
+        "role": "角色冰封/解冻动画帧数。"
+      },
+      {
+        "name": "EFFECTFRAME",
+        "value": 14,
+        "role": "选择角色时的效果帧数常量；当前 PlayScene 中效果索引使用 EffIndex 递增。"
+      }
+    ],
+    "loginStates": [
+      "lsLogin",
+      "lsNewid",
+      "lsNewidRetry",
+      "lsChgpw",
+      "lsCloseAll"
+    ],
+    "sceneTypes": [
+      "stIntro",
+      "stLogin",
+      "stSelectCountry",
+      "stSelectChr",
+      "stNewChr",
+      "stLoading",
+      "stLoginNotice",
+      "stPlayGame"
+    ],
+    "selectCharacterRecord": [
+      "Valid",
+      "UserChr",
+      "Selected",
+      "FreezeState",
+      "Unfreezing",
+      "Freezing",
+      "AniIndex",
+      "DarkLevel",
+      "EffIndex",
+      "StartTime",
+      "moretime",
+      "startefftime"
+    ]
+  },
+  "sceneFlow": [
+    {
+      "order": 1,
+      "from": "FormCreate",
+      "to": "scene objects created",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "1062-1067",
+      "description": "创建 IntroScene、LoginScene、SelectChrScene、g_PlayScene 和 LoginNoticeScene。"
+    },
+    {
+      "order": 2,
+      "from": "TIntroScene.OpenScene",
+      "to": "TIntroScene.PlayScene",
+      "oldFile": "MirClient/IntroScn.pas",
+      "lines": "238-314",
+      "description": "Intro 打开时等待 3 秒；按键或鼠标点击会设置 m_boOnClick；PlayScene 绘制白底和 BLUE 文本，超时后切到 stLogin 并启动 fade-in。"
+    },
+    {
+      "order": 3,
+      "from": "socket connected cnsLogin",
+      "to": "stLogin",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "6515-6528",
+      "description": "连接登录服务器成功时切到 stLogin，并设置 g_boDoFadeIn 和 g_nFadeIndex=0。"
+    },
+    {
+      "order": 4,
+      "from": "TLoginScene.OpenScene",
+      "to": "login form visible",
+      "oldFile": "MirClient/IntroScn.pas",
+      "lines": "647-671",
+      "description": "重置登录动画帧、登录账号密码缓存；显示 FrmDlg.DLogin，隐藏 DNewAccount，播放 bmg_intro。"
+    },
+    {
+      "order": 5,
+      "from": "password accepted",
+      "to": "server select dialog",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "11754-11814",
+      "description": "SM_PASSOK_SELECTSERVER 解码服务器列表，必要时显示剩余费用提示，然后 HideLoginBox 并调用 FrmDlg.ShowSelectServerDlg。"
+    },
+    {
+      "order": 6,
+      "from": "server button click",
+      "to": "select-character connection",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "5150-5188",
+      "description": "DSServer1..6 根据按钮选择 g_ServerList 条目，调用 SendSelectServer，隐藏 DSelServerDlg 并设置 g_sServerName。"
+    },
+    {
+      "order": 7,
+      "from": "socket connected cnsSelChr",
+      "to": "login door animation and query chrs",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "6529-6534, 6058-6063",
+      "description": "选择角色服务器连接成功后 LoginScene.OpenLoginDoor 播放开门，300ms 后 SelChrWaitTimer 调用 SendQueryChr。"
+    },
+    {
+      "order": 8,
+      "from": "TLoginScene.OpenLoginDoor",
+      "to": "stSelectChr",
+      "oldFile": "MirClient/IntroScn.pas",
+      "lines": "967-1019",
+      "description": "隐藏登录窗口、播放 s_rock_door_open；门动画每 28ms 推进一帧，结束后清理图片缓存并 ChangeScene(stSelectChr)。"
+    },
+    {
+      "order": 9,
+      "from": "SM_QUERYCHR",
+      "to": "SelectChrScene.ChrArr",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "11824-11895",
+      "description": "ClientGetReceiveChrs 解码最多两个角色，调用 SelectChrScene.ClearChrs/AddChr，并根据星号标记决定默认选中槽。"
+    },
+    {
+      "order": 10,
+      "from": "TSelectChrScene.OpenScene",
+      "to": "select-character screen visible",
+      "oldFile": "MirClient/IntroScn.pas",
+      "lines": "1281-1299",
+      "description": "显示 DSelectChr，启用 1ms SoundTimer；定时器播放 bmg_select 后关闭。"
+    },
+    {
+      "order": 11,
+      "from": "start character",
+      "to": "run server connection",
+      "oldFile": "MirClient/IntroScn.pas / ClMain.pas",
+      "lines": "IntroScn.pas:1335-1353; ClMain.pas:11897-11931",
+      "description": "SelChrStartClick 校验选中角色并发送 SendSelChr；SM_STARTPLAY 后 ClientGetStartPlay 连接运行服务器。"
+    },
+    {
+      "order": 12,
+      "from": "run server connected",
+      "to": "stLoginNotice then stPlayGame",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "6553-6565, 9572",
+      "description": "cnsPlay 连接成功时 ChangeScene(stLoginNotice) 并 SendRunLogin；后续协议处理切入 stPlayGame。"
+    }
+  ],
+  "introScene": {
+    "oldFile": "MirClient/IntroScn.pas",
+    "procedures": [
+      {
+        "oldProcedure": "TIntroScene.OpenScene",
+        "lineStart": 238,
+        "lineEnd": 242,
+        "states": [
+          "m_boOnClick=False",
+          "m_dwStartTime=GetTickCount+3000"
+        ]
+      },
+      {
+        "oldProcedure": "TIntroScene.KeyPress/KeyDown/MouseDown",
+        "lineStart": 249,
+        "lineEnd": 262,
+        "states": [
+          "any key press, key down, or mouse down sets m_boOnClick=True"
+        ]
+      },
+      {
+        "oldProcedure": "TIntroScene.PlayScene",
+        "lineStart": 264,
+        "lineEnd": 314,
+        "resourceLibrary": [
+          "FontManager.GetFont('黑体',145,[fsBold])"
+        ],
+        "draws": [
+          "FillRectAlpha full screen white with alpha 255",
+          "DrawBoldText centered COPYRIGHTNAME='BLUE' with GetRGB(249) foreground and border",
+          "after m_dwStartTime, DScreen.ChangeScene(stLogin) and fade-in"
+        ]
+      }
+    ]
+  },
+  "loginScene": {
+    "oldFile": "MirClient/IntroScn.pas",
+    "procedures": [
+      {
+        "oldProcedure": "TLoginScene.Create",
+        "lineStart": 348,
+        "lineEnd": 640,
+        "role": "创建注册帐号和修改密码用的原生 TEdit 输入框，坐标基于 SCREENWIDTH/SCREENHEIGHT 居中偏移。",
+        "states": [
+          "m_boOpenFirst=False",
+          "new account fields use tag=11",
+          "change password fields use tag=12",
+          "all created TEdit controls are initially Visible=False",
+          "password and confirmation fields set PasswordChar='*'"
+        ]
+      },
+      {
+        "oldProcedure": "TLoginScene.OpenScene",
+        "lineStart": 647,
+        "lineEnd": 671,
+        "role": "进入登录场景。",
+        "states": [
+          "m_nCurFrame=0",
+          "m_nMaxFrame=10",
+          "m_sLoginId/m_sLoginPasswd cleared",
+          "m_boOpenFirst=True",
+          "FrmDlg.DLogin.Visible=True",
+          "FrmDlg.DNewAccount.Visible=False",
+          "m_boNowOpening=False"
+        ],
+        "sound": "g_SndMgr.PlayBKGSound(bmg_intro)"
+      },
+      {
+        "oldProcedure": "TLoginScene.CloseScene",
+        "lineStart": 673,
+        "lineEnd": 677,
+        "role": "离开登录场景。",
+        "states": [
+          "FrmDlg.DLogin.Visible=False"
+        ],
+        "sound": "g_SndMgr.SilenceSound"
+      },
+      {
+        "oldProcedure": "TLoginScene.EdLoginIdKeyPress",
+        "lineStart": 679,
+        "lineEnd": 690,
+        "role": "账号输入框键盘行为。",
+        "states": [
+          "Enter clears key, lowercases DxEditLoginID.Caption, non-empty then SetDFocus(DxEditPassword)",
+          "Tab clears key and SetDFocus(DxEditPassword)"
+        ]
+      },
+      {
+        "oldProcedure": "TLoginScene.EdLoginPasswdKeyPress",
+        "lineStart": 692,
+        "lineEnd": 719,
+        "role": "密码输入框键盘行为和登录发送。",
+        "states": [
+          "~ and apostrophe are converted to underscore",
+          "Enter with non-empty account/password assigns frmMain.LoginID/LoginPasswd and calls frmMain.SendLogin",
+          "after sending, g_boSendLogin=True and both login edit captions are cleared",
+          "Enter with empty account focuses DxEditLoginID",
+          "Tab focuses DxEditLoginID"
+        ]
+      },
+      {
+        "oldProcedure": "TLoginScene.PlayScene",
+        "lineStart": 975,
+        "lineEnd": 1019,
+        "role": "登录背景和开门动画。",
+        "resourceLibrary": [
+          "g_WChrSelImages.Images[22]",
+          "g_WChrSelImages.Images[103 + m_nCurFrame - 80]"
+        ],
+        "coordinates": [
+          {
+            "name": "login background",
+            "expression": "x=(SCREENWIDTH-800)/2, y=(SCREENHEIGHT-600)/2"
+          },
+          {
+            "name": "door frame",
+            "expression": "x=(SCREENWIDTH-800)/2+152, y=(SCREENHEIGHT-600)/2+96"
+          }
+        ],
+        "timing": "m_boNowOpening=true 时每 28ms 增加 m_nCurFrame；m_nMaxFrame=10。"
+      },
+      {
+        "oldProcedure": "TLoginScene.ChangeLoginState",
+        "lineStart": 1021,
+        "lineEnd": 1088,
+        "role": "登录、注册、改密、关闭所有登录框状态切换。",
+        "states": [
+          "lsLogin uses focus tag 10 and shows DLogin",
+          "lsNewid/lsNewidRetry use focus tag 11 and show DNewAccount",
+          "lsChgpw uses focus tag 12 and show DChgPw",
+          "lsCloseAll hides DNewAccount, DChgPw and DLogin",
+          "TEdit controls with tag 10..12 are shown only when their tag equals focus and text is cleared",
+          "EnglishVersion hides m_EdSSNo"
+        ]
+      },
+      {
+        "oldProcedure": "TLoginScene.NewAccountOk / ChgpwOk",
+        "lineStart": 1137,
+        "lineEnd": 1255,
+        "role": "注册帐号和修改密码确认流程。",
+        "states": [
+          "CheckUserEntrys validates account, password, birthday, quiz, answer, real name and SSNo",
+          "NewAccountOk builds TUserEntryA and calls frmMain.SendNewAccount",
+          "ChgpwOk requires repeated new password match then calls frmMain.SendChgPw",
+          "Cancel paths return to lsLogin"
+        ]
+      }
+    ],
+    "inputFields": {
+      "loginTDEditFieldsFromFState": [
+        {
+          "variant": "Var_UI=Var_176",
+          "oldFile": "MirClient/FState.pas",
+          "lines": "3819-3827",
+          "fields": [
+            {
+              "name": "DxEditLoginID",
+              "left": 97,
+              "top": 88,
+              "width": 137,
+              "height": 16
+            },
+            {
+              "name": "DxEditPassword",
+              "left": 97,
+              "top": 120,
+              "width": 137,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "variant": "default else branch",
+          "oldFile": "MirClient/FState.pas",
+          "lines": "3852-3865",
+          "fields": [
+            {
+              "name": "DxEditLoginID",
+              "left": 125,
+              "top": 75,
+              "width": 136,
+              "height": 16
+            },
+            {
+              "name": "DxEditPassword",
+              "left": 125,
+              "top": 107,
+              "width": 136,
+              "height": 16
+            }
+          ]
+        }
+      ],
+      "newAccountNativeTEditFields": [
+        {
+          "base": "nX=SCREENWIDTH/2-320, nY=SCREENHEIGHT/2-238",
+          "oldFile": "MirClient/IntroScn.pas",
+          "lines": "359-569",
+          "fields": [
+            "m_EdNewId: nX+161,nY+116, 116x16, MaxLength=10",
+            "m_EdNewPasswd: nX+161,nY+137, 116x16, MaxLength=10, PasswordChar=*",
+            "m_EdConfirm: nX+161,nY+158, 116x16, MaxLength=10, PasswordChar=*",
+            "m_EdYourName: nX+161,nY+187, 116x16, MaxLength=20",
+            "m_EdSSNo: nX+161,nY+207, 116x16, MaxLength=14",
+            "m_EdBirthDay: nX+161,nY+227, 116x16, MaxLength=10",
+            "m_EdQuiz1: nX+161,nY+256, 163x16, MaxLength=20",
+            "m_EdAnswer1: nX+161,nY+276, 163x16, MaxLength=12",
+            "m_EdQuiz2: nX+161,nY+297, 163x16, MaxLength=20",
+            "m_EdAnswer2: nX+161,nY+317, 163x16, MaxLength=12",
+            "m_EdPhone: nX+161,nY+347, 116x16, MaxLength=14",
+            "m_EdMobPhone: nX+161,nY+368, 116x16, MaxLength=13",
+            "m_EdEMail: nX+161,nY+388, 116x16, MaxLength=40"
+          ]
+        }
+      ],
+      "changePasswordNativeTEditFields": [
+        {
+          "base": "nX=SCREENWIDTH/2-210, nY=SCREENHEIGHT/2-150",
+          "oldFile": "MirClient/IntroScn.pas",
+          "lines": "571-639",
+          "fields": [
+            "m_EdChgId: nX+239,nY+117, 137x16, MaxLength=10",
+            "m_EdChgCurrentpw: nX+239,nY+149, 137x16, MaxLength=10, PasswordChar=*",
+            "m_EdChgNewPw: nX+239,nY+176, 137x16, MaxLength=10, PasswordChar=*",
+            "m_EdChgRepeat: nX+239,nY+208, 137x16, MaxLength=10, PasswordChar=*"
+          ]
+        }
+      ],
+      "createCharacterNameField": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "3829-3832, 3857-3860",
+        "field": "DxEdChrName Left=73, Top=109, Width=135, Height=15 inside DCreateChr"
+      }
+    }
+  },
+  "fstateLayouts": [
+    {
+      "name": "login window Var_UI=Var_176",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "3801-3832",
+      "resourceLibrary": [
+        "g_WMainImages"
+      ],
+      "controls": [
+        "DLogin image 60 centered by its real width/height",
+        "DLoginNew image 61 at 24,207",
+        "DLoginOk image 62 at 171,165",
+        "DLoginChgPw image 53 at 130,207",
+        "DLoginClose image 64 at 252,28"
+      ]
+    },
+    {
+      "name": "login window default branch",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "3833-3866",
+      "resourceLibrary": [
+        "g_WMain3Images",
+        "g_WMainImages"
+      ],
+      "controls": [
+        "DLogin g_WMain3Images image 18 at (SCREENWIDTH-296)/2,(SCREENHEIGHT-314)/2",
+        "DLoginNew g_WMainImages image 61 at 32,172",
+        "DLoginOk g_WMain3Images image 10 at 164,172",
+        "DLoginChgPw g_WMain3Images image 28 at 164,215",
+        "DLoginClose g_WMainImages image 64 at 258,24"
+      ]
+    },
+    {
+      "name": "server select dialog",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "3867-3904, 5084-5208, 25483-25545",
+      "resourceLibrary": [
+        "g_WMainImages",
+        "g_WMain3Images"
+      ],
+      "controls": [
+        "DSelServerDlg g_WMainImages image 256 at (SCREENWIDTH-308)/2,(SCREENHEIGHT-450)/2",
+        "DSSrvClose g_WMainImages image 64 at 245,31",
+        "DSServer1..6 g_WMain3Images image 2 at x=65 and y=100,145,190,235,280,325 before ShowSelectServerDlg adjustment"
+      ],
+      "visibilityRules": [
+        "1 server: only DSServer1 visible, Top=204",
+        "2 servers: DSServer1 Top=190 and DSServer2 Top=235 visible",
+        "3..6 servers: first N buttons visible with default tops",
+        "other counts: all six visible"
+      ],
+      "textRender": "DSServer1DirectPaint draws button image FaceIndex or FaceIndex+1, then centers server name with FontManager.GetFont('宋体',12,[fsBold]) and color $0093F4F2."
+    },
+    {
+      "name": "new account and change password dialogs",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "3906-3931, 5219-5237",
+      "resourceLibrary": [
+        "g_WMainImages"
+      ],
+      "controls": [
+        "DNewAccount image 63 at (SCREENWIDTH-640)/2,(SCREENHEIGHT-473)/2",
+        "DNewAccountOk image 62 at 158,416",
+        "DNewAccountCancel image 52 at 446,419",
+        "DNewAccountClose image 64 at 587,33",
+        "DChgPw image 50 at (SCREENWIDTH-420)/2,(SCREENHEIGHT-299)/2",
+        "DChgpwOk image 81 at 181,253",
+        "DChgpwCancel image 52 at 276,252"
+      ],
+      "textRender": "DNewAccountDirectPaint draws DNewAccount background, then NAHelps lines at (SCREENWIDTH/2-320)+396, (SCREENHEIGHT/2-238)+124+i*14 and NewAccountTitle at 362,121."
+    },
+    {
+      "name": "select character main controls",
+      "oldFile": "MirClient/FState.pas",
+      "lines": "3933-3971, 5245-5306",
+      "resourceLibrary": [
+        "g_WMainImages",
+        "g_opui"
+      ],
+      "controls": [
+        "DSelectChr covers 0,0,SCREENWIDTH,SCREENHEIGHT",
+        "DscSelect1 g_WMainImages image 66 at (SCREENWIDTH-800)/2+134,(SCREENHEIGHT-600)/2+454",
+        "DscSelect2 g_WMainImages image 67 at (SCREENWIDTH-800)/2+685,(SCREENHEIGHT-600)/2+454",
+        "DscStart Var_UI=Var_176 image 68 at (SCREENWIDTH-68)/2+19,(SCREENHEIGHT-600)/2+456",
+        "DscStart default g_opui image g_sDscStart0 at (SCREENWIDTH-68)/2+5,(SCREENHEIGHT-600)/2+455",
+        "DscNewChr image 69 at (SCREENWIDTH-800)/2+348,(SCREENHEIGHT-600)/2+486",
+        "DscEraseChr image 70 at (SCREENWIDTH-800)/2+347,(SCREENHEIGHT-600)/2+506",
+        "DscCredits image 71 or 405 at around (SCREENWIDTH-800)/2+346,(SCREENHEIGHT-600)/2+527",
+        "DscExit image 72 at (SCREENWIDTH-800)/2+379,(SCREENHEIGHT-600)/2+547"
+      ],
+      "clickRouting": "DscSelect1Click routes DscSelect1/2/Start/NewChr/EraseChr/Credits/Exit to SelectChrScene methods."
+    },
+    {
+      "name": "create character dialog",
+      "oldFile": "MirClient/FState.pas / IntroScn.pas",
+      "lines": "FState.pas:3984-4016, 5308-5369; IntroScn.pas:1431-1457",
+      "resourceLibrary": [
+        "g_WMainImages"
+      ],
+      "controls": [
+        "DCreateChr image 73 default centered at (SCREENWIDTH-300)/2,(SCREENHEIGHT-417)/2; MakeNewChar moves it to 415+nx,15+ny for slot 0 and 75+nx,15+ny for slot 1",
+        "DccWarrior image 74 at 48,157; selected overlay image 55",
+        "DccWizzard image 75 at 93,157; selected overlay image 56",
+        "DccMonk image 76 at 138,157; selected overlay image 57",
+        "DccMale image 77 at 93,231; selected overlay image 58",
+        "DccFemale image 78 at 138,231; selected overlay image 59",
+        "DccLeftHair image 79 at 76,308",
+        "DccRightHair image 80 at 170,308",
+        "DccOk image 62 at 103,360",
+        "DccClose image 64 at 248,31"
+      ],
+      "clickRouting": "DccCloseClick routes class, sex, hair, ok and close buttons to SelectChrScene methods. Hair prev/next are currently empty in IntroScn.pas."
+    }
+  ],
+  "selectCharacterScene": {
+    "oldFile": "MirClient/IntroScn.pas",
+    "procedures": [
+      {
+        "oldProcedure": "TSelectChrScene.Create/OpenScene/CloseScene/SoundOnTimer",
+        "lineStart": 1259,
+        "lineEnd": 1299,
+        "states": [
+          "CreateChrMode=False",
+          "ChrArr[0] and ChrArr[1] FreezeState=True at construction",
+          "OpenScene shows DSelectChr and starts SoundTimer at interval 1",
+          "SoundOnTimer plays bmg_select and disables timer",
+          "CloseScene silences sound, hides DSelectChr and disables SoundTimer"
+        ]
+      },
+      {
+        "oldProcedure": "SelChrSelect1Click / SelChrSelect2Click",
+        "lineStart": 1301,
+        "lineEnd": 1333,
+        "states": [
+          "only valid, frozen, unselected slot can be selected",
+          "calls frmMain.SelectChr(name)",
+          "sets selected slot Selected=True, other slot Selected=False",
+          "sets Unfreezing=True, AniIndex=0, DarkLevel=0, EffIndex=0 and timestamps",
+          "plays s_meltstone"
+        ]
+      },
+      {
+        "oldProcedure": "SelChrStartClick / SelChrNewChrClick / SelChrEraseChrClick / SelChrExitClick",
+        "lineStart": 1335,
+        "lineEnd": 1400,
+        "states": [
+          "Start exits when DscStart.tag>0 outside TEST",
+          "Start sends selected character name via frmMain.SendSelChr and starts fast fade-out",
+          "Start without character shows create-character guidance dialog",
+          "New character picks first empty slot or shows max-two-characters dialog",
+          "Erase asks confirmation and calls frmMain.SendDelChr",
+          "Exit closes frmMain"
+        ]
+      },
+      {
+        "oldProcedure": "ClearChrs / AddChr / MakeNewChar / SelectChr / SelChrNewOk",
+        "lineStart": 1402,
+        "lineEnd": 1528,
+        "states": [
+          "ClearChrs clears both slots, slot0 FreezeState=False and Selected=True, slot1 FreezeState=True",
+          "AddChr fills first invalid slot with name/job/hair/level/sex and Valid=True",
+          "MakeNewChar moves DCreateChr beside the chosen slot, shows it, sets chosen slot Valid=True and FreezeState=False, focuses DxEdChrName and clears UserChr",
+          "SelectChr sets selected slot DarkLevel=30 and timestamps",
+          "SelChrNewOk sends SendNewChr with trimmed name, random hair 1..5, selected job and sex"
+        ]
+      },
+      {
+        "oldProcedure": "TSelectChrScene.PlayScene",
+        "lineStart": 1530,
+        "lineEnd": 1717,
+        "role": "角色选择背景、模型动画、选中/冰封状态、名称等级职业文字和服务器名绘制。",
+        "resourceLibrary": [
+          "g_WMainImages.Images[65] when Var_UI=Var_176",
+          "g_WMain3Images.Images[400] otherwise",
+          "g_WChrSelImages.Images[character frame expressions]",
+          "g_WChrSelImages.Images[4 + EffIndex]"
+        ],
+        "frameRules": [
+          "unfreezing frame base = 140 - 80 + job*40 + sex*120, plus AniIndex",
+          "idle selected frame base = 120 - 80 + job*40 + sex*120, plus AniIndex",
+          "freeze frame uses base + FREEZEFRAME - AniIndex - 1",
+          "selected idle frame advances every 230ms and loops over SELECTEDFRAME=16",
+          "freeze/unfreeze frame advances every 110ms over FREEZEFRAME=13",
+          "selection effect uses g_WChrSelImages[4 + EffIndex] and advances every 110ms"
+        ],
+        "slotTextCoordinates": [
+          "slot0 name x=(SCREENWIDTH-800)/2+117, y=(SCREENHEIGHT-600)/2+494",
+          "slot0 level x=(SCREENWIDTH-800)/2+117, y=(SCREENHEIGHT-600)/2+523",
+          "slot0 job x=(SCREENWIDTH-800)/2+117, y=(SCREENHEIGHT-600)/2+553",
+          "slot1 name x=(SCREENWIDTH-800)/2+671, y=(SCREENHEIGHT-600)/2+496",
+          "slot1 level x=(SCREENWIDTH-800)/2+671, y=(SCREENHEIGHT-600)/2+525",
+          "slot1 job x=(SCREENWIDTH-800)/2+671, y=(SCREENHEIGHT-600)/2+555",
+          "server name centered at SCREENWIDTH/2, y=(SCREENHEIGHT-600)/2+8"
+        ]
+      }
+    ]
+  },
+  "announcementsAndNotice": [
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.DrawGameNotice",
+      "lineStart": 1734,
+      "lineEnd": 1755,
+      "role": "登录场景底部公告和 Alt+Enter 提示。",
+      "conditions": [
+        "only when not g_boDoFadeOut and DScreen.CurrentScene = LoginScene",
+        "g_affiche0 only appears when not g_gcGeneral[11]"
+      ],
+      "coordinates": [
+        "g_affiche1 centered at SCREENHEIGHT-70",
+        "g_affiche2 centered at SCREENHEIGHT-50",
+        "g_affiche3 centered at SCREENHEIGHT-35",
+        "g_affiche0 right aligned at SCREENHEIGHT-50",
+        "ALT+ENTER text right aligned at SCREENHEIGHT-20"
+      ]
+    },
+    {
+      "oldFile": "MirClient/MShare.pas",
+      "lines": "942-945",
+      "role": "公告文本常量 g_affiche0..3。",
+      "encodingRisk": "rg 直接输出会因旧源码编码显示乱码；抽取时只记录变量名和 ClMain 绘制位置，实际中文文本需按旧编码读取并在后续常量抽取中校验。"
+    },
+    {
+      "oldFile": "MirClient/IntroScn.pas",
+      "oldProcedure": "TLoginNotice.Create/Destroy",
+      "lineStart": 1721,
+      "lineEnd": 1728,
+      "role": "LoginNoticeScene 仅继承 TScene 并标记 stLoginNotice；实际连接后进入游戏逻辑在 ClMain.pas。"
+    }
+  ],
+  "errorPrompts": [
+    {
+      "category": "login password failure",
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "7958-7977",
+      "messages": [
+        "密码错误",
+        "密码输入错误超过3次，此帐号被暂时锁定",
+        "此帐号已经登录或被异常锁定",
+        "这个帐号访问失败",
+        "这个帐号被锁定",
+        "请使用专用登陆器登陆游戏",
+        "此帐号不存在或出现未知错误"
+      ],
+      "followUp": "LoginScene.PassWdFail focuses DxEditLoginID。"
+    },
+    {
+      "category": "new account",
+      "oldFile": "MirClient/IntroScn.pas / ClMain.pas",
+      "lines": "IntroScn.pas:726-789, 791-860, 1137-1228; ClMain.pas:7936-7957",
+      "messages": [
+        "登录帐号的长度必须大于3位",
+        "密码长度必须大于 4位",
+        "二次输入的密码不一至",
+        "您的帐号创建成功",
+        "帐号已被其他玩家使用",
+        "此帐号名被禁止使用",
+        "帐号创建失败"
+      ]
+    },
+    {
+      "category": "change password",
+      "oldFile": "MirClient/IntroScn.pas / ClMain.pas",
+      "lines": "IntroScn.pas:1236-1255; ClMain.pas:8024-8038",
+      "messages": [
+        "二次输入的密码不匹配",
+        "密码修改成功",
+        "输入的帐号不存在",
+        "输入的原始密码不正确",
+        "此帐号被锁定",
+        "输入的新密码长度小于四位"
+      ]
+    },
+    {
+      "category": "select character and start play",
+      "oldFile": "MirClient/IntroScn.pas / ClMain.pas",
+      "lines": "IntroScn.pas:1335-1377, 1486-1504; ClMain.pas:8007-8058",
+      "messages": [
+        "开始游戏前你应该先创建一个新角色",
+        "一个帐号最多只能创建 2 个游戏角色",
+        "是否确认删除此游戏角色",
+        "输入的角色名称包含非法字符",
+        "创建角色名称已被其他人使用",
+        "您只能创建二个游戏角色",
+        "创建角色时出现错误",
+        "删除游戏角色时出现错误",
+        "此服务器满员",
+        "游戏程序版本不正确"
+      ]
+    },
+    {
+      "category": "server and connection",
+      "oldFile": "MirClient/ClMain.pas / FState.pas",
+      "lines": "ClMain.pas:6570-6577, 7993-8005, 11754-11814; FState.pas:5203-5208",
+      "messages": [
+        "游戏连接已关闭",
+        "服务器认证失败",
+        "费用剩余天数/小时提示",
+        "服务器选择关闭会关闭主窗体"
+      ]
+    }
+  ],
+  "migrationRules": [
+    "登录/选角视觉不能由 C# 矩形自绘替代，必须按 DLogin、DSelServerDlg、DSelectChr、DCreateChr 等旧控件的 WLib 和 FaceIndex 取图。",
+    "登录背景不是 DLogin 控件背景本身，TLoginScene.PlayScene 先绘制 g_WChrSelImages.Images[22] 到 800x600 居中区域，再由 DWinCtl 绘制登录窗口控件。",
+    "登录 Enter/Tab 行为由 LoginScene.EdLoginIdKeyPress 和 EdLoginPasswdKeyPress 定义，不能只依赖通用输入框默认行为。",
+    "服务器选择弹框是登录成功后的单独 DSelServerDlg；服务器按钮数量会动态调整显示和 Top。",
+    "角色选择模型动画由 ChrArr 的 Selected、FreezeState、Unfreezing、Freezing、AniIndex、DarkLevel 和 EffIndex 驱动，不能只显示静态角色图。",
+    "创建角色弹框会移动到左/右角色槽旁边，位置取决于 NewIndex，且职业/性别选中状态用额外选中图 55..59 叠加。",
+    "LoginNoticeScene 在 IntroScn.pas 内没有额外绘制实现；进入游戏前的公告/提示和最终切场景需要结合 ClMain.pas 协议处理确认。"
+  ],
+  "notCoveredByThisExtraction": [
+    "FState.pas 全量控件树、真实点击区域、透明穿透和 DirectPaint 子控件顺序仍属于 DWinCtl/FState 专项待办。",
+    "PlayScn.pas 游戏 HUD、背包、商人、仓库、任务等窗口逻辑仍未抽取。",
+    "MShare/Grobal2 的全局文字、颜色、资源索引常量仍未完成系统抽取。",
+    "声音 ID 到资源路径的完整映射仍需在 SoundUtil.pas 和 sound2.lst 阶段完成。"
+  ]
+}

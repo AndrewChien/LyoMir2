@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-05-19",
+  "updatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "serverSourceRoot": "G:\\DotnetGames\\LyoMir2\\LyoMir2",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 稀有宝箱 DWBoxBKGnd 的 _whiteTexture 临时矩形 fallback，并阶段补齐稀有宝箱 SM_OPENBOX/SM_SELETEBOXFLASH/SM_CLOSEBOX/SM_OPENBOX_FAIL 驱动的开箱动画、抽奖滚动、领取门控、状态收口、刷新按钮帧状态、SelectBoxFlash.wav/FlashBox.wav 推进点触发、未中奖灰度绘制，以及开箱前钥匙检测、CM_OPENBOX packed 发送和失败退物。",
+  "status": "main_box_dialog_selfdraw_removed_roll_preopen_button_frames_open_animation_and_flash_sounds_partial",
+  "todoStatus": {
+    "rootPlanItem": "基于旧客户端/服务端源码实现宝箱/抽奖/绑定/解绑/物品处理弹框：等待状态、选择物品、确认、取消、失败提示、背包联动。",
+    "checked": false,
+    "reason": "当前覆盖稀有宝箱已打开后的旧资源绘制、TRareBoxWindow 6 帧开箱动画、OpenBox.wav 阶段触发、服务器中奖后的滚动减速、中奖格双击领取门控、关闭/失败回包 pending 清理、刷新按钮 WMain3[515..518] 叠加闪烁/按下态、SelectBoxFlash.wav/FlashBox.wav 推进点触发、未中奖物品灰度绘制，以及开箱前钥匙检测面板、CM_OPENBOX packed 发送、失败回包退物和右键未开启宝箱退回。刷新按钮完整 TDButton 透明命中/hover/disabled、旧提示系统、开箱等待极端取消组合、绑定/解绑/物品处理弹框整体流程仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawOpenBoxUi 继续只使用旧 WMain3[510/511/513/514] 绘制；本轮将高亮槽改为 BoxSystem 计算出的旧滚动当前槽，选中光效索引改为 WMain3[600 + flashIdx + lightFlag]，鼠标提示改回旧 名称\\数量: n\\(双击获取)。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增开箱前检测面板绘制和热区，Shape 2..5 使用 WMain3[520..580]，Shape 6 使用 WMain2[130]；背包点击或拖放匹配钥匙会发送 CM_OPENBOX，右键未开启宝箱会退回宝箱。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 WMain3[515..518] 刷新按钮叠加闪烁帧、刷新按钮 MouseDown/MouseUp 分离发送，以及未中奖物品 LegacySpriteEffect.Grayscale 灰度绘制。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TRareBoxWindow.DrawEff 对应开箱动画绘制分支，动画期间只绘制 WMain3[521..] 或 WMain2[131..] 帧和旧 blend 叠加帧，不绘制主宝箱按钮和物品热区。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BoxSystem.cs",
+      "summary": "新增可测试的旧稀有宝箱抽奖状态机，覆盖 m_boSelBoxFlash/m_nFlashBoxTime/m_nFlashBoxCount/m_btItemIdx/m_btSvrItemIdx 对应状态、滚动期间领取门控、停稳后中奖格双击领取，以及 SM_CLOSEBOX/SM_OPENBOX_FAIL pending 清理；本轮新增 g_OpenBoxItem/g_WaitingUseItem 等价状态、原槽优先移出/返包、钥匙匹配、TOpenBoxItem 打包发送、m_btRareBtnFlash/m_dwRareBtnFlash、刷新按钮 Downed 期间 m_btFlashIdx 推进状态、SelectBoxFlash.wav/FlashBox.wav 推进点触发，以及 TRareBoxWindow.SetActive/Run 对应的开箱动画状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "订阅 BoxSystem.SoundRequested 并通过现有 SoundManager 播放宝箱状态机请求的 SelectBoxFlash.wav 和 FlashBox.wav。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirBoxMessageHandlers.cs",
+      "summary": "SM_OPENBOX/SM_CLOSEBOX/SM_OPENBOX_FAIL 调用 BoxSystem 收口状态，并按旧 m_boKeyAvail || param=1 语义门控非 param=1 宝箱打开；本轮 SM_OPENBOX 成功且 SetActive 成功时触发 OpenBox.wav。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增按原槽清空和按原槽优先返包的背包辅助入口，避免开箱等待态错误整理背包。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展宝箱协议驱动状态测试：打开解包初始选中、开箱动画帧、服务器中奖后滚动到中奖格、滚动期间领取门控、停稳双击领取、刷新按钮帧状态、SelectBoxFlash.wav/FlashBox.wav 推进点触发、关闭和失败回包清 pending，以及开箱前 packed TOpenBoxItem 发送和失败返包。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充稀有宝箱抽奖状态机阶段范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-box-dialog-selfdraw-removal.md",
+      "summary": "补充稀有宝箱抽奖状态机阶段记录。"
+    },
+    {
+      "file": "Resource/Migration/main-box-dialog-selfdraw-removal.json",
+      "summary": "重写为 UTF-8 清晰机器记录，并补充本轮状态机覆盖范围。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3457-3460",
+      "rules": [
+        "DWBoxBKGnd.SetImgIndex(g_WMain3Images, 510)",
+        "DWBoxBKGnd.Left = SCREENWIDTH div 2 - 152",
+        "DWBoxBKGnd.Top = SCREENHEIGHT - 250 - 260"
+      ],
+      "newImplementation": "Main.TryDrawOpenBoxUi 使用 WMain3[510] 实际尺寸作为稀有宝箱窗口背景，并按 SCREENWIDTH/2-152,SCREENHEIGHT-510 放置。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3462-3514",
+      "rules": [
+        "DBRareItem1..8 使用 g_WMain3Images[514]",
+        "DBRareItem9 使用 g_WMain3Images[513]",
+        "外围按钮相对坐标为 30/80/130,26/76/126",
+        "中心按钮相对坐标为 75,71",
+        "按钮尺寸为 34x31"
+      ],
+      "newImplementation": "Main.TryDrawOpenBoxUi 使用旧按钮贴图和旧相对坐标创建 9 个物品按钮热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3516-3521",
+      "rules": [
+        "DBFlashRareBox.Left = 27",
+        "DBFlashRareBox.Top = 175",
+        "DBFlashRareBox.Width = 34",
+        "DBFlashRareBox.Height = 31",
+        "DBFlashRareBox.SetImgIndex(g_WMain3Images, 511)"
+      ],
+      "newImplementation": "Main.TryDrawOpenBoxUi 使用 WMain3[511] 绘制刷新按钮并建立相同热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24806-24844",
+      "rules": [
+        "宝箱 Shape 2..6 与钥匙 Shape 12..16 按 key.Shape - 10 = box.Shape 匹配",
+        "设置 g_WaitingUseItem 后发送 CM_OPENBOX",
+        "不匹配钥匙提示不能开启当前宝箱"
+      ],
+      "newImplementation": "BoxSystem.TryOpenWithKeyAsync 阶段覆盖钥匙匹配、g_WaitingUseItem 等价等待态和 CM_OPENBOX packed 发送；完整开箱等待取消极端组合仍未完整迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24846-24878",
+      "rules": [
+        "开箱前检测阶段 Shape 2..5 使用 WMain3[520 + (Shape-2)*20]",
+        "Shape 6 使用 WMain2[130]",
+        "检测面板按宝箱窗口位置绘制"
+      ],
+      "newImplementation": "Main.TryDrawPreOpenBoxUi 使用旧 WMain3[520..580] 或 WMain2[130] 绘制开箱前检测面板；资源不可用时不绘制也不建立热区。"
+    },
+    {
+      "file": "MirClient/MirEffect.pas; MirClient/PlayScn.pas",
+      "lines": "MirEffect.pas:95-147; PlayScn.pas:1272-1275,1860-1861",
+      "rules": [
+        "TRareBoxWindow.SetActive Shape 2..5 使用 WMain3[521 + (Shape-2)*20]",
+        "TRareBoxWindow.SetActive Shape 6 使用 WMain2[131]",
+        "SetActive 成功播放 OpenBox.wav",
+        "Run 仅在 elapsed > 200ms 时推进帧",
+        "帧号超过 5 后 m_boRareBoxShow=True",
+        "DrawEff 帧大于 1 时叠绘 base + frame + 7 的 blend 帧"
+      ],
+      "newImplementation": "BoxSystem 暴露 RareBoxAnimationActive/RareBoxShow/RareBoxAnimationArchive/RareBoxAnimationEffectBaseIndex/RareBoxAnimationFrame；MirBoxMessageHandlers 在 SM_OPENBOX 成功后启动动画并播放 OpenBox.wav；Main.TryDrawRareBoxOpenAnimation 按旧资源绘制基础帧和 blend 叠加帧，动画期间不建立主宝箱热区。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "4056-4063, 5250-5256, 7025-7031",
+      "rules": [
+        "双击/使用宝箱时设置 g_OpenBoxItem 并清背包槽",
+        "右键未开启宝箱时 AddItemBag(g_OpenBoxItem) 退回",
+        "SendOpenBox 发送 CM_OPENBOX + EncodeBuffer(TOpenBoxItem)"
+      ],
+      "newImplementation": "BoxSystem.TrySelectBoxItem 按原槽优先移出宝箱，TryCancelPreOpen 右键返包，TryOpenWithKeyAsync 发送 packed TOpenBoxItem。"
+    },
+    {
+      "file": "LyoMicroServer/DlpSrc/Components/Common/Grobal2.pas",
+      "lines": "6435-6440",
+      "rules": [
+        "TOpenBoxItem 为 packed record: MakeIndex, Name, MakeIndex2, Name2",
+        "Name 字段为 ShortString[ItemNameLen]"
+      ],
+      "newImplementation": "BoxSystem.EncodeOpenBoxItem 生成 50 字节小端 buffer，两个名称按 GBK Pascal ShortString[20] 写入。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24882-24915",
+      "rules": [
+        "DBFlashRareBox Downed 时绘制 FaceIndex WMain3[511]",
+        "Downed 且未有服务器中奖格时每 100ms m_btFlashIdx += 2 并回写 m_nFlashBoxTime",
+        "每次 Downed 帧实际推进时播放 SelectBoxFlash.wav",
+        "按钮叠加效果每 300ms 循环 WMain3[515..518]"
+      ],
+      "newImplementation": "BoxSystem 暴露 FlashButtonDownActive、FlashFrameIndex 和 RareButtonFlashFrame，并在 m_btFlashIdx 实际推进时通过 SoundRequested 触发 SelectBoxFlash.wav；Main.TryDrawOpenBoxUi 绘制按下态和 WMain3[515..518] 叠加帧，MouseUp 仍在按钮区域才发送 CM_SELETEBOXFLASH。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24916-24982",
+      "rules": [
+        "DBRareItem1DirectPaint 使用 m_btItemIdx 作为当前高亮格",
+        "m_boSelBoxFlash 时按 m_nFlashBoxTime/m_nFlashBoxCount/m_btFlashIdx 递增并减速",
+        "每次滚动高亮格实际推进时播放 FlashBox.wav",
+        "选中光效使用 WMain3[600 + m_btFlashIdx + Ord(m_boLightFlash)]",
+        "未中奖物品绘制灰度效果"
+      ],
+      "newImplementation": "BoxSystem.Tick 按旧公式滚动并减速到 BoxServerItemIndex，且每次实际滚动推进时通过 SoundRequested 触发 FlashBox.wav；Main.TryDrawOpenBoxUi 使用 BoxSystem.GetSelectedIndexForUi 与 WMain3[600 + FlashFrameIndex + LightFlashOn] 绘制动态光效，非当前高亮物品用 LegacySpriteEffect.Grayscale 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24984-25021",
+      "rules": [
+        "DBFlashRareBoxMouseUp 在未开始且未抽中时发送 CM_SELETEBOXFLASH",
+        "DBRareItem1DblClick 仅在当前项等于中奖项且未滚动时发送 CM_GETBOXITEM",
+        "DBRareItem1MouseMove 显示物品名、数量和双击获取提示"
+      ],
+      "newImplementation": "BoxSystem.TryFlashAsync 保留刷新协议入口；BoxSystem.CanClaimSlot/HandleSlotClickAsync 禁止滚动期间领取，停稳后仅中奖格双击发送 CM_GETBOXITEM；Main 鼠标提示补回数量和双击获取文本。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "9340-9401",
+      "rules": [
+        "SM_CLOSEBOX recog=0 只提示至少需要预留六个空位，非 0 关闭宝箱窗口",
+        "SM_SELETEBOXFLASH 设置 m_boSelBoxFlash、m_nFlashBoxTime=5、m_btSvrItemIdx=Recog、m_nFlashBoxCount=0、m_boFlashStart=False",
+        "SM_OPENBOX 成功解包 TBoxItems 后重置 m_btItemIdx=9、m_btSvrItemIdx=0、m_btFlashIdx=0、m_boFlashStart=False、m_boSelBoxFlash=False",
+        "SM_OPENBOX_FAIL 按失败码提示并关闭窗口",
+        "失败时退回 g_OpenBoxItem/g_WaitingUseItem"
+      ],
+      "newImplementation": "MirBoxMessageHandlers 调用 MirWorldState/BoxSystem 完成打开、选择、关闭和失败状态收口；SM_OPENBOX 成功清开箱等待态不返包，SM_OPENBOX_FAIL 按原槽优先退回 g_OpenBoxItem/g_WaitingUseItem。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "宝箱窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "宝箱窗口不再使用 C# 动态宽高三乘三槽位、临时边框和填充色替代旧按钮贴图。",
+    "宝箱窗口不再显示 C# 临时标题、参数/服务器状态、刷新说明、领取说明、Esc/关闭说明和文字按钮。",
+    "WMain3[510/511/513/514] 不可用时不建立可见宝箱面板和点击热区。",
+    "开箱前检测面板不再使用临时 C# 面板；旧 WMain3[520..] / WMain2[130] 不可用时不建立检测面板和点击热区。",
+    "未中奖物品不再按普通彩色图标绘制，改用渲染层 legacy 灰度效果对齐旧 DrawEffect(ceGrayScale)。",
+    "开箱动画期间不再直接显示主宝箱按钮和物品热区，改为按旧 TRareBoxWindow.DrawEff 绘制动画帧。"
+  ],
+  "remainingSelfDrawPaths": [
+    "TRareBoxWindow.SetActive/Run/DrawEff 的 6 帧开箱动画和 OpenBox.wav 已阶段接入；动画结束后的真实控件显隐时序、未知资源组合和异常回包组合仍未完整迁移。",
+    "DBFlashRareBoxDirectPaint 中 WMain3[515..518] 按钮闪烁叠加、按钮按下态和 SelectBoxFlash.wav 推进点触发已阶段接入；按钮透明真实命中、TDButton hover/disabled 仍未完整迁移。",
+    "DBRareItem1DirectPaint 的中奖滚动节奏、FlashBox.wav 推进点触发、WMain3[600 + flashIdx + lightFlag] 动态光效索引和未中奖物品 DrawEffect(ceGrayScale) 灰度已阶段接入；真实旧提示显示系统仍未完整迁移。",
+    "DBRareItem1MouseMove 的旧提示固定位置、颜色和完整旧提示系统仍未完整迁移。",
+    "开箱前检测面板、钥匙匹配、CM_OPENBOX packed 发送、失败回包退物、右键未开启宝箱退回和 g_OpenBoxItem/g_WaitingUseItem 状态已阶段接入；开箱等待期间的完整旧显隐时序、阻塞/取消极端组合、完整 CancelItemMoving 其它分支、透明真实命中和旧提示系统仍未完整迁移。",
+    "绑定、解绑、物品选择处理弹框整体流程仍未完整迁移。"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 127
+    }
+  }
+}

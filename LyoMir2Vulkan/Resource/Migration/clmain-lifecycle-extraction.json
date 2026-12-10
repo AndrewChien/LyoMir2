@@ -1,0 +1,305 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "sourceFile": "MirClient/ClMain.pas",
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "主窗体生命周期：FormCreate、FormDestroy、RenderEvent、DisplayChange、FullScreen、CloseAllWindows、ResetGameVariables。",
+  "supportProcesses": [
+    {
+      "oldProcedure": "TfrmMain.InitializeClient",
+      "lineStart": 1283,
+      "lineEnd": 1297,
+      "role": "FormCreate 之后的客户端运行时初始化补充入口，加载音效列表、背景音乐列表并创建 FontManager。",
+      "triggerCondition": "由外部启动流程调用；ClMain.pas 片段内未显示直接调用点。",
+      "notes": "声音列表优先 wav\\sound2.lst，缺失时回退 wav\\sound.lst；BGM 列表固定 wav\\BGList.lst。"
+    },
+    {
+      "oldProcedure": "TfrmMain.OnIdle",
+      "lineStart": 1460,
+      "lineEnd": 1514,
+      "role": "主循环驱动入口，负责 Logo 隐藏后的登录场景切换，以及 5ms 间隔的逻辑处理和渲染调度。",
+      "triggerCondition": "FormCreate 将 Application.OnIdle 指向 OnIdle。",
+      "notes": "ProcessActionMessages、ProcessKeyMessages、ProcessMagic 与 RenderEvent 均由此节流触发。"
+    },
+    {
+      "oldProcedure": "TfrmMain.WMSysCommand",
+      "lineStart": 1304,
+      "lineEnd": 1314,
+      "role": "窗口最小化/恢复时切换 DisplayChange 状态。",
+      "triggerCondition": "收到系统命令 SC_MINIMIZE 或 SC_RESTORE。",
+      "notes": "恢复时仅在 g_boFullScreen 为 true 的情况下调用 DisplayChange(False)。"
+    },
+    {
+      "oldProcedure": "TfrmMain.MainFormRestore",
+      "lineStart": 16645,
+      "lineEnd": 16649,
+      "role": "恢复窗口时将 ClientWidth/ClientHeight 重置为启动参数中的屏幕宽高。",
+      "triggerCondition": "窗体恢复事件。",
+      "notes": "该过程是窗口尺寸一致性补充点。"
+    }
+  ],
+  "procedures": [
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormCreate",
+      "lineStart": 872,
+      "lineEnd": 1281,
+      "resourceLibrary": [
+        "bass.dll",
+        "LOGO resource",
+        "WIL.ResDir",
+        "MiniVer.dat",
+        "Data archives loaded by LoadWMImagesLib/InitWMImagesLib",
+        "Light images loaded by LoadLightImages"
+      ],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "fullscreen window bounds",
+          "expression": "Left/Top/Width/Height = Screen.Monitors[0].Left/Top/Width/Height",
+          "lines": "1039-1047, 1239-1248"
+        },
+        {
+          "name": "windowed client size",
+          "expression": "ClientWidth = SCREENWIDTH; ClientHeight = SCREENHEIGHT",
+          "lines": "1048-1053, 1249-1254"
+        },
+        {
+          "name": "ImageLogo center",
+          "expression": "ImageLogo.Left = (ClientWidth - ImageLogo.Width) div 2; ImageLogo.Top = (ClientHeight - ImageLogo.Height) div 2",
+          "lines": "1225-1228"
+        }
+      ],
+      "sizes": [
+        {
+          "name": "logical screen",
+          "expression": "SCREENWIDTH = g_MirStartupInfo.nScreenWidth; SCREENHEIGHT = g_MirStartupInfo.nScreenHegiht",
+          "lines": "958-960"
+        },
+        {
+          "name": "DX9 swapchain",
+          "expression": "g_DisplaySize = Point2i(SCREENWIDTH, SCREENHEIGHT); SwapChains.Add(Handle, g_DisplaySize, 0, g_VSync, A8R8G8B8)",
+          "lines": "1230-1236"
+        }
+      ],
+      "states": [
+        "FboDisplayChange = False",
+        "FDDrawHandle = 0",
+        "g_Application = Self",
+        "ResourceDir/UserCfgDir/WIL.ResDir initialized",
+        "g_MirStartupInfo.boMini may be forced False if MiniVer.dat is missing",
+        "g_SndMgr created, volume and Silent initialized",
+        "g_LocalMessager created/opened when nLocalMiniPort > 0",
+        "g_sCurFontName = 宋体",
+        "SSE_AVAILABLE = True",
+        "CheckHackTimer and timeSetEvent enabled outside DEBUG",
+        "g_MainHWnd/MainWinHandle assigned",
+        "g_ToolMenuHook installed",
+        "DScreen/IntroScene/LoginScene/SelectChrScene/g_PlayScene/g_ShakeScreen/LoginNoticeScene created",
+        "actor/item/magic/shop/event/server/chat lists created",
+        "client item arrays initialized",
+        "movement, targeting, magic, fade, map, group, bag, market, socket and timer state reset",
+        "MouseTimer and TimerPacket enabled",
+        "DX9 device/canvas initialized",
+        "WM image libraries and Light images loaded",
+        "Application.OnException and Application.OnIdle assigned"
+      ],
+      "triggerCondition": "VCL 窗体创建事件。DEBUG 且无启动参数时会填充默认 g_MirStartupInfo。",
+      "sound": "创建 TSoundMgr 并设置 volume/Silent；实际 sound2.lst/BGList.lst 加载在 InitializeClient。",
+      "notes": "FormCreate 是旧客户端全局状态、资源根、窗口模式、DX9 设备、场景对象和 socket/timer 的集中初始化入口；新客户端迁移时应拆分为资源根解析、音频初始化、渲染设备初始化、场景状态初始化和输入/定时器初始化，但保持执行顺序依赖。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormDestroy",
+      "lineStart": 1328,
+      "lineEnd": 1423,
+      "resourceLibrary": [
+        "Light images",
+        "NpcImageList/ItemImageList/WeaponImageList/HumImageList/WeaponeffectImageList",
+        "DScreen/g_PlayScene/LoginNoticeScene",
+        "g_GameCanvas/g_GameDevice",
+        "g_SndMgr"
+      ],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "FAppTerminated = True",
+        "g_ToolMenuHook unhooked when installed",
+        "TimerPacket and MinTimer disabled",
+        "Light images unloaded",
+        "image lists finalized and freed",
+        "DScreen/g_PlayScene/LoginNoticeScene finalized",
+        "Intro/Login/SelectChr/Play/LoginNotice scenes freed",
+        "map, drop item, magic, shop, event, group, server and chat lists freed",
+        "g_SndMgr terminated and freed",
+        "g_GameCanvas/g_GameDevice freed",
+        "Application.Terminate called"
+      ],
+      "triggerCondition": "VCL 窗体销毁事件。",
+      "sound": "Terminate/Free g_SndMgr，停止旧音频线程与资源。",
+      "notes": "销毁顺序先停定时器和钩子，再释放 Light/图片/场景/列表/音频/渲染设备。新客户端迁移时要避免在渲染设备释放后再访问 GPU 贴图。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.RenderEvent",
+      "lineStart": 16559,
+      "lineEnd": 16643,
+      "resourceLibrary": [
+        "g_GameDevice",
+        "g_GameCanvas",
+        "g_PlayScene.m_MapSurface",
+        "g_PlayScene.m_ObjSurface",
+        "g_PlayScene.m_LightSurface",
+        "DWinCtl controls through g_DWinMan"
+      ],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "surface blit origin",
+          "expression": "g_GameCanvas.Draw(0, 0, surface)",
+          "lines": "16581-16600"
+        }
+      ],
+      "sizes": [
+        {
+          "name": "active render target",
+          "expression": "controlled by g_GameDevice/g_DisplaySize and scene surfaces",
+          "lines": "16569-16635"
+        }
+      ],
+      "states": [
+        "BeginScene/Clear/BeginScene nested around all drawing",
+        "when CurrentScene = g_PlayScene and g_MySelf != nil, ProcessObecjts runs before drawing",
+        "map, object and light surfaces are drawn in separate BeginDraw blocks",
+        "DScreen.DrawScreen runs after play scene surfaces",
+        "g_DWinMan.DirectPaint runs before DrawScreenTop/Bottom/Hint",
+        "moving object, game notice, fade and end-render hooks draw at the top",
+        "FPrintScreenNow triggers PrintScreenNow after EndScene",
+        "QueryDynCode runs after render"
+      ],
+      "triggerCondition": "OnIdle 中 GetTickCount - g_ProcOnDrawTick >= 5 时调用；也可被其他流程直接调用。",
+      "sound": null,
+      "notes": "这是旧客户端实际绘制层级的最高置信锚点。窗口迁移时 DWinCtl 的 DirectPaint 位置必须保持在 DScreen.DrawScreen 之后、DrawScreenTop/Bottom/Hint 之前。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.DisplayChange",
+      "lineStart": 16651,
+      "lineEnd": 16692,
+      "resourceLibrary": [
+        "DDraw.dll"
+      ],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [
+        {
+          "name": "display size branch",
+          "expression": "if swapchain width = DEFSCREENWIDTH then DEFSCREENWIDTH/DEFSCREENHEIGHT else SCREENWIDTH/SCREENHEIGHT",
+          "lines": "16672-16681"
+        }
+      ],
+      "states": [
+        "boReset=True and FboDisplayChange=True: FormStyle=fsNormal, free FDDrawHandle, FboDisplayChange=False, unregister hotkey",
+        "boReset=False and FboDisplayChange=False: FormStyle=fsStayOnTop, load DDraw.dll, FboDisplayChange=True, register Alt+Tab hotkey"
+      ],
+      "triggerCondition": "WMSysCommand 在最小化时调用 DisplayChange(True)，全屏恢复时调用 DisplayChange(False)；FullScreen 退出全屏时调用 DisplayChange(True)。",
+      "sound": null,
+      "notes": "该过程的 nWidth/nHeight 仅计算未直接使用，但分支反映旧客户端对 800x600 和启动逻辑尺寸的显示模式判断。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FullScreen",
+      "lineStart": 16694,
+      "lineEnd": 16745,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "enter fullscreen",
+          "expression": "BorderStyle=bsNone; Left/Top/Width/Height = Screen.Monitors[0] bounds",
+          "lines": "16701-16710"
+        },
+        {
+          "name": "exit fullscreen",
+          "expression": "ClientWidth/ClientHeight = swapchain width/height; centered on Screen with Top offset -40",
+          "lines": "16731-16742"
+        }
+      ],
+      "sizes": [
+        {
+          "name": "windowed restore size",
+          "expression": "g_GameDevice.SwapChains.Items[0].Width/Height",
+          "lines": "16736-16737"
+        }
+      ],
+      "states": [
+        "only runs when g_boFullScreen changes",
+        "sets g_boFullScreen to requested value",
+        "enter fullscreen uses borderless monitor-sized form",
+        "exit fullscreen calls DisplayChange(True), restores bsSingle/fsNormal/wsNormal and system/minimize icons",
+        "tag = 0 after transition"
+      ],
+      "triggerCondition": "键盘链中 Alt+Enter 调用 FullScreen(not g_boFullScreen)，见 ClMain.pas:2448；也可由其他 UI/配置流程调用。",
+      "sound": null,
+      "notes": "新客户端已有无边框最大化切换，但旧客户端退出全屏以 swapchain 尺寸恢复窗口，并主动重置 DisplayChange 状态。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.CloseAllWindows",
+      "lineStart": 6222,
+      "lineEnd": 6300,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "clears DScreen.m_adList and m_adList2",
+        "hides hero store and store item price windows",
+        "SaveWayPoint before closing gameplay windows",
+        "stops auto play: g_gcAss[0]=False, g_APTagget=nil, g_AutoPicupItem=nil, g_nAPStatus=-1, TimerAutoPlay disabled",
+        "resets target and auto-run related variables",
+        "clears g_SendSayList and resets index",
+        "hides chat record, collect exp, belt, chat, refine, friend, bag, message, state, merchant, sell, menu, key select, group, deal, guild, user state, ability, shop, box, rank, book, config, YB deal windows",
+        "closes DBTI/DBSP, hero windows, mission dialog, build acus window, merchant dialog and stall dialog",
+        "resets series skill variables",
+        "g_boNewMission=False",
+        "g_boItemMoving=False"
+      ],
+      "triggerCondition": "换线、重置游戏变量、软关闭、登出等流程调用，用于清理所有弹框和自动行为。",
+      "sound": null,
+      "notes": "这是旧客户端窗口关闭顺序的核心依据。后续 UI z-order/模态/焦点恢复迁移必须以此关闭范围为基线。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.ResetGameVariables",
+      "lineStart": 6311,
+      "lineEnd": 6417,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "calls CloseAllWindows first",
+        "clears drop items and rare box state",
+        "disposes and clears all mission lists",
+        "disposes and clears player, series, IP, hero and hero IP magic lists",
+        "disposes and clears all shop lists",
+        "clears moving/detect/waiting/open-box/eating item state",
+        "g_nLastMapMusic=-1, targets/focus/magic target cleared",
+        "ActionLock=False, m_boSupplyItem=False, m_nEatRetIdx=-1",
+        "group/guild names cleared",
+        "map moving/wait flags reset and WaitMsgTimer disabled",
+        "DScreen.ChatBoardTop=0",
+        "all pending combo/skill readiness booleans reset",
+        "InitClientItems called",
+        "build-acus variables reset",
+        "SelectChrScene.ChrArr cleared and both FreezeState set True",
+        "g_PlayScene.ClearActors, EventMan.ClearEvents, g_PlayScene.CleanObjects, g_Market.Clear"
+      ],
+      "triggerCondition": "重新登录、断线重置、进入选角前后等需要清空游戏态的流程调用。",
+      "sound": "sets g_nLastMapMusic=-1 but does not directly stop or start sound in this procedure。",
+      "notes": "ResetGameVariables 比 CloseAllWindows 更深：它清空角色/魔法/商店/任务/地图对象等协议状态。新客户端不能只隐藏 UI，必须同步清空 Core world/system 状态。"
+    }
+  ]
+}

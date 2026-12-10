@@ -1,0 +1,38 @@
+@page "/Error"
+@layout Layout.AuthLayout
+@using System.Diagnostics
+
+<PageTitle>页面错误</PageTitle>
+
+<div class="auth-shell">
+    <div class="auth-panel">
+        <div class="auth-panel-heading">
+            <h1>页面处理失败</h1>
+            <div class="muted">请返回后台重新操作；如持续出现，请把请求编号交给值班管理员核对结果区。</div>
+        </div>
+
+        @if (ShowRequestId)
+        {
+            <div class="notice warning">请求编号：@RequestId</div>
+        }
+
+        <div class="toolbar">
+            <a class="primary-link" href="/">返回总览</a>
+            <a class="primary-link" href="/login">返回登录</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized()
+    {
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
+}

@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-05-20",
+  "updatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移自己的摆摊窗口 DGridStore 已有摊位物品移动状态：拿起或删除时按旧 s.Name := '' 只清名称字段并保留 MakeIndex/Price/Dura 等残留，取消或放回时按旧 AddStallItem 语义恢复，拖到主背包侧按营业状态下架或发送 CM_UPDATESTALLITEM；本轮补齐营业中 add 本地恢复失败回退 NeedIdentify=0 和 remove 失败恢复摊位槽并保持 NeedIdentify=5 的阶段回包边界。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只覆盖摆摊格已有物品移动状态；旧 TDGrid/TDEdit/TDButton 完整状态、旧提示系统和大量其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只把摊位已有物品拿起/删除仅清 s.Name 残留、取消恢复、拖回背包侧下架和营业中 SM_UPDATESTALLITEM add/remove 部分回包回滚推进到核心状态；摊位格内更多异常组合、旧输入框、旧按钮状态、点击音全规则和阻塞式旧提示仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:17185-17224",
+      "rule": "DGridStoreGridSelect 无移动物品且摊位格有物品时设置 g_boItemMoving、g_MovingItem.Index=idx+STALL_MIIDX_OFFSET、复制物品并执行 mBlock.Items[idx].s.Name := ''；已有摊位移动物品释放到 DGridStore 时 AddStallItem。"
+    },
+    {
+      "source": "MirClient/FState.pas:4134-4163",
+      "rule": "CancelItemMoving 对 IsStallItem(idx) 的移动物品调用 AddStallItem(g_MovingItem.item) 恢复本地摊位。"
+    },
+    {
+      "source": "MirClient/FState.pas:11385-11460",
+      "rule": "DItemGridGridSelect 对摊位移动物品释放到主背包格时，营业中发送 CM_UPDATESTALLITEM 删除请求，非营业 UpdateBagStallItem(...,0) 后 DelStallItem。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:689-706",
+      "rule": "AddStallItem 先按 MakeIndex 替换已有项，否则放入第一个空摊位格。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:712-722",
+      "rule": "DelStallItem 命中同名同 MakeIndex 时只执行 s.Name := ''，不清空整个 TClientItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:8559-8627",
+      "rule": "SM_UPDATESTALLITEM 失败时取消移动并恢复；成功 add 分支只有 AddStallItem 成功才标背包 NeedIdentify=5 并播放音效，失败则回退 NeedIdentify=0；成功删除分支清回背包状态。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "新增 TryBeginSlotDrag、TryRestoreDraggedSlot、TryDropDraggedSlotToBagAsync 和 TryAddOrReplaceSlot；摊位格拿起/删除时按旧端仅清名称字段，取消/放回时恢复，营业中下架失败可由 pending 槽回滚；本轮让营业中 add 成功回包在本地 AddStallItem 等价恢复失败时回退 NeedIdentify=0 且不播放物品点击音。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyStallItemRules.cs",
+      "summary": "新增 ClearLegacyItemName，按旧 ShortString 语义只清名称长度字节，供 DGridStore 拿起和 DelStallItem 等价路径复用。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "拖拽状态保存完整 StallSlot；TryBeginStallItemDrag 调用核心清槽并播放物品点击音；ClearItemDrag 默认自动恢复摊位槽，成功下架或手动放回时跳过二次恢复。"
+    }
+  ],
+  "covered": [
+    "摊位已有物品拿起时按旧 s.Name := '' 清空 StallSystem.Slots[source] 的名称字段，HasItem/StallItemCount/绘制均视为空槽。",
+    "DGridStore 删除/下架等 DelStallItem 等价路径也只清名称字段，保留 MakeIndex/Price/Dura 等残留。",
+    "取消拖拽、关闭窗口或其它普通清理路径会自动恢复摊位槽。",
+    "放回摊位窗口或摊位格时按 AddStallItem 的 MakeIndex 替换/首空槽规则恢复。",
+    "拖到主背包侧时，非营业清背包 NeedIdentify，营业中发送 CM_UPDATESTALLITEM 并使用 pending 回包回滚。",
+    "营业中 SM_UPDATESTALLITEM remove 失败会把 pending 槽恢复到摊位数组，并保持匹配背包物品 NeedIdentify=5。",
+    "营业中 SM_UPDATESTALLITEM add 成功但本地 AddStallItem 等价恢复失败时，会回退背包 NeedIdentify=0 且不播放物品点击音。",
+    "拖拽拿起时阶段播放物品点击音。"
+  ],
+  "notCompleted": [
+    "释放回摊位侧目前按旧 AddStallItem 的同 MakeIndex 替换/首空槽扫描恢复；旧源码没有按释放格指定落点，营业中 add 本地恢复失败和 remove 失败恢复已阶段覆盖，后续仍需继续覆盖更多异常组合和完整旧 TDGrid 事件链。",
+    "双击、右键、滚轮、透明真实命中和完整鼠标捕获/释放顺序仍未迁移。",
+    "营业中失败提示未完整迁回阻塞式旧 DMessageDlg。",
+    "DGridStore 尚未接入统一 MirLegacyGrid 控件树，旧 TDGrid 全状态仍未完整迁移。",
+    "整个摆摊系统仍未完成，根计划中的摆摊窗口大项和资源选择规则大项不能打勾。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "result": "passed",
+    "errors": 0
+  },
+  "tests": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "passedChecks": 311
+  }
+}

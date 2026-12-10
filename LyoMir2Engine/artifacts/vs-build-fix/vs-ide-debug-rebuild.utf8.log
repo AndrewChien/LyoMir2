@@ -1,0 +1,129 @@
+重新生成开始于 13:22...
+NuGet 包还原失败。请查看“错误列表”窗口了解详细警告和错误。
+还原 NuGet 程序包时出错: 由于无法加载项目 GameSvr 的详细信息，操作失败。
+已用时间: 00:00:00.0618558
+========== 已完成 ==========
+
+
+1>------ 已启动全部重新生成: 项目: Robot.Core, 配置: Debug Any CPU ------
+2>------ 已启动全部重新生成: 项目: Performance.EcsComparison, 配置: Debug Any CPU ------
+3>------ 已启动全部重新生成: 项目: Performance.TraceAnalysis, 配置: Debug Any CPU ------
+4>------ 已启动全部重新生成: 项目: AdminContracts, 配置: Debug Any CPU ------
+5>------ 已启动全部重新生成: 项目: LyoMicroServer.Shared, 配置: Debug Any CPU ------
+6>------ 已启动全部重新生成: 项目: SystemModule, 配置: Debug Any CPU ------
+1>  Robot.Core -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Debug\net11.0\Robot.Core.dll
+7>------ 已启动全部重新生成: 项目: Robot.GameSvrAdapter, 配置: Debug Any CPU ------
+6>  SystemModule -> H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Debug\net11.0\SystemModule.dll
+3>  Performance.TraceAnalysis -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\bin\Debug\net11.0\Performance.TraceAnalysis.dll
+8>------ 已启动全部重新生成: 项目: GameSvr.Transport, 配置: Debug Any CPU ------
+9>------ 已启动全部重新生成: 项目: GameSvr.Simulation, 配置: Debug Any CPU ------
+10>------ 已启动全部重新生成: 项目: Robot.ProtocolAdapter, 配置: Debug Any CPU ------
+11>------ 已启动全部重新生成: 项目: MakePlayer, 配置: Debug Any CPU ------
+12>------ 已启动全部重新生成: 项目: SelGate, 配置: Debug Any CPU ------
+13>------ 已启动全部重新生成: 项目: LoginGate, 配置: Debug Any CPU ------
+14>------ 已启动全部重新生成: 项目: LoginSvr, 配置: Debug Any CPU ------
+5>  LyoMicroServer.Shared -> H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Debug\net11.0\LyoMicroServer.Shared.dll
+15>------ 已启动全部重新生成: 项目: MiniResSrv, 配置: Debug Any CPU ------
+16>------ 已启动全部重新生成: 项目: MiniClientTool, 配置: Debug Any CPU ------
+7>  Robot.GameSvrAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\bin\Debug\net11.0\Robot.GameSvrAdapter.dll
+2>  Performance.EcsComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\bin\Debug\net11.0\Performance.EcsComparison.dll
+4>  AdminContracts -> H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Debug\net11.0\AdminContracts.dll
+17>------ 已启动全部重新生成: 项目: AdminCore, 配置: Debug Any CPU ------
+18>------ 已启动全部重新生成: 项目: DBSvr, 配置: Debug Any CPU ------
+13>  LoginGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\LoginGate.dll
+15>  MiniResSrv -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\MiniResSrv.dll
+14>H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+14>  LoginSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\LoginSvr.dll
+8>  GameSvr.Transport -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Debug\net11.0\GameSvr.Transport.dll
+11>  MakePlayer -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\MakePlayer.dll
+19>------ 已启动全部重新生成: 项目: GameGate, 配置: Debug Any CPU ------
+10>  Robot.ProtocolAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\bin\Debug\net11.0\Robot.ProtocolAdapter.dll
+9>  GameSvr.Simulation -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\bin\Debug\net11.0\GameSvr.Simulation.dll
+20>------ 已启动全部重新生成: 项目: RobotSvr, 配置: Debug Any CPU ------
+21>------ 已启动全部重新生成: 项目: Performance.SpatialIndexComparison, 配置: Debug Any CPU ------
+22>------ 已启动全部重新生成: 项目: GameSvr.Simulation.Tests, 配置: Debug Any CPU ------
+23>------ 已启动全部重新生成: 项目: GameSvr, 配置: Debug Any CPU ------
+12>  SelGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SelGate.dll
+16>  MiniClientTool -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\MiniClientTool.dll
+18>H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+18>  DBSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\DBSvr.dll
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+19>H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+19>  GameGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameGate.dll
+24>------ 已启动全部重新生成: 项目: DBMigrator, 配置: Debug Any CPU ------
+21>  Performance.SpatialIndexComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\bin\Debug\net11.0\Performance.SpatialIndexComparison.dll
+22>  GameSvr.Simulation.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\bin\Debug\net11.0\GameSvr.Simulation.Tests.dll
+24>H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+24>  DBMigrator -> H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\bin\Debug\net11.0\DBMigrator.dll
+20>  RobotSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\RobotSvr.dll
+17>H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+17>  AdminCore -> H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\bin\Debug\net11.0\AdminCore.dll
+25>------ 已启动全部重新生成: 项目: Robot.Core.Tests, 配置: Debug Any CPU ------
+26>------ 已启动全部重新生成: 项目: AdminWeb, 配置: Debug Any CPU ------
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminAuthenticatedHttpClientHandler.cs(29,31,29,88): warning BL0013: 'AdminAuthenticatedHttpClientHandler' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\RedirectToLogin.razor(8,27,8,84): warning BL0013: 'RedirectToLogin' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\ChangePassword.razor(83,27,83,84): warning BL0013: 'ChangePassword' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Database.razor(597,27,597,84): warning BL0013: 'Database' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\RobotLogs.razor(549,35,549,92): warning BL0013: 'RobotLogs' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Observability.razor(812,27,812,84): warning BL0013: 'Observability' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\RobotRuntime.razor(1064,31,1064,88): warning BL0013: 'RobotRuntime' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\RobotControl.razor(425,27,425,84): warning BL0013: 'RobotControl' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Accounts.razor(452,27,452,84): warning BL0013: 'Accounts' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\ServiceControl.razor(480,31,480,88): warning BL0013: 'ServiceControl' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\RobotOperations.razor(786,27,786,84): warning BL0013: 'RobotOperations' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\DataCenter.razor(864,31,864,88): warning BL0013: 'DataCenter' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\RobotRecovery.razor(968,27,968,84): warning BL0013: 'RobotRecovery' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\ConfigCenter.razor(1371,27,1371,84): warning BL0013: 'ConfigCenter' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Heroes.razor(1075,35,1075,92): warning BL0013: 'Heroes' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Guilds.razor(1092,35,1092,92): warning BL0013: 'Guilds' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\ModulePage.razor(1631,27,1631,84): warning BL0013: 'ModulePage' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Backups.razor(1657,27,1657,84): warning BL0013: 'Backups' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Characters.razor(1449,27,1449,84): warning BL0013: 'Characters' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Robots.razor(2656,27,2656,84): warning BL0013: 'Robots' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Gm.razor(2680,31,2680,88): warning BL0013: 'Gm' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\Components\Pages\Envir.razor(7547,27,7547,84): warning BL0013: 'Envir' calls GetAuthenticationStateAsync on AuthenticationStateProvider without subscribing to the AuthenticationStateChanged event. This may result in using stale authentication state.
+26>  AdminWeb -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminWeb.dll
+25>  Robot.Core.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\bin\Debug\net11.0\Robot.Core.Tests.dll
+23>H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+23>  GameSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.dll
+27>------ 已启动全部重新生成: 项目: Performance.LoadTests, 配置: Debug Any CPU ------
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+27>H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+27>  Performance.LoadTests -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\bin\Debug\net11.0\Performance.LoadTests.dll
+28>------ 已启动全部重新生成: 项目: GameSvr.ScriptCompatibilityTests, 配置: Debug Any CPU ------
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+28>H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+28>  GameSvr.ScriptCompatibilityTests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\bin\Debug\net11.0\GameSvr.ScriptCompatibilityTests.dll
+========== 全部重新生成: 28 成功，0 失败，0 已跳过 ==========
+========== 重新生成 于 13:23 完成，耗时 01:16.842 分钟 ==========
+

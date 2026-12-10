@@ -1,0 +1,3455 @@
+@page "/modules/heroes"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+
+<PageTitle>英雄管理</PageTitle>
+
+<AdminPageHeader Title="英雄管理" Subtitle="面向运营人员和 GM 的英雄查询、主人关联、状态核对与快照摘要。">
+    <Actions>
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </Actions>
+</AdminPageHeader>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>英雄查询</h2>
+        <span class="muted">按英雄名、主人角色或账号检索</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <input class="text-input" @bind="keyword" @bind:event="oninput" placeholder="英雄名、主人角色或账号" />
+            <select class="text-input" @bind="status">
+                <option value="All">全部状态</option>
+                <option value="Active">正常</option>
+                <option value="Sealed">已封印</option>
+            </select>
+            <input class="text-input" type="number" min="1" max="200" @bind="take" />
+            <button class="action-button" @onclick="SearchAsync" disabled="@isBusy">查询</button>
+        </div>
+        <div class="muted">单次最多返回 200 个英雄；快照支持结构化只读核对，不展示原始文本，也不修改背包、装备或技能。</div>
+    </div>
+</div>
+
+@if (searchResult is null)
+{
+    <div class="surface">
+        <div class="empty">正在加载英雄数据。</div>
+    </div>
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">匹配英雄</div>
+            <div class="metric-value">@searchResult.TotalMatchedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">正常英雄</div>
+            <div class="metric-value">@searchResult.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已封印</div>
+            <div class="metric-value">@searchResult.SealedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">主人角色</div>
+            <div class="metric-value">@searchResult.OwnerCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">本页返回</div>
+            <div class="metric-value">@searchResult.ReturnedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">角色库</div>
+            <div class="metric-value">@searchResult.Provider</div>
+        </div>
+    </div>
+
+    <div class="admin-workbench">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>英雄列表</h2>
+                <span class="muted">@searchResult.SourceStatus</span>
+            </div>
+            @if (searchResult.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有英雄记录。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>英雄</th>
+                                <th>状态</th>
+                                <th>主人</th>
+                                <th>职业</th>
+                                <th>等级</th>
+                                <th>地图</th>
+                                <th>槽位</th>
+                                <th>快照</th>
+                                <th>最近更新</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in searchResult.Items)
+                            {
+                                <tr class="@(IsSelected(item) ? "selected-row" : null)" @onclick="() => LoadHeroAsync(item.Id)">
+                                    <td><strong>@FormatEmpty(item.HeroName)</strong></td>
+                                    <td>@RenderHeroStatus(item)</td>
+                                    <td>@FormatOwner(item)</td>
+                                    <td>@item.JobName</td>
+                                    <td>@item.Level</td>
+                                    <td>@FormatPosition(item.MapName, item.X, item.Y)</td>
+                                    <td>@item.Slot</td>
+                                    <td>@RenderSnapshotStatus(item)</td>
+                                    <td>@FormatTime(item.UpdatedAtUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>英雄详情</h2>
+                <span class="muted">基础资料与快照摘要</span>
+            </div>
+            @if (selectedDetail is null)
+            {
+                <div class="empty">请从左侧列表选择一个英雄。</div>
+            }
+            else
+            {
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>英雄名</span>
+                            <input class="cell-input" value="@FormatEmpty(selectedDetail.Hero.HeroName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>状态</span>
+                            <input class="cell-input" value="@(selectedDetail.Hero.IsSealed ? "已封印" : "正常")" readonly />
+                        </label>
+                        <label class="field">
+                            <span>槽位</span>
+                            <input class="cell-input" value="@selectedDetail.Hero.Slot" readonly />
+                        </label>
+                        <label class="field">
+                            <span>职业</span>
+                            <input class="cell-input" value="@selectedDetail.Hero.JobName" readonly />
+                        </label>
+                        <label class="field">
+                            <span>等级</span>
+                            <input class="cell-input" value="@selectedDetail.Hero.Level" readonly />
+                        </label>
+                        <label class="field">
+                            <span>当前位置</span>
+                            <input class="cell-input" value="@FormatPosition(selectedDetail.Hero.MapName, selectedDetail.Hero.X, selectedDetail.Hero.Y)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>最近更新</span>
+                            <input class="cell-input" value="@FormatTime(selectedDetail.Hero.UpdatedAtUtc)" readonly />
+                        </label>
+                    </div>
+                    <div class="muted">@selectedDetail.SourceNote</div>
+                </div>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>主人角色</strong>
+                        <span class="muted">@FormatOwnerStatus(selectedDetail.Hero)</span>
+                    </div>
+                    <div class="surface-body">
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>角色名</span>
+                                <input class="cell-input" value="@FormatEmpty(selectedDetail.Hero.OwnerCharacterName)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>账号</span>
+                                <input class="cell-input" value="@FormatEmpty(selectedDetail.Hero.OwnerLoginId)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>等级</span>
+                                <input class="cell-input" value="@selectedDetail.Hero.OwnerLevel" readonly />
+                            </label>
+                            <label class="field">
+                                <span>位置</span>
+                                <input class="cell-input" value="@FormatPosition(selectedDetail.Hero.OwnerMapName, selectedDetail.Hero.OwnerX, selectedDetail.Hero.OwnerY)" readonly />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>快照摘要</strong>
+                        <span class="muted">@FormatSnapshotHeader(selectedDetail.Hero)</span>
+                    </div>
+                    <div class="surface-body">
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>快照状态</span>
+                                <input class="cell-input" value="@(selectedDetail.Hero.SnapshotAvailable ? "存在" : "为空")" readonly />
+                            </label>
+                            <label class="field">
+                                <span>大小</span>
+                                <input class="cell-input" value="@FormatBytes(selectedDetail.Hero.SnapshotSizeBytes)" readonly />
+                            </label>
+                            <label class="field field-wide">
+                                <span>SHA256</span>
+                                <input class="cell-input" value="@FormatHash(selectedDetail.Hero.SnapshotSha256)" readonly />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                @if (selectedDetail.Snapshot is null)
+                {
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>快照结构化核对</strong>
+                            <span class="muted">无可解析快照</span>
+                        </div>
+                        <div class="empty">当前英雄没有快照数据，无法核对背包、装备或技能。</div>
+                    </div>
+                }
+                else if (!selectedDetail.Snapshot.Parsed)
+                {
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>快照结构化核对</strong>
+                            <span class="muted">解析失败</span>
+                        </div>
+                        <div class="surface-body">
+                            <div class="notice warning">@selectedDetail.Snapshot.ParseStatus</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    var snapshot = selectedDetail.Snapshot;
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>快照结构化核对</strong>
+                            <span class="muted">装备 @snapshot.EquippedItemCount / 背包 @snapshot.BackpackItemCount / 技能 @snapshot.MagicCount</span>
+                        </div>
+                        <div class="surface-body">
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>快照英雄名</span>
+                                    <input class="cell-input" value="@FormatEmpty(snapshot.HeroName)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>快照状态</span>
+                                    <input class="cell-input" value="@(snapshot.IsSealed ? "已封印" : "正常")" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>职业等级</span>
+                                    <input class="cell-input" value="@FormatSnapshotJobLevel(snapshot)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>快照位置</span>
+                                    <input class="cell-input" value="@FormatPosition(snapshot.MapName, snapshot.X, snapshot.Y)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>更新时间</span>
+                                    <input class="cell-input" value="@FormatTime(snapshot.UpdatedAtUtc)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>协议容量</span>
+                                    <input class="cell-input" value="@FormatSnapshotCapacity(snapshot)" readonly />
+                                </label>
+                            </div>
+                            @if (snapshot.Ability is null)
+                            {
+                                <div class="empty">快照中没有能力数据。</div>
+                            }
+                            else
+                            {
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>血量</span>
+                                        <input class="cell-input" value="@FormatPair(snapshot.Ability.Hp, snapshot.Ability.MaxHp)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>魔法</span>
+                                        <input class="cell-input" value="@FormatPair(snapshot.Ability.Mp, snapshot.Ability.MaxMp)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>经验</span>
+                                        <input class="cell-input" value="@FormatPair(snapshot.Ability.Exp, snapshot.Ability.MaxExp)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>防御 / 魔防</span>
+                                        <input class="cell-input" value="@FormatPair(snapshot.Ability.Ac, snapshot.Ability.Mac)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>攻击 / 魔法 / 道术</span>
+                                        <input class="cell-input" value="@FormatTriple(snapshot.Ability.Dc, snapshot.Ability.Mc, snapshot.Ability.Sc)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>负重 / 穿戴 / 腕力</span>
+                                        <input class="cell-input" value="@FormatTriple(snapshot.Ability.Weight, snapshot.Ability.WearWeight, snapshot.Ability.HandWeight)" readonly />
+                                    </label>
+                                </div>
+                            }
+                            <div class="muted">该区域只解析快照摘要和结构化清单，不展示原始快照文本，也不修改快照内容。</div>
+                        </div>
+                    </div>
+
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>快照物品</strong>
+                            <span class="muted">@FormatSnapshotItemCount(snapshot)</span>
+                        </div>
+                        @if (SnapshotItemCount(snapshot) == 0)
+                        {
+                            <div class="empty">快照中没有装备、背包或英雄仓库物品。</div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>区域</th>
+                                            <th>槽位</th>
+                                            <th>物品</th>
+                                            <th>编号</th>
+                                            <th>持久</th>
+                                            <th>附加值</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EnumerateSnapshotItems(snapshot))
+                                        {
+                                            <tr>
+                                                <td>@item.Area</td>
+                                                <td>@item.Slot</td>
+                                                <td>@FormatSnapshotItemName(item)</td>
+                                                <td>@item.StdIndex / @item.MakeIndex</td>
+                                                <td>@FormatPair(item.Dura, item.DuraMax)</td>
+                                                <td>@FormatValues(item.Values)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>快照技能</strong>
+                            <span class="muted">@FormatSnapshotCount(snapshot.MagicCount)</span>
+                        </div>
+                        @if (snapshot.Magics.Count == 0)
+                        {
+                            <div class="empty">快照中没有技能记录。</div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>槽位</th>
+                                            <th>技能</th>
+                                            <th>等级</th>
+                                            <th>快捷键</th>
+                                            <th>修炼值</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var magic in snapshot.Magics)
+                                        {
+                                            <tr>
+                                                <td>@magic.Slot</td>
+                                                <td>@FormatSnapshotMagicName(magic)</td>
+                                                <td>@magic.Level</td>
+                                                <td>@FormatKey(magic.Key)</td>
+                                                <td>@magic.TrainPoint</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>运行态摘要</strong>
+                            <span class="muted">快照保存时状态</span>
+                        </div>
+                        <div class="surface-body">
+                            <div class="field-grid">
+                                <label class="field">
+                                    <span>保存时在线</span>
+                                    <input class="cell-input" value="@FormatBool(snapshot.RuntimeOnlineAtSave)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>守护点</span>
+                                    <input class="cell-input" value="@FormatGuardPoint(snapshot)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>AI 移动/攻击/施法</span>
+                                    <input class="cell-input" value="@FormatTriple(snapshot.RuntimeAiMoveCount, snapshot.RuntimeAiAttackCount, snapshot.RuntimeAiSpellCount)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>AI 召回/补给/拾取</span>
+                                    <input class="cell-input" value="@FormatTriple(snapshot.RuntimeAiRecallCount, snapshot.RuntimeAiSupplyCount, snapshot.RuntimeAiPickupCount)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>合击状态</span>
+                                    <input class="cell-input" value="@FormatJointAttack(snapshot)" readonly />
+                                </label>
+                                <label class="field">
+                                    <span>合击失败</span>
+                                    <input class="cell-input" value="@FormatEmpty(snapshot.RuntimeJointAttackLastFailReason)" readonly />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>状态处置</strong>
+                                <span class="muted">封印 / 解除封印 / 召回 / 删除</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>处置原因</span>
+                                        <input class="cell-input" @bind="heroStatusReason" placeholder="填写说明、违规原因或处理说明" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="() => PrepareStatusAsync(true)" disabled="@(isOperationBusy || selectedDetail.Hero.IsSealed)">封印英雄</button>
+                                    <button class="secondary-button" @onclick="() => PrepareStatusAsync(false)" disabled="@(isOperationBusy || !selectedDetail.Hero.IsSealed || selectedDetail.Hero.OwnerIsDeleted)">解除封印</button>
+                                    <button class="secondary-button" @onclick="PrepareRecallAsync" disabled="@(isOperationBusy || selectedDetail.Hero.IsSealed || selectedDetail.Hero.OwnerIsDeleted || string.IsNullOrWhiteSpace(selectedDetail.Hero.OwnerMapName))">召回到主人位置</button>
+                                    <button class="secondary-button" @onclick="PrepareDeleteAsync" disabled="@(isOperationBusy || !selectedDetail.Hero.IsSealed)">删除已封印英雄</button>
+                                </div>
+                                <div class="muted">封印、解除封印、召回和删除都会先生成英雄行恢复包，再写入记录；删除前必须先封印并填写原因。</div>
+                                @if (pendingStatusChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingStatusChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmStatusAsync" disabled="@isOperationBusy">确认执行</button>
+                                        <button class="secondary-button" @onclick="CancelStatusChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingRecallChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingRecallChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmRecallAsync" disabled="@isOperationBusy">确认召回</button>
+                                        <button class="secondary-button" @onclick="CancelRecallChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingDeleteChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingDeleteChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmDeleteAsync" disabled="@isOperationBusy">确认删除</button>
+                                        <button class="secondary-button" @onclick="CancelDeleteChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (lastOperationResult is not null)
+                                {
+                                    <div class="notice ok">@lastOperationResult.Message</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>技能快照编辑</strong>
+                                <span class="muted">仅已封印英雄</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Snapshot?.Parsed != true)
+                                {
+                                    <div class="empty">需要可解析的英雄快照才能编辑技能。</div>
+                                }
+                                else
+                                {
+                                    var skillSnapshot = selectedDetail.Snapshot!;
+                                    var emptySkillSlots = GetEmptySkillSlots().ToArray();
+                                    var availableSkillCatalog = EnumerateAvailableSkillCatalog().ToArray();
+                                    @if (skillSnapshot.Magics.Count == 0)
+                                    {
+                                        <div class="empty">当前快照中没有可调整或删除的技能记录。</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field-grid">
+                                            <label class="field field-wide">
+                                                <span>现有技能</span>
+                                                <select class="text-input" value="@heroSkillSlot" @onchange="OnSkillSlotChanged" disabled="@isOperationBusy">
+                                                    @foreach (var magic in skillSnapshot.Magics)
+                                                    {
+                                                        <option value="@magic.Slot">@FormatSnapshotMagicName(magic)（槽位 @magic.Slot）</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <label class="field">
+                                                <span>等级</span>
+                                                <input class="cell-input" type="number" min="0" max="3" @bind="heroSkillLevel" />
+                                            </label>
+                                            <label class="field">
+                                                <span>快捷键</span>
+                                                <input class="cell-input" type="number" min="0" max="255" @bind="heroSkillKey" />
+                                            </label>
+                                            <label class="field">
+                                                <span>修炼值</span>
+                                                <input class="cell-input" type="number" min="0" max="2000000" @bind="heroSkillTrainPoint" />
+                                            </label>
+                                            @if (availableSkillCatalog.Length > 0)
+                                            {
+                                                <label class="field field-wide">
+                                                    <span>替换为技能</span>
+                                                    <select class="text-input" value="@heroSkillReplaceMagicId" @onchange="OnSkillReplaceMagicChanged" disabled="@isOperationBusy">
+                                                        @foreach (var magic in availableSkillCatalog)
+                                                        {
+                                                            <option value="@magic.MagicId">@FormatMagicCatalogName(magic)</option>
+                                                        }
+                                                    </select>
+                                                </label>
+                                            }
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="PrepareSkillUpdateAsync" disabled="@(!CanPrepareSkillUpdate())">调整技能快照</button>
+                                            <button class="secondary-button" @onclick="PrepareSkillReplaceAsync" disabled="@(!CanPrepareSkillReplace())">替换技能编号</button>
+                                            <button class="secondary-button" @onclick="PrepareSkillDeleteAsync" disabled="@(!CanPrepareSkillDelete())">删除选中技能</button>
+                                        </div>
+                                    }
+
+                                    @if (emptySkillSlots.Length == 0)
+                                    {
+                                        <div class="empty">当前快照没有可用空技能槽。</div>
+                                    }
+                                    else if (availableSkillCatalog.Length == 0)
+                                    {
+                                        <div class="empty">当前角色库没有可用于新增的技能基础表记录。</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field-grid">
+                                            <label class="field">
+                                                <span>新增槽位</span>
+                                                <select class="text-input" value="@heroSkillAddSlot" @onchange="OnSkillAddSlotChanged" disabled="@isOperationBusy">
+                                                    @foreach (var slot in emptySkillSlots)
+                                                    {
+                                                        <option value="@slot">@slot</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <label class="field field-wide">
+                                                <span>新增技能</span>
+                                                <select class="text-input" value="@heroSkillAddMagicId" @onchange="OnSkillAddMagicChanged" disabled="@isOperationBusy">
+                                                    @foreach (var magic in availableSkillCatalog)
+                                                    {
+                                                        <option value="@magic.MagicId">@FormatMagicCatalogName(magic)</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <label class="field">
+                                                <span>新增等级</span>
+                                                <input class="cell-input" type="number" min="0" max="3" @bind="heroSkillAddLevel" />
+                                            </label>
+                                            <label class="field">
+                                                <span>新增快捷键</span>
+                                                <input class="cell-input" type="number" min="0" max="255" @bind="heroSkillAddKey" />
+                                            </label>
+                                            <label class="field">
+                                                <span>新增修炼值</span>
+                                                <input class="cell-input" type="number" min="0" max="2000000" @bind="heroSkillAddTrainPoint" />
+                                            </label>
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="PrepareSkillAddAsync" disabled="@(!CanPrepareSkillAdd())">新增技能快照</button>
+                                        </div>
+                                    }
+
+                                    <div class="muted">技能快照编辑会先生成英雄行恢复包，再更新 `FLD_SNAPSHOT` 并写入记录；请在上方填写处置原因。</div>
+                                }
+                                @if (pendingSkillChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingSkillChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmSkillUpdateAsync" disabled="@isOperationBusy">确认调整技能</button>
+                                        <button class="secondary-button" @onclick="CancelSkillChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingSkillAddChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingSkillAddChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmSkillAddAsync" disabled="@isOperationBusy">确认新增技能</button>
+                                        <button class="secondary-button" @onclick="CancelSkillAddChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingSkillDeleteChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingSkillDeleteChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmSkillDeleteAsync" disabled="@isOperationBusy">确认删除技能</button>
+                                        <button class="secondary-button" @onclick="CancelSkillDeleteChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingSkillReplaceChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingSkillReplaceChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmSkillReplaceAsync" disabled="@isOperationBusy">确认替换技能</button>
+                                        <button class="secondary-button" @onclick="CancelSkillReplaceChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>物品快照处置</strong>
+                                <span class="muted">仅已封印英雄</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Snapshot?.Parsed != true)
+                                {
+                                    <div class="empty">需要可解析的英雄快照才能处置物品。</div>
+                                }
+                                else
+                                {
+                                    var snapshotItems = EnumerateSnapshotItems(selectedDetail.Snapshot!).ToArray();
+                                    @if (selectedDetail.AvailableItems.Count == 0)
+                                    {
+                                        <div class="empty">未从基础物品表读取到可新增的物品。</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field-grid">
+                                            <label class="field field-wide">
+                                                <span>新增物品</span>
+                                                <select class="text-input" value="@heroItemAddStdIndex" @onchange="OnItemAddStdItemChanged" disabled="@isOperationBusy">
+                                                    @foreach (var item in selectedDetail.AvailableItems)
+                                                    {
+                                                        <option value="@item.StdIndex">@FormatItemCatalogName(item)</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <label class="field field-wide">
+                                                <span>新增目标空槽</span>
+                                                <select class="text-input" value="@heroItemAddTargetSelection" @onchange="OnItemAddTargetChanged" disabled="@isOperationBusy">
+                                                    @foreach (var target in EnumerateEmptyItemMoveTargets())
+                                                    {
+                                                        <option value="@BuildItemMoveTargetSelectionValue(target)">@FormatItemMoveTarget(target)</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="PrepareItemAddAsync" disabled="@(!CanPrepareItemAdd())">新增物品快照</button>
+                                        </div>
+                                    }
+                                    @if (snapshotItems.Length == 0)
+                                    {
+                                        <div class="empty">当前快照中没有可处置的装备、背包或英雄仓库物品。</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field-grid">
+                                            <label class="field field-wide">
+                                                <span>快照物品</span>
+                                                <select class="text-input" value="@heroItemDeleteSelection" @onchange="OnItemDeleteSelectionChanged" disabled="@isOperationBusy">
+                                                    @foreach (var item in snapshotItems)
+                                                    {
+                                                        <option value="@BuildSnapshotItemSelectionValue(item)">@FormatSnapshotItemOperationName(item)</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <label class="field">
+                                                <span>当前持久</span>
+                                                <input class="cell-input" type="number" min="0" max="65535" @bind="heroItemDura" />
+                                            </label>
+                                            <label class="field">
+                                                <span>最大持久</span>
+                                                <input class="cell-input" type="number" min="0" max="65535" @bind="heroItemDuraMax" />
+                                            </label>
+                                            @for (var valueIndex = 0; valueIndex < heroItemValues.Length; valueIndex++)
+                                            {
+                                                var capturedIndex = valueIndex;
+                                                <label class="field">
+                                                    <span>V@(capturedIndex)</span>
+                                                    <input class="cell-input" type="number" min="0" max="255" @bind="heroItemValues[capturedIndex]" />
+                                                </label>
+                                            }
+                                            <label class="field field-wide">
+                                                <span>移动目标空槽</span>
+                                                <select class="text-input" value="@heroItemMoveTargetSelection" @onchange="OnItemMoveTargetChanged" disabled="@isOperationBusy">
+                                                    @foreach (var target in EnumerateEmptyItemMoveTargets())
+                                                    {
+                                                        <option value="@BuildItemMoveTargetSelectionValue(target)">@FormatItemMoveTarget(target)</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="PrepareItemUpdateAsync" disabled="@(!CanPrepareItemUpdate())">保存物品快照</button>
+                                            <button class="secondary-button" @onclick="PrepareItemMoveAsync" disabled="@(!CanPrepareItemMove())">移动物品快照</button>
+                                            <button class="secondary-button" @onclick="PrepareItemDeleteAsync" disabled="@(!CanPrepareItemDelete())">删除物品快照</button>
+                                        </div>
+                                        <div class="muted">物品快照编辑、移动和删除都会先生成英雄行恢复包，再更新 `FLD_SNAPSHOT` 并写入记录；请在上方填写处置原因。</div>
+                                    }
+                                }
+                                @if (pendingItemUpdateChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingItemUpdateChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmItemUpdateAsync" disabled="@isOperationBusy">确认保存物品</button>
+                                        <button class="secondary-button" @onclick="CancelItemUpdateChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingItemAddChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingItemAddChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmItemAddAsync" disabled="@isOperationBusy">确认新增物品</button>
+                                        <button class="secondary-button" @onclick="CancelItemAddChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingItemMoveChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingItemMoveChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmItemMoveAsync" disabled="@isOperationBusy">确认移动物品</button>
+                                        <button class="secondary-button" @onclick="CancelItemMoveChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                                @if (pendingItemDeleteChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingItemDeleteChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmItemDeleteAsync" disabled="@isOperationBusy">确认删除物品</button>
+                                        <button class="secondary-button" @onclick="CancelItemDeleteChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>状态处置</strong>
+                                <span class="muted">需要数据库写入能力</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="muted">当前账号只能查看英雄资料和快照清单，不能执行封印、解除封印、召回或删除。</div>
+                            </div>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>状态恢复包</strong>
+                        <span class="muted">最近 @selectedDetail.RecoveryPackages.Count 个</span>
+                    </div>
+                    <div class="surface-body">
+                        @if (selectedDetail.RecoveryPackages.Count == 0)
+                        {
+                            <div class="empty">当前英雄暂未发现后台生成的状态恢复包。</div>
+                        }
+                        else
+                        {
+                            <div class="field-grid">
+                                <label class="field field-wide">
+                                    <span>恢复包</span>
+                                    <select class="text-input" value="@heroRecoveryPackageSelection" @onchange="OnHeroRecoveryPackageChanged" disabled="@isOperationBusy">
+                                        @foreach (var package in selectedDetail.RecoveryPackages)
+                                        {
+                                            <option value="@package.BackupPath">@FormatHeroRecoveryPackage(package)</option>
+                                        }
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="secondary-button" @onclick="PreviewHeroRecoveryPackageAsync" disabled="@(!CanPreviewHeroRecoveryPackage())">预览恢复包</button>
+                            </div>
+                            @if (heroRecoveryPreview is not null)
+                            {
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>恢复包状态</span>
+                                        <input class="cell-input" value="@FormatRecoveryPreviewState(heroRecoveryPreview)" readonly />
+                                    </label>
+                                    <label class="field">
+                                        <span>SQL 语句</span>
+                                        <input class="cell-input" value="@heroRecoveryPreview.StatementCount.ToString(CultureInfo.InvariantCulture)" readonly />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>备份路径</span>
+                                        <input class="cell-input" value="@heroRecoveryPreview.BackupPath" readonly />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>SHA256</span>
+                                        <input class="cell-input" value="@heroRecoveryPreview.Sha256" readonly />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>SQL 预览</span>
+                                        <textarea class="text-input" rows="5" readonly>@FormatRecoveryPreviewSql(heroRecoveryPreview)</textarea>
+                                    </label>
+                                </div>
+                                @if (!heroRecoveryPreview.CanRestore)
+                                {
+                                    <div class="notice warning">@FormatRecoveryPreviewState(heroRecoveryPreview)</div>
+                                }
+                                else
+                                {
+                                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                        <Authorized>
+                                            <div class="toolbar">
+                                                <button class="action-button" @onclick="PrepareHeroRecoveryRestoreAsync" disabled="@(!CanPrepareHeroRecoveryRestore())">执行恢复包</button>
+                                            </div>
+                                        </Authorized>
+                                        <NotAuthorized>
+                                            <div class="muted">当前账号没有备份恢复能力，不能执行英雄状态回滚。</div>
+                                        </NotAuthorized>
+                                    </AuthorizeView>
+                                }
+                            }
+                            @if (pendingRecoveryRestoreChallenge is not null)
+                            {
+                                <div class="notice warning">@pendingRecoveryRestoreChallenge.Summary</div>
+                                <div class="page-actions">
+                                    <button class="action-button" @onclick="ConfirmHeroRecoveryRestoreAsync" disabled="@isOperationBusy">确认回滚英雄状态</button>
+                                    <button class="secondary-button" @onclick="CancelHeroRecoveryRestoreChallenge" disabled="@isOperationBusy">取消</button>
+                                </div>
+                            }
+                            <div class="muted">执行恢复包会先校验 SHA256，并在覆盖当前英雄行前再次生成恢复前备份。</div>
+                        }
+                    </div>
+                </div>
+
+                @if (selectedDetail.Warnings.Count > 0)
+                {
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>风险提示</strong>
+                            <span class="muted">@selectedDetail.Warnings.Count 条</span>
+                        </div>
+                        <div class="surface-body">
+                            @foreach (var warning in selectedDetail.Warnings)
+                            {
+                                <div class="notice warning">@warning</div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private AdminHeroSearchResultDto? searchResult;
+    private AdminHeroDetailDto? selectedDetail;
+    private string keyword = string.Empty;
+    private string status = "All";
+    private int take = 50;
+    private string? error;
+    private string? notice;
+    private string heroStatusReason = string.Empty;
+    private string heroRecoveryPackageSelection = string.Empty;
+    private bool isBusy;
+    private bool isOperationBusy;
+    private AdminHeroRecoveryPreviewDto? heroRecoveryPreview;
+    private AdminSensitiveActionChallengeDto? pendingRecoveryRestoreChallenge;
+    private AdminHeroRecoveryApplyRequestDto? pendingRecoveryRestoreRequest;
+    private AdminSensitiveActionChallengeDto? pendingStatusChallenge;
+    private AdminHeroStatusChangeRequestDto? pendingStatusRequest;
+    private AdminSensitiveActionChallengeDto? pendingRecallChallenge;
+    private AdminHeroRecallRequestDto? pendingRecallRequest;
+    private AdminSensitiveActionChallengeDto? pendingDeleteChallenge;
+    private AdminHeroDeleteRequestDto? pendingDeleteRequest;
+    private AdminSensitiveActionChallengeDto? pendingSkillChallenge;
+    private AdminHeroSkillUpdateRequestDto? pendingSkillRequest;
+    private AdminSensitiveActionChallengeDto? pendingSkillAddChallenge;
+    private AdminHeroSkillAddRequestDto? pendingSkillAddRequest;
+    private AdminSensitiveActionChallengeDto? pendingSkillDeleteChallenge;
+    private AdminHeroSkillDeleteRequestDto? pendingSkillDeleteRequest;
+    private AdminSensitiveActionChallengeDto? pendingSkillReplaceChallenge;
+    private AdminHeroSkillReplaceRequestDto? pendingSkillReplaceRequest;
+    private AdminSensitiveActionChallengeDto? pendingItemDeleteChallenge;
+    private AdminHeroItemDeleteRequestDto? pendingItemDeleteRequest;
+    private AdminSensitiveActionChallengeDto? pendingItemAddChallenge;
+    private AdminHeroItemAddRequestDto? pendingItemAddRequest;
+    private AdminSensitiveActionChallengeDto? pendingItemUpdateChallenge;
+    private AdminHeroItemUpdateRequestDto? pendingItemUpdateRequest;
+    private AdminSensitiveActionChallengeDto? pendingItemMoveChallenge;
+    private AdminHeroItemMoveRequestDto? pendingItemMoveRequest;
+    private int heroSkillSlot = -1;
+    private int heroSkillMagicId;
+    private int heroSkillLevel;
+    private int heroSkillKey;
+    private int heroSkillTrainPoint;
+    private int heroSkillReplaceMagicId;
+    private int heroSkillAddSlot = -1;
+    private int heroSkillAddMagicId;
+    private int heroSkillAddLevel;
+    private int heroSkillAddKey;
+    private int heroSkillAddTrainPoint;
+    private int heroItemAddStdIndex;
+    private string heroItemAddTargetSelection = string.Empty;
+    private string heroItemDeleteSelection = string.Empty;
+    private string heroItemMoveTargetSelection = string.Empty;
+    private int heroItemDura;
+    private int heroItemDuraMax;
+    private int[] heroItemValues = new int[14];
+    private AdminHeroOperationResultDto? lastOperationResult;
+
+    private sealed record ItemMoveTarget(string AreaKey, int Slot);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchAsync();
+    }
+
+    private Task ReloadAsync()
+    {
+        return SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        isBusy = true;
+        error = null;
+        try
+        {
+            var selectedId = selectedDetail?.Hero.Id;
+            searchResult = await Http.GetFromJsonAsync<AdminHeroSearchResultDto>(
+                "/api/admin/heroes?keyword=" + Uri.EscapeDataString(keyword ?? string.Empty)
+                + "&status=" + Uri.EscapeDataString(status ?? "All")
+                + "&take=" + take.ToString(CultureInfo.InvariantCulture));
+            if (searchResult is null)
+            {
+                throw new InvalidOperationException("未收到英雄查询结果。");
+            }
+
+            if (selectedId.HasValue && searchResult.Items.Any(item => item.Id == selectedId.Value))
+            {
+                await LoadHeroAsync(selectedId.Value, clearError: false);
+            }
+            else if (selectedDetail is not null)
+            {
+                selectedDetail = null;
+                pendingStatusChallenge = null;
+                pendingStatusRequest = null;
+                pendingRecallChallenge = null;
+                pendingRecallRequest = null;
+                pendingDeleteChallenge = null;
+                pendingDeleteRequest = null;
+                pendingSkillChallenge = null;
+                pendingSkillRequest = null;
+                pendingSkillAddChallenge = null;
+                pendingSkillAddRequest = null;
+                pendingSkillDeleteChallenge = null;
+                pendingSkillDeleteRequest = null;
+                pendingSkillReplaceChallenge = null;
+                pendingSkillReplaceRequest = null;
+                pendingItemDeleteChallenge = null;
+                pendingItemDeleteRequest = null;
+                pendingItemAddChallenge = null;
+                pendingItemAddRequest = null;
+                pendingItemUpdateChallenge = null;
+                pendingItemUpdateRequest = null;
+                pendingItemMoveChallenge = null;
+                pendingItemMoveRequest = null;
+                ResetSkillEditFields();
+                ResetSkillAddFields();
+                ResetSkillReplaceFields();
+                ResetItemDeleteFields();
+                ResetItemAddFields();
+                ResetHeroRecoveryFields();
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task LoadHeroAsync(long heroId, bool clearError = true)
+    {
+        if (heroId <= 0)
+        {
+            return;
+        }
+
+        isBusy = true;
+        if (clearError)
+        {
+            error = null;
+        }
+
+        try
+        {
+            selectedDetail = await Http.GetFromJsonAsync<AdminHeroDetailDto>("/api/admin/heroes/" + heroId.ToString(CultureInfo.InvariantCulture));
+            if (selectedDetail is null)
+            {
+                throw new InvalidOperationException("未收到英雄详情。");
+            }
+
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            ResetSkillEditFields();
+            ResetSkillAddFields();
+            ResetSkillReplaceFields();
+            ResetItemDeleteFields();
+            ResetItemAddFields();
+            ResetHeroRecoveryFields();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareStatusAsync(bool isSealed)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingStatusRequest = new AdminHeroStatusChangeRequestDto
+            {
+                IsSealed = isSealed,
+                Reason = reason
+            };
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingStatusChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("Status", selectedDetail.Hero.Id),
+                    Summary = "确认" + FormatStatusOperation(isSealed) + "：" + FormatEmpty(selectedDetail.Hero.HeroName) + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmStatusAsync()
+    {
+        if (selectedDetail is null || pendingStatusChallenge is null || pendingStatusRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/status");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingStatusChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingStatusRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄状态处置失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄状态处置结果。");
+            notice = lastOperationResult.Message;
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelStatusChallenge()
+    {
+        pendingStatusChallenge = null;
+        pendingStatusRequest = null;
+        error = null;
+    }
+
+    private async Task PrepareRecallAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄已封印，不能召回。");
+            }
+
+            if (selectedDetail.Hero.OwnerIsDeleted)
+            {
+                throw new InvalidOperationException("主人角色已删除，不能召回英雄。");
+            }
+
+            if (string.IsNullOrWhiteSpace(selectedDetail.Hero.OwnerMapName))
+            {
+                throw new InvalidOperationException("主人角色当前位置为空，不能召回英雄。");
+            }
+
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingRecallRequest = new AdminHeroRecallRequestDto
+            {
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingRecallChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("Recall", selectedDetail.Hero.Id),
+                    Summary = "确认召回英雄：" + FormatEmpty(selectedDetail.Hero.HeroName) + " -> " + FormatPosition(selectedDetail.Hero.OwnerMapName, selectedDetail.Hero.OwnerX, selectedDetail.Hero.OwnerY) + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmRecallAsync()
+    {
+        if (selectedDetail is null || pendingRecallChallenge is null || pendingRecallRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/recall");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRecallChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingRecallRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄召回失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄召回结果。");
+            notice = lastOperationResult.Message;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelRecallChallenge()
+    {
+        pendingRecallChallenge = null;
+        pendingRecallRequest = null;
+        error = null;
+    }
+
+    private async Task PrepareDeleteAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄删除前必须先封印。");
+            }
+
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingDeleteRequest = new AdminHeroDeleteRequestDto
+            {
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingDeleteChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("Delete", selectedDetail.Hero.Id),
+                    Summary = "确认删除已封印英雄：" + FormatEmpty(selectedDetail.Hero.HeroName) + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (selectedDetail is null || pendingDeleteChallenge is null || pendingDeleteRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/delete");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingDeleteChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingDeleteRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄删除失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄删除结果。");
+            notice = lastOperationResult.Message;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            selectedDetail = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelDeleteChallenge()
+    {
+        pendingDeleteChallenge = null;
+        pendingDeleteRequest = null;
+        error = null;
+    }
+
+    private void OnSkillSlotChanged(ChangeEventArgs args)
+    {
+        var text = Convert.ToString(args.Value, CultureInfo.InvariantCulture);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var slot))
+        {
+            SetSkillEditFields(slot);
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            error = null;
+        }
+    }
+
+    private void OnSkillReplaceMagicChanged(ChangeEventArgs args)
+    {
+        var text = Convert.ToString(args.Value, CultureInfo.InvariantCulture);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var magicId))
+        {
+            heroSkillReplaceMagicId = magicId;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            error = null;
+        }
+    }
+
+    private void OnSkillAddSlotChanged(ChangeEventArgs args)
+    {
+        var text = Convert.ToString(args.Value, CultureInfo.InvariantCulture);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var slot))
+        {
+            heroSkillAddSlot = slot;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            error = null;
+        }
+    }
+
+    private void OnSkillAddMagicChanged(ChangeEventArgs args)
+    {
+        var text = Convert.ToString(args.Value, CultureInfo.InvariantCulture);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var magicId))
+        {
+            heroSkillAddMagicId = magicId;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            error = null;
+        }
+    }
+
+    private void OnItemDeleteSelectionChanged(ChangeEventArgs args)
+    {
+        heroItemDeleteSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        pendingItemDeleteChallenge = null;
+        pendingItemDeleteRequest = null;
+        pendingItemAddChallenge = null;
+        pendingItemAddRequest = null;
+        pendingItemUpdateChallenge = null;
+        pendingItemUpdateRequest = null;
+        pendingItemMoveChallenge = null;
+        pendingItemMoveRequest = null;
+        ApplyItemEditFields(FindSelectedSnapshotItem());
+        ResetItemMoveTargetFields();
+        error = null;
+    }
+
+    private void OnItemMoveTargetChanged(ChangeEventArgs args)
+    {
+        heroItemMoveTargetSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        pendingItemMoveChallenge = null;
+        pendingItemMoveRequest = null;
+        error = null;
+    }
+
+    private void OnItemAddStdItemChanged(ChangeEventArgs args)
+    {
+        var text = Convert.ToString(args.Value, CultureInfo.InvariantCulture);
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var stdIndex))
+        {
+            heroItemAddStdIndex = stdIndex;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            error = null;
+        }
+    }
+
+    private void OnItemAddTargetChanged(ChangeEventArgs args)
+    {
+        heroItemAddTargetSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        pendingItemAddChallenge = null;
+        pendingItemAddRequest = null;
+        error = null;
+    }
+
+    private void OnHeroRecoveryPackageChanged(ChangeEventArgs args)
+    {
+        heroRecoveryPackageSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        heroRecoveryPreview = null;
+        ClearPendingRecoveryRestore();
+        error = null;
+    }
+
+    private void ResetSkillEditFields()
+    {
+        var first = selectedDetail?.Snapshot?.Parsed == true
+            ? selectedDetail.Snapshot.Magics.FirstOrDefault()
+            : null;
+        if (first is null)
+        {
+            heroSkillSlot = -1;
+            heroSkillMagicId = 0;
+            heroSkillLevel = 0;
+            heroSkillKey = 0;
+            heroSkillTrainPoint = 0;
+            return;
+        }
+
+        ApplySkillEditFields(first);
+    }
+
+    private void ResetSkillAddFields()
+    {
+        heroSkillAddSlot = -1;
+        foreach (var slot in GetEmptySkillSlots())
+        {
+            heroSkillAddSlot = slot;
+            break;
+        }
+
+        var firstMagic = EnumerateAvailableSkillCatalog().FirstOrDefault();
+        heroSkillAddMagicId = firstMagic?.MagicId ?? 0;
+        heroSkillAddLevel = 0;
+        heroSkillAddKey = 0;
+        heroSkillAddTrainPoint = 0;
+    }
+
+    private void ResetSkillReplaceFields()
+    {
+        var firstMagic = EnumerateAvailableSkillCatalog().FirstOrDefault();
+        heroSkillReplaceMagicId = firstMagic?.MagicId ?? 0;
+    }
+
+    private void ResetItemDeleteFields()
+    {
+        var firstItem = selectedDetail?.Snapshot?.Parsed == true
+            ? EnumerateSnapshotItems(selectedDetail.Snapshot!).FirstOrDefault()
+            : null;
+        heroItemDeleteSelection = firstItem is null ? string.Empty : BuildSnapshotItemSelectionValue(firstItem);
+        ApplyItemEditFields(firstItem);
+        ResetItemMoveTargetFields();
+    }
+
+    private void ResetItemAddFields()
+    {
+        var firstItem = selectedDetail?.AvailableItems.FirstOrDefault();
+        heroItemAddStdIndex = firstItem?.StdIndex ?? 0;
+        ResetItemAddTargetFields();
+    }
+
+    private void ResetHeroRecoveryFields()
+    {
+        var firstPackage = selectedDetail?.RecoveryPackages.FirstOrDefault();
+        heroRecoveryPackageSelection = firstPackage?.BackupPath ?? string.Empty;
+        heroRecoveryPreview = null;
+        ClearPendingRecoveryRestore();
+    }
+
+    private void ApplyItemEditFields(AdminHeroSnapshotItemDto? item)
+    {
+        heroItemDura = item?.Dura ?? 0;
+        heroItemDuraMax = item?.DuraMax ?? 0;
+        var values = new int[14];
+        if (item is not null)
+        {
+            for (var index = 0; index < values.Length && index < item.Values.Count; index++)
+            {
+                values[index] = item.Values[index];
+            }
+        }
+
+        heroItemValues = values;
+    }
+
+    private void ResetItemMoveTargetFields()
+    {
+        var firstTarget = EnumerateEmptyItemMoveTargets().FirstOrDefault();
+        heroItemMoveTargetSelection = firstTarget is null ? string.Empty : BuildItemMoveTargetSelectionValue(firstTarget);
+    }
+
+    private void ResetItemAddTargetFields()
+    {
+        var firstTarget = EnumerateEmptyItemMoveTargets().FirstOrDefault();
+        heroItemAddTargetSelection = firstTarget is null ? string.Empty : BuildItemMoveTargetSelectionValue(firstTarget);
+    }
+
+    private bool SetSkillEditFields(int slot)
+    {
+        var magic = selectedDetail?.Snapshot?.Magics.FirstOrDefault(item => item.Slot == slot);
+        if (magic is null)
+        {
+            ResetSkillEditFields();
+            return false;
+        }
+
+        ApplySkillEditFields(magic);
+        return true;
+    }
+
+    private void ApplySkillEditFields(AdminHeroSnapshotMagicDto magic)
+    {
+        heroSkillSlot = magic.Slot;
+        heroSkillMagicId = magic.MagicId;
+        heroSkillLevel = magic.Level;
+        heroSkillKey = magic.Key;
+        heroSkillTrainPoint = magic.TrainPoint;
+    }
+
+    private AdminHeroSnapshotMagicDto? FindSelectedSkill()
+    {
+        return selectedDetail?.Snapshot?.Magics.FirstOrDefault(item => item.Slot == heroSkillSlot);
+    }
+
+    private AdminHeroMagicCatalogItemDto? FindSelectedMagicCatalogItem()
+    {
+        return EnumerateAvailableSkillCatalog().FirstOrDefault(item => item.MagicId == heroSkillAddMagicId);
+    }
+
+    private AdminHeroMagicCatalogItemDto? FindSelectedReplacementMagicCatalogItem()
+    {
+        return EnumerateAvailableSkillCatalog().FirstOrDefault(item => item.MagicId == heroSkillReplaceMagicId);
+    }
+
+    private AdminHeroSnapshotItemDto? FindSelectedSnapshotItem()
+    {
+        if (selectedDetail?.Snapshot?.Parsed != true || string.IsNullOrWhiteSpace(heroItemDeleteSelection))
+        {
+            return null;
+        }
+
+        return EnumerateSnapshotItems(selectedDetail.Snapshot!)
+            .FirstOrDefault(item => string.Equals(BuildSnapshotItemSelectionValue(item), heroItemDeleteSelection, StringComparison.Ordinal));
+    }
+
+    private ItemMoveTarget? FindSelectedItemMoveTarget()
+    {
+        if (selectedDetail?.Snapshot?.Parsed != true || string.IsNullOrWhiteSpace(heroItemMoveTargetSelection))
+        {
+            return null;
+        }
+
+        return EnumerateEmptyItemMoveTargets()
+            .FirstOrDefault(item => string.Equals(BuildItemMoveTargetSelectionValue(item), heroItemMoveTargetSelection, StringComparison.Ordinal));
+    }
+
+    private AdminHeroItemCatalogItemDto? FindSelectedItemCatalog()
+    {
+        return selectedDetail?.AvailableItems.FirstOrDefault(item => item.StdIndex == heroItemAddStdIndex);
+    }
+
+    private ItemMoveTarget? FindSelectedItemAddTarget()
+    {
+        if (selectedDetail?.Snapshot?.Parsed != true || string.IsNullOrWhiteSpace(heroItemAddTargetSelection))
+        {
+            return null;
+        }
+
+        return EnumerateEmptyItemMoveTargets()
+            .FirstOrDefault(item => string.Equals(BuildItemMoveTargetSelectionValue(item), heroItemAddTargetSelection, StringComparison.Ordinal));
+    }
+
+    private IEnumerable<ItemMoveTarget> EnumerateEmptyItemMoveTargets()
+    {
+        var snapshot = selectedDetail?.Snapshot;
+        if (snapshot?.Parsed != true)
+        {
+            return Array.Empty<ItemMoveTarget>();
+        }
+
+        return EnumerateEmptyItemMoveTargets(
+                "Equipped",
+                NormalizeItemMoveCapacity(snapshot.LegacyUseItemSlotCount, 13),
+                snapshot.EquippedItems)
+            .Concat(EnumerateEmptyItemMoveTargets(
+                "Backpack",
+                NormalizeItemMoveCapacity(snapshot.LegacyBagCapacity, 46),
+                snapshot.BackpackItems))
+            .Concat(EnumerateEmptyItemMoveTargets(
+                "Storage",
+                50,
+                snapshot.StorageItems));
+    }
+
+    private static IEnumerable<ItemMoveTarget> EnumerateEmptyItemMoveTargets(
+        string areaKey,
+        int capacity,
+        IReadOnlyList<AdminHeroSnapshotItemDto> items)
+    {
+        var usedSlots = items.Select(static item => item.Slot).ToHashSet();
+        return Enumerable.Range(0, capacity)
+            .Where(slot => !usedSlots.Contains(slot))
+            .Select(slot => new ItemMoveTarget(areaKey, slot));
+    }
+
+    private static int NormalizeItemMoveCapacity(int value, int fallback)
+    {
+        return Math.Clamp(value > 0 ? value : fallback, 1, 512);
+    }
+
+    private IEnumerable<int> GetEmptySkillSlots()
+    {
+        var snapshot = selectedDetail?.Snapshot;
+        if (snapshot?.Parsed != true || snapshot.LegacyMagicCapacity <= 0)
+        {
+            return Array.Empty<int>();
+        }
+
+        var usedSlots = snapshot.Magics.Select(static item => item.Slot).ToHashSet();
+        return Enumerable.Range(0, Math.Min(snapshot.LegacyMagicCapacity, 512))
+            .Where(slot => !usedSlots.Contains(slot));
+    }
+
+    private IEnumerable<AdminHeroMagicCatalogItemDto> EnumerateAvailableSkillCatalog()
+    {
+        if (selectedDetail is null || selectedDetail.AvailableMagics.Count == 0)
+        {
+            return Array.Empty<AdminHeroMagicCatalogItemDto>();
+        }
+
+        var ownedMagicIds = selectedDetail.Snapshot?.Magics.Select(static item => item.MagicId).ToHashSet() ?? new HashSet<int>();
+        return selectedDetail.AvailableMagics
+            .Where(item => item.MagicId > 0 && !ownedMagicIds.Contains(item.MagicId));
+    }
+
+    private bool CanPrepareSkillUpdate()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        var current = FindSelectedSkill();
+        return current is not null
+            && heroSkillMagicId == current.MagicId
+            && (heroSkillLevel != current.Level || heroSkillKey != current.Key || heroSkillTrainPoint != current.TrainPoint);
+    }
+
+    private bool CanPrepareSkillAdd()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        return GetEmptySkillSlots().Contains(heroSkillAddSlot)
+            && FindSelectedMagicCatalogItem() is not null
+            && heroSkillAddLevel >= 0
+            && heroSkillAddLevel <= 3
+            && heroSkillAddKey >= 0
+            && heroSkillAddKey <= 255
+            && heroSkillAddTrainPoint >= 0
+            && heroSkillAddTrainPoint <= 2_000_000;
+    }
+
+    private bool CanPrepareSkillDelete()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        var current = FindSelectedSkill();
+        return current is not null && heroSkillMagicId == current.MagicId;
+    }
+
+    private bool CanPrepareSkillReplace()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        var current = FindSelectedSkill();
+        return current is not null
+            && heroSkillMagicId == current.MagicId
+            && FindSelectedReplacementMagicCatalogItem() is not null;
+    }
+
+    private bool CanPrepareItemDelete()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        return FindSelectedSnapshotItem() is not null;
+    }
+
+    private bool CanPrepareItemUpdate()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        var item = FindSelectedSnapshotItem();
+        if (item is null || heroItemDura < 0 || heroItemDura > ushort.MaxValue || heroItemDuraMax < 0 || heroItemDuraMax > ushort.MaxValue)
+        {
+            return false;
+        }
+
+        if (heroItemValues.Any(static value => value < 0 || value > byte.MaxValue))
+        {
+            return false;
+        }
+
+        return heroItemDura != item.Dura
+            || heroItemDuraMax != item.DuraMax
+            || !NormalizeItemValuesForCompare(item.Values).SequenceEqual(heroItemValues);
+    }
+
+    private bool CanPrepareItemAdd()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        return FindSelectedItemCatalog() is not null && FindSelectedItemAddTarget() is not null;
+    }
+
+    private bool CanPrepareItemMove()
+    {
+        if (isOperationBusy || selectedDetail is null || !selectedDetail.Hero.IsSealed)
+        {
+            return false;
+        }
+
+        if (selectedDetail.Snapshot?.Parsed != true)
+        {
+            return false;
+        }
+
+        var item = FindSelectedSnapshotItem();
+        var target = FindSelectedItemMoveTarget();
+        return item is not null
+            && target is not null
+            && (!string.Equals(item.AreaKey, target.AreaKey, StringComparison.Ordinal) || item.Slot != target.Slot);
+    }
+
+    private bool CanPreviewHeroRecoveryPackage()
+    {
+        return !isOperationBusy
+            && selectedDetail is not null
+            && !string.IsNullOrWhiteSpace(heroRecoveryPackageSelection);
+    }
+
+    private async Task PreviewHeroRecoveryPackageAsync()
+    {
+        if (selectedDetail is null || string.IsNullOrWhiteSpace(heroRecoveryPackageSelection))
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/recovery-packages/preview");
+            request.Content = JsonContent.Create(new AdminHeroRecoveryPreviewRequestDto
+            {
+                BackupPath = heroRecoveryPackageSelection
+            });
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄恢复包预览失败。" : message);
+            }
+
+            heroRecoveryPreview = await response.Content.ReadFromJsonAsync<AdminHeroRecoveryPreviewDto>()
+                ?? throw new InvalidOperationException("未收到英雄恢复包预览结果。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private bool CanPrepareHeroRecoveryRestore()
+    {
+        var preview = heroRecoveryPreview;
+        return !isOperationBusy
+            && selectedDetail is not null
+            && preview is { CanRestore: true }
+            && string.Equals(heroRecoveryPackageSelection, preview.BackupPath, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(preview.Sha256)
+            && !string.IsNullOrWhiteSpace(heroStatusReason);
+    }
+
+    private async Task PrepareHeroRecoveryRestoreAsync()
+    {
+        if (selectedDetail is null || heroRecoveryPreview is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        try
+        {
+            if (!heroRecoveryPreview.CanRestore)
+            {
+                throw new InvalidOperationException(FormatRecoveryPreviewState(heroRecoveryPreview));
+            }
+
+            if (!string.Equals(heroRecoveryPackageSelection, heroRecoveryPreview.BackupPath, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("恢复包选择已变化，请重新预览后再执行。");
+            }
+
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingRecoveryRestoreRequest = new AdminHeroRecoveryApplyRequestDto
+            {
+                BackupPath = heroRecoveryPreview.BackupPath,
+                ExpectedSha256 = heroRecoveryPreview.Sha256,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingRecoveryRestoreChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.BackupRestore,
+                    Target = BuildHeroOperationTarget("RecoveryRestore", selectedDetail.Hero.Id),
+                    Summary = "确认从恢复包回滚英雄状态：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / SQL " + heroRecoveryPreview.StatementCount.ToString(CultureInfo.InvariantCulture)
+                        + " 条 / SHA256 " + FormatHash(heroRecoveryPreview.Sha256)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmHeroRecoveryRestoreAsync()
+    {
+        if (selectedDetail is null || pendingRecoveryRestoreChallenge is null || pendingRecoveryRestoreRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/recovery-packages/restore");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRecoveryRestoreChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingRecoveryRestoreRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄状态恢复失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄状态恢复结果。");
+            notice = lastOperationResult.Message;
+            ClearPendingRecoveryRestore();
+            heroRecoveryPreview = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareSkillUpdateAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄技能快照编辑前必须先封印。");
+            }
+
+            var current = FindSelectedSkill()
+                ?? throw new InvalidOperationException("请选择需要调整的英雄技能。");
+            var reason = NormalizeReason(heroStatusReason);
+            ValidateSkillEditValues();
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingSkillRequest = new AdminHeroSkillUpdateRequestDto
+            {
+                Slot = current.Slot,
+                MagicId = current.MagicId,
+                Level = heroSkillLevel,
+                Key = heroSkillKey,
+                TrainPoint = heroSkillTrainPoint,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingSkillChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("Skill", selectedDetail.Hero.Id),
+                    Summary = "确认调整已封印英雄技能：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotMagicName(current)
+                        + " -> 等级 " + heroSkillLevel.ToString(CultureInfo.InvariantCulture)
+                        + "，快捷键 " + FormatKey(heroSkillKey)
+                        + "，修炼值 " + heroSkillTrainPoint.ToString(CultureInfo.InvariantCulture)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmSkillUpdateAsync()
+    {
+        if (selectedDetail is null || pendingSkillChallenge is null || pendingSkillRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/skills");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingSkillChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingSkillRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄技能调整失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄技能调整结果。");
+            notice = lastOperationResult.Message;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareSkillAddAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄技能快照新增前必须先封印。");
+            }
+
+            if (selectedDetail.Snapshot?.Parsed != true)
+            {
+                throw new InvalidOperationException("需要可解析的英雄快照才能新增技能。");
+            }
+
+            if (!GetEmptySkillSlots().Contains(heroSkillAddSlot))
+            {
+                throw new InvalidOperationException("请选择可用的空技能槽。");
+            }
+
+            var magic = FindSelectedMagicCatalogItem()
+                ?? throw new InvalidOperationException("请选择需要新增的技能。");
+            var reason = NormalizeReason(heroStatusReason);
+            ValidateSkillAddValues();
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingSkillAddRequest = new AdminHeroSkillAddRequestDto
+            {
+                Slot = heroSkillAddSlot,
+                MagicId = magic.MagicId,
+                Level = heroSkillAddLevel,
+                Key = heroSkillAddKey,
+                TrainPoint = heroSkillAddTrainPoint,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingSkillAddChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("SkillAdd", selectedDetail.Hero.Id),
+                    Summary = "确认新增已封印英雄技能：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatMagicCatalogName(magic)
+                        + "（槽位 " + heroSkillAddSlot.ToString(CultureInfo.InvariantCulture) + "）"
+                        + " -> 等级 " + heroSkillAddLevel.ToString(CultureInfo.InvariantCulture)
+                        + "，快捷键 " + FormatKey(heroSkillAddKey)
+                        + "，修炼值 " + heroSkillAddTrainPoint.ToString(CultureInfo.InvariantCulture)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmSkillAddAsync()
+    {
+        if (selectedDetail is null || pendingSkillAddChallenge is null || pendingSkillAddRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/skills/add");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingSkillAddChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingSkillAddRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄技能新增失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄技能新增结果。");
+            notice = lastOperationResult.Message;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareSkillReplaceAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄技能编号替换前必须先封印。");
+            }
+
+            var current = FindSelectedSkill()
+                ?? throw new InvalidOperationException("请选择需要替换编号的英雄技能。");
+            var replacement = FindSelectedReplacementMagicCatalogItem()
+                ?? throw new InvalidOperationException("请选择替换后的技能。");
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingSkillReplaceRequest = new AdminHeroSkillReplaceRequestDto
+            {
+                Slot = current.Slot,
+                CurrentMagicId = current.MagicId,
+                NewMagicId = replacement.MagicId,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingSkillReplaceChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("SkillReplace", selectedDetail.Hero.Id),
+                    Summary = "确认替换已封印英雄技能编号：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotMagicName(current)
+                        + " -> " + FormatMagicCatalogName(replacement)
+                        + "（槽位 " + current.Slot.ToString(CultureInfo.InvariantCulture) + "）"
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmSkillReplaceAsync()
+    {
+        if (selectedDetail is null || pendingSkillReplaceChallenge is null || pendingSkillReplaceRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/skills/replace");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingSkillReplaceChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingSkillReplaceRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄技能编号替换失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄技能编号替换结果。");
+            notice = lastOperationResult.Message;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareSkillDeleteAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄技能快照删除前必须先封印。");
+            }
+
+            var current = FindSelectedSkill()
+                ?? throw new InvalidOperationException("请选择需要删除的英雄技能。");
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingSkillDeleteRequest = new AdminHeroSkillDeleteRequestDto
+            {
+                Slot = current.Slot,
+                MagicId = current.MagicId,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingSkillDeleteChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("SkillDelete", selectedDetail.Hero.Id),
+                    Summary = "确认删除已封印英雄技能：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotMagicName(current)
+                        + "（槽位 " + current.Slot.ToString(CultureInfo.InvariantCulture) + "）"
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmSkillDeleteAsync()
+    {
+        if (selectedDetail is null || pendingSkillDeleteChallenge is null || pendingSkillDeleteRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/skills/delete");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingSkillDeleteChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingSkillDeleteRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄技能删除失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄技能删除结果。");
+            notice = lastOperationResult.Message;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareItemAddAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄快照物品新增前必须先封印。");
+            }
+
+            var catalogItem = FindSelectedItemCatalog()
+                ?? throw new InvalidOperationException("请选择需要新增的基础物品。");
+            var target = FindSelectedItemAddTarget()
+                ?? throw new InvalidOperationException("请选择物品新增目标空槽。");
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingItemAddRequest = new AdminHeroItemAddRequestDto
+            {
+                TargetAreaKey = target.AreaKey,
+                TargetSlot = target.Slot,
+                StdIndex = catalogItem.StdIndex,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingItemAddChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("ItemAdd", selectedDetail.Hero.Id),
+                    Summary = "确认新增已封印英雄快照物品：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatItemCatalogName(catalogItem)
+                        + " -> " + FormatItemMoveTarget(target)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmItemAddAsync()
+    {
+        if (selectedDetail is null || pendingItemAddChallenge is null || pendingItemAddRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/items/add");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingItemAddChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingItemAddRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄快照物品新增失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄快照物品新增结果。");
+            notice = lastOperationResult.Message;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareItemUpdateAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄快照物品编辑前必须先封印。");
+            }
+
+            var item = FindSelectedSnapshotItem()
+                ?? throw new InvalidOperationException("请选择需要编辑的英雄快照物品。");
+            ValidateItemEditValues();
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingItemUpdateRequest = new AdminHeroItemUpdateRequestDto
+            {
+                AreaKey = item.AreaKey,
+                Slot = item.Slot,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                Dura = heroItemDura,
+                DuraMax = heroItemDuraMax,
+                Values = heroItemValues.ToArray(),
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingItemUpdateChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("ItemUpdate", selectedDetail.Hero.Id),
+                    Summary = "确认保存已封印英雄快照物品：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotItemOperationName(item)
+                        + " -> 持久 " + FormatPair(heroItemDura, heroItemDuraMax)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmItemUpdateAsync()
+    {
+        if (selectedDetail is null || pendingItemUpdateChallenge is null || pendingItemUpdateRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/items");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingItemUpdateChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingItemUpdateRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄快照物品保存失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄快照物品保存结果。");
+            notice = lastOperationResult.Message;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareItemMoveAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄快照物品移动前必须先封印。");
+            }
+
+            var item = FindSelectedSnapshotItem()
+                ?? throw new InvalidOperationException("请选择需要移动的英雄快照物品。");
+            var target = FindSelectedItemMoveTarget()
+                ?? throw new InvalidOperationException("请选择物品移动目标空槽。");
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingItemMoveRequest = new AdminHeroItemMoveRequestDto
+            {
+                SourceAreaKey = item.AreaKey,
+                SourceSlot = item.Slot,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                TargetAreaKey = target.AreaKey,
+                TargetSlot = target.Slot,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemMoveChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("ItemMove", selectedDetail.Hero.Id),
+                    Summary = "确认移动已封印英雄快照物品：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotItemOperationName(item)
+                        + " -> " + FormatItemMoveTarget(target)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmItemMoveAsync()
+    {
+        if (selectedDetail is null || pendingItemMoveChallenge is null || pendingItemMoveRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/items/move");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingItemMoveChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingItemMoveRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄快照物品移动失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄快照物品移动结果。");
+            notice = lastOperationResult.Message;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task PrepareItemDeleteAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            if (!selectedDetail.Hero.IsSealed)
+            {
+                throw new InvalidOperationException("英雄快照物品删除前必须先封印。");
+            }
+
+            var item = FindSelectedSnapshotItem()
+                ?? throw new InvalidOperationException("请选择需要删除的英雄快照物品。");
+            var reason = NormalizeReason(heroStatusReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingItemDeleteRequest = new AdminHeroItemDeleteRequestDto
+            {
+                AreaKey = item.AreaKey,
+                Slot = item.Slot,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                Reason = reason
+            };
+            pendingStatusChallenge = null;
+            pendingStatusRequest = null;
+            pendingRecallChallenge = null;
+            pendingRecallRequest = null;
+            pendingDeleteChallenge = null;
+            pendingDeleteRequest = null;
+            pendingSkillChallenge = null;
+            pendingSkillRequest = null;
+            pendingSkillAddChallenge = null;
+            pendingSkillAddRequest = null;
+            pendingSkillDeleteChallenge = null;
+            pendingSkillDeleteRequest = null;
+            pendingSkillReplaceChallenge = null;
+            pendingSkillReplaceRequest = null;
+            pendingItemUpdateChallenge = null;
+            pendingItemUpdateRequest = null;
+            pendingItemMoveChallenge = null;
+            pendingItemMoveRequest = null;
+            pendingItemAddChallenge = null;
+            pendingItemAddRequest = null;
+            pendingItemDeleteChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildHeroOperationTarget("ItemDelete", selectedDetail.Hero.Id),
+                    Summary = "确认删除已封印英雄快照物品：" + FormatEmpty(selectedDetail.Hero.HeroName)
+                        + " / " + FormatSnapshotItemOperationName(item)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmItemDeleteAsync()
+    {
+        if (selectedDetail is null || pendingItemDeleteChallenge is null || pendingItemDeleteRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/heroes/" + selectedDetail.Hero.Id.ToString(CultureInfo.InvariantCulture) + "/items/delete");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingItemDeleteChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingItemDeleteRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "英雄快照物品删除失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminHeroOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到英雄快照物品删除结果。");
+            notice = lastOperationResult.Message;
+            pendingItemDeleteChallenge = null;
+            pendingItemDeleteRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelSkillChallenge()
+    {
+        pendingSkillChallenge = null;
+        pendingSkillRequest = null;
+        error = null;
+    }
+
+    private void CancelSkillAddChallenge()
+    {
+        pendingSkillAddChallenge = null;
+        pendingSkillAddRequest = null;
+        error = null;
+    }
+
+    private void CancelSkillDeleteChallenge()
+    {
+        pendingSkillDeleteChallenge = null;
+        pendingSkillDeleteRequest = null;
+        error = null;
+    }
+
+    private void CancelSkillReplaceChallenge()
+    {
+        pendingSkillReplaceChallenge = null;
+        pendingSkillReplaceRequest = null;
+        error = null;
+    }
+
+    private void CancelItemDeleteChallenge()
+    {
+        pendingItemDeleteChallenge = null;
+        pendingItemDeleteRequest = null;
+        error = null;
+    }
+
+    private void CancelItemAddChallenge()
+    {
+        pendingItemAddChallenge = null;
+        pendingItemAddRequest = null;
+        error = null;
+    }
+
+    private void CancelItemUpdateChallenge()
+    {
+        pendingItemUpdateChallenge = null;
+        pendingItemUpdateRequest = null;
+        error = null;
+    }
+
+    private void CancelItemMoveChallenge()
+    {
+        pendingItemMoveChallenge = null;
+        pendingItemMoveRequest = null;
+        error = null;
+    }
+
+    private void CancelHeroRecoveryRestoreChallenge()
+    {
+        ClearPendingRecoveryRestore();
+        error = null;
+    }
+
+    private void ClearPendingRecoveryRestore()
+    {
+        pendingRecoveryRestoreChallenge = null;
+        pendingRecoveryRestoreRequest = null;
+    }
+
+    private void ValidateSkillEditValues()
+    {
+        if (heroSkillLevel < 0 || heroSkillLevel > 3)
+        {
+            throw new InvalidOperationException("技能等级必须在 0 到 3 之间。");
+        }
+
+        if (heroSkillKey < 0 || heroSkillKey > 255)
+        {
+            throw new InvalidOperationException("技能快捷键必须在 0 到 255 之间。");
+        }
+
+        if (heroSkillTrainPoint < 0 || heroSkillTrainPoint > 2_000_000)
+        {
+            throw new InvalidOperationException("技能修炼值必须在 0 到 2000000 之间。");
+        }
+    }
+
+    private void ValidateSkillAddValues()
+    {
+        if (heroSkillAddLevel < 0 || heroSkillAddLevel > 3)
+        {
+            throw new InvalidOperationException("技能等级必须在 0 到 3 之间。");
+        }
+
+        if (heroSkillAddKey < 0 || heroSkillAddKey > 255)
+        {
+            throw new InvalidOperationException("技能快捷键必须在 0 到 255 之间。");
+        }
+
+        if (heroSkillAddTrainPoint < 0 || heroSkillAddTrainPoint > 2_000_000)
+        {
+            throw new InvalidOperationException("技能修炼值必须在 0 到 2000000 之间。");
+        }
+    }
+
+    private void ValidateItemEditValues()
+    {
+        if (heroItemDura < 0 || heroItemDura > ushort.MaxValue)
+        {
+            throw new InvalidOperationException("物品当前持久必须在 0 到 65535 之间。");
+        }
+
+        if (heroItemDuraMax < 0 || heroItemDuraMax > ushort.MaxValue)
+        {
+            throw new InvalidOperationException("物品最大持久必须在 0 到 65535 之间。");
+        }
+
+        for (var index = 0; index < heroItemValues.Length; index++)
+        {
+            if (heroItemValues[index] < 0 || heroItemValues[index] > byte.MaxValue)
+            {
+                throw new InvalidOperationException("物品附加值 V" + index.ToString(CultureInfo.InvariantCulture) + " 必须在 0 到 255 之间。");
+            }
+        }
+    }
+
+    private bool IsSelected(AdminHeroListItemDto item)
+    {
+        return selectedDetail is not null && selectedDetail.Hero.Id == item.Id;
+    }
+
+    private static MarkupString RenderHeroStatus(AdminHeroListItemDto item)
+    {
+        var css = item.IsSealed ? "status status-warning" : "status status-ok";
+        var text = item.IsSealed ? "已封印" : "正常";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static MarkupString RenderSnapshotStatus(AdminHeroListItemDto item)
+    {
+        var css = item.SnapshotAvailable ? "status status-ok" : "status status-failed";
+        var text = item.SnapshotAvailable ? "存在" : "为空";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static string FormatOwner(AdminHeroListItemDto item)
+    {
+        var character = FormatEmpty(item.OwnerCharacterName);
+        if (string.IsNullOrWhiteSpace(item.OwnerLoginId))
+        {
+            return character;
+        }
+
+        return character + " / " + item.OwnerLoginId;
+    }
+
+    private static string FormatOwnerStatus(AdminHeroListItemDto item)
+    {
+        return item.OwnerIsDeleted ? "主人已删除" : "主人正常";
+    }
+
+    private static string FormatSnapshotHeader(AdminHeroListItemDto item)
+    {
+        return item.SnapshotAvailable ? FormatBytes(item.SnapshotSizeBytes) : "无快照";
+    }
+
+    private static IEnumerable<AdminHeroSnapshotItemDto> EnumerateSnapshotItems(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return snapshot.EquippedItems
+            .Concat(snapshot.BackpackItems)
+            .Concat(snapshot.StorageItems);
+    }
+
+    private static int SnapshotItemCount(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return snapshot.EquippedItemCount + snapshot.BackpackItemCount + snapshot.StorageItemCount;
+    }
+
+    private static string FormatSnapshotItemCount(AdminHeroSnapshotDetailDto snapshot)
+    {
+        var total = SnapshotItemCount(snapshot);
+        return total <= 0
+            ? "无记录"
+            : "装备 " + snapshot.EquippedItemCount.ToString(CultureInfo.InvariantCulture)
+                + " / 背包 " + snapshot.BackpackItemCount.ToString(CultureInfo.InvariantCulture)
+                + " / 仓库 " + snapshot.StorageItemCount.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatSnapshotCount(int value)
+    {
+        return value <= 0 ? "无记录" : value.ToString(CultureInfo.InvariantCulture) + " 条";
+    }
+
+    private static string FormatSnapshotCapacity(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return "背包 " + snapshot.LegacyBagSize.ToString(CultureInfo.InvariantCulture)
+            + "/" + snapshot.LegacyBagCapacity.ToString(CultureInfo.InvariantCulture)
+            + "，装备槽 " + snapshot.LegacyUseItemSlotCount.ToString(CultureInfo.InvariantCulture)
+            + "，技能槽 " + snapshot.LegacyMagicCapacity.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatSnapshotJobLevel(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return snapshot.JobName + " / "
+            + (snapshot.Ability is null ? "-" : snapshot.Ability.Level.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static string FormatSnapshotItemName(AdminHeroSnapshotItemDto item)
+    {
+        return string.IsNullOrWhiteSpace(item.ItemName)
+            ? "物品 #" + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            : item.ItemName;
+    }
+
+    private static string FormatSnapshotItemOperationName(AdminHeroSnapshotItemDto item)
+    {
+        return item.Area
+            + " 槽位 " + item.Slot.ToString(CultureInfo.InvariantCulture)
+            + " / " + FormatSnapshotItemName(item)
+            + " / " + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            + "/" + item.MakeIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string BuildSnapshotItemSelectionValue(AdminHeroSnapshotItemDto item)
+    {
+        return item.AreaKey
+            + "|"
+            + item.Slot.ToString(CultureInfo.InvariantCulture)
+            + "|"
+            + item.MakeIndex.ToString(CultureInfo.InvariantCulture)
+            + "|"
+            + item.StdIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string BuildItemMoveTargetSelectionValue(ItemMoveTarget target)
+    {
+        return target.AreaKey + "|" + target.Slot.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatItemMoveTarget(ItemMoveTarget target)
+    {
+        return FormatSnapshotItemArea(target.AreaKey)
+            + " 空槽 " + target.Slot.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatItemCatalogName(AdminHeroItemCatalogItemDto item)
+    {
+        var name = string.IsNullOrWhiteSpace(item.ItemName)
+            ? "物品 #" + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            : item.ItemName;
+        return name
+            + " / " + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            + " / 持久 " + item.DuraMax.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatHeroRecoveryPackage(AdminHeroRecoveryPackageDto package)
+    {
+        var createdAt = package.CreatedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? "未知时间";
+        return createdAt
+            + " / " + FormatEmpty(package.HeroName)
+            + " / SQL " + package.StatementCount.ToString(CultureInfo.InvariantCulture)
+            + " / " + FormatBytes(package.SizeBytes);
+    }
+
+    private static string FormatRecoveryPreviewState(AdminHeroRecoveryPreviewDto preview)
+    {
+        return preview.CanRestore ? "可作为人工恢复参考" : FormatEmpty(preview.BlockReason);
+    }
+
+    private static string FormatRecoveryPreviewSql(AdminHeroRecoveryPreviewDto preview)
+    {
+        return preview.SqlStatements.Count == 0
+            ? string.Empty
+            : string.Join(Environment.NewLine, preview.SqlStatements);
+    }
+
+    private static string FormatSnapshotItemArea(string areaKey)
+    {
+        return areaKey switch
+        {
+            "Equipped" => "装备",
+            "Backpack" => "背包",
+            "Storage" => "英雄仓库",
+            _ => areaKey
+        };
+    }
+
+    private static int[] NormalizeItemValuesForCompare(IReadOnlyList<int> values)
+    {
+        var result = new int[14];
+        for (var index = 0; index < result.Length && index < values.Count; index++)
+        {
+            result[index] = values[index];
+        }
+
+        return result;
+    }
+
+    private static string FormatSnapshotMagicName(AdminHeroSnapshotMagicDto magic)
+    {
+        return string.IsNullOrWhiteSpace(magic.MagicName)
+            ? "技能 #" + magic.MagicId.ToString(CultureInfo.InvariantCulture)
+            : magic.MagicName;
+    }
+
+    private static string FormatMagicCatalogName(AdminHeroMagicCatalogItemDto magic)
+    {
+        var name = string.IsNullOrWhiteSpace(magic.MagicName)
+            ? "技能 #" + magic.MagicId.ToString(CultureInfo.InvariantCulture)
+            : magic.MagicName;
+        return name + "（#" + magic.MagicId.ToString(CultureInfo.InvariantCulture) + "）";
+    }
+
+    private static string FormatTime(DateTimeOffset? utc)
+    {
+        return utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatEmpty(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string FormatPosition(string mapName, int x, int y)
+    {
+        return string.IsNullOrWhiteSpace(mapName) ? FormatCoordinate(x, y) : mapName + " " + FormatCoordinate(x, y);
+    }
+
+    private static string FormatCoordinate(int x, int y)
+    {
+        return x.ToString(CultureInfo.InvariantCulture) + "," + y.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatPair(long current, long max)
+    {
+        return current.ToString("N0", CultureInfo.InvariantCulture) + " / " + max.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatTriple(long first, long second, long third)
+    {
+        return first.ToString("N0", CultureInfo.InvariantCulture)
+            + " / "
+            + second.ToString("N0", CultureInfo.InvariantCulture)
+            + " / "
+            + third.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatValues(IReadOnlyList<int> values)
+    {
+        var parts = values
+            .Select((value, index) => new { value, index })
+            .Where(static item => item.value != 0)
+            .Take(8)
+            .Select(static item => "V" + item.index.ToString(CultureInfo.InvariantCulture) + "=" + item.value.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+        return parts.Length == 0 ? "-" : string.Join(", ", parts);
+    }
+
+    private static string FormatKey(int key)
+    {
+        if (key <= 0)
+        {
+            return "-";
+        }
+
+        return key >= 32 && key <= 126
+            ? ((char)key).ToString()
+            : key.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatBool(bool value)
+    {
+        return value ? "是" : "否";
+    }
+
+    private static string FormatGuardPoint(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return snapshot.RuntimeGuardPointActive
+            ? FormatCoordinate(snapshot.RuntimeGuardX, snapshot.RuntimeGuardY)
+            : "未启用";
+    }
+
+    private static string FormatJointAttack(AdminHeroSnapshotDetailDto snapshot)
+    {
+        return "排队 " + FormatBool(snapshot.RuntimeJointAttackQueued)
+            + " / 已执行 " + FormatBool(snapshot.RuntimeJointAttackExecuted)
+            + " / 技能 " + snapshot.RuntimeJointAttackMagicId.ToString(CultureInfo.InvariantCulture)
+            + " / 目标 " + snapshot.RuntimeJointAttackTargetId.ToString(CultureInfo.InvariantCulture)
+            + " / 伤害 " + snapshot.RuntimeJointAttackDamage.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatBytes(int value)
+    {
+        if (value <= 0)
+        {
+            return "0 B";
+        }
+
+        if (value < 1024)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture) + " B";
+        }
+
+        return (value / 1024D).ToString("N1", CultureInfo.InvariantCulture) + " KB";
+    }
+
+    private static string FormatBytes(long value)
+    {
+        if (value <= 0)
+        {
+            return "0 B";
+        }
+
+        if (value < 1024)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture) + " B";
+        }
+
+        if (value < 1024L * 1024L)
+        {
+            return (value / 1024D).ToString("N1", CultureInfo.InvariantCulture) + " KB";
+        }
+
+        return (value / 1024D / 1024D).ToString("N1", CultureInfo.InvariantCulture) + " MB";
+    }
+
+    private static string FormatHash(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string NormalizeReason(string? value)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException("处置原因不能为空。");
+        }
+
+        if (normalized.Length > 200)
+        {
+            throw new InvalidOperationException("处置原因不能超过 200 个字符。");
+        }
+
+        return normalized;
+    }
+
+    private static string FormatStatusOperation(bool isSealed)
+    {
+        return isSealed ? "封印英雄" : "解除英雄封印";
+    }
+
+    private static string BuildHeroOperationTarget(string operation, long heroId)
+    {
+        return "Hero:" + (operation ?? string.Empty).Trim() + ":" + heroId.ToString(CultureInfo.InvariantCulture);
+    }
+}

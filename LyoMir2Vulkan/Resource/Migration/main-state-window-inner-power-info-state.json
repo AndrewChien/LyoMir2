@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 内功状态切换入口和 m_nIPStatePage=0 内功基础信息页。",
+  "status": "main_state_window_inner_power_info_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖 DBState2 普通/内功切换、内功态页签文字和 m_nIPStatePage=0 基础内功信息页；内功技能页、经络页、连击页、英雄独立状态窗、他人状态窗、完整 TDButton 控件树、透明命中、点击音细节和截图级像素对照仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "新增 DBState2 切换图、命中区、内功页签、内功基础页背景/行图/文字坐标和 InitIPNeedExps 公式。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "状态窗口在有内功等级时绘制 WMain2[744/745]，支持普通/内功切换，并绘制内功基础页。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStateInnerPowerRulesFollowOldDStateWinPaint，覆盖按钮、页签、背景、行图、文字坐标和公式。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 内功基础页阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2039-2044",
+      "rules": [
+        "DBState2.SetImgIndex(g_WMain2Images, 744, 41, 30)"
+      ],
+      "newImplementation": "LegacyStateWindowRules 固化 InnerPowerToggleImageIndex=744 和 Left+41,Top+30。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5398-5400",
+      "rules": [
+        "内功等级大于 0 时绘制 g_WMain2Images[744 + Integer(g_Myself.n_boState)]"
+      ],
+      "newImplementation": "Main.cs 在 GetStateWindowInnerPowerLevel()>0 时绘制 WMain2[744/745]，等级为 0 时隐藏并清回普通态。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27017-27035",
+      "rules": [
+        "按钮局部 X=27..82 切回基础态",
+        "按钮局部 X=94..148 切到内功态"
+      ],
+      "newImplementation": "TryGetInnerPowerStateFromToggleLocalPoint 使用相同局部命中区，Main.cs 切换 _stateInnerPowerMode。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27060-27131",
+      "rules": [
+        "内功态页签使用 WMain[802 + m_nIPStatePage]",
+        "页签文字为 状态/技能/经络/连击",
+        "选中/未选中颜色为 GetRGB(103)/GetRGB(92)"
+      ],
+      "newImplementation": "BuildInnerPowerTabTextLines 和 GetInnerPowerTabImageIndex 固化内功态页签。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5967-6007",
+      "rules": [
+        "m_nIPStatePage=0 绘制 WMain2[741] 于 Left+38,Top+50",
+        "WMain2[752] 行图绘制于 bbx+87,bby+50+27*i",
+        "7 行标签和值坐标为 Left+48,Top+105+27*i 与 L+83,M+27*i-1"
+      ],
+      "newImplementation": "GetInnerPowerInfoBackgroundRect/GetInnerPowerInfoRowRect/BuildInnerPowerInfoTextLines 固化旧坐标，Main.cs 绘制背景、行图和文字。"
+    },
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "4144-4154",
+      "rules": [
+        "nPower=i*i+10",
+        "dwPExp=200*i^3+13940*i^2+55330",
+        "dwHExp=200*i^3+14240*i^2+62400",
+        "超过 4200000000 时封顶"
+      ],
+      "newImplementation": "GetInnerPowerNeedPower/GetInnerPowerNeedExp 固化相同公式和上限。"
+    }
+  ],
+  "newTests": [
+    "LegacyStateInnerPowerRulesFollowOldDStateWinPaint"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 378
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "m_nIPStatePage=1 内功技能页仍缺 g_IPMagicList 的完整协议来源、技能图标、熟练度和快捷键语义。",
+    "m_nIPStatePage=2 经络页仍缺 g_VenationInfos 完整绘制、经络选择、突破/修炼按钮、协议发送和失败回退。",
+    "m_nIPStatePage=3 连击页仍缺 g_MagicList2、连击槽、触发/设置/训练完整链路。",
+    "DHStateWin 英雄独立状态窗、他人状态窗、完整控件树、透明像素命中、hover/down/disabled、旧提示和截图级像素对照仍未完整迁移。"
+  ]
+}

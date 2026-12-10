@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏 HP/MP 图形：普通职业 WMain[4] 左右半区裁剪、28 级前战士 WMain[5/6] 单独血球分支、旧端坐标和缺图不画规则。",
+  "status": "main_game_bottom_vital_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 HP/MP 图形裁剪和白条 fallback 移除；主 HUD 头像、PK/安全区、其它状态图标、所有提示热区、透明命中和完整遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2985-2993",
+      "summary": "DButtonHP 为 40,91,45,90；DButtonMP 为 87,91,45,90，旧底栏 HP/MP 控件区域固定在 DBottom 本地坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8819-8845",
+      "summary": "MaxHP/MaxMP 均大于 0 时绘制 HP/MP 图形；战士 job=0 且 Level<28 使用 WMain[5] 背景和 WMain[6] HP 填充，坐标 38,btop+90，右侧裁掉 2 像素。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8838-8845",
+      "summary": "普通分支使用 WMain[4]：HP 取 rc.Right=Width div 2 - 1 并绘制到 40,btop+91+rc.Top；MP 取 rc.Left=Width div 2 + 1、rc.Right=Width - 1 并绘制到 40+rc.Left,btop+91+rc.Top。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8831-8844",
+      "summary": "HP/MP 填充均按 Round(rc.Bottom / Max * (Max - Min(Max, Current))) 设置 rc.Top，从顶部裁剪后绘制。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8823-8845",
+      "summary": "旧端仅在资源图像 d 不为空时绘制；没有额外白色矩形 fallback。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomVitalHudRules.cs",
+      "summary": "新增 HP/MP 底栏资源索引、分支选择、坐标、源矩形宽度和顶部裁剪规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主底栏 HP/MP 绘制改用 LegacyBottomVitalHudRules；缺少 WMain[4/5/6] 时保持旧端不画行为，移除非旧端白色竖条 fallback。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomVitalHudRules 行为测试，覆盖普通分支、28 级前战士分支、资源索引、坐标、裁剪宽度和零值不画。"
+    }
+  ],
+  "coveredState": [
+    "普通 HP/MP 使用 WMain[4] 左右半区，源矩形和目的坐标按旧 DBottomDirectPaint 固化。",
+    "战士 job=0 且 Level<28 时使用 WMain[5] 背景和 WMain[6] HP 填充，坐标和右裁剪按旧端固化。",
+    "HP/MP 顶部裁剪使用旧 Round(height / max * (max - min(max,current))) 公式并在新端夹到合法矩形范围。",
+    "HP/MP 缺图或当前值为 0 时不再绘制新端临时白条 fallback。"
+  ],
+  "notCompleted": [
+    "龙化覆盖 WMagic10[240/260/280] 已在 main-game-bottom-dragon-transform-hud-rules.json 追加迁移；龙化战斗状态机和激活相位仍不在本文件范围。",
+    "DButtonHP/DButtonMP 的完整控件树、透明命中、提示和冒泡仍属于主 HUD/Legacy UI 后续待办。",
+    "主 HUD 头像、PK/安全区、其它状态图标、完整遮挡顺序和所有提示热区仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

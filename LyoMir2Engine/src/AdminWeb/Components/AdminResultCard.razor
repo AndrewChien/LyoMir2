@@ -1,0 +1,23 @@
+<div class="surface admin-focus-card">
+    <div class="surface-header">
+        <h2>@Title</h2>
+        <span class="@StatusClass">@StatusText</span>
+    </div>
+    <div class="surface-body admin-focus-card-body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string StatusText { get; set; } = "已完成";
+
+    [Parameter]
+    public string StatusClass { get; set; } = "status status-ok";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

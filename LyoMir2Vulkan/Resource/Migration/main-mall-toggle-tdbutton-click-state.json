@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城入口 DButtonShop 的旧 TDButton MouseDown 捕获、MouseMove pressed 更新、MouseUp 同按钮释放触发、150ms ClickInv 和已确认 csNorm 点击音。",
+  "status": "main_mall_toggle_tdbutton_click_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城入口 DButtonShop 点击时序、150ms ClickInv 和已确认 csNorm 点击音；后续已阶段接入 ClientConf.Button_Shop/g_Button_Shop 客户端消费、入口 Downed 叠绘、分类 Tag=1 可视状态、页码文字和入口透明命中，但当前 C# 服务端仍未写出按钮开关集合，遮挡冒泡、底栏统一控件树和商城完整事件链仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2528-2530",
+      "summary": "DButtonShop 使用 WMain3[297]，Left=SCREENWIDTH-47，Top=203。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1516",
+      "summary": "TDButton.MouseDown 在 150ms ClickInv 内只消费事件；未节流时设置 Downed=True 并 SetDCapture(self)。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1485",
+      "summary": "捕获中的 MouseMove 按 InRange 更新 Downed。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1562",
+      "summary": "TDButton.MouseUp 释放捕获；只有 Downed=True 且释放仍在按钮内才更新 ClickInv 并触发 OnClick。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "525-526",
+      "summary": "DButtonShop 绑定 ClickCount=csNorm 与 OnClickSound=DLoginNewClickSound。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16754-16770",
+      "summary": "DButtonShopClick 在 g_Myself 存在时切换 DGameShop.Visible；首次打开时调用 DButtonShop1Click 请求分类 0。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "固化 DButtonShop 的 csNorm 点击音规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增商城入口按钮 captured/pressed/throttled 状态和 ClickInv；MouseUp 同按钮释放后先播放普通点击音再执行商城开关。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "明确商城入口与商城内按钮共用旧 TDButton 150ms ClickInv、MouseUp 同区域触发规则和旧点击音类别测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，入口按钮完整状态和商城完整事件链继续保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "追加 DButtonShop 入口点击时序阶段审查记录。"
+    }
+  ],
+  "coveredState": [
+    "DButtonShop 不再在 MouseDown 立即开关商城。",
+    "MouseDown 后移出按钮释放不会触发商城开关。",
+    "MouseDown 后移出再移回，MouseUp 在同按钮内才触发商城开关。",
+    "150ms 内重复按下入口按钮会按旧 ClickInv 规则消费。",
+    "入口按钮成功释放后按旧 ClickCount=csNorm 播放普通按钮音，且在 DButtonShopClick 业务前触发。",
+    "入口按钮触发后的首次打开分类 0 请求顺序保持前序迁移逻辑。"
+  ],
+  "notCompleted": [
+    "ClientConf.Button_Shop/g_Button_Shop 客户端消费已由后续阶段接入；当前 C# 服务端仍未写出按钮开关集合，端到端可见性仍未完成。",
+    "入口按钮 Downed 叠绘和 WMain3[297] 不透明像素命中已由后续阶段接入，并确认无 hover/disabled 图片分支。",
+    "入口按钮与其它底栏按钮的统一 legacy 控件树和遮挡冒泡仍未完整迁移。",
+    "商城分类 tag 可视状态和页码文字已由后续阶段接入；服务端失败弹框、商品提示和完整 TDGrid 事件仍未完整迁移。"
+  ]
+}

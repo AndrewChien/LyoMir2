@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 等级排行 DWRank：停用 _whiteTexture fallback，接入底栏 DBotLevelRank、旧页签、职业分类、选中标题、分页按钮、排行文本列、选中/悬停颜色、单击选中、双击私聊和 page<0 旧提示弹框。",
+  "status": "main_level_rank_dialog_classic_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只阶段迁移 DWRank 的旧资源、自绘入口和基础交互；真实 TDWindow/TDButton 控件树、透明真实命中、hover/down/disabled、MouseUp 同控件释放、师父排行完整协议语义、阻塞式 DMessageDlg、z-order 和 Main.cs 其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyLevelRankWindowRules.cs",
+      "summary": "新增 DWRank 旧资源索引、坐标、分类 type、分页页码、行命中、文字列、颜色、双击私聊文本和无排名提示规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LevelRankSystem.cs",
+      "summary": "打开排行窗口不再立即发送查询；新增重置去重入口，复刻旧端页签切换后可重新查询同页同类型。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirBoxMessageHandlers.cs",
+      "summary": "SM_LEVELRANK page<0 优先走旧排行弹框回调，未提供 UI 回调时保留聊天行兼容路径。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawLevelRankUi 接入旧页签、分类、选中标题、按回包显示分页、行选中/悬停、双击私聊；底栏 DBotLevelRank 使用 WMain3[460] 并左键切换窗口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyLevelRankWindowRulesFollowOldRankDialog，覆盖旧 DWRank/DBotLevelRank 资源、坐标、分类、分页、行命中、颜色、双击私聊和无排名弹框；测试总数扩展为 372 项。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加等级排行窗口阶段记录，完整窗口与 Main 自绘清理大项保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "更新 DWRank 资源选择规则落地项，补入页签、分类、底栏入口和旧提示。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "更新 DWRank 机器可读审计记录。"
+    },
+    {
+      "file": "Resource/Migration/main-game-bottom-hud-button-hint-rules.md",
+      "summary": "补入 DBotLevelRank 底栏提示和阶段入口，保持完整 HUD 未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-game-bottom-hud-button-hint-rules.json",
+      "summary": "补入 DBotLevelRank 底栏提示机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "记录新增等级排行规则测试和 372 项检查结果。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "记录新增等级排行规则测试和 372 项检查结果。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "2093",
+      "rules": [
+        "DBotLevelRank.Image = 460",
+        "DBotLevelRank.Left = 209 + 30 * 6",
+        "DBotLevelRank.Top = 104"
+      ],
+      "newImplementation": "TryDrawBottomBarUi 使用 WMain3[460] 绘制底栏排行按钮，提示文本为 等级排行，左键切换 DWRank。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3405-3451",
+      "rules": [
+        "DWRank 使用 WMain3[420] 背景",
+        "DBLRClose 使用 WMain[371]",
+        "DBLRHunam/DBLRHero/DBLRMaster 使用 WMain3[443/444/445]",
+        "DBLRAll/DBLRWarr/DBLRWizard/DBLRTaos 使用 WMain3[427/431/433/435] 或英雄页 430/437/439/441",
+        "分页按钮使用 WMain3[450/452/454/456/458]"
+      ],
+      "newImplementation": "TryDrawLevelRankUi 使用旧资源绘制背景、关闭、当前页签、分类、选中标题和按回包显示的分页按钮；资源缺失时不使用临时矩形替代。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22560-22656",
+      "rules": [
+        "页签点击重置 m_nLevelRankPage、选中/悬停和 m_nLastLevelRankPage",
+        "DWRank.tag=1/2 显示分类按钮，DWRank.tag=3 隐藏分类按钮",
+        "分类点击 type = category + (DWRank.tag - 1) * 4 后发送 SendQueryLevelRank"
+      ],
+      "newImplementation": "Main 维护 root tab、分类可见、选中/悬停和 LevelRankSystem 去重重置；分类点击设置 type/page 并发送 CM_LEVELRANK。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22659-22725",
+      "rules": [
+        "分类隐藏后绘制 WMain3[423/424/425] 选中标题",
+        "玩家排行列为 46/118/255，英雄排行列为 30/65/160/260",
+        "行距 22，选中 clRed，悬停 $FF00，普通 clWhite"
+      ],
+      "newImplementation": "LegacyLevelRankWindowRules.BuildHumanLines/BuildHeroLines 生成旧坐标和颜色，Main 以普通 TextOut 模式加入 UI 文本绘制队列。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22730-23138",
+      "rules": [
+        "首页 0",
+        "上页 max(0,page-1)",
+        "下页 min(199,page+1)",
+        "末页 199",
+        "我的排名 High(Word)"
+      ],
+      "newImplementation": "LegacyLevelRankWindowRules.ApplyPageAction 统一分页语义，鼠标和键盘翻页复用该规则。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23141-23202",
+      "rules": [
+        "行命中 lx=30..300、ly>=120-11、idx=(ly-120) div 22、idx<10",
+        "双击玩家排行回填 /角色名",
+        "双击英雄排行回填 /主人名"
+      ],
+      "newImplementation": "Main 单击设置 _levelRankSelectedIndex，双击调用 OpenChatInput('/name ') 并播放 glass 点击音。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "6628-6641, 9407-9438",
+      "rules": [
+        "同 page/type 不重复发送，300ms 发送节流",
+        "page<0 显示 [提示]: 你在该版没有排名 或 [提示]: 你的英雄在该版没有排名"
+      ],
+      "newImplementation": "LevelRankSystem 保留去重和 CommandThrottleSystem 节流；MirBoxMessageHandlers 的 page<0 优先调用旧弹框回调。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "排行窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "排行窗口不再显示 C# 临时 type/page 标题和快捷键说明文本。",
+    "打开排行窗口不再立即发送查询，改为先显示旧分类入口。",
+    "分类选择前不显示排行行和分页按钮，回包成功后才显示分页按钮。",
+    "排行页签、分类、分页资源缺失时不使用临时矩形替代。"
+  ],
+  "notCompleted": [
+    "尚未接入真实 TDWindow/TDButton 控件树、透明像素真实命中、hover/down/disabled、MouseUp 同控件释放和完整 150ms ClickInv。",
+    "师父排行页签目前只按旧端隐藏分类并绘制标题，真实师父排行协议 type、文本列和服务端数据语义仍需继续核对。",
+    "旧端阻塞式 DMessageDlg、HideAllControls/RestoreHideControls、焦点恢复、z-order、拖动置顶和完整遮挡冒泡仍未完整迁移。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 372
+    }
+  }
+}

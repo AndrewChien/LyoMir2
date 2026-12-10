@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城入口 DButtonShop 的旧资源位置、点击保护和首次打开请求语义。",
+  "status": "main_mall_toggle_button_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城入口按钮 WMain3[297] 的旧位置、自己角色保护和首次打开分类 0 请求；后续已阶段接入商城内按钮 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发和 150ms ClickInv，入口 ClickCount=csNorm 点击音，ClientConf.Button_Shop 客户端消费，入口 Downed 叠绘、分类 Tag=1 可视状态、页码文字和入口透明命中；但当前 C# 服务端仍未写出按钮开关集合，底栏统一控件树和商城完整窗口仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2528-2530",
+      "rules": [
+        "DButtonShop 使用 g_WMain3Images[297]。",
+        "DButtonShop.Left = SCREENWIDTH - 47。",
+        "DButtonShop.Top = 203，属于屏幕绝对坐标。"
+      ],
+      "newImplementation": "Main.TryDrawBottomBarUi 使用 LegacyMallWindowRules.ToggleButtonImageIndex 和 GetToggleButtonPosition 绘制入口按钮，不再把 Top=203 加到底栏 top。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16754-16771",
+      "rules": [
+        "g_Myself=nil 时 DButtonShopClick 直接退出。",
+        "点击入口切换 DGameShop.Visible。",
+        "首次打开时把 m_boFisrShopItem 置 False 并调用 DButtonShop1Click。"
+      ],
+      "newImplementation": "Main 入口点击要求 _world.TryGetMyself 成功；首次打开时消费 _mallFirstShopItem 并走默认分类请求。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16774-16804",
+      "rules": [
+        "DButtonShop1Click 清空选中商品、页码归零、商品索引置 -1。",
+        "Sender=DButtonShop1 时分类为 0。",
+        "向服务端发送 CM_GETSHOPITEM,0 和 CM_GETSHOPITEM,m_nShopClass。"
+      ],
+      "newImplementation": "Main 首次打开时 ClearMallSelection、_mallPage=0、_mallSelectedClass=0，并 force 调用 TryRequestMallItems 发送两条请求。"
+    },
+    {
+      "file": "MirClient/MShare.pas; MirClient/ClMain.pas",
+      "lines": "MShare.pas:2067-2073; ClMain.pas:15030-15031",
+      "rules": [
+        "g_Button_Shop 默认 False。",
+        "ClientConf.Button_Shop 控制 FrmDlg.DButtonShop.Visible。"
+      ],
+      "newImplementation": "仅记录未完成边界；当前不扩展 ClientConf 结构，避免短服务端配置包解码失败。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城入口按钮资源、坐标、默认分类和首次打开请求规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "入口按钮改用旧绝对 Top=203；首次打开商城才请求分类 0；重连时复位首次打开状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城入口按钮坐标和首次打开规则测试。"
+    }
+  ],
+  "coveredState": [
+    "入口按钮使用 WMain3[297]。",
+    "入口按钮 Left 使用 SCREENWIDTH-47，Top 使用绝对 203。",
+    "入口按钮坐标只按屏幕尺寸夹取。",
+    "没有自己角色时点击入口不切换商城。",
+    "首次打开清空选择、页码归零、分类置 0，并强制发送旧端分类请求。",
+    "后续关闭再打开不主动请求商城分类。"
+  ],
+  "notCompleted": [
+    "ClientConf.Button_Shop / g_Button_Shop 客户端消费已由后续阶段接入；当前 C# 服务端仍未写出按钮开关集合，端到端可见性仍未完成。",
+    "入口 TDButton 的 MouseDown 捕获、MouseUp 同区域触发、完整 ClickInv 节流、ClickCount=csNorm 点击音、Downed 叠绘和 WMain3[297] 不透明像素命中已由后续阶段接入，并确认无 hover/disabled 图片分支。",
+    "分类按钮 Tag=1 可视状态、DButtonShop1..5 DirectPaint 边界和有点击业务按钮透明命中已由后续阶段接入；完整控件树和遮挡冒泡仍未完成。",
+    "商品格选中态完整绘制、完整事件冒泡、旧字体度量、服务端失败弹框和异常组合仍未完成。"
+  ]
+}

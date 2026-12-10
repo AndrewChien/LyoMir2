@@ -1,0 +1,1 @@
+# One denied shop-name fragment per line.

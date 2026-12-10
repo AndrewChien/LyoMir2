@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏内底栏 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 四个拒收按钮的旧资源、坐标、提示、TDButton 捕获释放时序、ClickCount=csNorm 点击音、点击文本和接收门控连接。",
+  "status": "main_game_bottom_refuse_buttons_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。",
+      "行会窗口：公告、成员列表、职位、申请/退出/编辑、联盟/取消联盟、战争/取消战争、专用 Memo、滚动、链接命令、按钮状态、服务端结果提示。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖四个拒收按钮的阶段绘制、提示、TDButton 基础 MouseDown/Move/Up 捕获释放、点击切换、csNorm 点击音和消息门控连接；后续 DBAotoSay/DBCommand 已阶段接入，但 DBHideChat、完整设置入口、完整旧 TDButton 控件树、透明真实命中、持久化配置和完整聊天窗口仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2449-2467,2559-2577",
+      "summary": "DBRefuseSay/Cry/Whisper/Guild 使用 WMain3[280/282/284/286]，Left=176，Top=120+22*n，初始 Tag=0。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16357-16368",
+      "summary": "DBotMouseMove 为四个拒收按钮设置提示文本并启用 showleft=True。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26641-26652",
+      "summary": "DBRefuseSayDirectPaint 绘制 FaceIndex + Tag。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "27913-27966",
+      "summary": "DBRefuseSayClick 切换 Tag，追加允许/拒绝接收文本，前景 GetRGB(219)，允许背景 clWhite，拒收背景 clBlack。"
+    },
+    {
+      "source": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "binary dfm property stream; 5074-5081",
+      "summary": "四个拒收按钮配置 ClickCount=csNorm 与 OnClickSound=DLoginNewClickSound；csNorm 映射普通按钮点击音。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1495-1558",
+      "summary": "TDButton.MouseDown 150ms 内不捕获且不置 Downed；MouseMove 离开/移回更新 Downed；MouseUp 仍在同一按钮内才触发点击。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10394-10406",
+      "summary": "SM_HEAR/SM_CRY/SM_WHISPER/SM_GUILDMESSAGE 先按 DBRefuse* Tag 早退，再解码。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatRefuseButtonRules.cs",
+      "summary": "新增拒收按钮旧坐标、资源索引、提示文本、点击提示文本、背景色、csNorm 点击音、150ms ClickInv 和同按钮释放规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "扩展底栏提示枚举，接入四个拒收按钮提示文本和 drawLeft=True。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "绘制四个 WMain3[280..287] 拒收按钮，保存热区，左键 MouseDown 预节流/捕获，MouseMove 更新 pressed，MouseUp 同按钮释放后先播放普通按钮音，再切换本地拒收状态，向聊天板追加旧提示文本，并把四个状态传入聊天消息处理器。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展拒收按钮测试，覆盖坐标、资源索引、提示文本、点击文本、颜色、提示方向、150ms ClickInv、同按钮释放和 csNorm 点击音。"
+    }
+  ],
+  "coveredState": [
+    "DBRefuseSay 使用 WMain3[280/281]，提示 接收公聊信息，切换文本 允许/拒绝接收公聊信息。",
+    "DBRefuseCry 使用 WMain3[282/283]，提示 拒绝喊话信息，切换文本 允许/拒绝接收喊话信息。",
+    "DBRefuseWhisper 使用 WMain3[284/285]，提示 拒绝私聊信息，切换文本 允许/拒绝接收私聊信息。",
+    "DBRefuseGuild 使用 WMain3[286/287]，提示 拒绝行会信息，切换文本 允许/拒绝接收行会聊天信息。",
+    "按钮提示位置为 SurfaceX(Left)、SurfaceY(Top-2)，clBlack，drawUp=True，drawLeft=True。",
+    "点击提示前景使用旧调色板 219；允许接收背景为 clWhite，拒收背景为 clBlack。",
+    "四个拒收按钮点击必须 MouseUp 仍在同一按钮内才触发；150ms 内重复点击在 MouseDown 阶段按旧 ClickInv 预节流，不捕获也不执行业务。",
+    "四个拒收按钮成功 MouseUp 时按旧 csNorm 播放普通按钮点击音。",
+    "四个按钮状态已连接到 SM_HEAR/SM_CRY/SM_WHISPER/SM_GUILDMESSAGE 的接收门控，SM_GROUPMESSAGE 不受这些拒收按钮影响。"
+  ],
+  "notCompleted": [
+    "DBAotoSay/DBCommand 已由后续 main-game-bottom-autosay-command-buttons-state 阶段接入；DBHideChat 尚未迁移。",
+    "完整旧 TDButton 控件树、透明像素命中和 hover/disabled 全状态尚未迁移。",
+    "拒收状态当前是运行期本地状态；旧端是否有额外配置保存入口仍需随设置窗口源码继续核对。",
+    "完整好友/黑名单服务端同步、师徒页、聊天窗口 DBChat/DBChatWin/DMBChat 控件树、IME/选区/右键菜单仍未完整迁移。",
+    "主 HUD 底栏整体控件树、头像、PK/安全区、状态图标、快捷栏和完整提示框绘制仍未完成。"
+  ],
+  "verified": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release，396 项 PASS",
+    "dotnet build LyoMir2Client.sln -c Release，0 错误"
+  ]
+}

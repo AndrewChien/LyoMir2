@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典主背包 DGold 金币按钮的旧 TDButton 按下态、鼠标捕获、MouseUp 同区域触发和 ClickInv 150ms 节流。",
+  "status": "main_bag_classic_gold_button_state_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态：normal、hover、down、disabled、checked、focus、caption、hint、real-area hit test。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典主背包 DGold 的 WMain[30] 按下态、鼠标捕获、MouseMove 离开/移回、MouseUp 同区域触发和后续补充的 150ms ClickInv 节流；后续已阶段覆盖 DRefineItem/DRefurbishItem/DCloseBag/DCloseHeroBag 的 down 态、MouseUp 同区域触发和 ClickInv，也已阶段覆盖 DBGameGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 ClickInv，但 hover、disabled、透明真实命中、完整点击音类别映射、其它背包按钮和通用 TDButton 接入仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _bagGoldMouseCaptured/_bagGoldPressed，MouseDown 只设置按下态，MouseMove 按热区更新 Downed，MouseUp 同区域才执行金币移动/取消逻辑。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续新增 _bagGoldClickInvMs/_bagGoldClickThrottled，按旧 TDButton 的 150ms ClickInv 规则节流 DGold。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 在 DGold 按下时优先绘制 WMain[30]，缺失时回退 WMain[29]，不使用 _whiteTexture 占位。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DGold 按下态阶段迁移范围，保持背包和控件大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DGold FaceIndex+1 按下态阶段落地项和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DGold FaceIndex+1 按下态阶段落地项和未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2356-2358",
+      "rules": [
+        "DGold.SetImgIndex(g_WMainImages, 29)。"
+      ],
+      "newImplementation": "常态使用 WMain[29]，按下态使用 FaceIndex+1 即 WMain[30]。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1524",
+      "rules": [
+        "TDButton.MouseDown 在 InRange 且未禁用时设置 Downed=True 并 SetDCapture(self)。"
+      ],
+      "newImplementation": "TryPressLegacyBagGoldButton 命中 _bagGoldRect 时设置 _bagGoldMouseCaptured 和 _bagGoldPressed。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1484",
+      "rules": [
+        "TDButton.MouseMove 在捕获状态下按 InRange 更新 Downed。"
+      ],
+      "newImplementation": "HandleRenderControlMouseMove 在 _bagGoldMouseCaptured 时按 _bagGoldRect 更新 _bagGoldPressed。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1560",
+      "rules": [
+        "TDButton.MouseUp 释放捕获，只有 Downed 且仍 InRange 时触发 OnClick。"
+      ],
+      "newImplementation": "TryReleaseLegacyBagGoldButtonAsync 只在 _bagGoldPressed 且 MouseUp 同区域时执行既有 DGoldClick 金币移动/取消逻辑。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "rules": [
+        "TDButton.MouseDown 和 MouseUp 都按 ClickInv 做 150ms 节流。"
+      ],
+      "newImplementation": "_bagGoldClickInvMs 保存 DGold 独立冷却；冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发金币移动。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "15789-15799",
+      "rules": [
+        "DGoldDirectPaint 绘制当前 FaceIndex 贴图。"
+      ],
+      "newImplementation": "TryDrawClassicBagUi 按 _bagGoldPressed 选择 WMain[30] 或 WMain[29]。"
+    }
+  ],
+  "implementedStates": [
+    "DGold MouseDown 设置按下态，不立即触发金币移动。",
+    "DGold 按下时优先绘制 WMain[30]。",
+    "MouseMove 离开金币按钮区域时取消按下态，移回时恢复按下态。",
+    "MouseUp 仍在金币按钮区域时才执行金币移动/取消逻辑。",
+    "150ms ClickInv 冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发业务。",
+    "WMain[30] 缺失时回退 WMain[29]，不使用 _whiteTexture 占位。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DGold hover、disabled、透明真实命中和完整点击音类别映射未完整迁移。",
+    "DRefineItem/DRefurbishItem/DCloseBag/DCloseHeroBag 已由后续记录阶段覆盖 down 态、MouseUp 同区域触发和 150ms ClickInv，DBGameGold 已由后续记录阶段覆盖 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv；hover、disabled、透明真实命中和完整点击音类别仍未迁移，其它背包按钮也未逐个接入旧 TDButton 完整状态。",
+    "背包 TDGrid 控件树、分页、重量、物品丢弃/使用/右键、旧提示系统、快捷栏同步仍未完整迁移。",
+    "金币数量输入的 DxDlgEdit DirectPaint、选区、IME、ViewDlgEdit 完整焦点和完整交易窗口资源控件树仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移游戏内 DMessageDlg 与 DxDlgEdit 完整输入框。"
+  ]
+}

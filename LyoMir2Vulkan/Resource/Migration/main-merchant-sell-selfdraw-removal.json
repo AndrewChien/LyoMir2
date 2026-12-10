@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 商人出售/修理框 DSellDlg：停用 _whiteTexture 临时矩形 fallback，只在旧 WMain[392] 背景可用时绘制窗口；同时补齐 dmSell/dmRepair 单槽选择、严格 >500ms 询价、报价、确认等待项、失败返包、出售叠加物剩余数量和修理耐久返包的基础状态机。",
+  "status": "main_merchant_sell_dialog_state_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "商人出售/修理框已阶段补齐旧资源路径和基础状态机；仓库 dmStorage/dmGetSave 已由后续记录阶段接入基础存取状态，但完整仓库窗口、交易、寄售、摆摊、行会、设置、商城、宝箱、背包 fallback、语音气泡和资源缺失兜底仍存在 _whiteTexture 或临时绘制，且 DSellDlg 的按钮全状态、透明命中、点击音、阻塞式 DMessageDlg、完整 CancelItemMoving 和全局 g_MovingItem 数据级状态仍未完整迁移，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/MerchantSellDialogSystem.cs",
+      "summary": "新增 dmSell/dmRepair 单槽状态机，管理选中项、等待项、询价延迟、报价、发送、失败返包、出售剩余数量和修理耐久返包。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "为出售/修理打开、报价、成功、失败回包增加回调，驱动 MerchantSellDialogSystem。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawMerchantSellUi 继续使用旧 WMain[392/393/64] 和 DSellDlgSpot 坐标；包裹格、拖拽到槽位、确认按钮和关闭按钮改走 MerchantSellDialogSystem，不再直接发送出售/修理。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 4 项 merchant sell/repair 行为测试，覆盖选中移出、严格 >500ms 查询、叠加物报价倍率、发送等待、失败返包、出售剩余数量和修理成功返包。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充商人出售/修理框阶段性状态机迁移范围和仍未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-merchant-sell-selfdraw-removal.md",
+      "summary": "更新商人出售/修理框迁移记录，补充本轮状态机范围和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-merchant-sell-selfdraw-removal.json",
+      "summary": "更新商人出售/修理框迁移记录的机器可读数据。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2689-2702",
+      "rules": [
+        "DSellDlg 使用 g_WMainImages[392]",
+        "DSellDlgOk 使用 g_WMainImages[393]",
+        "DSellDlgClose 使用 g_WMainImages[64]",
+        "DSellDlgSpot 位于 27,67，尺寸 61x52"
+      ],
+      "newImplementation": "Main.TryDrawMerchantSellUi 使用 WMain 索引 392、393、64，并保留槽位 27,67,61x52。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11920-11924",
+      "rules": [
+        "ShowShopSellDlg 将 DSellDlg 定位到 Left=260 Top=176 并显示"
+      ],
+      "newImplementation": "Main.TryDrawMerchantSellUi 以 panelX=260、panelY=176 为基准并按逻辑尺寸夹取。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12585-12613",
+      "rules": [
+        "dmSell 标题为 出售: ",
+        "dmRepair 标题为 修理: ",
+        "标题绘制在 Left+8 Top+6"
+      ],
+      "newImplementation": "Main.TryDrawMerchantSellUi 使用 MerchantSellDialogSystem.Status 绘制出售/修理报价文字。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12620-12700",
+      "rules": [
+        "DSellDlgSpotClick 从槽拿起设置移动物品并清槽",
+        "放入或交换背包物品",
+        "可叠加物按输入数量入槽并把剩余 AddItemBag",
+        "放入后设置 g_boQueryPrice/g_dwQueryPriceTime"
+      ],
+      "newImplementation": "MerchantSellDialogSystem 支持主包裹移出、槽内拿起、放回、交换、可叠加物拆分和放入后记录查询 pending。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15221-15239",
+      "rules": [
+        "只有 GetTickCount - g_dwQueryPriceTime > 500 才查询",
+        "dmSell 发送 SendQueryPrice",
+        "dmRepair 发送 SendQueryRepairCost"
+      ],
+      "newImplementation": "MerchantSellDialogSystem.Tick 严格在超过 500ms 后发送一次查询，同一物品不重复查询，换物后重置。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "10995-11010,11092-11099",
+      "rules": [
+        "SM_SENDBUYPRICE 只在槽内有物品时更新报价",
+        "出售叠加物按单价乘 Dura 显示",
+        "SM_SENDREPAIRCOST 非负显示费用，负数显示 ????"
+      ],
+      "newImplementation": "MerchantSellDialogSystem.HandleSellPriceQuote/HandleRepairCostQuote 生成旧报价文本。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12848-12897",
+      "rules": [
+        "确认按钮检查 500ms NPC 点击冷却",
+        "dmSell 发送 SendSellItem",
+        "dmRepair 发送 SendRepairItem",
+        "发送后把 g_SellDlgItem 预清到 g_SellDlgItemSellWait 并清报价"
+      ],
+      "newImplementation": "MerchantSellDialogSystem.TrySend 实现 500ms 冷却、出售/修理发送、可见槽预清和等待项。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11038-11120",
+      "rules": [
+        "出售失败恢复等待项并提示不能出售",
+        "出售可叠加物 OK 后调用 SellItemProg",
+        "修理 OK 更新 Dura/DuraMax 后返包",
+        "修理失败恢复等待项并提示不能修理"
+      ],
+      "newImplementation": "MirMerchantMessageHandlers 回调驱动 MerchantSellDialogSystem 处理出售/修理成功失败。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "2055-2074",
+      "rules": [
+        "SellItemProg 按等待项 MakeIndex/Name/Overlap 更新背包剩余数量",
+        "remain < 1 时清空背包对应叠加物"
+      ],
+      "newImplementation": "MerchantSellDialogSystem.HandleSellCountOk 按服务端 remain 更新或删除背包叠加物。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "出售/修理框不再绘制 _whiteTexture 黑色外框和深色内容面板。",
+    "TryDrawMerchantSellUi 不再因为 _whiteTexture 为空而跳过旧 WMain[392] 绘制路径。",
+    "旧 WMain[392] 不可用或尚未解码时，不再建立不可见出售/修理框热区。",
+    "包裹格在出售/修理模式下不再直接发送 CM_USERSELLITEM/CM_USERREPAIRITEM，避免绕过旧 DSellDlgSpot 单槽询价和等待项时序。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "addedChecks": [
+      "MerchantSellSelectionDetachesQueryWaitsAndQuoteMultipliesStack",
+      "MerchantSellSendWaitsAndFailureRestoresWaitingItem",
+      "MerchantSellCountOkUpdatesRemainingStack",
+      "MerchantRepairSendWaitsAndOkRestoresRepairedItem"
+    ],
+    "passedChecks": 135
+  },
+  "remainingSelfDrawPaths": [
+    "商人主对话框 DMerchantDlg 的 NPC 文本、命令排版和点击区仍未完整迁移。",
+    "仓库 dmStorage/dmGetSave 已阶段接入基础存取状态，但完整仓库窗口、交易、寄售、摆摊、行会、设置、商城、宝箱、背包 fallback、语音气泡和资源缺失兜底仍有临时矩形或 _whiteTexture fallback。",
+    "出售/修理框按钮仍未接入 MirLegacyButton normal/hover/down/disabled 状态、透明像素命中和点击音。",
+    "出售/修理框文本仍使用当前 Vulkan 文本路径，旧 FontManager 和颜色规则未完整接入。"
+  ],
+  "notCompleted": [
+    "尚未把 dmItemDlg、dmBindItem、dmUnBindItem、dmExchangeBook、dmSell、dmRepair、dmStorage 收敛为统一的旧 DSellDlg 全分支状态机；dmMaketSell 仍未迁移。",
+    "叠加物数量输入仍使用新端阶段性输入框承载旧提示，不是阻塞式 DMessageDlg、DlgEditText、HideAllControls/RestoreHideControls 完整事件循环。",
+    "尚未完整迁移全局 g_MovingItem.Index=-99、CancelItemMoving 全分支、非法移动物品恢复和跨窗口互换。",
+    "尚未接入旧 FontManager 字体度量和颜色规则。",
+    "尚未把 DSellDlgOk/Close 接入 MirLegacyButton 控件树、按钮全状态、透明命中和点击音。",
+    "尚未新增渲染语义测试验证 WMain[392/393/64] 与槽位坐标规则。"
+  ]
+}

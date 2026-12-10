@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码只读核对。",
+  "scope": "聊天输入 WinForms IME 代理在移除前补齐组合输入提交、取消和焦点丢失时对 Legacy 字节光标/选区状态的同步。",
+  "status": "main_chat_input_ime_proxy_sync_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "聊天输入 WinForms IME 代理移除前，先补齐组合输入中途取消、提交和焦点丢失同步。"
+    ],
+    "checked": true,
+    "reason": "新增纯规则固定代理 TextBox 文本/UTF-16 选区到旧端 GBK 字节 caret/selection 的转换；Main 的聊天 IME 代理接入 TextChanged、KeyUp、鼠标选区、WM_IME_COMPOSITION/ENDCOMPOSITION 和 LostFocus/Leave flush，并在组合态下让 Enter/Escape 先交给 IME。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "2968-3188, 3362-3428",
+      "summary": "TDxCustomEdit 使用 AnsiTextLength、FCurPos、FSelStart/FSelEnd 维护旧 GBK 字节光标和选区，并在文本变化后触发 OnTextChanged。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3031-3107",
+      "summary": "FormKeyPress 打开 DEdChat 后 SetFocus，并在 Enter/Space/@/!/斜杠分支将光标移到输入文本的旧字节尾部。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas",
+      "lines": "414-431",
+      "summary": "EdChatKeyPress 在 Enter 发送、Escape 取消时读取 DEdChat.Text 后清空并隐藏输入框。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatImeProxySyncRules.cs",
+      "summary": "新增代理同步规则：判定 flush 可执行条件、组合态命令键放行、焦点丢失不抢回焦点，以及 TextBox 字符选区到 Legacy GBK 字节选区的转换。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天 IME 代理 TextBox 改为跟踪 WM_IME_STARTCOMPOSITION/COMPOSITION/ENDCOMPOSITION；TextChanged/KeyUp/Mouse/IME 结束/LostFocus 统一 flush 到 MirLegacyTextEdit 和 _uiChatInput，发送前也先 flush。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "旧 DMessage 临时隐藏聊天代理 TextBox 前先执行焦点丢失 flush，避免弹框抢焦点时丢失最后的组合文本或选区。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyChatInputImeProxySyncRulesFlushCompositionAndFocus，覆盖提交、取消、选区、组合态 Enter/Escape 放行和焦点丢失不抢焦点。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选本项 IME 代理同步待办；右键菜单键盘选择和纯 Legacy TextEdit 输入后续项保持未勾。"
+    }
+  ],
+  "coveredState": [
+    "IME 提交后的 TextBox 文本和字符光标转换为旧端 GBK 字节 caret。",
+    "IME 组合中途取消后，代理回退文本会 flush 回 _uiChatInput 和 MirLegacyTextEdit。",
+    "TextBox 字符选区同步为 MirLegacyTextEdit 的 SelectionStart/SelectionEnd 字节范围。",
+    "LostFocus/Leave 和旧 DMessage 隐藏输入代理时先同步，不立即抢回 WinForms 焦点。",
+    "IME 正在组合时 Enter/Escape 不触发聊天发送/关闭，而是交给代理 TextBox/IME 处理提交或取消。"
+  ],
+  "notCompleted": [
+    "聊天输入 WinForms IME 代理本身尚未移除。",
+    "聊天右键菜单键盘选择、Enter 执行、Esc 关闭仍由后续待办跟踪。",
+    "MirLegacyTextEdit 的纯 Legacy IME 前文本输入、密码、NumberOnly、HotKey 完整迁移仍由后续 E 组待办跟踪。"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

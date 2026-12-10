@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移游戏主底栏地图名、坐标、时钟、安全区状态和 PK/攻击模式文字到独立 Core 位置状态 HUD 布局。",
+  "status": "main_game_bottom_location_status_hud_rules",
+  "todoStatus": {
+    "rootPlanItems": [
+      "地图名、坐标、时钟、安全区、PK 模式文本拆成独立 Core 布局。"
+    ],
+    "checked": true,
+    "reason": "本轮新增 LegacyBottomLocationStatusHudRules 聚合地图名/坐标、时钟、DBAttackMode 热区和文字；SM_INSAFEZONEFLAG 没有已验证旧端底栏文字绘制路径，因此该布局显式不生成安全区文字，避免新增未证实 UI。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8781-8786",
+      "summary": "DBottomDirectPaint 使用 BoldText(20, SCREENHEIGHT - 17, Format('%s %d:%d', [g_sMapTitle, g_Myself.m_nCurrX, g_Myself.m_nCurrY]), clWhite, clBlack) 绘制地图名和坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9024-9028",
+      "summary": "DBottomDirectPaint 使用 TextOut(SCREENWIDTH - 128, SCREENHEIGHT - 21, FormatDateTime('HH:MM:SS', GetTime), clWhite) 绘制时钟；同处 g_sAttackMode 直接 BoldTextOut 行为是注释代码。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2532-2534,4582-4596",
+      "summary": "DBAttackMode.AdjustPos(SCREENWIDTH - 162, 126, 79, 14)，DirectPaint 按 Normal/Arrived/Downed 使用 GetRGB(246)、clWhite、GetRGB(161) 和 clBlack BoldTextOut，Downed 偏移 Left+1,Top+1。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9638-9668,10457-10494",
+      "summary": "DBAttackMode.Top 按是否存在英雄 HUD 在 113/126 间切换；SM_ATTACKMODE 只处理 HAM_ALL..HAM_PKATTACK 并设置旧攻击模式 Caption。"
+    },
+    {
+      "source": "Resource/Migration/main-game-safe-zone-run-rules.json",
+      "lines": "63",
+      "summary": "已阶段确认 SM_INSAFEZONEFLAG 只固化安全区跑动穿越语义，本轮仍无旧端直接绘制 PK/安全区底栏文字证据。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomLocationStatusHudRules.cs",
+      "summary": "新增位置状态 HUD 聚合布局，集中输出地图名/坐标行、时钟行、DBAttackMode 热区、攻击模式文字和安全区文字不绘制结论。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "攻击模式提示热区改为复用新的位置状态 HUD 热区入口，避免按钮提示和文本布局分叉。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏地图行、攻击模式文本/热区和时钟行改为消费 LegacyBottomLocationStatusHudRules。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增位置状态 HUD 布局测试，覆盖地图坐标、标题 fallback、时钟、攻击模式英雄/非英雄热区、未知模式不绘制，以及安全区文字不新增。"
+    }
+  ],
+  "coveredState": [
+    "地图名和坐标统一按旧 20,SCREENHEIGHT-17、clWhite/clBlack、BoldText 输出，地图名会 Trim。",
+    "当角色坐标尚不可用但地图名存在时，Core 布局保留标题-only fallback，不绘制空白地图行。",
+    "时钟统一按旧 SCREENWIDTH-128,SCREENHEIGHT-21、HH:mm:ss 和 clWhite TextOut 输出。",
+    "PK/攻击模式文字统一复用 DBAttackMode 的旧热区、英雄/非英雄 Top、七个旧 Caption、三种视觉状态颜色和 Downed 偏移。",
+    "安全区状态在本布局中显式不产生底栏文字；旧 SM_INSAFEZONEFLAG 跑动语义仍由 LegacySafeZoneRunRules 负责。"
+  ],
+  "notCompleted": [
+    "PK 值、其它状态图标文字、攻城区域以外的状态 UI、完整 DBottom 控件树、透明像素命中和遮挡冒泡仍属于后续 HUD 待办。",
+    "等级、英雄荣耀、英雄能量、龙魂/变身等特殊 HUD 文本和图标归下一条根计划待办继续处理。",
+    "旧字体像素级截图校验、真实 8 位调色板像素和完整 FontManager 度量仍未完成。"
+  ]
+}

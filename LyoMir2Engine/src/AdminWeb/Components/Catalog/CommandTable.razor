@@ -1,0 +1,45 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>命令</th>
+                <th>描述</th>
+                <th>能力</th>
+                <th>类</th>
+                <th>来源</th>
+                <th>帮助</th>
+                @if (OnPickCommand.HasDelegate)
+                {
+                    <th>操作</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    <td class="code-cell">@item.Name</td>
+                    <td>@item.Description</td>
+                    <td>@item.MinimumPermission - @item.MaximumPermission</td>
+                    <td>@item.ClassName</td>
+                    <td class="code-cell">@item.SourcePath:@item.LineNumber</td>
+                    <td class="code-cell">@item.HelpExpression</td>
+                    @if (OnPickCommand.HasDelegate)
+                    {
+                        <td>
+                            <button class="secondary-button" @onclick="() => OnPickCommand.InvokeAsync(item)">填入</button>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminCommandDto> Items { get; set; } = Array.Empty<AdminCommandDto>();
+
+    [Parameter]
+    public EventCallback<AdminCommandDto> OnPickCommand { get; set; }
+}

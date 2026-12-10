@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDGrid/DDRGrid 的旧 TDGrid 右键 MouseDown 捕获和 MouseUp 消费/选择语义；右键不捕获交易中的主背包 DItemGrid。",
+  "status": "main_deal_window_classic_grid_right_button_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只补 DDGrid/DDRGrid 的右键 TDGrid 捕获和释放语义；旧 TDGrid 完整控件树、透明真实命中、hover/selected、双击、滚轮、遮挡/冒泡、完整提示系统和完整交易物品状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryPressClassicDealGrid 增加是否包含主背包格参数；左键仍捕获我方交易格、远端交易格和交易中主背包格，右键只捕获 DDGrid/DDRGrid；HandleRenderControlMouseUp 在右键释放时也释放经典交易格捕获。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易格右键 TDGrid 捕获阶段范围，保持交易窗口和控件树大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步交易格事件状态记录中的左右键捕获范围。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.json",
+      "summary": "同步交易格事件状态记录中的左右键捕获范围。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2025-2065",
+      "rules": [
+        "TDGrid.MouseDown 对 mbLeft 和 mbRight 都记录 SelectCell、DownPos 并 SetDCapture。",
+        "TDGrid.MouseUp 对 mbLeft 和 mbRight 都释放捕获；同格时设置 Col/Row/OnButton 并调用 OnGridSelect。"
+      ],
+      "newImplementation": "Main.TryPressClassicDealGrid 在右键普通无修饰键时捕获 DDGrid/DDRGrid；HandleRenderControlMouseUp 对右键释放同样调用 TryReleaseClassicDealGridAsync。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13469-13538",
+      "rules": [
+        "DDGridGridSelect 不检查 OnButton，左右键都会进入同一交易格选择逻辑。"
+      ],
+      "newImplementation": "右键释放到同一我方 DDGrid 时复用 HandleClassicDealMyGridSelectAsync。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13732-13935",
+      "rules": [
+        "DDRGrid 只绑定绘制和 MouseMove 提示，无 OnGridSelect 交易业务。"
+      ],
+      "newImplementation": "右键远端 DDRGrid 只消费捕获和释放，不调用 add/del、点击音或交易数组修改。"
+    }
+  ],
+  "implementedStates": [
+    "右键点击本方 DDGrid 命中旧控件矩形时捕获 MouseDown。",
+    "右键释放仍在同一我方交易格时复用已有交易格选择逻辑。",
+    "右键点击对方 DDRGrid 命中旧控件矩形时只捕获并消费释放事件。",
+    "右键不会捕获交易中的主背包格，避免覆盖旧 DItemGrid 右键背包/英雄包逻辑。"
+  ],
+  "verification": {
+    "existingCoreCoverage": "MirClient.Core.LegacyUi.Tests 已覆盖 TDGrid 左右键 MouseUp 同格触发和 OnButton 保存；本轮为实际交易窗口接入。",
+    "expectedChecksAfterThisChange": 140
+  },
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDGrid 控件树。",
+    "本轮没有迁移旧 TDGrid hover/selected 绘制、双击、滚轮、焦点和完整遮挡/冒泡顺序。",
+    "本轮没有迁移透明真实命中、CancelItemMoving 全分支、旧 GetMouseItemInfoHint 全量文本、套装提示和 g_MouseItem 生命周期。"
+  ]
+}

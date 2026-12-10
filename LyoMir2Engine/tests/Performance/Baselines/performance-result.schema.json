@@ -1,0 +1,19 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lyomir2.local/schemas/performance-result.schema.json",
+  "title": "LyoMir2 performance run result",
+  "type": "object",
+  "required": ["schemaVersion", "sourceRevision", "environment", "results"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceRevision": { "type": "string" },
+    "environment": { "type": "object" },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scenarioId", "actors", "ticks", "operations", "stateHash", "metrics"]
+      }
+    }
+  }
+}

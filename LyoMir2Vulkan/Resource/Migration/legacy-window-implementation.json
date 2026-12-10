@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐 Legacy UI 框架中旧 TDWindow 的显式控件类型，让窗口不再只隐式复用按钮语义。",
+  "status": "legacy_window_framework_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "把 DWinCtl.pas 的控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架，减少 Main.cs 临时自绘。",
+      "完成 TDWindow、TDButton、TDGrid、TDMoveButton、TDEdit、TDHint、列表框、组合框、复选框的旧状态、透明命中、节流、声音和父子冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮只新增 MirLegacyWindow 与 TDWindow 行为测试；窗口迁入 Main.cs、完整 DirectPaint、透明命中、拖动范围、阻塞式 ShowModal 和全部业务窗口控件树仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "338-353,2089-2166",
+      "rules": [
+        "TDWindow 继承 TDButton，默认 Width=120、Height=120、EnableFocus=True。",
+        "TDWindow.Visible setter 在 Floating 且有父控件时调用 DParent.ChangeChildOrder(self)。",
+        "TDWindow.MouseDown 先执行 TDButton.MouseDown，Floating 时置尾，并保存 SpotX/SpotY。",
+        "TDWindow.MouseMove 在 Floating 且 MouseCaptureControl=self 时按 X-SpotX/Y-SpotY 移动 Left/Top，并刷新 SpotX/SpotY。",
+        "TDWindow.Show 设置 Visible=True，Floating 时置尾，EnableFocus 时 SetDFocus(self)。",
+        "TDWindow.ShowModal 设置 Visible=True、ModalDWindow=self，EnableFocus 时 SetDFocus(self)，返回 0。"
+      ]
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyWindow.cs",
+      "summary": "新增显式 MirLegacyWindow，继承 MirLegacyButton，保留旧 TDWindow 默认尺寸、DialogResult/MoveRange 占位、Show 和 ShowModal 入口，并复用已验证的 TDButton 捕获、浮动拖动和点击语义。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 TDWindow 行为测试，覆盖 Show/ShowModal 焦点与 modal 绑定、Floating 置尾、MouseDown 捕获、拖动 delta 和 MouseUp 释放捕获。"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 Main.cs 中现有业务窗口替换为 MirLegacyWindow 控件树。",
+    "FMoveRange 在旧源码中也是空分支，本轮仅保留属性占位，未新增限制拖动范围。",
+    "阻塞式 ShowModal、HideAllControls/RestoreHideControls、DialogResult 事件循环仍未完整迁移。",
+    "完整 TDWindow DirectPaint、透明像素命中、父子冒泡遮挡和窗口级点击音链路仍需继续覆盖。"
+  ]
+}

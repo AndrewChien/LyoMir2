@@ -1,0 +1,61 @@
+{
+  "id": "main-game-autoplay-hud-text-state",
+  "scope": "阶段迁移游戏场景自动挂机 HUD 状态文字：旧 g_sAPStr 在 TimerAutoPlay.Enabled 且非空时按 DrawScreen 坐标、颜色和 BoldText 语义绘制，并在新端自动挂机目标/拾取/巡路/越界分支中维护可证明文本。",
+  "rootPlanItems": [
+    {
+      "item": "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "completed": false,
+      "reason": "本轮只覆盖自动挂机状态文字这一类游戏场景 HUD 文本；主 HUD 头像、PK/安全区、更多状态图标、全部提示热区和完整遮挡顺序仍未完整迁移。"
+    },
+    {
+      "item": "完成移动、自动寻路、挂机、动作锁、服务端确认、失败回退、随机巡走、挖矿/割肉、英雄召回/反召等旧状态机分支。",
+      "completed": false,
+      "reason": "本轮只把新端已有自动挂机分支的可证明可视状态同步到旧 g_sAPStr HUD；完整旧 TimerAutoPlay 状态机、路径队列、随机巡走与所有服务端交错仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "1368-1369",
+      "summary": "DrawScreen 在 frmMain.TimerAutoPlay.Enabled 且 g_sAPStr 非空时调用 MSurface.BoldText(190, 5, g_sAPStr, clLime, clBlack)。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15763",
+      "summary": "TimerAutoPlayTimer 每轮先将 g_sAPStr 清空，随后由具体自动挂机分支重新写入当前状态。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "2272, 4981, 5221, 15857-15981",
+      "summary": "旧端在拾取当前格、普通攻击、跑向怪物、拾取物品、循路搜寻、定点随机搜寻、随机搜寻和超出搜寻范围返回/随机搜寻时写入对应 g_sAPStr 文案。"
+    },
+    {
+      "file": "MirClient/HeroActor.pas",
+      "lines": "785, 1157",
+      "summary": "旧英雄/道士自动攻击分支也会将怪物目标写为“正在使用魔法攻击”。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyAutoPlayHudTextRules.cs",
+      "summary": "新增旧自动挂机 HUD 文本规则，固化显隐 gate、坐标、Lime/Black 粗描边和拾取、普通攻击、魔法攻击、跑向、循路、定点随机、随机、越界返回文案。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _autoPlayHudText 状态；在自动挂机停止、死亡、回城停止和运行条件失效时清空；在拾取、怪物攻击/施法/追击、巡路、定点随机、随机搜寻和越界返回分支中写入旧文案，并在区域状态 HUD 绘制阶段加入统一 UI 文本列表。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyAutoPlayHudTextRulesFollowOldDrawScreen，覆盖 TimerAutoPlay gate、旧坐标、颜色、绘制模式和主要旧 g_sAPStr 文案。"
+    }
+  ],
+  "notCompleted": [
+    "本轮没有完整复刻旧 TimerAutoPlayTimer 的所有 g_sAPStr 赋值时机，只把新端现有自动挂机分支中可证明的状态写回 HUD。",
+    "旧 g_sAPStr 每轮先清空再由分支写入，新端为避免逐帧清空造成闪烁，运行中保留上一次分支文案；完整计时器节奏差异仍需后续按旧 Timer 间隔收口。",
+    "自动挂机完整状态机、路径列表消耗、随机巡走、英雄召回/反召、拾取与服务端失败交错仍未完整迁移，根计划不得勾选。"
+  ],
+  "verification": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "dotnet build LyoMir2Client.sln -c Release"
+  ]
+}

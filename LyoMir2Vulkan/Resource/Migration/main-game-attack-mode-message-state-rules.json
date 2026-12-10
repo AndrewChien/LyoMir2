@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_ATTACKMODE 回包只更新攻击模式 HUD Caption、不追加聊天行的旧行为。",
+  "status": "main_game_attack_mode_message_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 SM_ATTACKMODE 更新 DBAttackMode Caption 的状态语义；主 HUD、按钮完整状态、安全区、PK 值和状态图标仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1819-1825",
+      "summary": "定义七个攻击模式完整中文 Caption。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10457-10494",
+      "summary": "SM_ATTACKMODE 只按 msg.param 设置 g_sAttackMode 和 DBAttackMode.Caption，不追加聊天板消息。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10457-10494",
+      "summary": "case 分支没有 else/default，未知攻击模式值不会覆盖当前 Caption。"
+    },
+    {
+      "source": "GameSvr/Command/Commands/ChangeAttackModeCommand.cs",
+      "lines": "41-62",
+      "summary": "服务端切换时另行发送 SysMsg 提示，再发送 SM_ATTACKMODE；客户端回包不应伪造额外聊天行。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "ApplyAttackMode 改为使用 LegacyAttackModeHudTextRules 的完整旧 Caption，并在未知值时保持当前状态。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirAttackModeMessageHandlers.cs",
+      "summary": "SM_ATTACKMODE 不再调用 addChatLine；有效模式只更新世界状态，未知模式只写日志。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增攻击模式回包测试，覆盖无聊天副作用、Recog fallback 和未知值忽略。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD 项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "SM_ATTACKMODE 有效模式更新为旧完整 Caption，如 [编组攻击模式]。",
+    "SM_ATTACKMODE 不再向聊天板追加 [mode] AttackMode=... 临时行。",
+    "空包 Header.Recog fallback 保持可用。",
+    "未知攻击模式值不覆盖当前 AttackModeLabel。"
+  ],
+  "notCompleted": [
+    "服务端绿色 SysMsg 提示仍由系统消息链路承担，本轮不迁移服务端提示文本。",
+    "旧 TDButton Downed/Arrived 捕获、点击音和透明命中仍未完整迁移。",
+    "安全区、PK 值、状态图标文字和其它 HUD 控件仍未完整迁移。",
+    "真实旧调色板像素和主 HUD 控件树仍未完成。"
+  ]
+}

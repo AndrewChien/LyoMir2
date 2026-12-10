@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-06-03",
+  "updatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取，FState.dfm 按二进制 DFM 字段解码核对。",
+  "scope": "阶段迁移旧 DBotBelt/DBeltWindow/DBeltClose/DBeltSwap 的可确认规则：底栏提示、R 热键旧空转语义、浮动栏 DFM 几何、[Options] 配置键、关闭保存、换向和拖动边界。",
+  "status": "main_game_floating_belt_window_rules_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成快捷栏：物品单击/双击、拖拽放入/交换、英雄包转主包、可使用物品判断、技能键位、提示文本全量和按钮完整事件。",
+      "完成底栏按钮：商城、任务、状态、背包、技能、设置、聊天、行会、组队、好友、排行、摆摊、小退/退出的旧控件树、透明命中、捕获、点击音和冒泡。",
+      "把 DWinCtl.pas 的控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架。"
+    ],
+    "checked": false,
+    "reason": "本轮只固化 DBotBelt/DBeltWindow 的旧源码规则和 R 热键空转修正；浮动栏完整可视绘制、真实 TDWindow/TDButton 控件树、资源态、捕获分发、打开入口和 DBelt1..6 复用窗口语义仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.dfm",
+      "summary": "DBotBelt 绑定 OnClick=DMyStateClick、OnMouseMove=DBotMouseMove，DFM 几何为 Left=277 Top=368 Width=25 Height=21；DBeltWindow 几何为 128,372,130,25；DBeltClose 为 213,375,15,11；DBeltSwap 为 234,374,15,11。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9177-9197",
+      "summary": "DMyStateClick 只处理 DMyState、DMyBag、DMyMagic、DOption，没有 DBotBelt 分支；因此 DBotBelt 点击和 ClMain 的 R 热键调用在这份旧源码中实际无窗口打开动作。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "2922-2926",
+      "summary": "按 R 且 DEdChat 不可见时调用 FrmDlg.DMyStateClick(FrmDlg.DBotBelt, 0, 0)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9263-9296",
+      "summary": "DBeltCloseClick 切换 DBeltWindow.Visible，关闭时 SaveBeltConfig；LoadBeltConfig/SaveBeltConfig 读写 .\\Config\\<server>.<char>.Set 的 [Options] BeltMode、BeltPositionX、BeltPositionY；DBeltSwapClick 仅反转 g_BeltMode。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9315-9362",
+      "summary": "DBeltWindowMouseMove 对 DBeltSwap/DBeltClose 显示 调转方向/关闭 提示；拖动 DBeltWindow 时按 g_BeltMode 使用两套 Left/Top 边界：False 为 X[-118,408] Y[-8,487]，True 为 X[0,750] Y[-2,271]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16384-16390",
+      "summary": "DBotMouseMove 中 DBotBelt 提示文本为 物品快捷栏(R)。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1271-1274",
+      "summary": "g_LoadBeltConfig=False，g_BeltMode=True，g_BeltPositionX=408，g_BeltPositionY=487。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyFloatingBeltWindowRules.cs",
+      "summary": "新增浮动快捷栏规则，集中保存 DFM 几何、默认配置、提示文本、关闭保存语义、换向、R 热键空转语义和两套拖动边界。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "补入 LegacyBottomHudButtonHintKind.Belt、DBotBelt DFM 矩形和 物品快捷栏(R) 提示；未补资源索引，因为旧源码没有可靠 SetImgIndex 阶段证据。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "新增 FloatingBeltSettings，读写旧 [Options] BeltMode、BeltPositionX、BeltPositionY，默认值与 MShare.pas 一致。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "把聊天未激活时的 R 键从新端临时状态调试浮层改回旧 DBotBelt 调用的空转消费语义。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增规则测试，覆盖 DFM 几何、默认配置、拖动边界、关闭保存、换向、R 热键空转、提示文本以及 Options 配置读写。"
+    }
+  ],
+  "coveredState": [
+    "DBotBelt 提示文本为 物品快捷栏(R)。",
+    "DBotBelt DFM 矩形记录为 277,368,25,21，但暂未作为完整可绘制旧 TDButton 接入。",
+    "DBeltWindow/DBeltClose/DBeltSwap DFM 几何已固化到规则。",
+    "角色 .Set 的 [Options] BeltMode、BeltPositionX、BeltPositionY 已有读写 API 和测试。",
+    "DBeltCloseClick 的关闭保存语义与 DBeltSwapClick 的 g_BeltMode 反转语义已固化。",
+    "DBeltWindowMouseMove 的两套拖动边界已固化。",
+    "聊天未激活时按 R 在新端不再打开临时状态调试浮层，按旧 DBotBelt 空分支只消费输入。"
+  ],
+  "notCompleted": [
+    "DBeltWindow 仍未作为可视窗口绘制，也未接入完整 TDWindow/TDButton 控件树、捕获、冒泡、DirectPaint 顺序和点击音。",
+    "DBeltClose/DBeltSwap 还没有真实运行期按钮状态和透明像素命中。",
+    "DBotBelt 的旧 DFM 位置和无 FaceIndex 状态仍需随底栏控件树统一审计后再决定是否接入运行期热区；本轮不虚构图片资源。",
+    "旧 LoadBeltConfig 读出的 g_BeltPositionX/Y 在现有旧源码中未找到应用回 DBeltWindow.Left/Top 的调用，新端暂不把读值强行应用到不可见窗口。",
+    "浮动栏内 DBelt1..6 的绘制/拖放/使用是否与底栏固定快捷槽共享控件仍需结合完整 DWinCtl 控件树继续迁移。"
+  ]
+}

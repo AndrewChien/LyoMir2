@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-05-25",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧客户端 Actor 人形攻击音规则：武器声 ID 映射、RunActSound 中可直接映射的动作第二声音 cue、文件声音 cue、HumanActor/Actor2 中可直接判定的特殊动作开始音，Main.cs 按旧帧号触发人形 RunActSound cue，并阶段接入 SM_WWJATTACK 伴随 TNormalDrawEffect 子集、SM_WSJATTACK/SM_WTJATTACK 伴随 THeroCharEffect 子集，以及 THumActor.RunFrameAction 中可推导的同帧普通特效/即时文件音子集。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只补齐人形攻击动作可映射 cue、部分旧文件音/固定 ID 分支、SM_WWJATTACK/SM_WSJATTACK/SM_WTJATTACK 动作开始音、基础帧触发时序、SM_WWJATTACK 伴随 TNormalDrawEffect 子集、SM_WSJATTACK/SM_WTJATTACK 伴随 THeroCharEffect 子集，以及 THumActor.RunFrameAction 可推导普通特效/即时文件音子集；后续阶段已补基础 SM_STRUCK 受击 cue、主角脚步材质音、基础普通怪物动作音、SM_HEAVYHIT TMapEffect/s_strike_stone/矿石事件子集和 EffectNumber=111 m_boNewMagic/bss 早触发子集，但完整怪物/商人/NPC 特殊类、远端玩家脚步、完整施法/受击/死亡时序和 OpenAL/BASS 细节仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/SoundUtil.pas:48-66,118-141",
+      "rule": "定义 s_hit_*、s_yedo_*、s_longhit、s_widehit、s_firehit、s_crshit、s_twinhit 等数值 ID。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2871-2879",
+      "rule": "人形动作按 m_btWeapon div 2 映射 m_nWeaponSound；未知武器回退 s_hit_fist。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3031-3163",
+      "rule": "RunActSound 在指定帧播放武器声、技能声和文件声；SM_SQUHIT 追加 Wav/squarehit.wav，高等级 SM_FIREHIT 追加 Wav/M34-1.wav，SM_WWJATTACK 每帧先播放 122、第 2 帧额外播放 10512、frame > 4 后关闭运行音，SM_WSJATTACK/SM_WTJATTACK 第 2 帧双播固定 m_nWeaponSound。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:585-622; MirClient/Actor2.pas:571-608",
+      "rule": "SM_WWJATTACK 动作开始创建 TNormalDrawEffect(..., SoundIdx=10512) 并播放 10510；SM_WSJATTACK/SM_WTJATTACK 动作开始分别播放 123/124 并创建角色特效。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1106-1181; MirClient/Actor2.pas:1027-1102",
+      "rule": "THumActor.RunFrameAction 中可推导分支播放 cboZs3_start.wav/squarehit.wav 并创建 CboEffect/Magic2/Magic5 普通特效。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "新增 LegacyActorSoundCue/LegacyActorSoundCueSet、ResolveHumanWeaponHitSoundId、ResolveHumanCombatActionSoundCues、动作开始音、逐帧音和人形 RunActSound 帧解析规则，集中旧人形攻击音规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameNormalEffectRules.cs",
+      "summary": "新增 THumActor.RunFrameAction 同帧普通特效和即时文件音纯规则，覆盖本轮可由动作/帧/方向推导的子集。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "人形动作消息只播放旧 HumanActor/Actor2 可直接判定的动作开始音；TryTickActorFrameSfx 扩展为同时处理人形和普通怪物，按当前动作帧触发旧 RunActSound cue，远端玩家也进入同一路径；SM_WWJATTACK 动作开始时创建旧普通特效子集，SM_WSJATTACK/SM_WTJATTACK 动作开始时创建旧角色绑定特效子集；TryTickActorFrameNormalEffects 按旧动作帧创建同帧普通特效并播放即时文件音。"
+    },
+    {
+      "file": "MirClient.Core/Effects/LegacyNormalDrawEffect.cs",
+      "summary": "新增旧 TNormalDrawEffect 运行时参数结构和 SM_WWJATTACK 子集规则，覆盖 Magic4、dir*20+10、20 帧、110ms、Blend 和 10512 延迟音额外 122。"
+    },
+    {
+      "file": "MirClient.Core/Effects/LegacyHeroCharEffect.cs",
+      "summary": "新增旧 THeroCharEffect 运行时参数结构和 SM_WSJATTACK/SM_WTJATTACK 子集规则，覆盖 Magic4、290/10/80、420/16/75、460/10/80、目标绑定和严格大于帧边界。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增旧普通特效和角色绑定特效列表、实例 ID、生命周期和地图切换清理；后续 actor-free-list-delete-time-state 阶段修正 actor 删除后绑定特效通过释放池快照继续到自身时长结束。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyHumanCombatSoundCuesFollowOldActorRunActSound、LegacyHumanCombatFrameSoundFollowsOldActorRunActTiming、LegacyNormalDrawEffectFollowsOldWwjAttackBranch、LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch 和 LegacyActorFrameNormalEffectsFollowOldRunFrameAction，覆盖人形攻击音、旧普通特效、旧角色绑定特效和同帧普通特效/文件音子集。"
+    }
+  ],
+  "newRules": {
+    "weaponHitSound": {
+      "weaponTypeFormula": "weapon / 2",
+      "groups": [
+        { "weaponTypes": [6, 20], "soundId": 50 },
+        { "weaponTypes": [1, 27, 28, 33], "soundId": 51 },
+        { "weaponTypes": [2, 13, 9, 5, 14, 22, 25, 30, 35, 36, 37], "soundId": 52 },
+        { "weaponTypes": [4, 17, 10, 15, 16, 23, 26, 29, 31, 34], "soundId": 53 },
+        { "weaponTypes": [3, 7, 11], "soundId": 54 },
+        { "weaponTypes": [24], "soundId": 55 },
+        { "weaponTypes": [8, 12, 18, 21, 32], "soundId": 56 }
+      ],
+      "fallbackSoundId": 57
+    },
+    "actionStartSounds": [
+      { "action": "SM_WWJATTACK", "soundId": 10510 },
+      { "action": "SM_WSJATTACK", "soundId": 123 },
+      { "action": "SM_WTJATTACK", "soundId": 124 }
+    ],
+    "frameTiming": [
+      { "actions": ["SM_HIT", "SM_HEAVYHIT", "SM_BIGHIT", "SM_POWERHIT", "SM_LONGHIT", "SM_SQUHIT", "SM_CRSHIT", "SM_WIDEHIT", "SM_FIREHIT", "SM_PURSUEHIT", "SM_SMITEHIT"], "triggerFrame": 2 },
+      { "actions": ["SM_TWNHIT", "SM_RUSHEX"], "triggerFrame": 1 },
+      { "action": "SM_WWJATTACK", "frameSounds": "frame 0..5 播放 122，frame 2 额外播放 10512；当前实现按新端可观测帧去重触发，不声明旧端同一帧多次 Draw 调用的完整重复播放频率。" },
+      { "actions": ["SM_WSJATTACK", "SM_WTJATTACK"], "triggerFrame": 2, "doublePlayFixedWeaponSound": true }
+    ],
+    "fixedActionCorrections": [
+      { "action": "SM_SQUHIT", "cues": ["weaponSound", "Wav/squarehit.wav"] },
+      { "action": "SM_FIREHIT", "normalSecondCue": 137, "highLevelSecondCue": "Wav/M34-1.wav" },
+      { "action": "SM_WSJATTACK", "cues": [123, 123] },
+      { "action": "SM_WTJATTACK", "cues": [124, 124] }
+    ]
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacyHumanCombatSoundCuesFollowOldActorRunActSound", "LegacyHumanCombatFrameSoundFollowsOldActorRunActTiming", "LegacyNormalDrawEffectFollowsOldWwjAttackBranch", "LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch", "LegacyActorFrameNormalEffectsFollowOldRunFrameAction"],
+    "expectedPassedChecks": 249
+  },
+  "notCompleted": [
+    "基础 SM_STRUCK 受击 cue 已由后续阶段接入；旧消息队列延迟、攻击者消失和特殊类覆盖仍未完整迁移。",
+    "基础普通怪物动作音已由后续阶段补入 sound base 偏移、SM_DEATH/SM_NOWDEATH 差异和部分逐帧分支；AxeMon.pas、HerbActor.pas、HumanActor.pas、Actor2.pas 除本轮 SM_WWJATTACK/SM_WSJATTACK/SM_WTJATTACK 动作开始音、SM_WWJATTACK 伴随 TNormalDrawEffect 子集、SM_WSJATTACK/SM_WTJATTACK 伴随 THeroCharEffect 子集、THumActor.RunFrameAction 可推导普通特效/文件音子集、后续 SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集、m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集和 EffectNumber=111 m_boNewMagic/bss 早触发子集外，特殊类覆盖、特殊 appearance、随机叫声触发路径、完整 THeroCharEffect、完整施法链与声音时机和完整逐帧动作分支仍未完整迁移。",
+    "主角脚步材质音已由后续阶段接入；远端玩家脚步、怪物类移动音和移动变慢 skip 对播放时序的完整影响仍未完整迁移。",
+    "旧 BASS 混音、重复播放刷新、最大通道数、距离衰减和文件缺失下载语义仍未完成对齐。"
+  ]
+}

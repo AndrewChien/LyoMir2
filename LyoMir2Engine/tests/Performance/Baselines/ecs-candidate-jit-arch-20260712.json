@@ -1,0 +1,102 @@
+﻿{
+  "generatedAt": "2026-07-12T14:44:12.6950502+08:00",
+  "environment": {
+    "framework": ".NET 8.0.28",
+    "operatingSystem": "Microsoft Windows 10.0.26200",
+    "architecture": "X64",
+    "runtimeVersion": "8.0.28",
+    "logicalProcessorCount": 16,
+    "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "serverGc": false,
+    "gcLatencyMode": "Interactive",
+    "tieredPgo": "default",
+    "readyToRun": "default"
+  },
+  "input": {
+    "sourcePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2\\GameSvr\\DataAssets\\Envir\\MonGen.txt",
+    "sha256": "9A52CCB5ED3FA7B1C1473AD0528077928CDE595D0FB3DFAB90F58846E536EFAA",
+    "encoding": "GBK/CP936\uFF08\u53EA\u8BFB\u89E3\u6790\uFF0C\u6E90\u6587\u4EF6\u672A\u6539\u5199\uFF09",
+    "parsedSpawnRows": 3090,
+    "ignoredRows": 1,
+    "monsterCount": 26992,
+    "activeMonsterCount": 24292,
+    "distinctMapCount": 223
+  },
+  "componentWidths": {
+    "identityBytes": 16,
+    "positionBytes": 16,
+    "vitalsBytes": 32,
+    "aiStateBytes": 40,
+    "totalHotBytesPerMonster": 104
+  },
+  "scenario": {
+    "samples": 7,
+    "sequentialIterations": 32,
+    "randomAccessCount": 107968,
+    "structuralEntityCount": 1349,
+    "structuralIterations": 8,
+    "cachedQueryIterations": 128,
+    "parallelIterations": 32,
+    "parallelism": 8
+  },
+  "candidates": [
+    {
+      "name": "Arch",
+      "version": "2.0.0.0",
+      "license": "Apache-2.0\uFF08Arch 2.1.0 NuGet \u5305\u5185 Arch.nuspec\uFF09",
+      "retainedManagedBytes": 4216896,
+      "validationStateSha256": "DF13FAD9C9B315D152C62D7A7224EACE9B98B2D69554BD543588766328583839",
+      "operations": [
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 11.8447,
+          "minimumMilliseconds": 10.9519,
+          "maximumMilliseconds": 15.749,
+          "operationsPerSecond": 65628002.4,
+          "medianAllocatedBytes": 1760,
+          "checksum": 1078632282
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 2.9893,
+          "minimumMilliseconds": 2.6983,
+          "maximumMilliseconds": 4.9774,
+          "operationsPerSecond": 36118154.75,
+          "medianAllocatedBytes": 1048,
+          "checksum": 1472495664
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 8.0906,
+          "minimumMilliseconds": 6.6939,
+          "maximumMilliseconds": 9.755,
+          "operationsPerSecond": 1333893.65,
+          "medianAllocatedBytes": 144376,
+          "checksum": 0
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 7.1899,
+          "minimumMilliseconds": 6.6905,
+          "maximumMilliseconds": 9.0564,
+          "operationsPerSecond": 432464429.27,
+          "medianAllocatedBytes": 1760,
+          "checksum": 3640037376
+        }
+      ],
+      "qualitativeNotes": [
+        "\u7EAF C#\uFF1Bnet8.0 \u8D44\u4EA7\u53EF\u7528\uFF1B\u5305\u5185\u6587\u6863\u58F0\u660E\u652F\u6301 AOT\u3002",
+        "\u539F\u751F\u63D0\u4F9B Archetype/Chunk\u3001\u67E5\u8BE2\u7F13\u5B58\u548C\u5E76\u884C\u67E5\u8BE2\uFF1B\u4E1A\u52A1\u901A\u8FC7 IMonsterEcsCandidate \u9694\u79BB\u3002",
+        "\u8C03\u8BD5\u65F6\u9700\u7406\u89E3 Entity generation\u3001Archetype \u8FC1\u79FB\u4E0E World \u751F\u547D\u5468\u671F\u3002"
+      ]
+    }
+  ]
+}

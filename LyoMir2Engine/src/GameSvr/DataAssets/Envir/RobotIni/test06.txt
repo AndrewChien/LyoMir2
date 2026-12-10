@@ -1,0 +1,21 @@
+;; test06 示例：游走拾取型，扩大活动半径并优先收集可见物品。
+[Info]
+Job=0
+Gender=Man
+Level=35
+ProtectStatus=NO
+AttatckMode=6
+
+[RobotCore]
+HealthItemThresholdPercent=50
+HealthItemCooldownTicks=10
+AttackRange=1
+PickUpRange=5
+SearchRange=11
+EnableItemPickup=YES
+EnableWander=YES
+WanderRadius=18
+WanderIntervalTicks=4
+
+[MonSay]
+0=发现物品就去捡。

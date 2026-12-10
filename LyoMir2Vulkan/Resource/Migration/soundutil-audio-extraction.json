@@ -1,0 +1,753 @@
+{
+    "generatedAt":  "2026-05-26",
+    "sourceRoot":  "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+    "primarySourceFile":  "MirClient/SoundUtil.pas",
+    "soundListFile":  "Library/sound2.lst",
+    "encodingNote":  "旧 Pascal 源码和 sound2.lst 按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+    "scope":  "SoundUtil.pas 和 Library/sound2.lst 的音乐、音效 ID、播放/停止时机、循环行为、音量/声像规则、点击音类别与物品声音映射抽取。",
+    "boundary":  "本文件完成旧客户端音频规则抽取；后续阶段已接入地图音乐 Music/\u003cid\u003e.mp3 切换与同 ID 不重启规则、登录/选角/Play 场景关闭 SilenceSound 分支、EffectSound 音效开关恢复当前地图 MP3 子集、EffectSoundLevel/g_lWavMaxVol 旧音量级别和 DMBVolume 滑块子集、Play 场景 s_main_theme=102 普通音效定时器、SM_ALIVE/SM_DIGUP 怪物 m_nAppearSound 出现音效子集、人形攻击音 cue 子集与基础帧触发时序、SM_WWJATTACK 伴随旧普通特效和自身第 2 帧延迟音子集、SM_WSJATTACK/SM_WTJATTACK 伴随旧角色绑定特效子集、THumActor.RunFrameAction 可推导同帧普通特效/文件音子集、SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集、m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70) 子集、旧人形 m_boNewMagic/bss 早触发帧和 NewMagic 同帧发射/爆炸音子集、基础 SM_STRUCK 受击 cue 子集、主角脚步材质音、基础普通怪物动作音、TSnowMon/TGhostShipMonster/TBanyaGuardMon/TFrostTiger/TRedThunderZuma/TDragonStatue/TDragon/TFireDragon 可判定特殊怪物动作音子集、TBanyaGuardMon race 118/119 移动随机叫声、race 101 MagicSerial 可用时第 4 帧发射音与 Magnumb=1 飞行 NewMagic 子集、TFrostTiger race 103 MagicSerial 可用时首个 SM_LIGHTING Run tick 发射音与 Magnumb=39 飞行 NewMagic 子集、TRedThunderZuma race 104 Magnumb=80 mtRedThunder 目标格视觉、7 变体和 Blend 绘制子集、TDragonStatue race 84/87 Magnumb=90 mtExplosion 源格固定特效和 8208 构造音子集、TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉子集、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂雷电视觉子集、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘子集，MirSoundManager 的同名音效刷新、8 秒释放、活动列表 100ms/16 项扫描、SilenceSound 保槽、背景音单槽重启、GainPanVolume 旧公式子集、普通 SFX FNewList 待加载队列子集、PlaySoundEx 最终空间计算和 PlaySfxByIdEx 入口、飞行 MagicEff 撞击普通 PlaySound 子集、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播子集、116 第 5 帧屏幕震动子集、117 mtExplosion 第 4 帧屏幕震动子集、Actor 帧屏幕震动子集、MP3/MP2/MP1 到 PCM16 的引擎层解码路径、缺失列表/缺失声音/加载失败声音的下载请求回调和去重子集，以及下载完成后的旧 .lst 列表重载数据层。新客户端完整 ID 映射实现、完整 OpenAL/BASS 行为对齐、UI 点击音全量接入、真正背景音乐独立开关、完整死亡/复活音频链、受击动作队列/攻击者消失时序、旧 THumActor 未覆盖同帧特效/文件音、完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法链、race 101 完整魔法上下文绑定/清理与 Recusion/anitime 运行时语义、TFrostTiger boCasted 与动作队列/服务端确认完整交互、ServerMagicId 全局去重、anitime 速度/时序、TGhostShipMonster.AttackEff 未确认调用点、TFireDragon race 120 完整尸体生命周期和完整 LightningTimer 调度/光照/去重、AxeMon 其它怪物类和 HerbActor 其它特殊 Actor 类声音时机、特殊地图 BGList 实际播放选择、其它屏幕震动来源、magiceff.pas 其它特定帧 PlaySoundEx/文件音运行时接入、完整 TNormalDrawEffect/THeroCharEffect、其它窗口关闭恢复地图音乐、完整 Actor 声音表/全部动作音效、真实资源覆盖、真实下载协议、BGM FBackGround.New 异步槽和完整旧加载线程调度仍未完成。",
+    "soundListStats":  {
+                           "lineCount":  1078,
+                           "numericRows":  1052,
+                           "rowsWithPath":  778,
+                           "blankRows":  274,
+                           "minId":  1,
+                           "maxId":  11182,
+                           "duplicateIds":  [
+
+                                            ],
+                           "firstBlankIds":  [
+                                                 143,
+                                                 210,
+                                                 213,
+                                                 293,
+                                                 303,
+                                                 400,
+                                                 410,
+                                                 413,
+                                                 420,
+                                                 423,
+                                                 430,
+                                                 440,
+                                                 443,
+                                                 450,
+                                                 460,
+                                                 470,
+                                                 473,
+                                                 480,
+                                                 483,
+                                                 490
+                                             ]
+                       },
+    "listParsing":  {
+                        "oldFile":  "MirClient/SoundUtil.pas",
+                        "procedure":  "TSoundMgr.LoadSoundList",
+                        "lines":  "1105-1135",
+                        "rules":  [
+                                      "If the list file exists, load it with TStringList.LoadFromFile.",
+                                      "Skip empty lines and lines whose first character is semicolon.",
+                                      "Split each remaining line with GetValidStr3 using colon, space and tab as delimiters; the left token is parsed as integer ID and the remaining trimmed string is the path.",
+                                      "When the parsed ID is greater than the last index marker, append empty strings until the target slot, then append the parsed path.",
+                                      "PlaySound(FileIndex) requires the ID to be within FSoundList and the stored path to be non-empty.",
+                                      "Migration data must preserve ID holes and blank path placeholders."
+                                  ]
+                    },
+    "bgmConstants":  [
+                         {
+                             "name":  "bmg_intro",
+                             "lines":  "13 or 16",
+                             "pathWhenVar176":  "wav\\Game over2.wav",
+                             "pathOtherwise":  "wav\\log-in-long2.wav"
+                         },
+                         {
+                             "name":  "bmg_select",
+                             "lines":  "14 or 17",
+                             "pathWhenVar176":  "wav\\sellect-loop2.wav",
+                             "pathOtherwise":  "wav\\main_theme.wav"
+                         },
+                         {
+                             "name":  "bmg_field",
+                             "lines":  "19",
+                             "path":  "wav\\Field2.wav"
+                         },
+                         {
+                             "name":  "bmg_gameover",
+                             "lines":  "20",
+                             "path":  "wav\\game over2.wav"
+                         }
+                     ],
+    "namedSoundIds":  {
+                          "footsteps":  [
+                                            {
+                                                "id":  1,
+                                                "name":  "s_walk_ground_l",
+                                                "path":  "wav\\1.wav"
+                                            },
+                                            {
+                                                "id":  2,
+                                                "name":  "s_walk_ground_r",
+                                                "path":  "wav\\2.wav"
+                                            },
+                                            {
+                                                "id":  3,
+                                                "name":  "s_run_ground_l",
+                                                "path":  "wav\\3.wav"
+                                            },
+                                            {
+                                                "id":  4,
+                                                "name":  "s_run_ground_r",
+                                                "path":  "wav\\4.wav"
+                                            },
+                                            {
+                                                "idRange":  "5-8",
+                                                "name":  "stone walk/run",
+                                                "pathPattern":  "wav\\5.wav..wav\\8.wav"
+                                            },
+                                            {
+                                                "idRange":  "9-12",
+                                                "name":  "lawn walk/run",
+                                                "pathPattern":  "wav\\9.wav..wav\\12.wav"
+                                            },
+                                            {
+                                                "idRange":  "13-16",
+                                                "name":  "rough walk/run",
+                                                "pathPattern":  "wav\\13.wav..wav\\16.wav"
+                                            },
+                                            {
+                                                "idRange":  "17-20",
+                                                "name":  "wood walk/run",
+                                                "pathPattern":  "wav\\17.wav..wav\\20.wav"
+                                            },
+                                            {
+                                                "idRange":  "21-24",
+                                                "name":  "cave walk/run",
+                                                "pathPattern":  "wav\\21.wav..wav\\24.wav"
+                                            },
+                                            {
+                                                "idRange":  "25-28",
+                                                "name":  "room walk/run",
+                                                "pathPattern":  "wav\\25.wav..wav\\28.wav"
+                                            },
+                                            {
+                                                "idRange":  "29-32",
+                                                "name":  "water walk/run",
+                                                "pathPattern":  "wav\\29.wav..wav\\32.wav"
+                                            }
+                                        ],
+                          "weaponHit":  [
+                                            {
+                                                "id":  50,
+                                                "name":  "s_hit_short",
+                                                "path":  "wav\\50.wav"
+                                            },
+                                            {
+                                                "id":  51,
+                                                "name":  "s_hit_wooden",
+                                                "path":  "wav\\51.wav"
+                                            },
+                                            {
+                                                "id":  52,
+                                                "name":  "s_hit_sword",
+                                                "path":  "wav\\52.wav"
+                                            },
+                                            {
+                                                "id":  53,
+                                                "name":  "s_hit_do",
+                                                "path":  "wav\\53.wav"
+                                            },
+                                            {
+                                                "id":  54,
+                                                "name":  "s_hit_axe",
+                                                "path":  "wav\\54.wav"
+                                            },
+                                            {
+                                                "id":  55,
+                                                "name":  "s_hit_club",
+                                                "path":  "wav\\55.wav"
+                                            },
+                                            {
+                                                "id":  56,
+                                                "name":  "s_hit_long",
+                                                "path":  "wav\\56.wav"
+                                            },
+                                            {
+                                                "id":  57,
+                                                "name":  "s_hit_fist",
+                                                "path":  "wav\\57.wav"
+                                            }
+                                        ],
+                          "struck":  [
+                                         {
+                                             "idRange":  "60-65",
+                                             "name":  "s_struck_short..s_struck_club",
+                                             "pathPattern":  "wav\\60.wav..wav\\65.wav"
+                                         },
+                                         {
+                                             "idRange":  "70-73",
+                                             "name":  "s_struck_body_sword..s_struck_body_fist",
+                                             "pathPattern":  "wav\\70.wav..wav\\73.wav"
+                                         },
+                                         {
+                                             "idRange":  "80-83",
+                                             "name":  "s_struck_armor_sword..s_struck_armor_fist",
+                                             "pathPattern":  "wav\\80.wav..wav\\83.wav"
+                                         }
+                                     ],
+                          "uiAndItems":  [
+                                             {
+                                                 "id":  100,
+                                                 "name":  "s_rock_door_open",
+                                                 "path":  "wav\\100.wav"
+                                             },
+                                             {
+                                                 "id":  101,
+                                                 "name":  "s_meltstone",
+                                                 "path":  "wav\\101.wav"
+                                             },
+                                             {
+                                                 "id":  102,
+                                                 "name":  "s_intro_theme/s_main_theme",
+                                                 "path":  "wav\\102.wav"
+                                             },
+                                             {
+                                                 "id":  103,
+                                                 "name":  "s_norm_button_click",
+                                                 "path":  "wav\\103.wav"
+                                             },
+                                             {
+                                                 "id":  104,
+                                                 "name":  "s_rock_button_click",
+                                                 "path":  "wav\\104.wav"
+                                             },
+                                             {
+                                                 "id":  105,
+                                                 "name":  "s_glass_button_click",
+                                                 "path":  "wav\\105.wav"
+                                             },
+                                             {
+                                                 "id":  106,
+                                                 "name":  "s_money",
+                                                 "path":  "wav\\106.wav"
+                                             },
+                                             {
+                                                 "id":  107,
+                                                 "name":  "s_eat_drug",
+                                                 "path":  "wav\\107.wav"
+                                             },
+                                             {
+                                                 "id":  108,
+                                                 "name":  "s_click_drug",
+                                                 "path":  "wav\\108.wav"
+                                             },
+                                             {
+                                                 "id":  109,
+                                                 "name":  "s_spacemove_out",
+                                                 "path":  "wav\\109.wav"
+                                             },
+                                             {
+                                                 "id":  110,
+                                                 "name":  "s_spacemove_in",
+                                                 "path":  "wav\\110.wav"
+                                             },
+                                             {
+                                                 "id":  111,
+                                                 "name":  "s_click_weapon",
+                                                 "path":  "wav\\111.wav"
+                                             },
+                                             {
+                                                 "id":  112,
+                                                 "name":  "s_click_armor",
+                                                 "path":  "wav\\112.wav"
+                                             },
+                                             {
+                                                 "id":  113,
+                                                 "name":  "s_click_ring",
+                                                 "path":  "wav\\113.wav"
+                                             },
+                                             {
+                                                 "id":  114,
+                                                 "name":  "s_click_armring",
+                                                 "path":  "wav\\114.wav"
+                                             },
+                                             {
+                                                 "id":  115,
+                                                 "name":  "s_click_necklace",
+                                                 "path":  "wav\\115.wav"
+                                             },
+                                             {
+                                                 "id":  116,
+                                                 "name":  "s_click_helmet",
+                                                 "path":  "wav\\116.wav"
+                                             },
+                                             {
+                                                 "id":  117,
+                                                 "name":  "s_click_grobes",
+                                                 "path":  "wav\\117.wav"
+                                             },
+                                             {
+                                                 "id":  118,
+                                                 "name":  "s_itmclick",
+                                                 "path":  "wav\\118.wav"
+                                             }
+                                         ],
+                          "playerSkillsAndVoice":  [
+                                                       {
+                                                           "id":  130,
+                                                           "name":  "s_yedo_man",
+                                                           "path":  "wav\\M7-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  131,
+                                                           "name":  "s_yedo_woman",
+                                                           "path":  "wav\\M7-2.wav"
+                                                       },
+                                                       {
+                                                           "id":  132,
+                                                           "name":  "s_longhit",
+                                                           "path":  "wav\\M12-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  133,
+                                                           "name":  "s_widehit",
+                                                           "path":  "wav\\M25-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  134,
+                                                           "name":  "s_rush_l",
+                                                           "path":  "wav\\M27-L.wav"
+                                                       },
+                                                       {
+                                                           "id":  135,
+                                                           "name":  "s_rush_r",
+                                                           "path":  "wav\\M27-R.wav"
+                                                       },
+                                                       {
+                                                           "id":  136,
+                                                           "name":  "s_firehit_ready",
+                                                           "path":  "wav\\M26-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  137,
+                                                           "name":  "s_firehit",
+                                                           "path":  "wav\\M26-3.wav"
+                                                       },
+                                                       {
+                                                           "id":  138,
+                                                           "name":  "s_man_struck",
+                                                           "path":  "wav\\138.wav"
+                                                       },
+                                                       {
+                                                           "id":  139,
+                                                           "name":  "s_wom_struck",
+                                                           "path":  "wav\\139.wav"
+                                                       },
+                                                       {
+                                                           "id":  140,
+                                                           "name":  "s_crshit",
+                                                           "path":  "wav\\M34-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  141,
+                                                           "name":  "s_twinhit",
+                                                           "path":  "wav\\M38-0.wav"
+                                                       },
+                                                       {
+                                                           "id":  142,
+                                                           "name":  "s_twinhitReady",
+                                                           "path":  "wav\\M38-1.wav"
+                                                       },
+                                                       {
+                                                           "id":  144,
+                                                           "name":  "s_man_die",
+                                                           "path":  "wav\\144.wav"
+                                                       },
+                                                       {
+                                                           "id":  145,
+                                                           "name":  "s_wom_die",
+                                                           "path":  "wav\\145.wav"
+                                                       }
+                                                   ],
+                          "directNumericExamples":  [
+                                                        {
+                                                            "id":  48,
+                                                            "path":  "wav\\M42-2.wav"
+                                                        },
+                                                        {
+                                                            "id":  49,
+                                                            "path":  "wav\\game-over2.wav"
+                                                        },
+                                                        {
+                                                            "id":  122,
+                                                            "path":  "wav\\122.wav"
+                                                        },
+                                                        {
+                                                            "id":  123,
+                                                            "path":  "wav\\123.wav"
+                                                        },
+                                                        {
+                                                            "id":  124,
+                                                            "path":  "wav\\124.wav"
+                                                        },
+                                                        {
+                                                            "id":  10010,
+                                                            "path":  "wav\\M1-1.wav"
+                                                        },
+                                                        {
+                                                            "id":  10420,
+                                                            "path":  "wav\\M42-0.wav"
+                                                        },
+                                                        {
+                                                            "id":  10512,
+                                                            "path":  "wav\\M51-2.wav"
+                                                        },
+                                                        {
+                                                            "id":  11040,
+                                                            "path":  "wav\\cboFs2_start.wav"
+                                                        },
+                                                        {
+                                                            "id":  11182,
+                                                            "path":  "wav\\warpower-up.wav"
+                                                        }
+                                                    ]
+                      },
+    "playback":  {
+                     "constructorDefaults":  {
+                                                 "oldFile":  "MirClient/SoundUtil.pas",
+                                                 "lines":  "686-724",
+                                                 "sampleRate":  44100,
+                                                 "fxVolume":  100,
+                                                 "musicVolume":  100,
+                                                 "volume":  100,
+                                                 "pitch":  1.0,
+                                                 "silent":  false,
+                                                 "loadListsInConstructor":  false
+                                             },
+                     "playSoundById":  {
+                                           "lines":  "845-853",
+                                           "rules":  [
+                                                         "Exit when silent or frmMain is not active.",
+                                                         "Require ID within FSoundList and non-empty path.",
+                                                         "Delegate to PlaySound(FileName, X, Y, Loop)."
+                                                     ]
+                                       },
+                     "playSoundByName":  {
+                                             "lines":  "925-980",
+                                             "rules":  [
+                                                           "Exit when silent or frmMain is not active.",
+                                                           "If file exists and Loop is true with X=Y=-1, update the single FBackGround slot and return.",
+                                                           "If the same file name is already in FList, refresh tick, pan and volume, set New=true and do not append another active entry.",
+                                                           "Otherwise enqueue a new TGameSound in FNewList.",
+                                                           "If the file is missing, call AddDownloadSoundFile."
+                                                       ]
+                                         },
+                     "threadExecute":  {
+                                           "lines":  "1005-1102",
+                                           "rules":  [
+                                                         "Process FNewList from the newest request to the oldest; the code breaks after Inc(ii) when ii > 10, so the actual limit is 11 requests per loop.",
+                                                         "Load effects asynchronously through Effect_Load and play through PlayEx.",
+                                                         "Failed loads are added to FSendRequestList to avoid duplicate download requests.",
+                                                         "Every 100ms inspect at most 16 active sounds; release stopped sounds only after 8 seconds.",
+                                                         "FBackGround is loaded and played separately when its New flag is set."
+                                                     ]
+                                       },
+                     "bassEffect":  {
+                                        "lines":  "525-548, 1245",
+                                        "sampleMaxChannels":  4,
+                                        "flags":  [
+                                                      "BASS_SAMPLE_OVER_VOL",
+                                                      "BASS_SAMPLE_LOOP when Loop=true"
+                                                  ],
+                                        "restartOnPlay":  true
+                                    },
+                     "silenceSound":  {
+                                          "lines":  "997-1002",
+                                          "behavior":  "Call BASS_Stop then BASS_Start; old code does not clear FList or FBackGround in this method."
+                                      }
+                 },
+    "spatialAudio":  {
+                         "oldFile":  "MirClient/SoundUtil.pas",
+                         "lines":  "746-797",
+                         "listener":  "g_MySelf.m_nCurrX/m_nCurrY when X is not -1",
+                         "distance":  "Round(Sqrt(Sqr(src.X - listener.X) + Sqr(src.Y - listener.Y)))",
+                         "direction":  "1 when source X is greater than listener X, -1 when less, otherwise 0",
+                         "pan":  "Clamp(direction * Round(100 * Sin(pi * (distance / 28.0))), -100, 100)",
+                         "volume":  "distance == 0 ? FVolume : Round(Cos(pi * (distance / 32.0)) * FVolume)",
+                         "notes":  [
+                                       "No explicit clamp is applied to the computed volume.",
+                                       "PlaySoundEx computes against TX/TY initially but then updates/creates entries through GainPanVolume, which uses g_MySelf."
+                                   ]
+                     },
+    "clickSounds":  {
+                        "enumSource":  "SceneUI/DWinCtl.pas:17",
+                        "triggerTiming":  "DWinCtl controls call OnClickSound after MouseUp still hits the real area.",
+                        "mappingSource":  "MirClient/FState.pas:5074-5081",
+                        "mapping":  {
+                                        "csNone":  null,
+                                        "csNorm":  103,
+                                        "csStone":  104,
+                                        "csGlass":  105
+                                    }
+                    },
+    "itemSounds":  {
+                       "clickSource":  "MirClient/SoundUtil.pas:1357-1375",
+                       "useSource":  "MirClient/SoundUtil.pas:1378-1385",
+                       "clickRules":  [
+                                          "StdMode 0 -\u003e s_click_drug.",
+                                          "StdMode 31 -\u003e s_click_drug when AniCount is 1..3, otherwise s_itmclick.",
+                                          "StdMode 5 or 6 -\u003e s_click_weapon.",
+                                          "StdMode 10..13 -\u003e s_click_armor.",
+                                          "StdMode 22 or 23 -\u003e s_click_ring.",
+                                          "StdMode 24 or 26 -\u003e s_click_grobes when name contains 手镯 or 手套, otherwise s_click_armring.",
+                                          "StdMode 19, 20 or 21 -\u003e s_click_necklace.",
+                                          "StdMode 15 or 16 -\u003e s_click_helmet.",
+                                          "Fallback -\u003e s_itmclick."
+                                      ],
+                       "useRules":  [
+                                        "StdMode 0 -\u003e s_click_drug.",
+                                        "StdMode 1 or 2 -\u003e s_eat_drug.",
+                                        "Fallback -\u003e s_itmclick."
+                                    ]
+                   },
+    "musicTiming":  [
+                        {
+                            "source":  "IntroScn.pas:647-676",
+                            "event":  "login open/close",
+                            "behavior":  "Open plays bmg_intro as background loop; close calls SilenceSound."
+                        },
+                        {
+                            "source":  "IntroScn.pas:1288-1299",
+                            "event":  "select character timer/close",
+                            "behavior":  "Timer plays bmg_select as background loop and disables itself; close calls SilenceSound."
+                        },
+                        {
+                            "source":  "PlayScn.pas:412-416",
+                            "event":  "game scene sound timer",
+                            "behavior":  "PlaySound(s_main_theme), then set interval to 46000ms."
+                        },
+                        {
+                            "source":  "PlayScn.pas:521-526",
+                            "event":  "game scene close",
+                            "behavior":  "Call SilenceSound and hide chat UI."
+                        },
+                        {
+                            "source":  "Actor.pas:3013-3020",
+                            "event":  "main actor death",
+                            "behavior":  "Play death sound and bmg_gameover when the dead actor is g_MySelf."
+                        },
+                        {
+                            "source":  "Actor.pas:2947-3020",
+                            "event":  "actor alive or dig up",
+                            "behavior":  "SM_ALIVE/SM_DIGUP first calls SilenceSound, then plays m_nAppearSound; monster m_nAppearSound uses 200 + soundAppearance * 10 with the old 700..708 remap groups."
+                        },
+                        {
+                            "source":  "ClMain.pas:11982-11997",
+                            "event":  "map music message",
+                            "behavior":  "When enabled, play .\\Music\\\u003cg_nLastMapMusic\u003e.mp3 loop for changed non-negative Recog; stop for -1 or disabled."
+                        }
+                    ],
+    "stageImplementations":  [
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/scene-bgm-switch-state.json",
+                                     "summary":  "LegacySceneMusicRules covers login/select Var_UI BGM constants, login/select/Play scene close SilenceSound decisions, bmg_gameover, SM_MAPDESCRIPTION map music Music/\u003cid\u003e.mp3 or SilenceSound decisions, and the Play scene s_main_theme=102 timer; LegacyActorSoundRules covers SM_ALIVE/SM_DIGUP monster m_nAppearSound mapping while keeping human and merchant actors silent; Main.cs applies those decisions."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/actor-combat-sound-state.json",
+                                     "summary":  "LegacyActorSoundRules now covers human weapon hit sound mapping and directly mappable RunActSound cues; Main.cs executes cue sets and restores SM_SQUHIT squarehit.wav, high-level SM_FIREHIT M34-1.wav, and fixed 123/124 double-play for SM_WSJATTACK/SM_WTJATTACK."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/actor-struck-sound-state.json",
+                                     "summary":  "LegacyActorSoundRules now covers base SM_STRUCK cue resolution from wl.lTag1/wl.lTag2, including struck weapon, body/armor struck and scream cue order; Main.cs preserves the packet fields and resolves the current hiter actor when available."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/actor-footstep-sound-state.json",
+                                     "summary":  "LegacyActorSoundRules now covers the old main-character footstep material table from background/mid/front map images and btArea; Main.cs resolves the current map cell and plays the resulting left/right footstep IDs on the existing animation frames."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/actor-monster-action-sound-state.json",
+                                     "summary":  "LegacyActorSoundRules now covers the base TActor generic monster action sound subset: attack start base+2, frame weapon base+3, SM_NOWDEATH base+5, appearance 80 die2 base+6, SM_DEATH silence and race 50 silence; Main.cs applies action-start, death and staged frame cues."
+                                 },
+                                  {
+                                      "date":  "2026-05-26",
+                                      "record":  "Resource/Migration/actor-monster-action-sound-state.json",
+                                       "summary":  "LegacyActorSoundRules and Main.cs now stage the directly resolvable AxeMon special monster action sound subset: TSnowMon appearances 250/251/255/256 use base+6 for SM_LIGHTING action start; TGhostShipMonster race 123 appearances 354/815 play base+3 plus s_widehit on SM_HIT frame 2 and base+3 plus Wav\\xsws_pbec.wav on SM_LIGHTING frame 4 using ActCritical timing; TBanyaGuardMon race 117/118/119/115 fixed start sounds, race 70/71/72/78/111/113/114/117 lighting frame sounds, race 118/119 movement random sounds, race 101 MagicSerial-available frame-4 m_nMagicFireSound, TFrostTiger race 103 MagicSerial-available first SM_LIGHTING Run tick m_nMagicFireSound, and TRedThunderZuma race 104 SM_LIGHTING frame-2 8301 are covered; TDragonStatue race 84/87 frame 4 plays 8222; TDragon keeps inherited generic action-start sound and stages 8201/8202/8203 Run-frame sounds; TFireDragon race 83/120 keeps inherited action-start sound and stages 8201/8202/8203/3476/3477/3478 resolvable Run-frame sounds; TDragon/TFireDragon/TDragonBody.AttackEff repeated 8301 sound counts and random mtRedThunder target locations are staged with legacy inclusive for-loop bounds. TBanyaGuardMon Magnumb=1 mtFly, TFrostTiger Magnumb=39 mtFly, TRedThunderZuma Magnumb=80 mtRedThunder and TDragonStatue Magnumb=90 mtExplosion NewMagic subsets are tracked by actor-monster-new-magic-effect-state; the DragonStatue constructor sound 8208 is tracked by actor-dragon-statue-newmagic-state. TDragon.SM_LIGHTING frame-4 THeroCharEffect(g_WDragonImg,60,20,100,Self) is tracked by legacy-hero-char-effect-state. Race 101 full m_boUseMagic lifecycle/Recusion/anitime runtime semantics, TFrostTiger boCasted/action-queue/server-confirm interaction, ServerMagicId dedupe, anitime speed/timing, race 115 3426/3427 explosion-sound field assignment, death overlay sound 10420, TGhostShipMonster.AttackEff unconfirmed call site and TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 visual subset, m_nTempState frame tables, non-death m_DrawEffect overlay, SM_NOWDEATH no-direction death frames, SM_DEATH corpse frame and death-state overlay suppression are tracked by actor-fire-dragon-soul-lightning-state; full timer scheduling/light/dedupe and complete corpse lifecycle remain documented but not marked complete."
+                                  },
+                                  {
+                                      "date":  "2026-05-26",
+                                      "record":  "Resource/Migration/actor-fire-dragon-soul-lightning-state.json",
+                                      "summary":  "TFireDragon race 120 now stages the ATT1/ATT2/LightningTimer visual subset: SM_LIGHTING body target fields are retained, frame 1 creates MAGIC_SOULBALL_ATT1=104 mtGroundEffect, SM_LIGHTING_1 frame 1 creates MAGIC_SOULBALL_ATT2=105 mtThunder, and SM_LIGHTING_2 starts a staged timer that preserves tag=0 no-op, tag=1..7 ATT3_1..5 thunder batches, tag=2 extra front effects and old random consumption. m_nTempState frame tables, non-death m_DrawEffect overlay, SM_NOWDEATH no-direction death frames, SM_DEATH corpse frame and death-state overlay suppression are covered by actor-fire-dragon-soul-lightning-state; full Delphi TTimer scheduling, ServerMagicId dedupe, anitime/light, complete corpse lifecycle and full m_boUseMagic remain incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/mir-audio-playback-semantics-state.json",
+                                     "summary":  "MirSoundManager now stages old TSoundMgr playback semantics for duplicate normal sound refresh/restart, 8-second stopped sound retention, active-list 100ms/16-item cache scanning, SilenceSound stop-without-clear side effects, immediate single-slot background loop restart, GainPanVolume distance/pan/volume formula, PlaySoundEx final g_MySelf-listener spatial result through PlaySfxByIdEx, and the magic effect 116 frame-5 runtime trigger subset."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/mir-audio-playback-semantics-state.json",
+                                     "summary":  "MagicEffFrameSoundRules and Main.cs now stage the old flying MagicEff crash PlaySound subset from magiceff.pas: TargetActor <> nil or effect 75/108/111 plays m_nMagicExplosionSound at the explosion target tile once per effect instance."
+                                 },
+                                 {
+                                     "date":  "2026-05-26",
+                                     "record":  "Resource/Migration/magic-eff-75-explo-bujauk-frame-sound-state.json",
+                                     "summary":  "TExploBujaukEffect effect 75 now stages the old DrawEff curframe=1 fixed file sound branch: play Wav\\M39-2.wav twice, independent of MagOwner."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/mir-audio-playback-semantics-state.json",
+                                     "summary":  "OpenALAudioEngine now loads audio through AudioFile, keeping WAV support and adding NLayer MPEG decode for .mp3/.mp2/.mp1 into PCM16; behavior tests verify legacy Music/\u003cid\u003e.mp3 BGM paths reach the engine and reuse the single background slot."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/mir-audio-playback-semantics-state.json",
+                                     "summary":  "MirSoundManager now exposes DownloadFileRequested and DownloadSoundFileRequested and stages old AddDownLoadFile/AddDownloadSoundFile/FSendRequestList behavior: missing sound.lst/BGList.lst files use the generic callback, missing sound files request every PlaySound attempt with Important=false, while load failures are deduplicated case-insensitively."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/mir-audio-pending-load-queue-state.json",
+                                     "summary":  "MirSoundManager now stages the old ordinary SFX FNewList queue: first-time SFX enters pending instead of creating a source immediately, Tick processes entries from newest to oldest, follows the actual ii > 10 limit of 11 entries per pass, and deduplicates load-failure download requests."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/magic-eff-116-screen-shake-state.json",
+                                     "summary":  "Magic effect 116 frame 5 now stages the old SetScrShake_X(4)/SetScrShake_Y(2) subset, the Basic/ShakeScreen gate, and the TShakeScreen GetShakeRect decay sequence for object-layer rendering."
+                                 },
+                                 {
+                                     "date":  "2026-05-25",
+                                     "record":  "Resource/Migration/actor-frame-shake-state.json",
+                                      "summary":  "LegacyActorFrameShakeRules now stages the directly resolvable THumActor and TGhostShipMonster frame shake subset: human SM_SMITELONGHIT phase-2 frame 4, SM_SMITELONGHIT3 frame 4, SM_SMITEWIDEHIT2 frame 10, SM_SMITELONGHIT2 frame 11, and ghost ship monster 354/815 SM_LIGHTING frame 5; THumActor normal effects/file sounds are tracked by actor-frame-normal-effect-state, while full actor special classes remain incomplete."
+                                 },
+                                  {
+                                      "date":  "2026-05-25",
+                                      "record":  "Resource/Migration/legacy-normal-draw-effect-state.json",
+                                      "summary":  "LegacyNormalDrawEffect and Main.cs now stage the SM_WWJATTACK TNormalDrawEffect subset from HumanActor/Actor2: Magic4, dir*20+10, 20 frames, 110ms frame time, blend drawing, old half-tile draw offset, sound 10512 on effect frame 2, and the extra 122 sound; all other TNormalDrawEffect and THeroCharEffect branches remain incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-25",
+                                      "record":  "Resource/Migration/actor-frame-normal-effect-state.json",
+                                      "summary":  "LegacyActorFrameNormalEffectRules and Main.cs now stage the directly resolvable THumActor.RunFrameAction normal-effect/file-sound subset: SM_SMITELONGHIT phase-2 cboZs3_start.wav + CboEffect, SM_SMITEWIDEHIT2/SM_SMITELONGHIT2 squarehit.wav plus Magic2/Magic5 effects, SM_SMITEHIT CboEffect, and HERO_LONGHIT/HERO_LONGHIT2 Magic5 effects; SM_HEAVYHIT TMapEffect is tracked by actor-heavy-hit-map-effect-state and m_boSSkill THeroCharEffect is tracked by actor-special-skill-hero-char-effect-state, while full actor state machines remain incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-25",
+                                      "record":  "Resource/Migration/actor-heavy-hit-map-effect-state.json",
+                                      "summary":  "LegacyMapEffect, LegacyActorFrameMapEffectRules and Main.cs now stage the SM_HEAVYHIT dig-fragment TMapEffect subset from HumanActor/Actor2: Effect archive, dir*8 base, 3 frames, 80ms frame time, strict old frame boundaries, s_strike_stone=91 and same-tile ET_PILESTONES increment; m_boSSkill THeroCharEffect is tracked by actor-special-skill-hero-char-effect-state, EffectNumber=111 m_boNewMagic/bss early trigger is tracked by actor-human-new-magic-trigger-state, and full actor special classes remain incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-25",
+                                      "record":  "Resource/Migration/actor-special-skill-hero-char-effect-state.json",
+                                      "summary":  "LegacyActorFrameHeroCharEffectRules and Main.cs now stage the old m_boSSkill THeroCharEffect subset from HumanActor/Actor2: SM_SPELL EffectNumber 104..110 and 112..114, frame 1, CboEffect base 3990, 15 frames, 70ms frame time, target actor binding and strict old frame/lifetime boundaries; EffectNumber=111 m_boNewMagic/bss early trigger is tracked by actor-human-new-magic-trigger-state, while the full spell-casting chain remains incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-26",
+                                      "record":  "Resource/Migration/actor-human-new-magic-sound-state.json",
+                                      "summary":  "MirWorldState and Main.cs now stage the old NewMagic same-frame magic fire/explosion sound subset for human spell actions: old PlayScn.NewMagic boFly=True plays 10000 + MagicSerial * 10 + 1 at the caster tile, boFly=False plays +2 at the target tile, SM_MAGICFIRE no longer plays sound early, and full spell-casting/special-actor sound timing remains incomplete."
+                                  },
+                                  {
+                                      "date":  "2026-05-26",
+                                      "record":  "Resource/Migration/audio-list-reload-state.json",
+                                      "summary":  "MirSoundManager.ReloadLegacyListFile now stages old uLocalMessageer .lst download-complete routing: normal sound.lst/sound2.lst data merges into the sound list, BGList.lst or .lst names containing 91 append into BGList, old ':', space and tab separators are preserved, and failed reloads keep existing data while requesting the original file name again."
+                                  },
+                                  {
+                                      "date":  "2026-05-25",
+                                      "record":  "Resource/Migration/legacy-hero-char-effect-state.json",
+                                     "summary":  "LegacyHeroCharEffect and Main.cs now stage the SM_WSJATTACK/SM_WTJATTACK THeroCharEffect subset from HumanActor/Actor2 and the TDragon.SM_LIGHTING frame-4 THeroCharEffect subset from AxeMon: Magic4 290/10/80 and 420/16/75 for WSJ, Magic4 460/10/80 for WTJ, Dragon 60/20/100 for TDragon, target-actor binding, DrawBlend rendering, and strict old frame/lifetime boundaries; complete THeroCharEffect remains incomplete."
+                                 }
+                             ],
+    "actorSoundRules":  {
+                            "sources":  [
+                                            "MirClient/Actor.pas",
+                                            "MirClient/Actor2.pas",
+                                            "MirClient/AxeMon.pas",
+                                            "MirClient/HumanActor.pas",
+                                            "MirClient/magiceff.pas"
+                                        ],
+                            "summary":  [
+                                            "Actor movement chooses footstep material from map background/mid/front image ranges and plays left/right IDs on animation frames; staged implementation now covers the main-character runtime path.",
+                                            "Human attack sound is selected from weapon type and action; staged implementation now covers directly mappable RunActSound cue sets including squarehit.wav, high-level M34-1.wav and fixed 123/124 combo action cues.",
+                                            "SM_WWJATTACK now stages its companion TNormalDrawEffect subset, including Magic4 frame selection, blend draw offset and the effect-owned delayed 10512/122 sound branch.",
+                                            "SM_WSJATTACK/SM_WTJATTACK now stage their companion THeroCharEffect subsets, including Magic4 290/420/460 frame selection, target actor binding, DrawBlend rendering and strict old frame/lifetime boundaries; TDragon.SM_LIGHTING frame 4 now stages its Dragon 60/20/100 THeroCharEffect subset.",
+                                            "THumActor.RunFrameAction now stages the directly resolvable same-frame normal-effect/file-sound subset for SM_SMITELONGHIT phase 2, SM_SMITEWIDEHIT2, SM_SMITELONGHIT2, SM_SMITEHIT and HERO_LONGHIT/HERO_LONGHIT2.",
+                                            "Struck sound is selected from attacker weapon and target dress/body state; staged implementation now preserves SM_STRUCK wl.lTag1/wl.lTag2 and covers base hiter/body/armor/scream cue order.",
+                                            "Monster appearance-based sounds generally use 200 + appearance * 10 + phase; SM_ALIVE/SM_DIGUP now stages the old m_nAppearSound base ID including the 700..708 remap groups.",
+                                            "Generic monster action sounds use 200 + appearance * 10 offsets; staged implementation now covers base +2 attack-start, +3 frame weapon, +5 death and appearance 80 +6 die2 cue subset, and additionally stages the directly resolvable TSnowMon/TGhostShipMonster/TBanyaGuardMon/TFrostTiger/TRedThunderZuma/TDragonStatue/TDragon/TFireDragon special monster action sound subset, TBanyaGuardMon race 118/119 movement random sound subset, race 101 MagicSerial-available frame-4 m_nMagicFireSound and Magnumb=1 mtFly NewMagic flight subset, TFrostTiger race 103 MagicSerial-available first SM_LIGHTING Run tick m_nMagicFireSound and Magnumb=39 mtFly NewMagic flight subset, TRedThunderZuma Magnumb=80 mtRedThunder target-cell visual subset, TDragonStatue Magnumb=90 mtExplosion source-cell visual subset with constructor sound 8208, TDragon.SM_LIGHTING frame-4 THeroCharEffect subset, and TDragon/TFireDragon/TDragonBody.AttackEff repeated 8301 sound plus random mtRedThunder target subset while leaving other special actor classes incomplete.",
+                                            "Actor frame shake is now staged for directly resolvable THumActor smite frames and TGhostShipMonster appearance 354/815 lighting frames; THumActor same-frame normal-effect/file-sound subset, SM_HEAVYHIT TMapEffect/s_strike_stone/ET_PILESTONES subset, m_boSSkill THeroCharEffect subset, EffectNumber=111 m_boNewMagic/bss early trigger subset and NewMagic same-frame sound subset are staged separately, while full special actor state machines remain incomplete.",
+                                            "Magic sound IDs generally use 10000 + MagicSerial * 10 + phase; staged runtime now covers flying MagicEff crash PlaySound for TargetActor/special 75/108/111, effect 75 mtExploBujauk curframe=1 Wav\\M39-2.wav double file sound, effect 116 frame-5 PlaySoundEx and human NewMagic same-frame fire/explosion sound events."
+                                        ]
+                        },
+    "callSiteSummary":  {
+                            "totalMatchesForSndMgrAudioCallsInMirClient":  320,
+                            "byFile":  [
+                                           {
+                                               "file":  "MirClient/FState.pas",
+                                               "matches":  101
+                                           },
+                                           {
+                                               "file":  "MirClient/Actor.pas",
+                                               "matches":  72
+                                           },
+                                           {
+                                               "file":  "MirClient/AxeMon.pas",
+                                               "matches":  59
+                                           },
+                                           {
+                                               "file":  "MirClient/ClMain.pas",
+                                               "matches":  54
+                                           },
+                                           {
+                                               "file":  "MirClient/HumanActor.pas",
+                                               "matches":  12
+                                           },
+                                           {
+                                               "file":  "MirClient/magiceff.pas",
+                                               "matches":  9
+                                           },
+                                           {
+                                               "file":  "MirClient/IntroScn.pas",
+                                               "matches":  7
+                                           },
+                                           {
+                                               "file":  "MirClient/PlayScn.pas",
+                                               "matches":  2
+                                           },
+                                           {
+                                               "file":  "MirClient/uLocalMessageer.pas",
+                                               "matches":  2
+                                           },
+                                           {
+                                               "file":  "MirClient/HerbActor.pas",
+                                               "matches":  1
+                                           },
+                                           {
+                                               "file":  "MirClient/MirEffect.pas",
+                                               "matches":  1
+                                           }
+                                       ]
+                        },
+    "migrationRules":  [
+                           "Preserve legacy numeric IDs and gaps from sound2.lst; do not compact the table.",
+                           "Treat blank path rows as defined but non-playable placeholders.",
+                           "Run UI click sounds only after MouseUp real-area hit, and keep csNone silent.",
+                           "Implement PlayBKGSound as the old single background loop slot, not as an arbitrary normal effect.",
+                           "Implement SilenceSound as a global stop/start equivalent or document any intentionally narrower behavior.",
+                           "Refresh duplicate active sounds by file name instead of stacking unlimited identical entries.",
+                           "Process ordinary SFX FNewList pending sounds from newest to oldest and preserve the actual ii > 10 boundary of 11 entries per loop.",
+                           "After a downloaded .lst notification, route file names containing 91 to LoadBGMusicList and other .lst files to LoadSoundList; keep failed reloads from clearing existing runtime lists.",
+                           "Respect BASS sample max channel behavior of 4 where it affects audible overlap.",
+                           "Use the old distance, pan and volume formulas, including lack of explicit volume clamp.",
+                           "For PlaySoundEx, preserve the old final GainPanVolume(X,Y,nValue) result that falls back to g_MySelf after the initial TX/TY calculation.",
+                           "Keep magic ID formula 10000 + MagicSerial * 10 + phase aligned with high-ID sound2.lst entries."
+                       ],
+    "notCoveredByThisExtraction":  [
+                                       "Building the new client audio ID-to-path runtime mapping.",
+                                       "Verifying all referenced wav/mp3 files exist in the deployable Resource tree.",
+                                       "Matching full OpenAL playback latency, loop semantics, release timing, real BASS global stop/start device behavior, BASS sample channel behavior, real-resource MP3/WAV coverage, real download protocol behavior and remaining non-WAV/MPEG formats to BASS.",
+        "Completing all map/BGM switching paths beyond the staged SM_MAPDESCRIPTION Music/\u003cid\u003e.mp3 and same-id no-restart rule, login/select/Play scene close SilenceSound decisions, EffectSound option restore-current-map subset, EffectSoundLevel/g_lWavMaxVol volume level and DMBVolume slider subset, Play scene s_main_theme timer, SM_ALIVE/SM_DIGUP monster appear sound subset, human combat cue subset, SM_WWJATTACK companion TNormalDrawEffect delayed-sound subset, SM_WSJATTACK/SM_WTJATTACK companion THeroCharEffect visual subset, TDragon.SM_LIGHTING frame-4 THeroCharEffect visual subset, THumActor RunFrameAction same-frame normal-effect/file-sound subset, SM_HEAVYHIT TMapEffect/s_strike_stone/ET_PILESTONES subset, m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70) subset, EffectNumber=111 m_boNewMagic/bss early trigger subset, NewMagic same-frame fire/explosion sound subset, base SM_STRUCK cue subset, main-character footstep material subset, generic monster action sound subset, TSnowMon/TGhostShipMonster/TBanyaGuardMon/TFrostTiger/TRedThunderZuma/TDragonStatue/TDragon/TFireDragon directly resolvable special monster action sound subset, TBanyaGuardMon race 118/119 movement random sound subset, TBanyaGuardMon race 101 MagicSerial-available frame-4 fire sound and Magnumb=1 mtFly NewMagic flight subset, TFrostTiger race 103 MagicSerial-available first SM_LIGHTING Run tick fire sound and Magnumb=39 mtFly NewMagic flight subset, TRedThunderZuma Magnumb=80 mtRedThunder target-cell visual subset, TDragonStatue Magnumb=90 mtExplosion source-cell visual subset and 8208 constructor sound, TDragon/TFireDragon/TDragonBody.AttackEff repeated 8301 sound and random mtRedThunder target subset, TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 soul lightning visual subset, non-death m_DrawEffect overlay subset, SM_NOWDEATH no-direction death frames, SM_DEATH corpse frame and death-state overlay suppression subset, Actor frame shake subset, MirSoundManager playback semantics and ordinary SFX FNewList pending queue subset, PlaySoundEx final spatial/manager-entry subset, flying MagicEff crash PlaySound subset, magic effect 75 mtExploBujauk frame-1 file sound subset, magic effect 116 frame-5 runtime subset, magic effect 116 frame-5 screen shake subset, magic effect 117 mtExplosion frame-4 screen shake subset, download-request callback subset and downloaded .lst reload data layer, including the real background music switch source, full death/revive audio chain, struck action queue/hiter disappearance timing, old THumActor same-frame effects/file sounds outside the staged subset, full spell-casting chain, race 101 full m_boUseMagic lifecycle/Recusion/anitime runtime semantics, TFrostTiger boCasted/action-queue/server-confirm interaction, ServerMagicId dedupe, anitime speed/timing, TGhostShipMonster.AttackEff unconfirmed call site, TFireDragon race 120 full LightningTimer scheduling/light/dedupe and complete corpse lifecycle, AxeMon other monster classes and HerbActor remaining special actor sound timing, other magiceff.pas PlaySoundEx/file-sound runtime frames and screen shake, complete TNormalDrawEffect/THeroCharEffect branches, complete actor action sounds, other window-close map music restoration, and special-map BGList playback selection.",
+                                       "Integrating click sounds with the future legacy UI controls.",
+                                       "MShare.pas and Grobal2.pas global constants extraction.",
+                                       "Final unified Resource migration data table."
+                                   ]
+}

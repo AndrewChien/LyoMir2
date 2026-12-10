@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DItemMarketDlg 市场列表窗口的旧资源布局、10 行列表、分页/查找核心规则、DEditItemFind 真实 Legacy TDEdit 文本状态、鼠标点选/拖选和右键编辑菜单、购买/取消/领取确认链、核心键盘分发、翻页页首选择、服务端追加页回包后 MemoCharID/MItemSellState 同步、刷新清 MenuTopLine、LastestClickTime 本地聊天提示、DScreen.ClearHint 核心路径、TDButton/TDCheckBox 捕获态语义、市场按钮真实 MirLegacyButton 子控件同步、市场 10 行列表真实 MirLegacyRowSelector 捕获/释放选择、市场标题/列表/详情 DirectPaint 布局规则下沉以及 classic 背包分支内的旧资源绘制。",
+  "status": "main_market_window_classic_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "商人、NPC、仓库：对白、命令链接、购买/出售/修理/特修/仓库存取、分页、价格、库存、数量输入、失败提示和本地特殊命令。",
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。",
+      "Legacy UI 框架：控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架。"
+    ],
+    "checked": false,
+    "reason": "本轮把市场列表窗口本体的旧端布局、主要按钮/回包前置行为、DEditItemFind 真实 Legacy TDEdit 文本状态、核心键盘分发、鼠标点选/拖选、右键剪切/复制/粘贴/删除/全选菜单、市场按钮真实 MirLegacyButton 子控件、市场列表行真实 MirLegacyRowSelector 子控件、按钮/复选框捕获态 Downed 语义、服务端追加页页首补选以及刷新/绘制 hint 清理接入；本阶段又把 DEditItemFind 右键菜单实例化为真实 MirLegacyHint 子控件，菜单弹出、命中、捕获、键盘选择/Enter 激活和 DirectPaint 布局都开始从 market Legacy manager 与 Hint 控件回读，并把聊天/市场两个真实 Hint 的覆盖层绘制合并到通用 Legacy Hint 遍历；随后将市场标题/页码/表头、可见行列文本、选中符号、详情日期、图标居中矩形和 tooltip 锚点下沉到 LegacyMarketWindowRules，由 Main.cs 消费布局结果。市场窗口仍未整体进入可复用 Legacy 控件树，DEditItemFind 的 IME 代理仍未接入，提示和服务端成功/失败后的完整窗口刷新链仍未整体迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3527-3568",
+      "summary": "DItemMarketDlg 固定 Left=0、Top=176、WMain3[176]；DEditItemFind 为 15,331,132x16；上一页 WMain[388]、下一页 WMain[387]、刷新 WMain3[177]、购买 WMain3[178]、取消寄售 WMain3[197]、关闭 WMain[64]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15474-15518",
+      "summary": "ShowItemMarketDlg 关闭 DSellDlg，确保背包显示；首次列表重置 MenuTop/menuindex；购买模式显示购买/查找/查找编辑框，个人寄售模式显示取消寄售，最后刷新 LastestClickTime。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25549-25709",
+      "summary": "DItemMarketDlgDirectPaint 绘制 WMain3[176] 背景、标题、页码、物品/价格/卖家或状态三列、10 行列表、选中行颜色和选中物品图标/提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25717-25885",
+      "summary": "点击 6..448、64..254 行区按 MAKETLINEHEIGHT=19 选择；上一页/下一页按 10 行移动或请求服务端下一页；刷新和查找受 LastestClickTime 节流，查找 Trim 后 Copy 前 14 字节。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25616,25750-25885,25873-25931",
+      "summary": "DirectPaint 中选中行把 MemoCharID 设为 pg.SellWho；上一页/下一页会把 menuindex 落到 MenuTop 并调用 DItemMarketDlgClick 同步 MItemSellState；刷新节流提示“一定时间内不能连续刷新列表.”，查找节流提示“请稍候片刻使用...”，购买节流提示“一定时间内不能连使用.”，取消寄售节流无提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "373,3562-3564,25591-25594",
+      "summary": "DMarketMemo 声明为 TDButton，旧端只设置 WMain3[187] 位置并在购买模式 Visible=True、个人寄售模式 Visible=False；未发现 DMarketMemoClick 或其他事件处理入口。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25776-25802,25908-25931",
+      "summary": "购买前金币不足弹 DMessage；购买、取消寄售和领取售出金币都先弹 Ok/Cancel 确认，再发送 SendBuyMarket、SendCancelMarket 或 SendGetPayMarket。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25761-25773,25549-25616",
+      "summary": "DItemListNextClick 在需要服务端下一页时先把 MenuTop 增 10 并把 menuindex 设为 MenuTop；下一次 DirectPaint 在追加页已到达后用同一 menuindex 同步 MemoCharID。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25575,25821-25865,25908-25915",
+      "summary": "DItemMarketDlgDirectPaint 每帧 DScreen.ClearHint；键盘分发会清 hint；刷新和购买/取消寄售在节流通过后清 hint，刷新同时把 MenuTopLine 清 0。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25821-25852,25888-25906",
+      "summary": "键盘 Esc 关闭、Enter 查找、Up/Down 改选中、Left/Right 翻页；MouseDown 设置 boInRect 以供 MouseMove 维护 SpotX/SpotY。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "151-167,1452-1565",
+      "summary": "TDButton 构造默认 Downed=False、ClickInv=0、ClickSound=csNone；MouseDown 命中且 150ms 节流通过后设置 Downed 并 SetDCapture；MouseMove 在捕获态下按 InRange 维护 Downed；MouseUp 只有仍 Downed 且释放点 InRange 时刷新 ClickInv、触发 OnClickSound 和 OnClick，离开按钮则只释放捕获并清 Downed。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1579-1624",
+      "summary": "TDCheckBox.MouseMove 同样在捕获态下按 InRange 维护 Downed；MouseDown 捕获并置 Downed，MouseUp 释放在控件内才切换 Checked、触发点击音和 OnClick。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "2700-2760,3039-3078,3541-3590",
+      "summary": "TDxCustomEdit 默认 EnableFocus、RightClick、Transparent、FrameVisible；KeyPress 处理 Ctrl+A/C/V/X、Backspace 和 MaxLength；KeyDown 处理 Left/Right/Home/End/Delete；鼠标点选按 FClickX div 6 近似到 GBK 字节位置。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1505-1512,1549",
+      "summary": "DxHint 编辑菜单初始化为“剪切/复制/粘贴/删除/全选”，宽 105、高 20*5+8；DEdChat 等旧编辑框开启 FRightClick，右键菜单命令复用 Ctrl 快捷键语义。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMarketWindowRules.cs",
+      "summary": "新增 DItemMarketDlg 旧资源索引、坐标、行命中、分页、查找 GBK 14 字节截断、标题/状态文案、行颜色规则，以及标题/页码/表头、列表列文本、详情日期、图标居中矩形和 tooltip 锚点的 DirectPaint 布局构建。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MarketSystem.cs",
+      "summary": "市场列表节流改为旧 TDButton 150ms；关闭不再被通用节流吞掉；上一页/下一页和查找文本规范化改为调用 LegacyMarketWindowRules；键盘上下选择复用旧页内边界规则且不走按钮节流；翻页后按旧端把选择落到 MenuTop，并同步 MemoCharID 与 MItemSellState。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "classic 背包分支新增 DItemMarketDlg 绘制，使用 WMain3[176] 背景和旧按钮资源；市场标题/列表行/详情日期文字、详情图标矩形和 tooltip 锚点改为消费 LegacyMarketWindowRules 布局结果；按钮命中优先使用旧资源透明像素，DItemCancel 与关闭按钮都走市场关闭。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "市场操作按钮不再直接发包，购买/取消寄售/领取售出金币恢复旧 DMessage OkCancel 确认，购买前补金币不足提示。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryHandleInGameKey 在聊天输入之后、普通 Enter/Up/Down 默认行为之前接入 DItemMarketDlgKeyDown：Esc 关闭、Enter 查找、Left/Right 翻页、Up/Down 页内改选中。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "购买模式市场窗口新增 DEditItemFind 对应 MirLegacyTextEdit 子控件，打开列表后默认聚焦；普通字符、Backspace、Delete、Home/End、Ctrl+A/C/V/X 通过 Legacy TDEdit 编辑 Caption，Enter 和查找按钮直接读取框内文本发送查找。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DEditItemFind 的 MouseDown/MouseMove/MouseUp 已接入 Legacy UI manager；鼠标命中按旧 FClickX div 6 近似转换 GBK 字节光标，拖动选择保留字节选区并绘制阶段性选区背景。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyChatInputEditRules.cs",
+      "summary": "DMessage 编辑菜单命令支持可选 maxLengthBytes，上层可继续让聊天输入默认 255 字节，同时让市场 DEditItemFind 的右键粘贴按旧 14 GBK 字节上限截断。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DEditItemFind 右键 MouseDown/MouseUp 走 Legacy TEdit 后打开游戏内 DMessage 编辑菜单；菜单绘制、选中/按下状态、剪切/复制/粘贴/删除/全选执行和 GBK 字节选区回写已接入市场查找框。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DEditItemFind 右键菜单已创建为 DItemMarketDlg 子级 MirLegacyHint；弹出触发挂到 MirLegacyTextEdit.MouseUpped，菜单位置按窗口父相对坐标保存，MouseMove/MouseDown/MouseUp、键盘 Up/Down/PageUp/PageDown/Enter/Esc 和剪切等命令开始通过 market MirLegacyUiManager 与 Hint 控件驱动。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+      "summary": "MirLegacyHint.BuildPaintLayout 改为输出控件树 Surface 坐标，使挂在非零偏移父窗口下的 TDHint 背景、选中条和文字布局仍能被 Vulkan 覆盖层按屏幕坐标绘制。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天输入框与市场查找框的右键菜单覆盖层从两套专用 TryDraw*ContextMenu 方法合并为 TryDrawLegacyHintOverlays；该路径从各 Legacy manager 的 paint order 回读可见 MirLegacyHint，统一绘制背景、选中条和文字。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "刷新、查找和购买在 LastestClickTime/TDButton 节流命中时写入旧聊天板提示；取消寄售节流仍按旧端静默返回；DMarketMemo 保持可见绘制但不作为可点击按钮命中。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "classic 市场按钮从 MouseDown 立即执行改为 MouseDown 捕获、MouseMove 更新按下态、MouseUp 内释放才执行；释放点离开原按钮不触发旧操作，释放成功时按旧按钮类型播放普通或玻璃点击音；列表行选择补旧玻璃点击音。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+      "summary": "MirLegacyButton 捕获态 MouseMove 改为按 InRange 维护 Downed，MouseUp 在捕获后移出导致 Downed=False 的路径也会释放 manager 捕获，贴近旧 TDButton 释放语义。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyCheckBox.cs",
+      "summary": "MirLegacyCheckBox 捕获态 MouseMove 改为按 InRange 维护 Downed，移出清按下态、移回恢复按下态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Prev/Next/Refresh/Find/Buy/SellCancel/Cancel/Close/Memo 市场按钮创建为 MirLegacyButton 子控件；绘制阶段同步 Visible、Left/Top、尺寸、FaceIndex、HitMask 和 ClickSound，MouseDown/MouseMove/MouseUp 通过 market Legacy manager 分发。DMarketMemo 作为 disabled 子按钮同步资源，不接业务点击。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyRowSelector.cs",
+      "summary": "新增透明行选择控件，支持独立命中区和行号基准、TopIndex/ItemCount、MouseDown 捕获、MouseMove 捕获态消费、MouseUp 同行释放才触发 RowSelected，空行命中只消费输入不选择。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "市场 10 行列表创建为 MirLegacyRowSelector 子控件；同步旧 6..448、64..254 命中区与 69 基准行公式，MouseDown/MouseMove/MouseUp 通过 market Legacy manager 分发，选择时播放旧玻璃音并调用 MarketSystem.SelectRow。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MarketSystem.cs",
+      "summary": "下一页请求尚未缓存的服务端页时保留 SelectedIndex=MenuTop 的待选状态；SM_MARKET_LIST 追加页回包后自动用新加载的页首物品同步 MemoCharID 与 MItemSellState；刷新按旧端清 MenuTop、menuindex、FindText 和共享 MenuTopLine。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "市场窗口绘制按旧 DItemMarketDlgDirectPaint 每帧 ClearHint 后重建选中物品提示；刷新、购买/取消寄售和市场键盘分发补入旧 DScreen.ClearHint 路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增旧市场窗口规则测试，覆盖窗口资源、按钮显隐、DMarketMemo 无点击处理、节流聊天提示、TDButton 捕获释放触发规则、点击音、按下态默认 FaceIndex 回退、行命中、MirLegacyRowSelector 顶部 padding/底部 inclusive/换行释放/空行消费、标题/页码/表头/行文本/选中符号/详情日期/图标矩形/tooltip 锚点布局、分页、GBK 查找截断、DEditItemFind Legacy TDEdit 字节光标/选区、右键 DMessage 编辑菜单命令、真实 MirLegacyHint 桥接、KeyDown 映射、键盘选择边界、翻页后 MemoCharID/MItemSellState 同步、服务端追加页补选以及刷新清 MenuTopLine。"
+    }
+  ],
+  "coveredState": [
+    "DItemMarketDlg 背景、位置、标题、页码、三列表头、10 行行高、行点击区、可见行列文本、选中符号、详情日期、详情图标矩形和 tooltip 锚点按旧源码集中到 Core 规则。",
+    "购买模式显示购买/查找/备注，个人寄售模式显示取消寄售；旧 DItemCancel 与右上关闭都会立即发送 CM_MARKET_CLOSE 并清市场列表。",
+    "列表行颜色按选中红色、已售黄色、升级物品青色、普通白色映射。",
+    "选中物品寄售日期和到期日期按旧 yymmddhhmm + 100 天规则由 Core 布局构建，选中图标按旧 36x32 区域居中。",
+    "查找输入经 Trim 后按旧 GBK 14 字节截断，避免中文名称按字符数误截。",
+    "购买、取消寄售、领取售出金币恢复旧 DMessage 确认链，购买金币不足时弹旧提示。",
+    "DItemMarketDlgKeyDown 的 Esc/Enter/Left/Right/Up/Down 已在新端主键盘分发中接入；Up/Down 遵守 MenuTop、MAXMENU 和 g_Market.Count 边界。",
+    "DEditItemFind 的 Caption 已不再依赖点击查找后的弹框输入；购买模式列表打开后由 MirLegacyTextEdit 承载输入/删除/粘贴和 Ctrl+A/C/V/X，Enter 和 DItemFind 都读取当前 Caption。",
+    "DEditItemFind 已阶段接入 Legacy UI manager 的 MouseDown/MouseMove/MouseUp：点击查找框会聚焦真实 TDEdit，按旧 6px/GBK 字节近似落点更新光标，拖动可形成字节选区，MouseUp 释放 Legacy 与 WinForms 捕获。",
+    "DEditItemFind 右键菜单已从临时宿主行为收口到真实 MirLegacyHint 子控件；弹出、显示矩形、命中、捕获、键盘选择/Enter 激活、背景/选中条/文字布局和剪切/复制/粘贴/删除/全选执行会通过 market MirLegacyUiManager、MirLegacyTextEdit 与 MirLegacyHint 回写 GBK 字节光标/选区，粘贴继续受 14 GBK 字节上限约束。",
+    "DEditItemFind 与 DEdChat 的真实 MirLegacyHint 覆盖层绘制已共用 TryDrawLegacyHintOverlays，开始以 Legacy manager paint order 作为通用 Hint DirectPaint 消费入口，而不是继续保留两个宿主侧专用绘制函数。",
+    "DEditItemFind 绘制阶段补入选区背景，光标显示读取 MirLegacyTextEdit.CaretBytePosition 后再映射为当前文本字符位置。",
+    "上一页/下一页触发后会按旧 DItemListPrevClick/DItemListNextClick 把选择落到当前 MenuTop，并刷新 MemoCharID 与 MItemSellState。",
+    "下一页触发服务端追加页请求时会保留 menuindex=MenuTop 的待选状态；SM_MARKET_LIST 追加页回包后会按旧 DirectPaint 效果同步页首 MemoCharID 与 MItemSellState。",
+    "市场刷新会按旧 DItemListRefreshClick 清 menuindex、MenuTop、FindText 和共享 NPC MenuTopLine。",
+    "市场窗口绘制会先清 Legacy hint，再按当前选中物品重建提示；刷新、购买/取消寄售和 DItemMarketDlgKeyDown 路径也补入旧 DScreen.ClearHint 行为。",
+    "DMarketMemo 已核对旧源码只在购买模式显示 WMain3[187]，未发现点击事件；新端保留可见绘制但不把它当作可点击操作入口。",
+    "刷新、查找、购买的节流命中会按旧 DScreen.AddChatBoardString 写入对应聊天板提示；取消寄售节流保持旧端静默。",
+    "市场按钮已阶段接入旧 TDButton 捕获/释放路径：MouseDown 只捕获和置按下态，MouseUp 释放在同一按钮内才执行，释放离开按钮不会发包或弹确认；释放成功时播放旧普通/玻璃按钮音。",
+    "市场 Prev/Next/Refresh/Find/Buy/SellCancel/Cancel/Close 按钮已由 MirLegacyButton 子控件承载 ClickInv、Downed、捕获、点击音和旧资源透明命中；绘制阶段读取真实 Downed 决定按钮状态。",
+    "MirLegacyButton 和 MirLegacyCheckBox 捕获态 MouseMove 已按旧 InRange 规则维护 Downed：移出清按下态，移回恢复按下态。",
+    "DMarketMemo 已作为 disabled MirLegacyButton 子控件同步 Visible、FaceIndex 和 HitMask，保持旧端 visible-only 状态且不参与点击业务。",
+    "市场 10 行列表选择已由 MirLegacyRowSelector 子控件承载 MouseDown 捕获、MouseMove 捕获态消费和 MouseUp 同行释放触发；旧 64..254 命中区、69 行号基准、底部 inclusive 和空行消费路径均已覆盖。",
+    "市场列表行选择会按旧 DItemMarketDlgClick 播放玻璃点击音。"
+  ],
+  "notCompleted": [
+    "DEditItemFind 已作为 DItemMarketDlg 阶段性子 TDEdit 进入 Legacy 控件树并接入键盘/鼠标基础路径与真实 MirLegacyHint 右键菜单，但 IME 代理、旧 DirectPaint 完整边框/滚动光标和所有父子冒泡细节仍未完整迁移。",
+    "个人寄售模式下旧 DEditItemFind 注释隐藏分支、焦点保持和可编辑状态仍需继续核对；当前新端仅在购买模式接入查找输入。",
+    "市场主要按钮已由 MirLegacyButton 子控件承载 ClickInv、Downed、捕获和点击音，市场列表行选择已由 MirLegacyRowSelector 承载，编辑菜单 Hint 覆盖层也已进入通用遍历；列表文字与详情布局规则已下沉到 Core，但市场窗口本体、提示和确认弹窗仍未整体下沉为可复用 Legacy 控件树，当前仍依赖 classic 绘制阶段消费布局结果并同步。",
+    "DMarketMemo 已作为 disabled MirLegacyButton 子控件同步资源；旧端未发现点击用途，当前仍只保持 visible-only 占位，不作为业务入口。",
+    "市场列表窗口尚未完全迁入可复用 Legacy UI 控件树；列表行选择已进入 RowSelector，列表文字、选中符号、详情日期、图标矩形和 tooltip 锚点规则已下沉到 Core，但真实 Legacy DirectPaint 控件遍历、物品提示窗口和滚动/分页可视状态仍是在 classic 背包分支内阶段性绘制/同步。",
+    "服务端购买、取消寄售、领取售出金币等结果回包后的完整列表刷新、关闭/重开顺序和真实控件树焦点恢复仍需继续按旧端逐项补齐。"
+  ]
+}

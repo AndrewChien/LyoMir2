@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-05-20",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对；FState.dfm 为二进制 DFM，按默认编码抽取控件属性文本。",
+  "scope": "阶段迁移旧 TDButton.OnClickSound 的 TClickSound 到音效 ID 映射，并接入已有明确旧 DFM 证据且新端已有点击入口的部分按钮；本轮补入商城入口和商城内按钮点击音。",
+  "status": "main_legacy_button_click_sound_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧 DWinCtl.pas 实现 UI 点击音类别 csStone、csGlass、csNorm、csNone 与触发时机。",
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。"
+    ],
+    "checked": false,
+    "reason": "本轮只接入 classic DMessageDlg、底栏 DMyState/DMyBag/DMyMagic/DOption、经典背包 DRefineItem/DRefurbishItem/DCloseBag/DCloseHeroBag、经典交易 DDealOk/DDealClose、摆摊窗口已确认按钮、底栏聊天按钮、底栏英雄按钮、商城入口和商城内按钮的旧点击音类别；完整 TDButton 控件树、全部窗口按钮、hover/disabled/透明命中/冒泡遮挡、MirLegacyButton.ClickSoundRequested 统一接入和 TSoundMgr 混音语义仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 s_rock_button_click=104、s_glass_button_click=105 和 TryPlayLegacyClickSound；底栏、经典背包按钮、经典交易确认/取消按钮、摆摊窗口按钮、底栏聊天按钮、底栏英雄按钮和商城按钮接入旧点击音分类；旧 fallback 交易确认/取消路径同样播放 csNorm=103。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "本轮补入商城入口和商城内按钮点击音规则：入口、关闭、分类、购买、赠送、底部关闭为 csNorm，上一页/下一页为 csGlass，DButtonShopEffect 为无声边界。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyChatRefuseButtonRules.cs",
+      "summary": "本轮补入 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 的 csNorm 点击音规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomChatUtilityButtonRules.cs",
+      "summary": "本轮补入 DBAotoSay/DBCommand/DBHideChat 的 csNorm 点击音规则，并记录 DBHideChat 旧默认隐藏边界。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroBottomButtonRules.cs",
+      "summary": "本轮补入 DButtonRecallHero/DButtonHeroState/DButtonHeroBag 的 csNorm 点击音规则。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "classic DMessageDlg modal/text prompt 按钮 MouseUp 同区域成功触发时播放 csStone=104。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮按钮点击音阶段迁移范围，保持相关大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典按钮点击音已覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步机器可读审查记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "17,1553-1554,1616-1617,1731-1732,5420-5421",
+      "rules": [
+        "TClickSound 定义为 csNone、csStone、csGlass、csNorm。",
+        "TDButton、TDCheckBox 和 TDCustomControl 在 MouseUp 真实命中后调用 FOnClickSound(self, FClickSound)。"
+      ],
+      "newImplementation": "Main.TryPlayLegacyClickSound 只在本轮覆盖的 MouseUp 成功分支播放对应音效；csNone 返回 0 不播放。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5074-5081",
+      "rules": [
+        "csNorm 播放 s_norm_button_click=103。",
+        "csStone 播放 s_rock_button_click=104。",
+        "csGlass 播放 s_glass_button_click=105。"
+      ],
+      "newImplementation": "Main.ResolveLegacyClickSoundId 按同一映射返回旧音效 ID。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "binary DFM",
+      "rules": [
+        "DMsgDlgOk/DMsgDlgYes/DMsgDlgCancel/DMsgDlgNo ClickCount=csStone 且 OnClickSound=DLoginNewClickSound。",
+        "DMyState/DMyBag/DMyMagic/DOption ClickCount=csGlass 且 OnClickSound=DLoginNewClickSound。",
+        "DRefineItem/DRefurbishItem/DCloseBag/DCloseHeroBag/DDealOk/DDealClose ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DBStoreBuy/DBStoreCancel/DBStoreClose/DBUserStallBuy/DBUserStallClose/DBStoreItemPriceOk/DBStoreItemPriceCancel/DBStorePriceClose/DBStorePage1/DBStorePage2 ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild/DBAotoSay/DBCommand/DBHideChat ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DButtonRecallHero/DButtonHeroState/DButtonHeroBag ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DButtonShop、DGameShopClose、DButtonShop1..8 ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。",
+        "DButtonShop9/DButtonShop10 ClickCount=csGlass 且 OnClickSound=DLoginNewClickSound。",
+        "DDGold/DBGameGold/DButtonShopEffect 未绑定 OnClickSound，本轮不播放按钮点击音。"
+      ],
+      "newImplementation": "对应新端入口使用 MirLegacyClickSound.Stone/Glass/Normal；摆摊窗口、底栏聊天、底栏英雄和商城已确认按钮使用 MirLegacyClickSound.Normal/Glass；DBHideChat 按旧默认隐藏不新增绘制入口；DDGold、DBGameGold 和 DButtonShopEffect 保持无按钮点击音；旧 fallback 交易确认/取消路径也使用 MirLegacyClickSound.Normal。"
+    }
+  ],
+  "implementedStates": [
+    "classic DMessageDlg modal/text prompt 按钮成功 MouseUp 时播放 104。",
+    "底栏状态、背包、魔法、设置四个主按钮播放 105。",
+    "经典背包精炼、刷新、关闭按钮播放 103。",
+    "经典交易确认和取消按钮播放 103。",
+    "经典摆摊设置、他人摊位和定价窗按钮成功 MouseUp 时播放 103。",
+    "底栏聊天拒收、自动喊话和命令按钮成功 MouseUp 时播放 103；DBHideChat 按旧默认隐藏不新增绘制入口。",
+    "底栏英雄召唤、英雄状态和英雄包裹按钮成功 MouseUp 时播放 103；声音按旧顺序在召回/打开窗口业务前触发。",
+    "商城入口、商城关闭、分类、购买、赠送和底部关闭按钮成功 MouseUp 时播放 103；上一页/下一页成功 MouseUp 时播放 105；声音按旧顺序在商城开关、分类刷新、翻页和弹框业务前触发。",
+    "旧 fallback 交易确认和取消入口同样播放 103。",
+    "交易金币按钮、扩展货币按钮和 DButtonShopEffect 继续不播放按钮点击音。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移 TDButton 控件树。",
+    "本轮没有覆盖全部登录/选角、排行、设置、行会、任务、宝箱、书籍、商人、仓库、寄售、状态窗和其它弹框按钮；摆摊、底栏聊天、底栏英雄和商城只覆盖已确认按钮。",
+    "本轮没有统一接入 MirLegacyButton.ClickSoundRequested。",
+    "本轮没有完整迁移 hover、disabled、透明真实命中、冒泡遮挡顺序、浮动按钮和自动化命中测试。",
+    "本轮没有完整迁移 TSoundMgr 混音、重复播放、距离衰减、循环和停止语义。"
+  ]
+}

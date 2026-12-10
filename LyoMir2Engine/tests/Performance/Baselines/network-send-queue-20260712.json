@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-07-12",
+  "scenario": {
+    "messageCount": 128,
+    "messageBytes": 64,
+    "totalBytes": 8192,
+    "queueCapacity": 256,
+    "maxQueuedBytes": 8192,
+    "maxBatchMessages": 64,
+    "maxBatchBytes": 4096
+  },
+  "legacyModel": {
+    "sendCalls": 128
+  },
+  "boundedPooledBatchQueue": {
+    "sendCalls": 2,
+    "sentBytes": 8192,
+    "ordered": true,
+    "outstandingPooledBuffers": 0
+  },
+  "sendCallReductionPercent": 98.4375,
+  "scope": "deterministic queue validation; not an end-to-end socket throughput claim"
+}

@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性补齐 SM_OPENSTALL、SM_UPDATESTALLITEM、SM_BUYSTALLITEM 失败码的旧 DMessageDlg 文本和游戏内经典 Ok 弹框入口。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖摆摊服务端失败码的旧提示文本和基础弹框入口；后续阶段已补 SM_UPDATESTALLITEM add 成功本地恢复失败回退和 remove 失败恢复槽位的部分物品回滚，但完整成功/失败回滚、阻塞式 DMessageDlg 事件循环、购买成功链路和完整摆摊状态机仍未完成。"
+    },
+    {
+      "item": "所有弹框打开、关闭、拖动、置顶、遮挡、右键、Esc、Enter、Tab、鼠标滚轮行为必须以旧客户端事件顺序为准。",
+      "checked": false,
+      "reason": "本轮只把摆摊失败消息接到经典 Ok 弹框布局；旧 ShowModal 阻塞循环、HideAllControls/RestoreHideControls、按钮完整状态和键鼠事件顺序仍未完整迁移。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增失败文本规则检查，尚未覆盖真实消息分发后的完整 UI 状态、物品回滚和服务端成功分支。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas:8560-8625",
+      "rule": "SM_UPDATESTALLITEM 失败码 -1..-13 调用 FrmDlg.DMessageDlg(..., [mbOk])；成功分支才处理 g_WaitingStallItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:8627-8650",
+      "rule": "SM_BUYSTALLITEM 失败码 -1..-7 调用 FrmDlg.DMessageDlg(..., [mbOk])，部分文本使用 DecodeString(body)。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:8651-8715",
+      "rule": "SM_OPENSTALL 失败码 -1..-11 调用 FrmDlg.DMessageDlg(..., [mbOk])；成功分支才更新 Actor 摊位状态。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStallServerMessageRules.cs",
+      "summary": "新增 open/update/buy 三类摆摊服务端失败码到旧 DMessageDlg 文本的解析规则。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirStallMessageHandlers.cs",
+      "summary": "摆摊消息失败文本改为复用规则层；有 showLegacyMessage 回调时显示经典弹框，否则保留聊天 fallback。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "注册摆摊消息时传入 ShowLegacyStallServerMessage，用 Classic1 + Ok 显示旧失败提示。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicStallServerFailuresUseLegacyDMessageText。"
+    }
+  ],
+  "covered": [
+    "SM_OPENSTALL -1..-11 失败文本和动态物品名分支。",
+    "SM_UPDATESTALLITEM -1..-13 失败文本和动态物品名分支。",
+    "SM_BUYSTALLITEM -1..-7 失败文本和动态名称分支。",
+    "游戏内摆摊失败回包优先进入经典 Ok 弹框。",
+    "无 UI 调用方仍可回退到聊天行，便于复用消息处理器。"
+  ],
+  "newTests": [
+    "ClassicStallServerFailuresUseLegacyDMessageText"
+  ],
+  "notCompleted": [
+    "旧 DMessageDlg 阻塞式 ShowModal 事件循环、HideAllControls/RestoreHideControls、按钮 hover/disabled/透明命中仍未完整迁移。",
+    "SM_UPDATESTALLITEM add/remove 的部分本地回滚已阶段覆盖；失败后的全部物品回滚、其它失败组合、等待项清理和移动物生命周期仍需继续核对。",
+    "SM_OPENSTALL 成功后的完整摊位外观、站位、角色状态和周边玩家同步仍未完整迁移。",
+    "SM_BUYSTALLITEM 购买成功后的背包落点、金币/元宝更新和选中态清理仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 299,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 DBChat.Visible 与 DEdChat.Visible 的初始隐藏、DBHideChatClick 切换、聊天输入关闭后的 DBChat 保留规则，以及 ClMain.FormMouseWheel 使用 DBChat.Visible 判定 1/3 行滚动步进。",
+  "status": "main_game_chat_panel_visibility_wheel_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天输入框：IME、选区、光标、右键菜单、历史、私聊回复、密码遮罩、频道前缀、展开聊天窗口和滚动条联动。",
+      "完成底栏按钮：商城、任务、状态、背包、技能、设置、聊天、行会、组队、好友、排行、摆摊、小退/退出的旧控件树、透明命中、捕获、点击音和冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮只补齐 DBChat.Visible 阶段状态与滚轮步进的关键分离；旧 DBChat/DBChatWin/DMBChat 真实控件树、焦点、遮挡冒泡、透明命中、滚动条完整联动、IME 和右键菜单仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1811; 21038-21040",
+      "rules": [
+        "DBChat 初始隐藏。",
+        "DBHideChatClick 只切换 DBChat.Visible，不直接切换 g_ChatStatusLarge。"
+      ],
+      "newImplementation": "LegacyChatPanelVisibilityRules.InitialChatPanelVisible and ToggleHideChat"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "3043-3049; 6818-6820; 14970-14972",
+      "rules": [
+        "关闭 DEdChat 后，只有 not g_ChatStatusLarge 时才把 DBChat.Visible 置 False。",
+        "g_ChatStatusLarge 为 True 时，输入关闭后保留当前 DBChat.Visible 状态。"
+      ],
+      "newImplementation": "LegacyChatPanelVisibilityRules.ResolvePanelVisibleAfterChatInputClose and Main.CloseChatInput"
+    },
+    {
+      "file": "MirClient/PlayScn.pas",
+      "lines": "425-432; 524-525",
+      "rules": [
+        "播放场景切换也会隐藏 DEdChat，并按 g_ChatStatusLarge 控制 DBChat 是否同步隐藏。",
+        "离开场景时 DBChat 和 DEdChat 均回到隐藏状态。"
+      ],
+      "newImplementation": "LegacyChatPanelVisibilityRules.InitialChatPanelVisible and InitialChatInputVisible"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15388-15435",
+      "rules": [
+        "鼠标滚轮非 Ctrl 分支根据 DBChat.Visible 决定步进。",
+        "DBChat 不可见时每次滚动 1 行，DBChat 可见时每次最多滚动 3 行。"
+      ],
+      "newImplementation": "LegacyChatPanelVisibilityRules.ShouldUsePanelWheelStep and Main.HandleRenderControlMouseWheel"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24478-24479",
+      "rules": [
+        "展开聊天窗口点击命中聊天行时显示 DEdChat，并确保 DBChat.Visible 为 True。"
+      ],
+      "newImplementation": "Main.TryHandleInGameChatAreaClick marks _chatPanelVisible when expanded chat area opens input."
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatPanelVisibilityRules.cs",
+      "summary": "新增 DBChat/DEdChat 初始可见性、DBHideChat 切换、输入关闭保留和滚轮步进纯规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _chatPanelVisible，聊天状态/行数按钮、展开聊天区点击、输入关闭和鼠标滚轮改走 DBChat.Visible 阶段状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 DBChat 可见性和滚轮步进规则测试。"
+    },
+    {
+      "file": "Resource/Migration/main-chat-wheel-scroll-state.json",
+      "summary": "更新旧滚轮阶段记录中已过期的 _chatStatusLarge 代理说明。"
+    }
+  ],
+  "coveredState": [
+    "DBChat 和 DEdChat 初始隐藏。",
+    "DBHideChatClick 阶段语义为单独切换 DBChat.Visible。",
+    "输入提交或取消后，g_ChatStatusLarge=False 时隐藏 DBChat，g_ChatStatusLarge=True 时保留 DBChat 当前状态。",
+    "展开聊天区点击行会把 DBChat.Visible 阶段状态设为 True。",
+    "鼠标滚轮的 1 行和 3 行步进由 DBChat.Visible 决定，不再直接由 g_ChatStatusLarge 代理。"
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 449
+  },
+  "notCompleted": [
+    "尚未创建真实旧 DBChat/DBChatWin/DMBChat 控件树，当前仍是 Main.cs 阶段状态接入。",
+    "DBChat.Visible 的其他旧来源仍需随完整控件树、窗口焦点和场景切换迁移继续核对。",
+    "DBChatPrev/DBChatNext/DBDBChatScroll 已有阶段滚动条规则，但旧 TDButton/TDMoveButton 控件树和遮挡冒泡仍未完全迁移。",
+    "DEdChat 的 IME、ANSI 光标索引、选区、复制粘贴、右键菜单和焦点链仍未完整迁移。",
+    "聊天频道、历史浏览、私聊、频道颜色和系统消息联动仍待继续补齐。"
+  ]
+}

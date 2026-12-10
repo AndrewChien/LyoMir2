@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移 MirClient/Main.cs 经典主背包金币移动后的 DBackgroundBackgroundClick 丢弃金币数量输入、GetValidStrVal/Str_ToInt 取数和 SendDropGold 协议发送分支，并阶段性接入 DMessageDlg DialogSize=1 旧资源框和确定按钮。",
+  "status": "main_bag_classic_drop_gold_dialog_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有弹框打开、关闭、拖动、置顶、遮挡、右键、Esc、Enter、Tab、鼠标滚轮行为必须以旧客户端事件顺序为准。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖经典主背包金币移动后的背景点击、丢弃金币数量输入、CM_DROPGOLD 发送，以及丢金币数量输入的 DialogSize=1 旧背景和确定按钮阶段接入；后续 main-bag-classic-deal-gold-drag 已阶段性迁移交易金币 Index=-97/-98、DealZeroGold 和 CM_DEALCHGGOLD 协议链；mbAbort、DxDlgEdit 完整绘制、金币拆分输入、完整交易窗口资源控件树和旧 TDButton/TDGrid 状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "金币移动状态下点击背包外区域时清除拖拽、弹出丢弃金币数量输入框，并在确定后发送 CM_DROPGOLD；本轮继续把该输入框切到 LegacyDMessageClassic1。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "为通用文字输入弹框补充 OK-only 按钮模式，并新增 DialogSize=1 legacy text prompt 布局，供旧 [mbOk, mbAbort] 金币输入链阶段复用。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包丢弃金币弹框和协议发送迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-drag-state.md",
+      "summary": "更新金币拖拽旧记录的未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-drag-state.json",
+      "summary": "同步金币拖拽旧记录的未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DGold/DBackgroundBackgroundClick 金币丢弃阶段落地项。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.md",
+      "summary": "记录游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的旧源码依据和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.json",
+      "summary": "同步游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DGold/DBackgroundBackgroundClick 金币丢弃阶段落地项。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4326-4341",
+      "rules": [
+        "g_boItemMoving=True 时 DBackgroundBackgroundClick 设置 DBackground.WantReturn=True。",
+        "移动物名称为 g_sGoldName 时清除移动状态、清空名称、设置 DialogSize=1。",
+        "打开 DMessageDlg('输入你想扔掉' + g_sGoldName + '的数量？', [mbOk, mbAbort])。",
+        "从 DlgEditText 通过 GetValidStrVal 提取 valstr，dropgold := Str_ToInt(valstr, 0)，随后调用 frmMain.SendDropGold(dropgold)。"
+      ],
+      "newImplementation": "HandleRenderControlMouseDownAsync 在 ItemDragSource.Gold 且点击不在 UI 内时调用 PromptDropGoldFromLegacyDragAsync；该方法 ClearItemDrag 后弹出输入框，确定后发送 CM_DROPGOLD。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1538-1542,4688-4708",
+      "rules": [
+        "DxDlgEdit 初始化为 Left=40、Top=80、Width=375、Height=18。",
+        "DialogSize=1 使用 WMain[360] 背景、消息 39,38、按钮起点 XBase=330、ly=126。"
+      ],
+      "newImplementation": "LegacyDMessageClassic1 按旧 DialogSize=1 背景、按钮和 DxDlgEdit 坐标阶段绘制丢金币数量输入。"
+    },
+    {
+      "file": "Common/HUtil32.pas",
+      "lines": "1252-1320",
+      "rules": [
+        "GetValidStrVal(DlgEditText, valstr, [' ']) 从输入中提取数字、负数、小数或 0x 十六进制片段。"
+      ],
+      "newImplementation": "ExtractLegacyDialogNumberToken 按旧取数范围提取数字片段，再交给 ParseLegacyDialogInt。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7436-7441",
+      "rules": [
+        "SendDropGold 使用 MakeDefaultMsg(CM_DROPGOLD, dropgold, 0, 0, 0)。",
+        "发送体为空字符串。"
+      ],
+      "newImplementation": "_session.SendClientMessageAsync(Grobal2.CM_DROPGOLD, dropGold, 0, 0, 0, token)。"
+    },
+    {
+      "file": "Common/HUtil32.pas",
+      "lines": "774-782",
+      "rules": [
+        "Str_ToInt(Str, Def) 在输入为空或解析失败时返回 Def。"
+      ],
+      "newImplementation": "ParseLegacyDialogInt(value, fallback: 0) 在输入无法按整数解析时返回 0。"
+    }
+  ],
+  "implementedStates": [
+    "金币移动状态下点击背包外区域打开丢弃金币数量输入。",
+    "打开输入框前清除金币移动状态。",
+    "丢弃金币输入框只显示确定按钮，避免把旧 mbAbort 输入框标记误映射为取消按钮。",
+    "丢弃金币输入框已阶段性使用旧 WMain[360] 背景、WMain[361/362] 确定按钮和旧 DxDlgEdit 坐标。",
+    "确定后发送 CM_DROPGOLD，金额放在 Recog。",
+    "输入会先按旧 GetValidStrVal 风格提取数字片段，再按旧 Str_ToInt(..., 0) 语义解析；无法解析时发送 0。",
+    "Esc 或弹框被替换时不发送协议，且不会穿透到地图移动、NPC 点击或战斗动作。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DMessageDlg 的 DialogSize=1 资源框和确定按钮贴图已阶段接入丢金币数量输入；但 DxDlgEdit DirectPaint、mbAbort、输入限制、旧 ShowModal 阻塞循环和模态遮挡顺序未完整迁移。",
+    "旧 GetValidStrVal 针对浮点、小数点和十六进制的部分边界依赖 Delphi 字符串转换细节；本轮按丢金币整数金额路径保留主要提取语义，未扩展为通用 legacy 文本解析器。",
+    "交易窗口 DDGoldClick、DealZeroGold、金币交易数量输入和服务端金币变更回包已在后续 main-bag-classic-deal-gold-drag 中阶段性迁移；旧 DDealDlg/DDealRemoteDlg 资源控件树、DDRGold 远端按钮资源状态和交易物品完整状态机仍未完整迁移。",
+    "金币拆分和完整交易失败 UI 状态机未完整迁移。",
+    "DGold 旧 TDButton down/hover/disabled/透明命中和完整点击音类别状态机未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 DMessageDlg 控件树、mbAbort 和 DxDlgEdit DirectPaint。",
+    "本轮没有完整迁移金币拆分和完整交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。"
+  ]
+}

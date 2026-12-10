@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_SERVERCONFIG 旧 Delphi TClientConf 全量布局兼容，并继续服务商城入口 Button_Shop 可见配置；后续按钮集合客户端解析见 main-serverconfig-button-visibility-state。",
+  "status": "main_serverconfig_legacy_clientconf_layout_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖旧 Delphi TClientConf 布局到现有 ClientConf 的阶段解码，以及商城入口 Button_Shop 的读取；后续虽已阶段解析按钮集合并接入部分已有入口，也已保存 boForbidDoubleHit/Spell/Run 旧字段状态，但动作消费、服务端写包同步、好友/属性调整真实窗口入口和商城完整事件链仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "2978-3006",
+      "summary": "旧 TClientConf 使用 Boolean 与 Integer 字段，并在 boAutoPuckUpItem 后追加按钮开关集合。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "15002-15031",
+      "summary": "旧端 DecodeBuffer 到 TClientConf 后写入跑动、显示和 Button_Shop/g_Button_Shop。"
+    },
+    {
+      "source": "GameSvr/Packets/TClientConf.cs",
+      "lines": "5-56",
+      "summary": "当前 C# 服务端短包只写到 boAutoPuckUpItem，字段宽度与旧 Delphi 布局不同。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyServerConfig 达到旧 Button_Shop 偏移时按旧 Delphi 布局读取，否则继续按当前 C# 短结构读取。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增旧 Delphi TClientConf 样例，覆盖跑动、动作时间、ItemSpeed 和 Button_Shop=false/true。"
+    }
+  ],
+  "coveredState": [
+    "当前 C# 短 TClientConf 继续按原结构解码。",
+    "当前 C# 短结构后的可选 Button_Shop 扩展位继续可用。",
+    "旧 Delphi 全量布局按 Boolean + Integer 对齐读取 RunHuman/RunMon/RunNpc/WarRunAll。",
+    "旧 Delphi 全量布局按 Integer 读取 SpellTime/HitTime/ItemFlashTime/ItemSpeed 并安全收窄。",
+    "旧 Delphi 全量布局按旧偏移读取 Button_Shop，驱动商城入口隐藏或显示。"
+  ],
+  "notCompleted": [
+    "当前 C# 服务端仍未发送按钮开关集合，端到端服务端同步还未完成。",
+    "Button_DetectBox/Button_Mission/Button_Friend/Button_PlusAbil/Button_baoguo 的客户端可见配置未在本轮接入；后续阶段见 Resource/Migration/main-serverconfig-button-visibility-state.md。",
+    "旧 boForbidDoubleHit/Spell/Run 字段后续已保存到客户端状态；动作限制逻辑和服务端短包同步仍未完成。",
+    "旧 Delphi 编译器记录对齐仍需真实旧包联调校验。",
+    "商城入口透明像素命中、入口 Downed 叠绘、分类 tag 可视状态和入口 ClickCount=csNorm 点击音已由后续商城阶段补齐；hover/disabled 真实绘制、底栏统一控件树、遮挡冒泡和商城完整事件链仍未完整迁移。"
+  ]
+}

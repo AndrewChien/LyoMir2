@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 按钮 DirectPaint 可视状态、分类 Tag=1 选中态和 DGameShop 页码文字。",
+  "status": "main_mall_button_directpaint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只补齐商城按钮 DirectPaint 可推导的 down/tag 可视状态和页码文字；后续已补有点击业务按钮透明真实命中，并核准商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界；但商品格选中态完整绘制、DButtonShopEffect 无业务捕获消费、旧字体度量、服务端失败弹框和商城完整控件树仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1399",
+      "rules": [
+        "控件绑定 FOnDirectPaint 时不走默认 FaceIndex 绘制。",
+        "只有未绑定 OnDirectPaint 且 WLib 存在时才绘制 WLib.Images[FaceIndex]。"
+      ],
+      "newImplementation": "LegacyMallWindowRules.ShouldDrawButtonFace 明确商城按钮常态不自动绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4909-4925, 16447-16460, 16533-16545",
+      "rules": [
+        "DLoginNewDirectPaint 只在 Downed 时绘制 FaceIndex。",
+        "DConfigDlgCloseDirectPaint 只在 Downed 时绘制 WMain[64]。",
+        "DButtonRecallHeroDirectPaint 只在 Downed 时绘制 FaceIndex。"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 和底栏入口只在 pressed/Downed 状态叠绘关闭、翻页、购买、赠送、底部关闭和商城入口按钮面。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16475-16486, 16774-16804",
+      "rules": [
+        "DFrdFriendDirectPaint 只在 Tag=1 时绘制 FaceIndex。",
+        "DButtonShop1Click 先清 DButtonShop1..5.Tag，再把当前分类按钮 Tag 置 1。"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 只绘制 _mallSelectedClass 对应分类按钮 WMain3[299..303]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16515-16530",
+      "rules": [
+        "DGameShopDirectPaint 在当前分类列表非空时输出 Format('(%d/%d 页)', [m_nShopPage + 1, (Count + 9) div 10])。",
+        "页码坐标为 Left+230, Top+351，颜色为 clSilver/clBlack，走 BoldTextOut。"
+      ],
+      "newImplementation": "LegacyMallWindowRules.TryBuildPageTextLine 和 Main.TryDrawMallUi 补回页码文字。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城窗口背景索引、分类按钮图片 helper、DirectPaint 绘制条件、无 hover/disabled 分支和页码文字规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "商城按钮按旧 down/tag 条件叠绘，补回 DGameShop 页码文字。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城按钮 DirectPaint 状态和页码文字规则测试。"
+    }
+  ],
+  "coveredState": [
+    "分类按钮只显示当前分类 Tag=1 叠绘面。",
+    "关闭、翻页、购买、赠送、底部关闭和入口按钮只在 Downed/pressed 时叠绘 FaceIndex。",
+    "确认这些商城按钮无 hover/disabled 图片分支。",
+    "当前分类有商品时显示旧页码文字，空列表不显示。",
+    "行为测试数从 398 项增至 399 项。"
+  ],
+  "notCompleted": [
+    "有点击业务的商城按钮透明像素命中已由后续 main-mall-button-transparent-hit-state 接入；DButtonShopEffect 无业务捕获消费仍未宣称完整。",
+    "完整 TDWindow/TDButton/TDGrid 控件树、遮挡、冒泡、焦点和置顶顺序仍未完整迁移。",
+    "DGridShop1/DGridShop2 的右键同格选择、无 MouseMove/双击/滚轮专属业务边界已由后续 main-mall-grid-event-boundary-state 接入；商品格选中态完整绘制和完整事件冒泡仍未完整迁移。",
+    "旧 FontManager.Default 度量、裁剪和 GDI/PXL 字体栅格仍未完整迁移。",
+    "商城服务端失败弹框、购买/赠送异常组合和 C# 服务端按钮开关集合写包仍未全量审查。"
+  ]
+}

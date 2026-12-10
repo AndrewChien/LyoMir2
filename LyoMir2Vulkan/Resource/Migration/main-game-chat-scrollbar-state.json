@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 FState.pas 的 DBChatPrev、DBChatNext、DBDBChatScroll 和 g_opui[20] 大聊天滚动条轨道、按钮、滑块位置、拖拽公式与 DBChatPrev/DBChatNext 旧 TDButton 释放时序，并接入新端游戏内底栏聊天板；本轮核准滚动条按钮和滑块 ClickCount=csNone 的无声边界，续补 DBChatPrev/DBChatNext/DBDBChatScroll 按旧 FaceIndex 的透明像素命中。",
+  "status": "main_game_chat_scrollbar_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。",
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。"
+    ],
+    "checked": false,
+    "reason": "当前覆盖 DBChatPrev/DBChatNext/DBDBChatScroll 的阶段按钮、g_opui[20] 轨道、按钮 150ms ClickInv 释放时序、滑块绘制、_chatBoardTop 换算、滚动条按钮/滑块 ClickCount=csNone 无声边界，以及按旧 FaceIndex 的透明像素命中；聊天记录窗口已有独立阶段记录，但旧 DBChat/DBChatWin/DMBChat 完整控件树、频道、IME 和遮挡冒泡仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3747-3765",
+      "rules": [
+        "DBChatPrev 使用 g_opui[21]，Left=SCREENWIDTH-207，Top=251-135",
+        "DBChatNext 使用 g_opui[24]，Left=SCREENWIDTH-207，Top=251-28",
+        "DBDBChatScroll 使用 g_opui[27]，Left=SCREENWIDTH-207，Top=251-126",
+        "DBDBChatScroll.SlotLen=101，Max=300，LeftToRight=False"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules scroll constants and Main.DrawInGameChatScrollControls"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "8868-8870",
+      "rules": [
+        "DBottomDirectPaint 使用 g_opui[20] 绘制聊天框拉伸条",
+        "轨道坐标为 SCREENWIDTH-207, SCREENHEIGHT-127"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.GetScrollTrackTop and Main.DrawInGameChatScrollControls"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24281-24316",
+      "rules": [
+        "DBChatPrevClick 在 ChatStrs.Count>1 且 ChatBoardTop>0 时递减一行",
+        "DBChatNextClick 在 ChatStrs.Count>1 且 ChatBoardTop+1<ChatStrs.Count 时递增一行",
+        "按钮 Downed 时绘制 FaceIndex+2",
+        "按钮复用 TDButton 的 150ms ClickInv、MouseDown 捕获和 MouseUp 同按钮释放触发"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.ApplyScrollPrevButton/ApplyScrollNextButton and Main chat scroll button capture"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1558",
+      "rules": [
+        "TDButton MouseDown 在 GetTickCount-ClickInv <= 150 时直接返回，不捕获也不置 Downed",
+        "TDButton MouseUp 只有仍在按钮内且未节流才更新 ClickInv 并触发 OnClick"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.IsButtonClickThrottled/ShouldTriggerCapturedButton and Main.ReleaseInGameChatScrollButton"
+    },
+    {
+      "file": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "FState.dfm:DBChatPrev/DBChatNext/DBDBChatScroll; FState.pas:5074-5081",
+      "rules": [
+        "DBChatPrev/DBChatNext 绑定 OnClickSound=DLoginNewClickSound 但 ClickCount=csNone",
+        "DBDBChatScroll 为 ClickCount=csNone",
+        "DLoginNewClickSound 对 csNone 不播放声音"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.ChatScrollButtonClickSound 保持 MirLegacyClickSound.None，Main 滚动条按钮释放路径不播放按钮音。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21599-21606",
+      "rules": [
+        "DBDBChatScrollMouseMove 用 Round((ChatStrs.Count-1)/Max*Position) 回写 ChatBoardTop"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.ResolveScrollChatBoardTopFromDrag and Main.UpdateInGameChatScrollThumbDrag"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas; MirClient/FState.pas",
+      "lines": "DWinCtl.pas 984-1024; FState.pas 3747-3765, 24292-24333",
+      "rules": [
+        "TDControl.InRange 对有 WLib 的控件使用 WLib.Images[FaceIndex] 的非零像素判断命中",
+        "DBChatPrev/DBChatNext 按下绘制 FaceIndex+2，但控件 FaceIndex 仍分别为 g_opui[21]/g_opui[24]",
+        "DBDBChatScroll 控件 FaceIndex 为 g_opui[27]"
+      ],
+      "newImplementation": "LegacyChatBoardVisualRules.TryGetChatScrollHitImage and Main.IsInGameChatScrollRealHit"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增大聊天滚动条资源、坐标、轨道坐标、按钮滚动、按钮 ClickInv/MouseUp 触发、滑块换算、ClickCount=csNone 无声边界规则，并固化 Prev/Next/Thumb 的旧 FaceIndex 命中图片。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制旧滚动条按钮、轨道和滑块，并接入鼠标捕获、150ms ClickInv 预节流、按下态、释放触发和拖拽更新 _chatBoardTop；MouseDown、MouseMove 和 MouseUp 释放命中改为使用 opUI 资源非零像素。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 DBChatPrev/DBChatNext/DBDBChatScroll 行为检查，并覆盖按钮 150ms ClickInv、MouseUp 同按钮释放、滚动条无点击音边界和旧 FaceIndex 命中图片。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，并保持根计划未完成项不打勾。"
+    }
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 391
+  },
+  "notCompleted": [
+    "旧 DBChat/DBChatWin/DMBChat 完整控件树仍未接入。",
+    "滚轮路径仍直接更新 _chatBoardTop，未恢复完整旧控件对象状态。",
+    "DBChatPrev/DBChatNext/DBDBChatScroll 已接入旧 FaceIndex 透明像素命中，但仍未接入完整旧 TDButton/TDMoveButton 控件树；旧源码 ClickCount=csNone 已核准为无按钮点击音。",
+    "聊天记录窗口已有阶段显示/基础交互记录，但旧控件树、横向裁剪、频道页、透明真实命中、遮挡冒泡、点击音、IME、选区和右键菜单仍未完整迁移。",
+    "聊天频道、历史浏览、私聊、复制粘贴、频道颜色和系统消息联动仍待继续补齐。"
+  ]
+}

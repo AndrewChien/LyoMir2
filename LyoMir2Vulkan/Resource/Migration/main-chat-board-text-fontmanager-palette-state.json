@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移游戏主界面聊天板正文绘制为统一旧 FontManager 宽度、12px 行高和旧调色板/TColor 数据路径。",
+  "status": "main_chat_board_text_fontmanager_palette_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "聊天板正文绘制改为统一旧 FontManager 宽度、行高和调色板。"
+    ],
+    "checked": true,
+    "reason": "聊天板换行、背景宽度和正文绘制计划现在统一由 LegacyChatBoardVisualRules 的 FontManager.Default 等价宽度计算，正文/背景颜色保留旧 TColor，并对服务器 colorParam 路径保留前景/背景调色板索引；绘制仍使用 12px 行高和 Plain 文本模式。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "694-748",
+      "summary": "AddChatBoardString 使用 FontManager.Default.TextWidth(temp) 按 BOXWIDTH 包装聊天板正文，遇到双字节字符一次吃两个字节，超宽时把已包含溢出字符的 temp 入队，并以空格前缀递归处理剩余字符串。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24430-24447",
+      "summary": "DBChatWinDirectPaint 从 ChatBoardTop 开始按 VIEWCHATLINE 绘制，正文位置为 Left+21、Top+30+(i-ChatBoardTop)*12；聊天板正文和背景色分别来自 ChatStrs.Objects[i] 与 ChatBks[i]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24284-24314, 24476",
+      "summary": "聊天板滚动和点击行索引都基于同一个 ChatBoardTop，并按 12px 行高计算行号。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增 FontManager.Default 等价的 MeasureFontManagerTextWidth、默认 WrapLine 重载，以及 LegacyChatBoardTextLine/LegacyChatBoardTextDrawLine 绘制计划，统一输出正文位置、背景宽度、12px 行高、TColor、调色板索引和 Plain 字体参数。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天板 AddChatLine 保留旧 TColor 数据；服务器 colorParam 路径额外保留前景/背景调色板索引。聊天板换行不再依赖 _textRenderer.MeasureTextWidth 或视图缩放，正文和背景绘制共同使用 BuildTextDrawLines。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 legacy chat board text draw plan follows old font manager 测试，锁定 GBK 宽度、溢出字符包装、12px 行高、字体参数、背景宽度和调色板/TColor 传递。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选聊天板正文绘制迁移项；聊天板消息分发剩余分支仍保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "聊天板包装宽度按 MirLegacyAnsiText.ByteCount * TextWidthAPlainCharWidth，等价旧 FontManager.Default.TextWidth 的默认 9pt 非粗体路径。",
+    "正文绘制计划统一输出 LegacyTextRenderingRules.DefaultFontSizeDip、FontBold=false、LegacyTextDrawMode.Plain。",
+    "聊天板背景宽度和正文绘制使用同一份 BuildTextDrawLines 结果，避免现代字体度量和旧行高混用。",
+    "旧 colorParam 低 8 位/高 8 位分别保留为前景/背景调色板索引，并同步转换成旧 TColor 供统一绘制路径使用。",
+    "普通临时 Color4 聊天行会归一为旧 TColor，避免游戏内聊天板正文直接使用散落的现代颜色状态。"
+  ],
+  "notCompleted": [
+    "聊天板消息分发里的拒绝私聊、黑名单、好友色、行会色和系统色剩余分支仍由下一条根计划待办跟踪，未在本轮勾选。",
+    "展开聊天窗口 DBChatWin 的整行复制、私聊回复和关闭按钮完整 Legacy 控件树迁移仍由后续待办跟踪。",
+    "非游戏场景的临时聊天 overlay 仍保留原现代淡出显示策略；本轮只覆盖游戏主界面聊天板正文。"
+  ],
+  "tests": [
+    "MirClient.Core.LegacyUi.Tests: legacy chat board visual rules follow old bottom paint",
+    "MirClient.Core.LegacyUi.Tests: legacy chat board text draw plan follows old font manager",
+    "MirClient.Core.LegacyUi.Tests: 549 项 Legacy UI 行为检查通过"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 FState.pas 的 DWChatRecordList 聊天记录窗口、DBotDare 切换入口、DBChatRecordListClose、DBChatRecordPrev/Next 和 DBDBChatRecordScroll 滚动语义，并接入新端私聊记录缓存与旧 TDButton 释放时序。",
+  "status": "main_game_chat_record_window_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。",
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖聊天记录窗口的阶段显示、滚动和点击回填；旧 DBChat/DBChatWin/DMBChat 完整控件树、频道页、IME、选区、右键菜单、透明真实命中、遮挡冒泡和完整点击音仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3716-3745",
+      "rules": [
+        "DWChatRecordList 使用 WMain[1150]，Left=(SCREENWIDTH-400) div 2，Top=(SCREENHEIGHT-261-100) div 2",
+        "DBotDare 使用 WMain[1151]，Left=209+30*5，Top=104",
+        "DBChatRecordListClose 使用 WMain3[233]，Left=394，Top=0",
+        "DBDBChatRecordScroll 使用 WMain2[581]，Left=366，Top=57，SlotLen=171，Max=300，LeftToRight=False",
+        "DBChatRecordPrev/Next 使用 WMain2[292/294]，Left=366，Top=42/226"
+      ],
+      "newImplementation": "LegacyChatRecordWindowRules constants and Main.TryDrawChatRecordWindowUi"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1558",
+      "rules": [
+        "TDButton.MouseDown 在 GetTickCount - ClickInv <= 150 时直接返回",
+        "正常 MouseDown 才 Downed=True 并 SetDCapture(self)",
+        "捕获期间 MouseMove 离开/移回更新 Downed",
+        "MouseUp 仍在按钮内才刷新 ClickInv 并触发 OnClick"
+      ],
+      "newImplementation": "LegacyChatRecordWindowRules.IsButtonClickThrottled/ShouldTriggerCapturedButton and Main.TryPressChatRecordButton/ReleaseChatRecordButton"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13331-13337",
+      "rules": [
+        "DBotDareClick 切换 DWChatRecordList.Visible"
+      ],
+      "newImplementation": "Main.TryHandleInGameBottomUiMouseDown toggles _chatRecordWindowVisible"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21592-21596",
+      "rules": [
+        "DBDBChatRecordScrollMouseMove 用 Round((m_xChatRecordList.Count - 1) / Max * Position) 回写 m_nChatRecordListTop"
+      ],
+      "newImplementation": "LegacyChatRecordWindowRules.ResolveTopFromDrag and Main.UpdateChatRecordScrollThumbDrag"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24366-24401",
+      "rules": [
+        "DBChatRecordListCloseClick 隐藏窗口",
+        "DBChatRecordPrevClick/NextClick 单行移动 m_nChatRecordListTop，并同步 MoveButton Position",
+        "关闭/上下按钮沿用旧 TDButton 的 150ms ClickInv 与 MouseUp 同按钮释放触发"
+      ],
+      "newImplementation": "Main.ReleaseChatRecordButton and LegacyChatRecordWindowRules.ApplyPrevButton/ApplyNextButton/ResolveScrollPosition"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "25342-25459",
+      "rules": [
+        "绘制 WMain[1150] 背景与 WMain2[574] 轨道源图前 200px",
+        "从 m_nChatRecordListTop 绘制 15 行，x=20-rightClip，y=45+i*13",
+        "当前行 clRed、悬停 clWhite、普通 $C0C0C0，BoldTextOut 背景 clBlack",
+        "鼠标命中 Rect(17,45,362,240+15*3)，行号=(ly-45) div 15",
+        "点击记录跳过时间 token，再取聊天 token；Ctrl 回填 token，普通点击回填 /ExtractUserName(token) "
+      ],
+      "newImplementation": "LegacyChatRecordWindowRules.BuildVisibleLines/TryGetClickedSourceIndex/TryBuildClickInputText and Main.TryHandleChatRecordWindowMouseDown"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatRecordWindowRules.cs",
+      "summary": "新增聊天记录窗口的资源、坐标、列表、滚动、按钮释放时序和点击回填规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "绘制并交互接入 DBotDare 与聊天记录窗口阶段 UI，并补齐关闭/上下按钮旧 TDButton ClickInv 与释放时序。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增聊天记录窗口行为检查，覆盖按钮 ClickInv 和 MouseUp 同按钮释放。"
+    },
+    {
+      "file": "Resource/Migration/main-game-chat-record-window-state.md",
+      "summary": "记录阶段迁移范围和未完成边界。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加聊天记录窗口阶段记录，并保持根计划未完成项不打勾。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+        "result": "passed",
+        "passedChecks": 391
+      },
+      {
+        "command": "dotnet build LyoMir2Client.sln -c Release",
+        "result": "passed",
+        "errors": 0,
+        "warnings": "existing Vulkan/.NET preview warnings remain"
+      }
+    ]
+  },
+  "notCompleted": [
+    "旧 DWChatRecordList 尚未真正迁入 MirLegacyUiControl 控件树。",
+    "m_nChatRecordListRightClip 横向裁剪交互仍未恢复。",
+    "关闭/上下按钮未完成透明真实像素命中、遮挡冒泡和完整旧点击音链路。",
+    "DBChat/DBChatWin/DMBChat、频道页、IME、选区、右键菜单、复制粘贴和聊天滚轮完整联动仍待继续迁移。"
+  ]
+}

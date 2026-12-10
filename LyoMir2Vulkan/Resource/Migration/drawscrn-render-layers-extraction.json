@@ -1,0 +1,424 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "sourceFile": "MirClient/DrawScrn.pas",
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "DrawScrn.pas 渲染层级抽取：底层场景委托、Play 场景叠加层、名字/血条/气泡、聊天缓冲、系统消息、HUD 相对层级、顶层提示。",
+  "importantBoundary": "地图底图、角色/怪物/NPC/物品实体、地图特效、飞行魔法和灯光的逐行绘制主体由 DrawScrn.pas 的 CurrentScene.PlayScene 委托到 PlayScn.pas；本文件只为完成 DrawScrn 渲染层级待办而沿委托入口记录必要的 PlayScn 行号，不等同于完成 PlayScn 游戏窗口逻辑抽取。",
+  "topLevelRenderOrder": [
+    {
+      "order": 1,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.RenderEvent",
+      "lines": "16569-16572",
+      "layer": "frame_begin",
+      "description": "g_GameDevice.BeginScene 后清屏，再进入 g_GameCanvas.BeginScene。"
+    },
+    {
+      "order": 2,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.RenderEvent",
+      "lines": "16574-16604",
+      "layer": "play_scene_surfaces",
+      "description": "仅在 CurrentScene = g_PlayScene 时执行：ProcessObecjts，然后分别绘制 m_MapSurface、m_ObjSurface、m_LightSurface。"
+    },
+    {
+      "order": 3,
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lines": "831-1372",
+      "layer": "drawscreen_scene_and_play_overlays",
+      "description": "先调用 CurrentScene.PlayScene(MSurface)，Play 场景下继续绘制血条、名字、称号、伤害数字、说话文字、公告、小地图、区域图标和自动挂机提示。"
+    },
+    {
+      "order": 4,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.RenderEvent",
+      "lines": "16608",
+      "layer": "dwinctl_hud_and_windows",
+      "description": "g_DWinMan.DirectPaint(g_GameCanvas) 绘制旧 DWinCtl 控件树；HUD、聊天窗口、背包、状态等窗口在此层。"
+    },
+    {
+      "order": 5,
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreenTop",
+      "lines": "1374-1396",
+      "layer": "top_system_messages",
+      "description": "绘制左上系统消息 m_SysMsgList，超过 3000ms 删除。"
+    },
+    {
+      "order": 6,
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreenBottom",
+      "lines": "1398-1436",
+      "layer": "bottom_system_messages",
+      "description": "绘制左下和右下系统消息 m_SysMsgListEx/m_SysMsgListEx2，分别按 3000ms/4000ms 删除。"
+    },
+    {
+      "order": 7,
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawHint",
+      "lines": "1529-1538",
+      "layer": "tooltip_hints",
+      "description": "依次绘制 m_Hint1、m_Hint2、m_Hint3。"
+    },
+    {
+      "order": 8,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.DrawMovingObject",
+      "lines": "1516-1699",
+      "layer": "dragged_item_cursor_overlay",
+      "description": "鼠标拖拽物品和物品发光特效在 DrawHint 之后绘制。"
+    },
+    {
+      "order": 9,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.DrawGameNotice",
+      "lines": "1736-1755",
+      "layer": "login_notice_overlay",
+      "description": "登录场景下绘制公告和 ALT+ENTER 切换窗口提示。"
+    },
+    {
+      "order": 10,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.DoFade",
+      "lines": "1701-1731",
+      "layer": "fade_overlay",
+      "description": "MakeDark 渐入、渐出和快速渐出覆盖在公告之后。"
+    },
+    {
+      "order": 11,
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.RenderEvent",
+      "lines": "16616",
+      "layer": "end_render_hook",
+      "description": "DoOnEndRender(g_GameCanvas) 是当前帧最后的扩展绘制钩子。"
+    }
+  ],
+  "drawScreenLayers": [
+    {
+      "order": 1,
+      "layer": "current_scene_play_scene",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 882,
+      "lineEnd": 884,
+      "description": "若 CurrentScene 不为空，先调用 CurrentScene.PlayScene(MSurface)。Intro/Login/SelectChr/Play 的主画面都从这里进入。",
+      "notes": "Play 场景实体绘制主体在 PlayScn.pas:TPlayScene.PlayScene。"
+    },
+    {
+      "order": 2,
+      "layer": "play_scene_guard",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 888,
+      "lineEnd": 890,
+      "description": "g_MySelf=nil 时退出；后续叠加层只在 CurrentScene = g_PlayScene 时绘制。",
+      "notes": "登录/选角场景不会执行这些 Play 叠加层。"
+    },
+    {
+      "order": 3,
+      "layer": "hp_numbers_and_bars",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 895,
+      "lineEnd": 970,
+      "description": "遍历 g_PlayScene.m_ActorList，绘制血量数字、玩家/英雄绿色血条、其他目标红色血条、内功黄条、商人蓝条和边框。",
+      "conditions": [
+        "自己死亡时跳过血条块",
+        "RCC_MERCHANT 的指定 appearance 范围被跳过",
+        "g_boShowHPNumber、m_boOpenHealth、m_noInstanceOpenHealth、g_boShowRedHPLable 控制显示"
+      ]
+    },
+    {
+      "order": 4,
+      "layer": "player_names_stall_titles",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 972,
+      "lineEnd": 1140,
+      "description": "当 g_gcGeneral[0] 为真时绘制人物/商人名字；摆摊名、称号文字和称号图片同层处理。",
+      "resourceLibrary": [
+        "g_wui.Images[p.looks]"
+      ],
+      "notes": "称号位置会根据是否显示血量和是否摆摊调整，不能统一成固定偏移。"
+    },
+    {
+      "order": 5,
+      "layer": "monster_names",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1143,
+      "lineEnd": 1157,
+      "description": "当 g_gcGeneral[15] 为真时，为非 NPC 且在视野内的 Actor 绘制名字。"
+    },
+    {
+      "order": 6,
+      "layer": "focus_and_self_name",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1161,
+      "lineEnd": 1192,
+      "description": "绘制当前焦点对象名字、可探索尸体提示以及选中自己时的名字。",
+      "textFormat": "可探索目标使用 '(可探索)\\描述名\\用户名'；普通焦点使用 '描述名\\用户名'。"
+    },
+    {
+      "order": 7,
+      "layer": "damage_numbers",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1196,
+      "lineEnd": 1261,
+      "description": "绘制 Actor.m_StruckDamage2 和 Actor.m_StruckDamage，数字图片分别来自 g_opui.Images[170+n] 与 g_opui.Images[190+n]，并随计数上浮后删除。",
+      "resourceLibrary": [
+        "g_opui.Images[170..179]",
+        "g_opui.Images[190..199]"
+      ],
+      "timing": "StruckDamage2 超过 32 删除；StruckDamage 超过 38 删除。"
+    },
+    {
+      "order": 8,
+      "layer": "actor_speech_bubbles",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1263,
+      "lineEnd": 1303,
+      "description": "绘制角色说话文字 Actor.m_SayingArr，持续 4 秒；死亡变灰，摆摊时位置根据血量显示状态上移。",
+      "notes": "此处是角色头顶说话文字，不是聊天窗口。"
+    },
+    {
+      "order": 9,
+      "layer": "scrolling_top_ad",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1305,
+      "lineEnd": 1350,
+      "description": "m_adList 不为空时绘制屏幕顶部半透明公告背景和滚动文字。",
+      "coordinates": [
+        {
+          "name": "公告背景",
+          "expression": "FillRectAlpha(0,0,SCREENWIDTH,28, GetRGB(152), 150)"
+        },
+        {
+          "name": "公告文字",
+          "expression": "x = g_SkidAD_Rect.Right - m_adList2.Objects[i]; y = g_SkidAD_Rect.Top"
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "layer": "minimap_and_area_state",
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreen",
+      "lineStart": 1352,
+      "lineEnd": 1369,
+      "description": "绘制小地图、攻城区域文字、区域状态图标和自动挂机提示。",
+      "resourceLibrary": [
+        "g_WMainImages.Images[AREASTATEICONBASE+i]"
+      ],
+      "conditions": [
+        "g_boViewMiniMap 控制 DrawMiniMap",
+        "g_nAreaStateValue bit 2 控制 '攻城区域' 文本",
+        "g_nAreaStateValue bit 0/1 控制右上角区域状态图标",
+        "frmMain.TimerAutoPlay.Enabled 且 g_sAPstr 非空时显示挂机提示"
+      ]
+    }
+  ],
+  "delegatedPlaySceneLayers": [
+    {
+      "order": 1,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.DrawTileMap",
+      "lines": "568-633",
+      "layer": "tile_background_and_mid_tiles",
+      "description": "绘制地图底图偶数格 wBkImg，再绘制地图中间层 wMidImg。"
+    },
+    {
+      "order": 2,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1430-1436",
+      "layer": "map_surface_copy",
+      "description": "按 g_MySelf 位移从 m_MapSurface 裁出当前屏幕区域绘制到底层。"
+    },
+    {
+      "order": 3,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1446-1638",
+      "layer": "foreground_map_objects_and_dynamic_map_effects",
+      "description": "按地图行遍历前景对象、门偏移动画、wMidImg 动态地图效果和 wBkImg2 动态贴图，必要时使用 DrawBlend。"
+    },
+    {
+      "order": 4,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1643-1668",
+      "layer": "events_and_drop_item_icons",
+      "description": "按行绘制事件对象，再绘制地面掉落物图标；焦点掉落物追加 DrawEffect(ceBright)。"
+    },
+    {
+      "order": 5,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1670-1699",
+      "layer": "actors_and_flying_magic_by_row",
+      "description": "按地图行绘制 Actor.DrawChr，然后绘制 m_FlyList 中同一行的飞行魔法效果。"
+    },
+    {
+      "order": 6,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1707-1758",
+      "layer": "drop_item_shine_effects",
+      "description": "地面物品 Shine/BoFlash 效果在角色行绘制后另行叠加。"
+    },
+    {
+      "order": 7,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.DropItemsShow",
+      "lines": "1763, 3732-3765",
+      "layer": "drop_item_names",
+      "description": "g_gcGeneral[4] 为真时绘制地面物品名称，特殊物品红色，否则天蓝色。"
+    },
+    {
+      "order": 8,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1765-1800",
+      "layer": "light_collection",
+      "description": "根据地图格、Actor 和自己收集 LightMap 数据，并递增 g_nEffectAction。"
+    },
+    {
+      "order": 9,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1802-1837",
+      "layer": "self_focus_and_magic_lock_actor",
+      "description": "绘制自己、焦点目标和魔法锁定目标光环；隐身状态走透明绘制。"
+    },
+    {
+      "order": 10,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1843-1872",
+      "layer": "actor_effects_magic_effects_rare_box",
+      "description": "绘制怪物/角色自身特效、m_EffectList 魔法特效和激活的 rare box 特效。"
+    },
+    {
+      "order": 11,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.LightSurface / TPlayScene.PlayScene",
+      "lines": "1327-1362, 1875-1877",
+      "layer": "fog_and_light_overlay",
+      "description": "LightSurface 先绘制暗色遮罩和 Light 图片加色，PlayScene 再以 Multiply 将 m_LightSurface 叠加到画面。"
+    },
+    {
+      "order": 12,
+      "oldFile": "MirClient/PlayScn.pas",
+      "oldProcedure": "TPlayScene.PlayScene",
+      "lines": "1891-1895",
+      "layer": "death_grayscale_and_shake_surface",
+      "description": "死亡时以灰度绘制 m_ObjSurface，然后根据 g_ShakeScreen.GetShakeRect 绘制屏幕震动区域。"
+    }
+  ],
+  "messageAndHintLayers": [
+    {
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.AddChatBoardString",
+      "lineStart": 694,
+      "lineEnd": 748,
+      "role": "聊天缓冲写入与自动换行",
+      "details": [
+        "按 FontManager.Default.TextWidth(temp) > BOXWIDTH 自动断行",
+        "Byte(Str[i]) >= 128 时按双字节字符追加，避免把中文拆开",
+        "ChatStrs 超过 200 行时删除最旧行",
+        "ChatBoardTop 根据 VIEWCHATLINE 自动滚动到底部附近"
+      ],
+      "drawBoundary": "DrawScrn.pas 不直接绘制聊天窗口正文；FState.pas 的 DWinCtl DirectPaint 层读取 DScreen.ChatStrs/ChatBks。"
+    },
+    {
+      "oldFile": "MirClient/FState.pas",
+      "oldProcedure": "TFrmDlg.DBottomDirectPaint",
+      "lineStart": 9039,
+      "lineEnd": 9051,
+      "role": "聊天正文与中心消息在 HUD 控件层的锚点",
+      "details": [
+        "聊天行使用 DScreen.ChatStrs.Objects[i] 作为前景色，DScreen.ChatBks[i] 作为背景色",
+        "文本位置为 x=208, y=SCREENHEIGHT-130+(i-ChatBoardTop)*12",
+        "OPENCENTERMAG 开启时在 DBottomDirectPaint 内调用 DScreen.DrawScreenCenter"
+      ]
+    },
+    {
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreenTop",
+      "lineStart": 1374,
+      "lineEnd": 1396,
+      "role": "左上系统消息",
+      "details": [
+        "DWHeroStatus.Visible 时起始 y=88，否则 y=30",
+        "x 固定 20，每行 16 像素",
+        "首条超过 3000ms 删除"
+      ]
+    },
+    {
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.DrawScreenBottom",
+      "lineStart": 1398,
+      "lineEnd": 1436,
+      "role": "底部系统消息",
+      "details": [
+        "m_SysMsgListEx 从 x=20, y=SCREENHEIGHT-250 向上绘制，默认红色，包含 '灵气' 时绿色",
+        "m_SysMsgListEx2 从右侧 SCREENWIDTH-textWidth-14, y=SCREENHEIGHT-270 向上绘制",
+        "m_SysMsgListEx 超过 3000ms 删除，m_SysMsgListEx2 超过 4000ms 删除"
+      ]
+    },
+    {
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "TDrawScreen.AddSysMsgCenter / DrawScreenCenter",
+      "lineStart": 563,
+      "lineEnd": 1514,
+      "role": "中心倒计时系统消息",
+      "details": [
+        "OPENCENTERMAG 条件编译下存在",
+        "AddSysMsgCenter 最多保留 5 条 USECENTERMAG 消息，%t 会改写为 %d",
+        "DrawScreenCenter 从 SCREENHEIGHT-220 起，居中绘制，支持倒计时格式化"
+      ],
+      "drawBoundary": "ClMain.RenderEvent 不直接调用 DrawScreenCenter；当前旧工程中 FState.pas:9051 从 HUD 底栏 DirectPaint 内调用。"
+    },
+    {
+      "oldFile": "MirClient/DrawScrn.pas",
+      "oldProcedure": "THintMgr.ShowHint / THintMgr.DrawHint / TDrawScreen.DrawHint",
+      "lineStart": 152,
+      "lineEnd": 1538,
+      "role": "顶层提示框",
+      "resourceLibrary": [
+        "g_HintSurface_Olive",
+        "g_HintSurface_B",
+        "g_WMainImages.Images[394]",
+        "g_HintSurface_Y"
+      ],
+      "details": [
+        "ShowHint 按反斜杠拆行，并解析 COLOR= 标记",
+        "Lines=true 且宽度不是 148 时强制 HintWidth=148",
+        "HintUp/HintLeft 会让提示向上或向左展开",
+        "DrawHint 会把提示限制在 SCREENWIDTH/屏幕左上边界内",
+        "HintColor=clBlack 时走黄色提示底图 g_HintSurface_Y，否则根据 Lines/Bold/TakeOn 选择提示背景"
+      ]
+    }
+  ],
+  "migrationRules": [
+    "新客户端 Vulkan 绘制顺序必须保留 RenderEvent 的总顺序：场景表面 -> DScreen.DrawScreen -> DWinCtl/HUD -> 顶部/底部系统消息 -> Hint -> 拖拽物品 -> 登录公告 -> Fade -> EndRender。",
+    "DrawScrn.DrawScreen 内的血条、名字、称号、伤害数字和气泡不是 DWinCtl 控件，不能被普通窗口 z-order 覆盖规则重排。",
+    "聊天正文的缓冲归 DrawScrn，实际 HUD 绘制归 FState/DWinCtl；迁移时需要把 ChatStrs/ChatBks/ChatBoardTop 作为 legacy UI 状态输入。",
+    "中心系统消息 DrawScreenCenter 的调用点在 FState 底栏 DirectPaint 内，不在 ClMain.RenderEvent 的 DrawScreenTop/Bottom/Hint 三连调用里。",
+    "顶层 Hint 在系统消息之后绘制，但拖拽物品和 Fade 会继续覆盖它；物品拖拽视觉不能放在普通窗口内部。",
+    "PlayScn 的实体层级按地图行穿插事件、掉落物、Actor 和飞行魔法，不能简单分成全物品层、全角色层、全特效层。"
+  ],
+  "notCoveredByThisExtraction": [
+    "IntroScn.pas 登录/公告/服务器/角色选择的贴图索引、按钮坐标和焦点逻辑仍未抽取。",
+    "PlayScn.pas 游戏窗口、HUD、背包、商人、仓库、任务等业务窗口逻辑仍未抽取。",
+    "DWinCtl.pas 控件树、真实区域、透明穿透和 DirectPaint 子控件顺序仍未抽取。",
+    "WIL.pas 资源偏移、透明色、调色板和包查找规则仍未抽取。"
+  ]
+}

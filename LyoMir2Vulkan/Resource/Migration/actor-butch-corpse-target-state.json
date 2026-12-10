@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移割肉/挖尸请求目标选择：Alt+左键和自动割肉按旧 ButchAnimal 的 m_boDeath 标志选择尸体，不再只依赖当前动作是否仍是 SM_DEATH/SM_NOWDEATH/SM_SKELETON。",
+  "status": "actor_butch_corpse_target_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "SM_HIDE 死亡 Actor 的 ItemExplore 分支：实现旧 m_boItemExplore 对可挖掘/可割肉尸体的绘制隐藏，不影响普通尸体保留计时。",
+      "割肉/挖尸请求：按旧尸体选择、距离、m_boItemExplore 和动作锁进入发送。",
+      "割肉/挖尸结果：成功后隐藏尸体 body surface，失败后恢复可操作状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只收口客户端割肉/挖尸请求的尸体候选规则：m_boDeath 已映射到 ActorMarker.IsDead，可在当前动作不再是死亡动作时继续作为请求目标；完整成功/失败结果、服务端拒绝后的操作恢复、尸体 body surface 隐藏和完整动作锁仍未迁移完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3526-3538",
+      "rule": "TPlayScene.ButchAnimal 遍历 m_ActorList，只要求 a.m_boDeath 且尸体坐标在点击格 1 格内，不要求当前动作仍是死亡动作。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:5557-5570,5965-5978",
+      "rule": "Alt+左键和自动割肉路径调用 ButchAnimal，找到目标后发送 SendButchAnimal；找不到时可退回 g_DetectItemMineID。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:7104-7111",
+      "rule": "SendButchAnimal 发送 CM_BUTCH，recog 使用尸体 actor id，param/tag 使用点击格，series 使用面向方向。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2014-2020",
+      "rule": "SM_DEATH/SM_NOWDEATH 置 m_boDeath=True；HiByte(dir) 非 0 时置 m_boItemExplore=True。"
+    },
+    {
+      "source": "GameSvr/Players/TPlayObject.Operate.cs:1126-1175",
+      "rule": "服务端 ClientGetButchItem 对 CM_BUTCH 再按距离、m_boDeath、非 skeleton、m_boAnimal 等条件结算；客户端侧旧 ButchAnimal 不提前过滤 skeleton。"
+    }
+  ],
+  "implemented": [
+    "LegacyActorTargetRules 新增 IsButchCorpseCandidate，按旧 m_boDeath 语义使用 ActorMarker.IsDead 或死亡动作判断尸体候选，并继续过滤 zero recog 和 g_MySelf。",
+    "Main 的 Alt+左键割肉目标搜索改用 IsButchCorpseCandidate，避免当前动作已变为非死亡动作但 IsDead 仍为 true 的尸体漏选。",
+    "Main.ResolveLegacyAutoSitTarget 自动割肉重复发送路径改用同一尸体候选规则。",
+    "新增 LegacyButchTargetRulesFollowOldDeathFlag，覆盖活体、当前死亡动作、staged m_boDeath、m_boItemExplore、skeleton、HP-only 和 zero/self recog 边界。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyButchTargetRulesFollowOldDeathFlag"
+    ],
+    "expectedPassedChecks": 652
+  },
+  "notCompleted": [
+    "客户端仍未完整实现割肉/挖尸成功后隐藏尸体 body surface 的结果状态。",
+    "服务端拒绝或找到空物品后的失败恢复、动作锁释放和提示顺序仍需按旧端继续迁移。",
+    "m_boItemExplore 尸体的完整绘制隐藏、free-list 尸体 marker 和 SM_HIDE 交错仍需继续核对。",
+    "客户端请求距离、矿物 g_DetectItemMineID、背包容量和完整挖尸/割肉状态机仍未完整闭环。"
+  ]
+}

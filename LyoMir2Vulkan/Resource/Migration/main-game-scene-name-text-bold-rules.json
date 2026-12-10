@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入角色名、怪物名、NPC 名、焦点/自身多行名称、可探索提示、摊位名、称号文字和头顶 HP 数字的旧 BoldText 四向描边与 NameTextOut 分行规则。",
+  "status": "main_game_scene_name_text_bold_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐场景文字：角色名、怪物名、NPC 名、英雄名、行会名、称号、摆摊名、气泡、掉落物名称、伤害数字、地图坐标、小地图悬停坐标。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖场景名称/头顶 HP 数字的 BoldText 四向描边和 NameTextOut 分行规则；气泡、行会名/英雄名细节、真实旧字体度量和全部场景文字仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "833-852",
+      "summary": "NameTextOut 用 GetValidStr3 按反斜杠分行，i=0..10，行距 Row*12，可探索首行 clLime，其余行 fcolor，调用 Surface.BoldText。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "855-864",
+      "summary": "NameTextOut2 对 m_sUserName 使用 Surface.BoldText(X - m_sUserNameOffSet, Y, ..., clBlack)。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "905,984-1152,1163-1189",
+      "summary": "头顶 HP 数字、角色名、NPC/商人名、怪物名、摊位名、称号文字、焦点/自身名称走 BoldText 或 NameTextOut。"
+    },
+    {
+      "source": "SceneUI/uGameEngine.pas",
+      "lines": "846-856",
+      "summary": "DrawBoldText 使用左、右、上、下四向背景 pass，最后绘制前景。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySceneTextRules.cs",
+      "summary": "新增场景名称文字规则和 NameTextOut 分行模型；连续/开头分隔符由后续阶段按旧 GetValidStr3 更正为跳过。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "QueueNameLine、焦点多行名称和称号文本改为使用 LegacySceneTextRules 与 NameDrawInfo.FromLegacySceneText。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充场景名称文字分行、可探索首行和四向描边断言。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "新增 P0 阶段记录，完整场景文字项保持未勾选。"
+    }
+  ],
+  "renderPass": {
+    "drawMode": "BoldOutline",
+    "outline": "clBlack",
+    "exploreFirstLine": "clLime",
+    "lineHeight": 12,
+    "maxLines": 11,
+    "passes": [
+      { "offsetX": -1, "offsetY": 0, "foreground": false },
+      { "offsetX": 1, "offsetY": 0, "foreground": false },
+      { "offsetX": 0, "offsetY": -1, "foreground": false },
+      { "offsetX": 0, "offsetY": 1, "foreground": false },
+      { "offsetX": 0, "offsetY": 0, "foreground": true }
+    ]
+  },
+  "coveredState": [
+    "普通角色名、NPC/商人名和怪物名使用旧 BoldText 四向描边 pass。",
+    "选中目标和自身多行名称按旧 NameTextOut 分行；连续/开头分隔符后续阶段已按旧 GetValidStr3 更正为跳过。",
+    "可探索焦点首行使用 clLime，后续行恢复对象名称颜色。",
+    "摊位名、称号文字和头顶 HP 数字使用旧 BoldText 四向描边 pass。"
+  ],
+  "notCompleted": [
+    "真实 FontManager.Default.TextWidth、旧字距和 PXL/GDI 字体纹理栅格尚未完整复刻。",
+    "角色气泡、行会名、英雄名细节和称号图标偏移全量分支仍未完整迁移。",
+    "头顶 HP 条本身仍是阶段矩形绘制，不是完整旧 FillRect/FrameRect 像素对照。",
+    "缩放倍率下的 1px 描边 pass 尚未做截图或像素级对照。"
+  ]
+}

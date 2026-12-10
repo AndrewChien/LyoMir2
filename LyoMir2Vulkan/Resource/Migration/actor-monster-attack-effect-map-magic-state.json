@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 TDragon/TFireDragon race 83/TDragonBody.AttackEff 中随机 NewMagic(Self,80,80,...,mtRedThunder,False,30,...) 落点视觉，并继续用同一规则驱动 8301 重复声音。",
+  "status": "actor_monster_attack_effect_map_magic_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。",
+      "第 7 阶段：完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 TDragon.SM_LIGHTING、race 83 TFireDragon.SM_HIT 和 TDragonBody.SM_HIT 的 AttackEff 随机 mtRedThunder 落点与同循环 8301 声音；race 120 TFireDragon ATT1/ATT2/LightningTimer tag=1..7 视觉子集、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧 417 和死亡状态禁用叠绘已由 actor-fire-dragon-soul-lightning-state 阶段覆盖；完整尸体生命周期/隐藏消息清理、完整 timer 调度/光照/去重、TGhostShipMonster.AttackEff 调用点、完整 MagicEff 生命周期和其它特殊 Actor 仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/AxeMon.pas:4905-4934",
+      "rule": "TDragon.AttackEff 在 SM_LIGHTING 推进帧运行，Random(5)+2 且 for 0..iCount 包含上界，创建 3..7 个 mtRedThunder 并播放同次 8301；目标偏移使用 Random(4)、Random(10)、Random(10)。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3289-3312",
+      "rule": "race 83 TFireDragon.AttackEff 在 SM_HIT 推进帧运行，Random(4) 且 for 0..iCount 包含上界，创建 1..4 个 mtRedThunder 并播放同次 8301；目标偏移使用 Random(4)、Random(8)、Random(8)。"
+    },
+    {
+      "source": "MirClient/HerbActor.pas:730-805",
+      "rule": "TDragonBody.CalcActorFrame 在 SM_HIT 动作初始化时调用 AttackEff，Random(5) 且 for 0..iCount 包含上界，创建 1..5 个 mtRedThunder 并播放同次 8301；目标偏移使用 Random(4)、Random(8)、Random(8)。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:2599-2602",
+      "rule": "PlayScn.NewMagic 对 mtRedThunder 创建 TRedThunderEffect.Create(230, targetX, targetY, nil)。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:2127-2154",
+      "rule": "TRedThunderEffect 使用 g_WDragonImg，5 帧，Random(7) 贴图变体，绘制索引 230 + 10 * n0 + curframe，并走 DrawBlend。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "class": "TDragon",
+      "race": 122,
+      "action": "SM_LIGHTING",
+      "trigger": "frame advance",
+      "repeatCount": "Random(5) + 3",
+      "targetOffsetRandomExclusive": 10
+    },
+    {
+      "class": "TFireDragon",
+      "race": 83,
+      "action": "SM_HIT",
+      "trigger": "frame advance",
+      "repeatCount": "Random(4) + 1",
+      "targetOffsetRandomExclusive": 8
+    },
+    {
+      "class": "TDragonBody",
+      "race": 90,
+      "action": "SM_HIT",
+      "trigger": "action start",
+      "repeatCount": "Random(5) + 1",
+      "targetOffsetRandomExclusive": 8
+    }
+  ],
+  "newMagic": {
+    "serverMagicId": 80,
+    "effectNumber": 80,
+    "effectType": "mtRedThunder",
+    "recusion": false,
+    "aniTime": 30,
+    "soundId": 8301,
+    "variantIndex": "Random(7)"
+  },
+  "targetFormula": [
+    "case 0: (x - n14 - 2, y + n18 + 1)",
+    "case 1: (x - n14, y + n18)",
+    "case 2: (x - n14, y + n18 + 1)",
+    "case 3: (x - n14 - 2, y + n18)"
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterAttackEffectRules.cs",
+      "summary": "新增龙系 AttackEff 候选、重复次数、目标偏移、mtRedThunder 元数据和 8301 声音规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "AttackEff 重复声音计数改为委托 LegacyMonsterAttackEffectRules。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TDragonBody 动作开始和 TDragon/TFireDragon 推进帧创建随机落点 MapMagicEffect，并在同一循环中按音效开关播放 8301。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch 行为测试。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch"
+    ],
+    "expectedPassedChecks": 261
+  },
+  "notCompleted": [
+    "TFireDragon race 120 ATT1/ATT2、LightningTimer tag=1..7 多段雷电视觉、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧 417 和死亡状态禁用叠绘已阶段覆盖；完整尸体生命周期/隐藏消息清理、完整 timer 调度、ServerMagicId 去重、anitime/light 和 m_boUseMagic 状态机仍未完成。",
+    "TGhostShipMonster.AttackEff 过程体仍未确认运行调用点，本轮不迁移。",
+    "旧 m_boMsgMuch 对帧推进速度和 AttackEff 调用节奏的完整影响仍未系统迁移。",
+    "完整 MagicEff 生命周期、光照、旧效果列表去重和其它特殊 Actor 魔法链仍未完成。"
+  ]
+}

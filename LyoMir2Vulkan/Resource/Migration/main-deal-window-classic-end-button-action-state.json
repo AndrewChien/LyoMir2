@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口确认后按钮动作语义：DDealOkClick/DDealCloseClick 只受 g_dwDealActionTick 冷却约束，不受 g_boDealEnd 禁止；交易格和金币修改继续受 g_boDealEnd 禁止。",
+  "status": "main_deal_window_classic_end_button_action_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只拆分确认/取消按钮动作判断与交易内容修改判断，修正确认后取消和再次确认被 _legacyDealEndSent 本地拦截的问题；后续已阶段性补齐旧 DDealCloseClick 的本地隐藏交易窗口显示时序，CloseDealDlg 调用的旧 ArrangeItembag 包裹数组整理已由背包阶段记录覆盖，但点击音、透明命中和服务端成功/取消完整时序仍未迁移；已确认旧端无确认后按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 IsLegacyDealMutationReady 和 IsLegacyDealButtonActionReady；确认/取消按钮使用按钮判断，交易格和金币修改继续使用内容修改判断；后续补充取消按钮先本地隐藏、再发送取消包的旧时序，并让取消发送跳过新端 120ms 短节流。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "TrySendCancelAsync 增加 ignoreShortCooldown 参数，旧交易取消路径用该参数跳过新端 120ms 短节流。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充确认后按钮动作阶段性迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口确认后按钮动作阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步经典交易窗口确认后按钮动作阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-end-lock-state.md",
+      "summary": "同步确认锁定记录，明确 _legacyDealEndSent 只阻止交易内容修改，不阻止确认/取消按钮动作。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-end-lock-state.json",
+      "summary": "同步确认锁定记录，明确 _legacyDealEndSent 只阻止交易内容修改，不阻止确认/取消按钮动作。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13389-13407",
+      "rules": [
+        "DDealOkClick 只检查 GetTickCount > g_dwDealActionTick。",
+        "发送 SendDealEnd 后设置 g_dwDealActionTick 和 g_boDealEnd=True。",
+        "过程没有 not g_boDealEnd 判断。"
+      ],
+      "newImplementation": "TrySendClassicDealEndAsync 改用 IsLegacyDealButtonActionReady，不因 _legacyDealEndSent 拦截再次确认。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13408-13413",
+      "rules": [
+        "DDealCloseClick 只检查 GetTickCount > g_dwDealActionTick。",
+        "过程调用 CloseDealDlg 和 SendCancelDeal，没有检查 g_boDealEnd。"
+      ],
+      "newImplementation": "TryReleaseClassicDealButtonAsync 和旧 fallback 的 DealButton.Cancel 改用 IsLegacyDealButtonActionReady。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13469-13538",
+      "rules": [
+        "DDGridGridSelect 使用 not g_boDealEnd 和 g_dwDealActionTick 共同阻止确认后交易格修改。"
+      ],
+      "newImplementation": "HandleClassicDealMyGridSelectAsync、HandleClassicDealBagGridSelectAsync、TrySendClassicDealAddItemAsync 和 TrySendClassicDealDelItemAsync 继续使用 IsLegacyDealMutationReady。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13937-13977",
+      "rules": [
+        "DealZeroGold 和 DDGoldClick 使用 not g_boDealEnd 阻止确认后交易金币修改。"
+      ],
+      "newImplementation": "HandleLegacyDealGoldClickAsync 和 PromptLegacyDealGoldFromBagGoldAsync 继续使用 IsLegacyDealMutationReady；TryDealZeroGoldFromLegacyDragAsync 保留 _legacyDealEndSent 判断。"
+    }
+  ],
+  "implementedStates": [
+    "确认按钮冷却结束后的再次点击不再被 _legacyDealEndSent 本地拦截。",
+    "取消按钮冷却结束后的点击不再被 _legacyDealEndSent 本地拦截。",
+    "交易格 add/del、交易物取回、交易金币输入和交易金币按钮仍在确认后被 _legacyDealEndSent 拦截。",
+    "旧 fallback 交易按钮路径和当前经典按钮 MouseUp 路径使用同一套确认/取消按钮判断。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DDealCloseClick 的本地 CloseDealDlg 显示时序已由后续记录阶段覆盖；CloseDealDlg 调用的旧 ArrangeItembag 包裹数组整理已由背包阶段记录覆盖。",
+    "旧 g_boDealEnd 的格子内容修改屏蔽状态、hover/down 禁用状态、点击音和透明真实命中仍未完整迁移。",
+    "交易结束后的完整服务端成功/取消时序、提示、音效和状态复位仍需继续审查。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮已确认旧端无交易结束按钮禁用贴图规则，但服务端时序仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 购买确认、赠送目标输入、赠送非法目标提示和赠送确认到旧 DMessageDlg DialogSize=1。",
+  "status": "main_mall_classic_buy_gift_dialog_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城购买/赠送前置弹框链；后续已阶段接入商城旧 TDGrid 基础布局、商品展示特效、说明区、选择音、入口按钮位置、首次打开请求顺序，商城内按钮 MouseUp 同按钮释放触发，按钮 DirectPaint Downed/Tag=1 可视状态、页码文字和有点击业务按钮透明真实命中；但完整 TDGrid 事件、C# 服务端按钮集合写包、购买/赠送异常组合、服务端失败弹框全量审查和完整 DMessageDlg 控件树仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16804-16810",
+      "rules": [
+        "购买按钮选中商品后弹 DMessageDlg('是否确认购买 %s ？', [mbOk, mbCancel])。",
+        "确认结果为 mrOk 时调用 frmMain.SendShoping。"
+      ],
+      "newImplementation": "Main.cs 商城购买按钮调用 ShowModalAsync(..., UiModalLayout.Classic1)，确认后发送 CM_BUYSHOPITEM。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16812-16833",
+      "rules": [
+        "赠送按钮先弹 DMessageDlg('请输入赠送人的名称:', [mbOk, mbAbort])。",
+        "Trim(DlgEditText) 为空直接返回。",
+        "名称超过 14 或等于自己时弹 DMessageDlg('赠送人名称输入有误！', [mbOk])。",
+        "确认文本为 '是否确认购买 %s 赠送给 %s ？'。"
+      ],
+      "newImplementation": "Main.cs 商城赠送按钮使用 LegacyDMessageClassic1 输入框、LegacyMallDialogRules 校验、Classic1 错误提示和 Classic1 赠送确认。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "6651-6668",
+      "rules": [
+        "SendShoping 发送 CM_BUYSHOPITEM 和商品名。",
+        "SendPresend 发送 CM_SHOPPRESEND，正文为 sPlayer + '/' + sItemName。"
+      ],
+      "newImplementation": "协议发送仍沿用现有 SendClientStringAsync 链，赠送正文保持 '玩家名/商品名'。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallDialogRules.cs",
+      "summary": "新增商城购买/赠送旧 DMessageDlg 文本和赠送目标校验。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "商城购买确认、赠送输入、非法目标提示和赠送确认改为 classic DMessageDlg 路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城购买/赠送旧弹框规则测试。"
+    },
+    {
+      "file": "Resource/Migration/main-mall-classic-buy-gift-dialog-state.md",
+      "summary": "新增商城购买/赠送弹框阶段迁移记录。"
+    }
+  ],
+  "coveredState": [
+    "商城购买确认不再使用 WinForms MessageBox。",
+    "商城赠送目标输入使用旧 DialogSize=1 输入框，并保留 [mbOk, mbAbort] 只显示确定按钮的旧语义。",
+    "赠送目标非法时使用旧 DMessageDlg 文本提示并阻止发送。",
+    "赠送确认使用旧 Ok/Cancel DMessageDlg。"
+  ],
+  "notCompleted": [
+    "完整 DMessageDlg 控件树、阻塞式 ShowModal、IME 和 HideAllControls/RestoreHideControls 仍未完整迁移。",
+    "商城商品展示特效、说明区、旧 TDGrid 基础布局、选择音、入口按钮位置、首次打开请求顺序、商城内按钮 MouseUp 同按钮释放触发、按钮 DirectPaint Downed/Tag=1 可视状态、页码文字和有点击业务按钮透明真实命中已在后续阶段接入；完整 TDGrid 事件、C# 服务端按钮集合写包、购买/赠送异常组合、旧字体度量和服务端失败弹框全量审查仍未完成。"
+  ]
+}

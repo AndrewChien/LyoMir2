@@ -1,0 +1,25 @@
+@page "/modules/security/audit"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+
+<PageTitle>旧页面已取消</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>旧页面已取消</h1>
+        <div class="muted">GM 单人后台不再提供这类独立记录页面。</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/gm">GM 工具</a>
+        <a href="/modules/logs">实时日志</a>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>直接操作</h2>
+        <span class="status status-ok">GM 模式</span>
+    </div>
+    <div class="surface-body">
+        <div class="muted">请回到具体 GM 工具、服务控制、备份或日志页面处理当前任务。</div>
+    </div>
+</div>

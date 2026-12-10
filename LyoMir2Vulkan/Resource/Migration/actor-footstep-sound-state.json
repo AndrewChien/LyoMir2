@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-05-25",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧客户端主角移动脚步材质音效：按偶数对齐地图格读取底层/中层/前景图号和 btArea，解析旧脚步材质基础 ID，并在 Main.cs 运行时接入当前地图 cell。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只覆盖主角移动脚步材质音效和运行时入口；完整 Actor 声音表、怪物/商人/NPC 特殊类、远端玩家脚步、移动变慢时序、完整施法/受击/死亡链和 OpenAL/BASS 细节仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/SoundUtil.pas:22-53",
+      "rule": "定义 s_walk/s_run 的 ground、stone、lawn、rough、wood、cave、room、water 左右脚 ID 1..32。"
+    },
+    {
+      "source": "MirClient/MapUnit.pas:55-105,585-621",
+      "rule": "地图格保存 wBkImg/wMidImg/wFrImg/btArea 等字段，旧端加载局部 m_MArr 后供 Actor.SetSound 读取。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2752-2840",
+      "rule": "主角移动动作按当前格偶数对齐后读取底层图号和 btArea，按底层材质区间选择脚步音，再由中层、前景图号覆盖；SM_RUN/SM_HORSERUN 额外 +2。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3443-3444",
+      "rule": "RunActSound 在帧 1 播左脚基础 ID，在帧 4 播基础 ID + 1。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "新增脚步音动作判定、偶数格对齐和旧底层/中层/前景脚步材质解析规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryTickMyFootsteps 改为按当前 _map.GetCell 的 BkIndex/Area/MidIndex/FrIndex 解析脚步基础音，地图缺失或越界时回退旧默认地面材质。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyFootstepSoundFollowsOldMapMaterialRules，覆盖旧脚步材质区间、覆盖顺序和跑步/冲撞动作差异。"
+    }
+  ],
+  "newRules": {
+    "coordinate": "currentCell / 2 * 2",
+    "backgroundFormula": "btArea * 10000 + (wBkImg & 0x7FFF) - 1",
+    "middleFormula": "(wMidImg & 0x7FFF) - 1",
+    "frontFormula": "(wFrImg & 0x7FFF) - 1",
+    "baseSoundIds": {
+      "ground": 1,
+      "stone": 5,
+      "lawn": 9,
+      "rough": 13,
+      "wood": 17,
+      "cave": 21,
+      "room": 25,
+      "water": 29
+    },
+    "runOffset": {
+      "actions": ["SM_RUN", "SM_HORSERUN"],
+      "offset": 2
+    },
+    "playFrames": {
+      "left": 1,
+      "right": 4
+    }
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacyFootstepSoundFollowsOldMapMaterialRules"],
+    "expectedPassedChecks": 223
+  },
+  "notCompleted": [
+    "只覆盖主角脚步材质选择和运行时播放入口；怪物/商人/NPC 特殊类移动音效仍未完整迁移。",
+    "旧 m_boMoveSlow/m_nSkipTick 对脚步帧播放时序的完整影响仍未对齐。",
+    "新端使用已加载全图 _map cell；旧端局部 m_MArr 缓存刷新与地图切换瞬间缺格行为仍需后续审查。",
+    "完整 Actor 声音表、特殊 appearance、随机叫声、技能/死亡/复活/传送音频链和 OpenAL/BASS 混音/节流/距离衰减仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Performance.Benchmarks.Phase3ShardMessageBusBenchmarks-20260715-123055</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8875/25H2/2025Update/HudsonValley2)
+Intel Core i9-9900 CPU 3.10GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.100-preview.5.26302.115
+  [Host] : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code>Toolchain=InProcessEmitToolchain  IterationCount=15  WarmupCount=10  
+</code></pre>
+
+<table>
+<thead><tr><th>Method               </th><th>Mean </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>LegacyConstructMetadataOnly</td><td>0.3024 ns</td><td>0.0457 ns</td><td>0.0405 ns</td><td>1.02</td><td>0.18</td><td>-</td><td>NA</td>
+</tr><tr><td>PublishAndDrainBoundedRoute</td><td>503.3472 ns</td><td>18.9140 ns</td><td>17.6922 ns</td><td>1,691.61</td><td>220.54</td><td>-</td><td>NA</td>
+</tr></tbody></table>
+</body>
+</html>

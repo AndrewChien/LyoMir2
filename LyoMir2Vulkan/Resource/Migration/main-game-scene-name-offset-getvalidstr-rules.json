@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移场景名称的旧 GetValidStr3 名字解析、连续/开头反斜杠跳过规则，以及普通单行名称的 m_sUserNameOffSet 缓存偏移。",
+  "status": "main_game_scene_name_offset_getvalidstr_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐场景文字：角色名、怪物名、NPC 名、英雄名、行会名、称号、摆摊名、气泡、掉落物名称、伤害数字、地图坐标、小地图悬停坐标。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖场景名称解析和普通单行名 X 偏移子集；旧字体栅格、行会/英雄完整来源、选中多行真实度量、气泡和全部场景文字仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/HUtil32.pas",
+      "lines": "1110-1172",
+      "summary": "GetValidStr3 取下一段写入 Dest 并返回剩余字符串；开头或连续分隔符在缓冲为空时继续扫描，不返回空段。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9748-9770",
+      "summary": "动作尾包先拆颜色，再用 GetValidStr3(data, Actor.m_sUserName, ['\\']) 得到描述名和角色名，并计算 m_sUserNameOffSet。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10497-10509",
+      "summary": "SM_USERNAME 使用同一名字解析和 TextWidth(m_sUserName) div 2 偏移缓存规则。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10601-10612",
+      "summary": "SM_HERONAME 对当前英雄使用同一名字解析和偏移缓存规则。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "855-864",
+      "summary": "NameTextOut2 绘制 m_sUserName，X 坐标为 X - Actor.m_sUserNameOffSet。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySceneTextRules.cs",
+      "summary": "新增 SplitActorNamePayload、旧 GetValidStr3 风格分段和单行名 X 偏移规则。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirActorActionMessageHandlers.cs",
+      "summary": "动作尾包名字改用统一旧分段规则。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirUserNameMessageHandlers.cs",
+      "summary": "SM_USERNAME 改用统一旧分段规则，并继续保存半宽偏移。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirHeroStateMessageHandlers.cs",
+      "summary": "SM_HERONAME 改用统一旧分段规则，并继续保存英雄名半宽偏移。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "动作尾包收到名字时计算 NameOffset；普通单行名称绘制优先使用 ActorMarker.NameOffset。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充 GetValidStr3 连续/开头分隔符、名字解析和 m_sUserNameOffSet X 坐标断言。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整场景文字项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "普通动作尾包、SM_USERNAME 和 SM_HERONAME 的名字/描述名拆分共用旧规则。",
+    "连续或开头反斜杠分隔符在场景名称分行中按旧 GetValidStr3 跳过。",
+    "普通单行角色、NPC、怪物名绘制使用缓存的半宽偏移。"
+  ],
+  "notCompleted": [
+    "新端缓存偏移仍来自当前 GDI+ 文本测量，不是旧 FontManager.Default 的真实 PXL/GDI 栅格宽度。",
+    "选中/自身多行名称仍按新端测量居中，尚未完整复刻旧 FontManager.Default.TextWidth。",
+    "行会名、英雄名的完整来源、颜色和窗口/场景交错状态仍需继续按旧客户端和服务端补齐。",
+    "角色气泡、地图坐标、小地图悬停坐标与其它场景文字入口仍未形成完整场景文字闭环。"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典背包手写按钮链的旧 TDButton ClickInv 150ms 节流。",
+  "status": "main_bag_classic_button_clickinv_throttle_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态：normal、hover、down、disabled、checked、focus、caption、hint、real-area hit test。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典背包 DGold、DRefineItem、DRefurbishItem、DBGameGold、DCloseBag 和 DCloseHeroBag 这些手写按钮的 ClickInv 150ms 节流；hover、disabled、透明真实命中、点击音类别、通用 MirLegacyButton 控件树接入、背包 TDGrid 和完整物品操作状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "为经典背包手写按钮链新增独立 ClickInv 字段和 throttled 状态，MouseDown 冷却内只消费事件且不进入按下态，MouseUp 同按钮区域清空冷却且不触发业务。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包按钮 ClickInv 阶段迁移范围，保持背包和控件大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-button-state.md",
+      "summary": "同步 DGold 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-button-state.json",
+      "summary": "同步 DGold 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-refine-refresh-button-state.md",
+      "summary": "同步 DRefineItem/DRefurbishItem 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-refine-refresh-button-state.json",
+      "summary": "同步 DRefineItem/DRefurbishItem 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-close-button-state.md",
+      "summary": "同步 DCloseBag/DCloseHeroBag 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-close-button-state.json",
+      "summary": "同步 DCloseBag/DCloseHeroBag 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gamegold-button-state.md",
+      "summary": "同步 DBGameGold 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gamegold-button-state.json",
+      "summary": "同步 DBGameGold 的 ClickInv 阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.md",
+      "summary": "同步经典背包窗口记录中的按钮状态边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.json",
+      "summary": "同步经典背包窗口记录中的按钮状态边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步资源审查记录中的经典背包按钮 ClickInv 阶段状态。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源审查记录中的经典背包按钮 ClickInv 阶段状态。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1452-1465",
+      "rules": [
+        "TDButton.Create 初始化 ClickInv := 0。"
+      ],
+      "newImplementation": "Main.cs 中经典背包手写按钮 ClickInv 字段默认值为 0。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1511",
+      "rules": [
+        "TDButton.MouseDown 中 GetTickCount - ClickInv <= 150 时 Result=True 并退出，不设置 Downed。"
+      ],
+      "newImplementation": "TryPressLegacyBagGoldButton、TryPressClassicBagButton、TryPressClassicBagCloseButton 在冷却内只设置 throttled 标记或消费事件，不进入按下态。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1552",
+      "rules": [
+        "TDButton.MouseUp 在同一区域且 GetTickCount - ClickInv <= 150 时清除 Downed 并退出，不触发 OnClick。"
+      ],
+      "newImplementation": "TryRelease* 在 throttled 状态或二次冷却命中时清空对应 ClickInv 并返回，不执行业务。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1552-1555",
+      "rules": [
+        "非冷却点击在触发 OnClick 前设置 ClickInv := GetTickCount。"
+      ],
+      "newImplementation": "MouseUp 同区域触发业务前写入对应按钮当前 Environment.TickCount64。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2356-2379,2381-2383",
+      "rules": [
+        "DGold、DRefineItem、DRefurbishItem、DBGameGold、DCloseBag、DCloseHeroBag 均为 TDButton 实例。"
+      ],
+      "newImplementation": "阶段覆盖这些已手写迁移按钮的 ClickInv 150ms 节流。"
+    }
+  ],
+  "implementedStates": [
+    "DGold、DRefineItem、DRefurbishItem、DBGameGold、DCloseBag、DCloseHeroBag 分别保存独立冷却时间。",
+    "MouseDown 冷却内只消费事件，不进入按下态，不捕获鼠标。",
+    "MouseUp 仍在同一按钮热区时清空冷却，不触发业务。",
+    "非冷却 MouseUp 同区域触发业务前写入当前时间。",
+    "背包资源缺失、关闭或主/英雄视图切换时清空 throttled 状态，避免残留消费下一次释放事件。"
+  ],
+  "remainingSelfDrawPaths": [
+    "这些手写按钮尚未替换为通用 MirLegacyButton 控件树实例。",
+    "旧 TDButton hover、disabled、透明真实命中、点击音类别、FFloating 置顶/拖动和自动绘制状态仍未完整接入经典背包窗口。",
+    "背包 TDGrid 控件树、分页、重量、物品丢弃/使用/右键、旧提示系统、快捷栏同步和窗口联动仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移背包完整物品操作状态机。"
+  ]
+}

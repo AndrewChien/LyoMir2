@@ -1,0 +1,105 @@
+.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 3rem;
+    height: 2.5rem;
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    border: 1px solid #c9d0d8;
+    border-radius: 4px;
+    background: linear-gradient(#243241, #243241) center 0.75rem / 1.25rem 2px no-repeat,
+        linear-gradient(#243241, #243241) center 1.2rem / 1.25rem 2px no-repeat,
+        linear-gradient(#243241, #243241) center 1.65rem / 1.25rem 2px no-repeat,
+        #ffffff;
+}
+
+.navbar-toggler:checked {
+    background-color: #eef2f6;
+}
+
+.top-row {
+    height: 3.5rem;
+    border-bottom: 1px solid #d8dee6;
+    background: #ffffff;
+}
+
+.navbar-brand {
+    color: #18212c;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.nav-icon {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-right: 0.7rem;
+    border: 2px solid #55616f;
+    border-radius: 2px;
+    background: #ffffff;
+    flex: 0 0 auto;
+}
+
+.nav-item {
+    font-size: 0.88rem;
+    padding-bottom: 0.12rem;
+}
+
+.nav-item:first-of-type {
+    padding-top: 0.8rem;
+}
+
+.nav-item:last-of-type {
+    padding-bottom: 1rem;
+}
+
+.nav-item ::deep .nav-link {
+    color: #303b48;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    min-height: 2.45rem;
+    display: flex;
+    align-items: center;
+    line-height: 1.2;
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+}
+
+.nav-item ::deep a.active {
+    background-color: #e7edf4;
+    color: #121820;
+    font-weight: 700;
+}
+
+.nav-item ::deep a.active .nav-icon {
+    border-color: #1f6feb;
+    background: #1f6feb;
+}
+
+.nav-item ::deep .nav-link:hover {
+    background-color: #f2f5f8;
+    color: #121820;
+}
+
+.nav-scrollable {
+    display: none;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    .nav-scrollable {
+        display: block;
+        height: calc(100vh - 3.5rem);
+        overflow-y: auto;
+        padding-bottom: 1rem;
+    }
+}

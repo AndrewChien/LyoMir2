@@ -1,0 +1,378 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移特殊怪物 NewMagic 视觉子集，当前覆盖 TBanyaGuardMon race 101 在 SM_LIGHTING 第 4 帧创建 NewMagic(Self,1,1,...,mtFly,True,20,...)、race 114 在 SM_LIGHTING/SM_LIGHTING_1 第 4 帧创建 MAGIC_FOX_THUNDER/MAGIC_FOX_FIRE1 的 mtThunder 目标格特效、race 115 在 SM_LIGHTING/SM_LIGHTING_1 第 4 帧创建 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE 的 mtExploBujauk 飞行/爆炸子集、TFrostTiger race 103 在 SM_LIGHTING 首个 Run tick 创建 NewMagic(Self,1,39,...,mtFly,False,30,...)、TRedThunderZuma race 104 在 SM_LIGHTING 第 2 帧创建 NewMagic(Self,80,80,...,mtRedThunder,False,30,...)、TDragonStatue race 84/87 在 SM_LIGHTING 第 4 帧创建 NewMagic(Self,90,90,...,mtExplosion,False,30,...)，后续 actor-monster-attack-effect-map-magic-state 阶段覆盖的 TDragon/TFireDragon/TDragonBody.AttackEff 随机 mtRedThunder 落点子集，以及 actor-fire-dragon-soul-lightning-state 阶段覆盖的 TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂雷电视觉子集。",
+  "status": "actor_monster_new_magic_effect_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。",
+      "第 7 阶段：完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+      "reason": "当前只覆盖 TBanyaGuardMon race 101 的 Magnumb=1 mtFly 飞行 MagicEff 子集、race 114 的 MAGIC_FOX_THUNDER/MAGIC_FOX_FIRE1 目标格 mtThunder 子集、race 115 的 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE mtExploBujauk 飞行/爆炸图集和 3426/3427 目标撞击音子集、TFrostTiger race 103 的 Magnumb=39 mtFly 飞行 MagicEff 子集、effect 39 爆炸 8 帧、TRedThunderZuma race 104 Magnumb=80 mtRedThunder 目标格地图魔法、7 个旧随机贴图变体和 Blend 绘制子集、TDragonStatue race 84/87 Magnumb=90 mtExplosion 源格固定特效、8208 构造音和 g_WDragonImg[350..383] Blend 子集、TDragon/TFireDragon/TDragonBody.AttackEff 随机 mtRedThunder 落点子集、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂雷电视觉子集、race 120 m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘；完整 m_boUseMagic/boCasted 状态机、Recusion 递归语义、ServerMagicId 全局去重、anitime 速度/时序、目标字段缺失容错、完整尸体生命周期/隐藏消息清理、完整 Delphi TTimer 调度和光照语义等其它特殊魔法视觉仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/AxeMon.pas:1650-1761,1851-1920",
+      "rule": "TBanyaGuardMon.CalcActorFrame 在 race 101 的 SM_LIGHTING/SM_LIGHTING_1 使用 ActCritical 并设置 m_boUseMagic=True；Run 中相对第 4 帧调用 NewMagic(Self,1,1,...,mtFly,True,20,bofly)，随后播放 m_nMagicFireSound。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3547-3601",
+      "rule": "TFrostTiger.CalcActorFrame 在 SM_LIGHTING 使用 ActCritical 并设置 boCasted=True；Run 中首个 tick 调用 NewMagic(Self,1,39,...,mtFly,False,30,bofly)，随后播放 m_nMagicFireSound 并清 boCasted。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3631-3691",
+      "rule": "TRedThunderZuma.CalcActorFrame 在 SM_LIGHTING 使用 ActCritical 并设置 boCasted=True；Run 中相对第 2 帧调用 NewMagic(Self,80,80,...,mtRedThunder,False,30,bofly)，随后播放 8301 并清 boCasted。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2775-2889",
+      "rule": "TDragonStatue.Run 在 SM_LIGHTING 第 4 帧先调用 NewMagic(Self,90,90,...,mtExplosion,False,30,bofly)，随后播放 8222。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3024-3060,3138-3238,3444-3478",
+      "rule": "TFireDragon race 120 在 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2 相对第 1 帧分别创建 ATT1、ATT2 或启动 LightningTimer；timer tag=0 首 tick 不出效果，tag=1..7 创建 ATT3_1..5 多段 mtThunder，tag=2 额外插入四个前置落点。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1910-1978",
+      "rule": "TBanyaGuardMon race 114 在 SM_LIGHTING 第 4 帧创建 NewMagic(Self,MAGIC_FOX_THUNDER,MAGIC_FOX_THUNDER,...,mtThunder,False,30,bofly) 并播放 3416；SM_LIGHTING_1 第 4 帧创建 MAGIC_FOX_FIRE1 并播放 3417。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:2517-2528",
+      "rule": "MAGIC_FOX_THUNDER 创建 TThuderEffectEx(780,target,nil,Magnumb)，ExplosionFrame=9、ImgLib=g_WMon33Img、NextFrameTime=80；MAGIC_FOX_FIRE1 使用 790、10 帧、90ms。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1947-1975",
+      "rule": "TBanyaGuardMon race 115 在 SM_LIGHTING 第 4 帧创建 NewMagic(Self,MAGIC_FOX_FIRE2,MAGIC_FOX_FIRE2,...,mtExploBujauk,False,30,bofly)，随后把 m_nMagicstartsound/m_nMagicFireSound/m_nMagicexplosionsound 设为 10130/10131/3426；SM_LIGHTING_1 第 4 帧创建 MAGIC_FOX_CURSE 并把爆炸音设为 3427。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:2623-2634; MirClient/MagicEff.pas:1699-1712,1807-1823",
+      "rule": "MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE 创建 TExploBujaukEffect(1160,...,True,Magnumb)，飞行段使用 g_WMagicImages[1160 + Dir16*10 + frame]、3 帧、50ms；爆炸段分别使用 g_WMon33Img[1320..1329] 10 帧和 [1330..1349] 20 帧，100ms，并走 DrawBlend。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1903-1938",
+      "rule": "NewMagic 对 mtReady/mtFly/mtFlyAxe 创建 TMagicEff，TargetCode 用于绑定目标 actor，Magnumb=39 覆盖飞行 frame=4。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:2599-2602",
+      "rule": "NewMagic 对 mtRedThunder 直接创建 TRedThunderEffect.Create(230, targetX, targetY, nil)，不是飞行 TMagicEff。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1911-1920,2529-2569,2831-2839",
+      "rule": "ATT3_1..5 跳过旧 ServerMagicId 去重；ATT1 走 mtGroundEffect 和 g_WMon33Img 3370/20 帧，ATT2/ATT3_1..5 走 TThuderEffectEx 和 g_WMon33Img 3350/3390..3470/20 帧。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:768-806",
+      "rule": "TMagicEff.Create(id=39) 设置 frame=4 且 ExplosionFrame=8。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:1210-1217",
+      "rule": "飞行 MagicEff 撞击进入爆炸段时，TargetActor 存在或特效号属于 75/108/111 时播放 MagOwner.m_nMagicExplosionSound。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:2127-2154",
+      "rule": "TRedThunderEffect.Create(230, tx, ty, nil) 使用 g_WDragonImg、frame=5、n0=Random(7)，绘制索引为 230 + 10 * n0 + curframe 并走 DrawBlend。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:858-913,985,1260-1335",
+      "rule": "TMagicEff.Create(id=90, mtExplosion) 设置 bt80=1、g_WDragonImg、MagExplosionBase=350、ExplosionFrame=34 并在构造阶段播放 8208；固定特效绘制使用 DrawBlend。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "class": "TBanyaGuardMon",
+      "race": 101,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "triggerFrame": 4,
+      "condition": "MagicSerial > 0",
+      "newMagic": {
+        "serverMagicId": 1,
+        "effectNumber": 1,
+        "effectType": "mtFly",
+        "recusion": true,
+        "aniTime": 20,
+        "magicLevel": 0,
+        "magicExplosionSoundId": "10000 + MagicSerial * 10 + 2"
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates MirWorldState.AddMagicEff before frame sound playback."
+    },
+    {
+      "class": "TFrostTiger",
+      "race": 103,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "triggerFrame": 0,
+      "condition": "MagicSerial > 0",
+      "newMagic": {
+        "serverMagicId": 1,
+        "effectNumber": 39,
+        "effectType": "mtFly",
+        "recusion": false,
+        "aniTime": 30,
+        "magicLevel": 0,
+        "magicExplosionSoundId": "10000 + MagicSerial * 10 + 2"
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates MirWorldState.AddMagicEff before frame sound playback."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 114,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActAttack",
+      "triggerFrame": 4,
+      "newMagic": {
+        "serverMagicId": 100,
+        "effectNumber": 100,
+        "effectType": "mtThunder",
+        "recusion": false,
+        "aniTime": 30,
+        "archive": "g_WMon33Img",
+        "startIndex": 780,
+        "frames": 9,
+        "frameTimeMs": 80
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates a target-cell MapMagicEffect before the old frame sound playback path plays 3416."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 114,
+      "action": "SM_LIGHTING_1",
+      "frameSource": "ActAttack",
+      "triggerFrame": 4,
+      "newMagic": {
+        "serverMagicId": 101,
+        "effectNumber": 101,
+        "effectType": "mtThunder",
+        "recusion": false,
+        "aniTime": 30,
+        "archive": "g_WMon33Img",
+        "startIndex": 790,
+        "frames": 10,
+        "frameTimeMs": 90
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates a target-cell MapMagicEffect before the old frame sound playback path plays 3417."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 115,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActAttack",
+      "triggerFrame": 4,
+      "newMagic": {
+        "serverMagicId": 255,
+        "effectNumber": 102,
+        "effectType": "mtExploBujauk",
+        "recusion": false,
+        "aniTime": 30,
+        "flightArchive": "g_WMagicImages",
+        "flightStartIndex": "1160 + Dir16 * 10",
+        "flightFrames": 3,
+        "flightFrameTimeMs": 50,
+        "explosionArchive": "g_WMon33Img",
+        "explosionStartIndex": 1320,
+        "explosionFrames": 10,
+        "explosionFrameTimeMs": 100,
+        "magicExplosionSoundId": 3426
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates a targeted MagicEff; MagicEff crash playback uses 3426 at the target cell when TargetActor is present."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 115,
+      "action": "SM_LIGHTING_1",
+      "frameSource": "ActAttack",
+      "triggerFrame": 4,
+      "newMagic": {
+        "serverMagicId": 255,
+        "effectNumber": 103,
+        "effectType": "mtExploBujauk",
+        "recusion": false,
+        "aniTime": 30,
+        "flightArchive": "g_WMagicImages",
+        "flightStartIndex": "1160 + Dir16 * 10",
+        "flightFrames": 3,
+        "flightFrameTimeMs": 50,
+        "explosionArchive": "g_WMon33Img",
+        "explosionStartIndex": 1330,
+        "explosionFrames": 20,
+        "explosionFrameTimeMs": 100,
+        "magicExplosionSoundId": 3427
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates a targeted MagicEff; MagicEff crash playback uses 3427 at the target cell when TargetActor is present."
+    },
+    {
+      "class": "TRedThunderZuma",
+      "race": 104,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "triggerFrame": 2,
+      "newMagic": {
+        "serverMagicId": 80,
+        "effectNumber": 80,
+        "effectType": "mtRedThunder",
+        "recusion": false,
+        "aniTime": 30,
+        "magicLevel": 0,
+        "variantIndex": "Random(7)"
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates MirWorldState.AddMapMagicEffect at the staged target cell before frame sound playback."
+    },
+    {
+      "class": "TDragonStatue",
+      "races": [84, 87],
+      "action": "SM_LIGHTING",
+      "frameSource": "fixed 10 frames at 100ms",
+      "triggerFrame": 4,
+      "newMagic": {
+        "serverMagicId": 90,
+        "effectNumber": 90,
+        "effectType": "mtExplosion",
+        "recusion": false,
+        "aniTime": 30,
+        "magicLevel": 0,
+        "useSourceCell": true,
+        "spawnSoundId": 8208
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates a source-cell MapMagicEffect and plays the old constructor sound before frame sound playback."
+    },
+    {
+      "class": "TFireDragon",
+      "race": 120,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "triggerFrame": 1,
+      "newMagic": {
+        "serverMagicId": 104,
+        "effectNumber": 104,
+        "effectType": "mtGroundEffect",
+        "aniTime": 30,
+        "archive": "g_WMon33Img",
+        "startIndex": 3370,
+        "frames": 20
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates MAGIC_SOULBALL_ATT1 at the actor cell using saved lighting body target fields."
+    },
+    {
+      "class": "TFireDragon",
+      "race": 120,
+      "action": "SM_LIGHTING_1",
+      "frameSource": "ActCritical",
+      "triggerFrame": 1,
+      "newMagic": {
+        "serverMagicId": 105,
+        "effectNumber": 105,
+        "effectType": "mtThunder",
+        "aniTime": 30,
+        "archive": "g_WMon33Img",
+        "startIndex": 3350,
+        "frames": 20
+      },
+      "runtime": "Main.TryTickActorFrameMagicEffects creates MAGIC_SOULBALL_ATT2 at the saved target cell."
+    },
+    {
+      "class": "TFireDragon",
+      "race": 120,
+      "action": "SM_LIGHTING_2",
+      "frameSource": "ActCritical",
+      "triggerFrame": 1,
+      "newMagic": {
+        "effectNumbers": [106, 107, 108, 109, 110],
+        "effectType": "mtThunder",
+        "timerTags": "1..7",
+        "tag2ExtraFrontEffects": 4,
+        "randomConsumption": "Random(4), Random(7), Random(5)"
+      },
+      "runtime": "Main starts a staged LightningTimer state and creates ATT3_1..5 MapMagicEffect batches for tags 1..7."
+    },
+    {
+      "effectNumber": 39,
+      "flyFrames": 4,
+      "explosionFrames": 8,
+      "frameTimeMs": 50
+    },
+    {
+      "effectNumber": 80,
+      "effectType": "mtRedThunder",
+      "archive": "g_WDragonImg",
+      "startIndex": 230,
+      "frames": 5,
+      "frameTimeMs": 50,
+      "variantFormula": "230 + 10 * Random(7) + frame",
+      "draw": "DrawBlend"
+    },
+    {
+      "effectNumber": 90,
+      "effectType": "mtExplosion",
+      "archive": "g_WDragonImg",
+      "startIndex": 350,
+      "frames": 34,
+      "frameTimeMs": 50,
+      "draw": "DrawBlend"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterMagicEffectRules.cs",
+      "summary": "新增并扩展特殊怪物 NewMagic 纯规则，当前覆盖 TBanyaGuardMon race 101 SM_LIGHTING 第 4 帧 Magnumb=1 mtFly 子集、race 114 SM_LIGHTING/SM_LIGHTING_1 第 4 帧 MAGIC_FOX_THUNDER/MAGIC_FOX_FIRE1 mtThunder 子集、race 115 SM_LIGHTING/SM_LIGHTING_1 第 4 帧 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE mtExploBujauk 子集、TFrostTiger race 103 SM_LIGHTING 首帧 Magnumb=39 mtFly 子集、TRedThunderZuma race 104 SM_LIGHTING 第 2 帧 Magnumb=80 mtRedThunder 子集、TDragonStatue race 84/87 SM_LIGHTING 第 4 帧 Magnumb=90 mtExplosion 子集，以及 TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 雷电视觉子集。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "扩展 TryTickActorFrameMagicEffects，在 Play 场景按旧动作帧创建 TBanyaGuardMon/FrostTiger MagicEff、race 114 fox thunder 目标格 MapMagicEffect、race 115 fox bujauk MagicEff、TRedThunderZuma 目标格 MapMagicEffect、TDragonStatue 源格 MapMagicEffect 与 8208 构造音、race 120 ATT1/ATT2，并管理阶段性 LightningTimer tag=1..7 地图雷电；MagicEff 飞行渲染接入 race 115 固定 1160 帧源。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MapMagicEffect.cs",
+      "summary": "MapMagicEffect 新增 VariantIndex，用于保留 TRedThunderEffect 的旧 Random(7) 贴图变体。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "AddMapMagicEffect 可记录 VariantIndex，并继续保留 from/target/owner/dir16 数据。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MapMagicEffectAtlas.cs",
+      "summary": "mtRedThunder 保留 g_WDragonImg 230 起始、5 帧、50ms、7 个 10 帧跨度变体，并声明旧 Blend 绘制路径；effect 90 保留 g_WDragonImg 350 起始、34 帧、50ms 和旧 DrawBlend；race 114 MAGIC_FOX_THUNDER/MAGIC_FOX_FIRE1 补入 g_WMon33Img 780/790、9/10 帧、80/90ms；race 120 ATT2/ATT3_1..5 补入 g_WMon33Img 3350/3390..3470、20 帧、100ms。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicEffFlightAtlas.cs",
+      "summary": "新增 MagicEff 飞行段显式图集规则，race 115 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE 使用 g_WMagicImages[1160 + Dir16*10]、3 帧、50ms。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicEffExplosionAtlas.cs",
+      "summary": "effect 39 爆炸段按旧 ExplosionFrame=8 覆盖默认 mtFly 10 帧；race 115 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE 补入 g_WMon33Img 1320/1330、10/20 帧、100ms；race 120 ATT1 补入 g_WMon33Img 3370、20 帧、50ms。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterAttackEffectRules.cs",
+      "summary": "后续阶段新增 TDragon/TFireDragon/TDragonBody.AttackEff 随机 mtRedThunder 落点、重复次数和 8301 同循环声音规则。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBanyaGuardFoxLightingNewMagicFollowsOldRunBranch、LegacyBanyaGuardFoxBujaukNewMagicFollowsOldRunBranch 和 LegacyDragonStatueLightingNewMagicFollowsOldRunBranch，并保留 LegacyRedThunderZumaLightingNewMagicFollowsOldRunBranch、LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch 和 LegacyFireDragonSoulLightningFollowsOldTimerBranch，覆盖规则元数据、MagicEff/MapMagicEffect 实例、撞击音入口、effect 39 爆炸帧数、race 114 fox thunder 图集、race 115 fox bujauk 飞行/爆炸图集和 3426/3427 撞击音、mtRedThunder 7 变体、effect 90 源格落点/8208 构造音/g_WDragonImg 350/Blend、龙系 AttackEff 目标偏移、race 120 timer tag/落点和图集映射。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyBanyaGuardLightingNewMagicFollowsOldRunBranch",
+      "LegacyBanyaGuardFoxLightingNewMagicFollowsOldRunBranch",
+      "LegacyBanyaGuardFoxBujaukNewMagicFollowsOldRunBranch",
+      "LegacyRedThunderZumaLightingNewMagicFollowsOldRunBranch",
+      "LegacyDragonStatueLightingNewMagicFollowsOldRunBranch",
+      "LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch",
+      "LegacyFrostTigerLightingNewMagicFollowsOldRunBranch",
+      "LegacyFireDragonSoulLightningFollowsOldTimerBranch"
+    ],
+    "expectedPassedChecks": 649
+  },
+  "notCompleted": [
+    "当前只在 MagicSerial > 0 的 actor 上下文创建 TBanyaGuardMon/FrostTiger MagicEff；旧端无序号或目标字段异常时的完整容错路径未完成。",
+    "TBanyaGuardMon race 114 当前只覆盖 MAGIC_FOX_THUNDER/MAGIC_FOX_FIRE1 的目标格 mtThunder 子集；race 115 当前只覆盖 MAGIC_FOX_FIRE2/MAGIC_FOX_CURSE 的目标 actor 存在时 mtExploBujauk 飞行/爆炸图集与 3426/3427 撞击音子集，m_nMagicstartsound/m_nMagicFireSound 字段后续语义、TargetActor 缺失时固定爆炸定位和完整目标绑定仍未迁移。",
+    "TBanyaGuardMon 的 Recusion=True 已保存在规则决策中，但旧递归/重复语义尚未接入新端 MagicEff 运行时。",
+    "ServerMagicId=1/80/104..110 仅保存在规则决策中，运行时仍用 actor/action/frame/timer 状态避免重复；旧 m_EffectList 按 ServerMagicId 全局去重未完成。",
+    "旧 anitime=20/30 尚未参与新端飞行速度计算，当前仍沿用 MirWorldState.ComputeMagicEffTravelDurationMs。",
+    "TRedThunderZuma 的 boCasted 当前由 actor/action/frame 状态字典等价为同一动作第 2 帧只创建一次；旧动作队列、服务端确认和取消时序仍未完整迁移。",
+    "TDragonStatue effect 90 当前只覆盖第 4 帧固定特效、源格落点和构造音 8208；旧 ServerMagicId=90 全局去重、anitime=30 完整时序和 light 字段仍未完成。",
+    "mtRedThunder 已迁移目标格特效、7 个随机变体和 Blend 绘制，但仍依赖新端 actor 上已暂存的 MagicTargetX/Y；目标字段缺失时旧端容错/默认行为未完整确认。",
+    "m_boUseMagic/boCasted 与动作队列、服务端确认/拒绝、SM_SPELL/SM_MAGICFIRE/SM_LIGHTING 乱序处理仍未完整迁移。",
+    "TFireDragon race 120 ATT1/ATT2、LightningTimer tag=1..7 多段雷电视觉子集、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧 417 和死亡状态禁用叠绘已阶段覆盖，但完整尸体生命周期/隐藏消息清理、Delphi TTimer 精确调度、anitime/light、旧 ServerMagicId 全局去重和完整 m_boUseMagic 状态机仍未完整迁移；TGhostShipMonster.AttackEff 仍未确认运行调用点。"
+  ]
+}

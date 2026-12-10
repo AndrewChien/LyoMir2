@@ -1,0 +1,21 @@
+;; test05 示例：定点守护型，不主动游走，也不离岗拾取物品。
+[Info]
+Job=0
+Gender=Man
+Level=35
+ProtectStatus=YES
+AttatckMode=6
+
+[RobotCore]
+HealthItemThresholdPercent=65
+HealthItemCooldownTicks=8
+AttackRange=1
+PickUpRange=1
+SearchRange=9
+EnableItemPickup=NO
+EnableWander=NO
+WanderRadius=0
+WanderIntervalTicks=20
+
+[MonSay]
+0=我会守住这里。

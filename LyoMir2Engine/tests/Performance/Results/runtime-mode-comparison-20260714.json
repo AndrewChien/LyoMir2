@@ -1,0 +1,2119 @@
+{
+    "SchemaVersion":  1,
+    "CapturedAtUtc":  "2026-07-13T21:49:27.3268467+00:00",
+    "SourceRevision":  "c28524072b194f2fa4d61a2c6e647478d366cdf4",
+    "SourceWorkingTreeModified":  true,
+    "Passed":  true,
+    "Environment":  {
+                        "MachineName":  "DESKTOP-CFPCBVO",
+                        "ProcessorName":  "Intel(R) Core(TM) i9-9900 CPU @ 3.10GHz",
+                        "LogicalProcessorCount":  16,
+                        "OperatingSystem":  "Microsoft Windows 10.0.26200 ",
+                        "OsArchitecture":  "X64",
+                        "SdkVersion":  "11.0.100-preview.5.26302.115",
+                        "RuntimeIdentifier":  "win-x64",
+                        "Configuration":  "Release"
+                    },
+    "Policy":  {
+                   "RepetitionsPerMode":  11,
+                   "WarmupProcessesPerModeAndKind":  1,
+                   "VariantOrder":  "fixed-seed shuffle per iteration",
+                   "StartupProbe":  "entry point to RUNTIME_MODE_STARTUP_READY with warmed OS file cache",
+                   "Workload":  "26,992 real MonGen monsters; legacy candidate; sequential, random, structural, cached query; controlled parallel disabled",
+                   "CompileSlice":  "LyoMir2RuntimeModeComparison excludes unused Arch/DefaultEcs packages and sources from all three modes",
+                   "SelfContained":  true,
+                   "SymbolsExcludedFromDeploymentBytes":  true,
+                   "PeakMemoryPollMilliseconds":  10
+               },
+    "Input":  {
+                  "Path":  "src/GameSvr/DataAssets/Envir/MonGen.txt",
+                  "Sha256":  "9A52CCB5ED3FA7B1C1473AD0528077928CDE595D0FB3DFAB90F58846E536EFAA",
+                  "MonsterCount":  26992
+              },
+    "StateHash":  "DF13FAD9C9B315D152C62D7A7224EACE9B98B2D69554BD543588766328583839",
+    "OperationChecksums":  {
+                               "顺序遍历更新":  1078632282,
+                               "缓存查询":  3640037376,
+                               "随机实体访问":  1472495664,
+                               "结构变化":  0
+                           },
+    "Summary":  [
+                    {
+                        "Name":  "jit-pgo",
+                        "Description":  "禁用 ReadyToRun，启用 Tiered Compilation + Dynamic PGO",
+                        "PublishProperties":  [
+                                                  "-p:PublishReadyToRun=false"
+                                              ],
+                        "RuntimeEnvironment":  {
+                                                   "COMPlus_ReadyToRun":  "0",
+                                                   "DOTNET_ReadyToRun":  "0",
+                                                   "COMPlus_TieredCompilation":  "1",
+                                                   "DOTNET_TieredCompilation":  "1",
+                                                   "COMPlus_TieredPGO":  "1",
+                                                   "DOTNET_TieredPGO":  "1"
+                                               },
+                        "RuntimeProof":  {
+                                             "Framework":  ".NET 8.0.27",
+                                             "RuntimeVersion":  "8.0.27",
+                                             "DynamicCodeSupported":  true,
+                                             "DynamicCodeCompiled":  true,
+                                             "TieredPgo":  "1",
+                                             "ReadyToRun":  "0"
+                                         },
+                        "Deployment":  {
+                                           "RuntimeFileCount":  186,
+                                           "RuntimeBytes":  74046148,
+                                           "SymbolFileCount":  1,
+                                           "SymbolBytes":  83128,
+                                           "MainExecutableBytes":  152064,
+                                           "MainExecutableSha256":  "EE660F331949B07A02F5A8C12F7F4CA8666ACE2D63C64C8F1B61ABFAF5B3E24F",
+                                           "SelfContained":  true,
+                                           "RequiresInstalledDotNetRuntime":  false,
+                                           "RuntimeBytesDeltaPercent":  0
+                                       },
+                        "Startup":  {
+                                        "WallClockMillisecondsMedian":  94.117100000000008,
+                                        "PeakWorkingSetBytesMedian":  19128320,
+                                        "PeakPrivateMemoryBytesMedian":  5537792,
+                                        "WallClockDeltaPercent":  0
+                                    },
+                        "Workload":  {
+                                         "WallClockMillisecondsMedian":  735.2459,
+                                         "PeakWorkingSetBytesMedian":  50028544,
+                                         "PeakPrivateMemoryBytesMedian":  31862784,
+                                         "RetainedManagedBytesMedian":  3966000,
+                                         "ValidationStateSha256":  "DF13FAD9C9B315D152C62D7A7224EACE9B98B2D69554BD543588766328583839",
+                                         "Operations":  [
+                                                            {
+                                                                "Operation":  "顺序遍历更新",
+                                                                "OperationsPerSecondMedian":  133529846.26,
+                                                                "MedianMilliseconds":  5.8215,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1078632282,
+                                                                "ThroughputDeltaPercent":  0
+                                                            },
+                                                            {
+                                                                "Operation":  "随机实体访问",
+                                                                "OperationsPerSecondMedian":  116207082.12,
+                                                                "MedianMilliseconds":  0.9291,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1472495664,
+                                                                "ThroughputDeltaPercent":  0
+                                                            },
+                                                            {
+                                                                "Operation":  "结构变化",
+                                                                "OperationsPerSecondMedian":  31020408.16,
+                                                                "MedianMilliseconds":  0.3479,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  0,
+                                                                "ThroughputDeltaPercent":  0
+                                                            },
+                                                            {
+                                                                "Operation":  "缓存查询",
+                                                                "OperationsPerSecondMedian":  430733085.83,
+                                                                "MedianMilliseconds":  7.2188,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  3640037376,
+                                                                "ThroughputDeltaPercent":  0
+                                                            }
+                                                        ],
+                                         "PeakWorkingSetDeltaPercent":  0,
+                                         "PeakPrivateMemoryDeltaPercent":  0
+                                     }
+                    },
+                    {
+                        "Name":  "ready-to-run",
+                        "Description":  "启用 ReadyToRun，并保留 Tiered Compilation + Dynamic PGO",
+                        "PublishProperties":  [
+                                                  "-p:PublishReadyToRun=true"
+                                              ],
+                        "RuntimeEnvironment":  {
+                                                   "COMPlus_ReadyToRun":  "1",
+                                                   "DOTNET_ReadyToRun":  "1",
+                                                   "COMPlus_TieredCompilation":  "1",
+                                                   "DOTNET_TieredCompilation":  "1",
+                                                   "COMPlus_TieredPGO":  "1",
+                                                   "DOTNET_TieredPGO":  "1"
+                                               },
+                        "RuntimeProof":  {
+                                             "Framework":  ".NET 8.0.27",
+                                             "RuntimeVersion":  "8.0.27",
+                                             "DynamicCodeSupported":  true,
+                                             "DynamicCodeCompiled":  true,
+                                             "TieredPgo":  "1",
+                                             "ReadyToRun":  "1"
+                                         },
+                        "Deployment":  {
+                                           "RuntimeFileCount":  186,
+                                           "RuntimeBytes":  74308804,
+                                           "SymbolFileCount":  1,
+                                           "SymbolBytes":  83128,
+                                           "MainExecutableBytes":  152064,
+                                           "MainExecutableSha256":  "EE660F331949B07A02F5A8C12F7F4CA8666ACE2D63C64C8F1B61ABFAF5B3E24F",
+                                           "SelfContained":  true,
+                                           "RequiresInstalledDotNetRuntime":  false,
+                                           "RuntimeBytesDeltaPercent":  0.35471932989680977
+                                       },
+                        "Startup":  {
+                                        "WallClockMillisecondsMedian":  55.4784,
+                                        "PeakWorkingSetBytesMedian":  16187392,
+                                        "PeakPrivateMemoryBytesMedian":  4755456,
+                                        "WallClockDeltaPercent":  -41.053857375546
+                                    },
+                        "Workload":  {
+                                         "WallClockMillisecondsMedian":  481.7891,
+                                         "PeakWorkingSetBytesMedian":  45223936,
+                                         "PeakPrivateMemoryBytesMedian":  28188672,
+                                         "RetainedManagedBytesMedian":  3966000,
+                                         "ValidationStateSha256":  "DF13FAD9C9B315D152C62D7A7224EACE9B98B2D69554BD543588766328583839",
+                                         "Operations":  [
+                                                            {
+                                                                "Operation":  "顺序遍历更新",
+                                                                "OperationsPerSecondMedian":  94851258.02,
+                                                                "MedianMilliseconds":  8.1954,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1078632282,
+                                                                "ThroughputDeltaPercent":  -28.966249361725289
+                                                            },
+                                                            {
+                                                                "Operation":  "随机实体访问",
+                                                                "OperationsPerSecondMedian":  107709497.21,
+                                                                "MedianMilliseconds":  1.0024,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1472495664,
+                                                                "ThroughputDeltaPercent":  -7.3124501148949514
+                                                            },
+                                                            {
+                                                                "Operation":  "结构变化",
+                                                                "OperationsPerSecondMedian":  34790457.77,
+                                                                "MedianMilliseconds":  0.3102,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  0,
+                                                                "ThroughputDeltaPercent":  12.153449401937214
+                                                            },
+                                                            {
+                                                                "Operation":  "缓存查询",
+                                                                "OperationsPerSecondMedian":  145264682.39,
+                                                                "MedianMilliseconds":  21.4049,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  3640037376,
+                                                                "ThroughputDeltaPercent":  -66.2750117952786
+                                                            }
+                                                        ],
+                                         "PeakWorkingSetDeltaPercent":  -9.60373342066481,
+                                         "PeakPrivateMemoryDeltaPercent":  -11.53104512148091
+                                     }
+                    },
+                    {
+                        "Name":  "native-aot",
+                        "Description":  "Native AOT，速度优先 ILC，运行时不支持动态代码",
+                        "PublishProperties":  [
+                                                  "-p:PublishAot=true",
+                                                  "-p:StripSymbols=true",
+                                                  "-p:InvariantGlobalization=false",
+                                                  "-p:IlcOptimizationPreference=Speed"
+                                              ],
+                        "RuntimeEnvironment":  {
+                                                   "COMPlus_ReadyToRun":  "0",
+                                                   "DOTNET_ReadyToRun":  "0",
+                                                   "COMPlus_TieredCompilation":  "0",
+                                                   "DOTNET_TieredCompilation":  "0",
+                                                   "COMPlus_TieredPGO":  "0",
+                                                   "DOTNET_TieredPGO":  "0"
+                                               },
+                        "RuntimeProof":  {
+                                             "Framework":  ".NET 8.0.27",
+                                             "RuntimeVersion":  "8.0.27",
+                                             "DynamicCodeSupported":  false,
+                                             "DynamicCodeCompiled":  false,
+                                             "TieredPgo":  "0",
+                                             "ReadyToRun":  "0"
+                                         },
+                        "Deployment":  {
+                                           "RuntimeFileCount":  1,
+                                           "RuntimeBytes":  4086784,
+                                           "SymbolFileCount":  1,
+                                           "SymbolBytes":  44396544,
+                                           "MainExecutableBytes":  4086784,
+                                           "MainExecutableSha256":  "0BD2F6A146FE76D9C23A08C2BD92FD99BBA1705F004F4E5307630F3566CF6514",
+                                           "SelfContained":  true,
+                                           "RequiresInstalledDotNetRuntime":  false,
+                                           "RuntimeBytesDeltaPercent":  -94.480760835796616
+                                       },
+                        "Startup":  {
+                                        "WallClockMillisecondsMedian":  29.6842,
+                                        "PeakWorkingSetBytesMedian":  2572288,
+                                        "PeakPrivateMemoryBytesMedian":  1294336,
+                                        "WallClockDeltaPercent":  -68.460354175808646
+                                    },
+                        "Workload":  {
+                                         "WallClockMillisecondsMedian":  250.2195,
+                                         "PeakWorkingSetBytesMedian":  33525760,
+                                         "PeakPrivateMemoryBytesMedian":  26591232,
+                                         "RetainedManagedBytesMedian":  3966000,
+                                         "ValidationStateSha256":  "DF13FAD9C9B315D152C62D7A7224EACE9B98B2D69554BD543588766328583839",
+                                         "Operations":  [
+                                                            {
+                                                                "Operation":  "顺序遍历更新",
+                                                                "OperationsPerSecondMedian":  135477709.23,
+                                                                "MedianMilliseconds":  5.7378,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1078632282,
+                                                                "ThroughputDeltaPercent":  1.4587472573039895
+                                                            },
+                                                            {
+                                                                "Operation":  "随机实体访问",
+                                                                "OperationsPerSecondMedian":  123293365.31,
+                                                                "MedianMilliseconds":  0.8757,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  1472495664,
+                                                                "ThroughputDeltaPercent":  6.0979787640502172
+                                                            },
+                                                            {
+                                                                "Operation":  "结构变化",
+                                                                "OperationsPerSecondMedian":  57649572.65,
+                                                                "MedianMilliseconds":  0.1872,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  0,
+                                                                "ThroughputDeltaPercent":  85.844017114957268
+                                                            },
+                                                            {
+                                                                "Operation":  "缓存查询",
+                                                                "OperationsPerSecondMedian":  471217530.99,
+                                                                "MedianMilliseconds":  6.5986,
+                                                                "MedianAllocatedBytes":  712,
+                                                                "Checksum":  3640037376,
+                                                                "ThroughputDeltaPercent":  9.3989634165178266
+                                                            }
+                                                        ],
+                                         "PeakWorkingSetDeltaPercent":  -32.9867365318487,
+                                         "PeakPrivateMemoryDeltaPercent":  -16.544543000385652
+                                     }
+                    }
+                ],
+    "Runs":  [
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  27.4327,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1294336,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  237.63320000000002,
+                     "PeakWorkingSetBytes":  33542144,
+                     "PeakPrivateMemoryBytes":  23298048,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  160505461.38,
+                                            "MedianMilliseconds":  4.8431,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  162872228.09,
+                                            "MedianMilliseconds":  0.6629,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  69223861.45,
+                                            "MedianMilliseconds":  0.1559,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  457395704.62,
+                                            "MedianMilliseconds":  6.798,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  55.4784,
+                     "PeakWorkingSetBytes":  14254080,
+                     "PeakPrivateMemoryBytes":  4411392,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  430.3999,
+                     "PeakWorkingSetBytes":  45207552,
+                     "PeakPrivateMemoryBytes":  28188672,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  107540257.87,
+                                            "MedianMilliseconds":  7.2284,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  101588257.43,
+                                            "MedianMilliseconds":  1.0628,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  45690093.14,
+                                            "MedianMilliseconds":  0.2362,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  177343196.58,
+                                            "MedianMilliseconds":  17.5331,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  79.1727,
+                     "PeakWorkingSetBytes":  18722816,
+                     "PeakPrivateMemoryBytes":  5447680,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  1,
+                     "WallClockMilliseconds":  772.3025,
+                     "PeakWorkingSetBytes":  49991680,
+                     "PeakPrivateMemoryBytes":  31817728,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  150618872.31,
+                                            "MedianMilliseconds":  5.161,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  116207082.12,
+                                            "MedianMilliseconds":  0.9291,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  17403644.57,
+                                            "MedianMilliseconds":  0.6201,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  352704916.17,
+                                            "MedianMilliseconds":  8.8158,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  31.0832,
+                     "PeakWorkingSetBytes":  6307840,
+                     "PeakPrivateMemoryBytes":  2019328,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  278.5654,
+                     "PeakWorkingSetBytes":  33460224,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  130016725.76,
+                                            "MedianMilliseconds":  5.9788,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  113245227.61,
+                                            "MedianMilliseconds":  0.9534,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  45787017.39,
+                                            "MedianMilliseconds":  0.2357,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  512092755.15,
+                                            "MedianMilliseconds":  6.0719,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  94.9542,
+                     "PeakWorkingSetBytes":  18796544,
+                     "PeakPrivateMemoryBytes":  5566464,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  833.4017,
+                     "PeakWorkingSetBytes":  50028544,
+                     "PeakPrivateMemoryBytes":  31825920,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  100351656.3,
+                                            "MedianMilliseconds":  7.7462,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  101856603.77,
+                                            "MedianMilliseconds":  1.06,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  30044543.43,
+                                            "MedianMilliseconds":  0.3592,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  411222408.85,
+                                            "MedianMilliseconds":  7.5613,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  57.319700000000005,
+                     "PeakWorkingSetBytes":  12275712,
+                     "PeakPrivateMemoryBytes":  4214784,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  2,
+                     "WallClockMilliseconds":  1164.9115000000002,
+                     "PeakWorkingSetBytes":  45248512,
+                     "PeakPrivateMemoryBytes":  28196864,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  23792287.61,
+                                            "MedianMilliseconds":  32.6721,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  32800072.91,
+                                            "MedianMilliseconds":  3.2917,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  13177045.18,
+                                            "MedianMilliseconds":  0.819,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  75576318.23,
+                                            "MedianMilliseconds":  41.1422,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  93.290500000000009,
+                     "PeakWorkingSetBytes":  16187392,
+                     "PeakPrivateMemoryBytes":  4808704,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  749.0093,
+                     "PeakWorkingSetBytes":  45289472,
+                     "PeakPrivateMemoryBytes":  28315648,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  46043547.28,
+                                            "MedianMilliseconds":  16.8828,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  56891137.11,
+                                            "MedianMilliseconds":  1.8978,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  25091839.11,
+                                            "MedianMilliseconds":  0.4301,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  121277609.84,
+                                            "MedianMilliseconds":  25.6385,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  29.911800000000003,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1294336,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  309.9577,
+                     "PeakWorkingSetBytes":  33517568,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  119177015.3,
+                                            "MedianMilliseconds":  6.5226,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  96945317.41,
+                                            "MedianMilliseconds":  1.1137,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  42521670.61,
+                                            "MedianMilliseconds":  0.2538,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  449676197.09,
+                                            "MedianMilliseconds":  6.9147,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  94.117100000000008,
+                     "PeakWorkingSetBytes":  19980288,
+                     "PeakPrivateMemoryBytes":  5439488,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  3,
+                     "WallClockMilliseconds":  753.58490000000006,
+                     "PeakWorkingSetBytes":  50094080,
+                     "PeakPrivateMemoryBytes":  31932416,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  129732472.17,
+                                            "MedianMilliseconds":  5.9919,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  103101604.28,
+                                            "MedianMilliseconds":  1.0472,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  22743940.99,
+                                            "MedianMilliseconds":  0.4745,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  442817511.18,
+                                            "MedianMilliseconds":  7.0218,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  87.939900000000009,
+                     "PeakWorkingSetBytes":  20025344,
+                     "PeakPrivateMemoryBytes":  5537792,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  669.5139,
+                     "PeakWorkingSetBytes":  55603200,
+                     "PeakPrivateMemoryBytes":  32907264,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  133529846.26,
+                                            "MedianMilliseconds":  5.8215,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  135519015.94,
+                                            "MedianMilliseconds":  0.7967,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  43185274.11,
+                                            "MedianMilliseconds":  0.2499,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  459946452.08,
+                                            "MedianMilliseconds":  6.7603,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  53.6597,
+                     "PeakWorkingSetBytes":  16486400,
+                     "PeakPrivateMemoryBytes":  4898816,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  459.58570000000003,
+                     "PeakWorkingSetBytes":  45117440,
+                     "PeakPrivateMemoryBytes":  28385280,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  103850798.91,
+                                            "MedianMilliseconds":  7.4852,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  117471439.45,
+                                            "MedianMilliseconds":  0.9191,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  35711449.37,
+                                            "MedianMilliseconds":  0.3022,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  152067803.57,
+                                            "MedianMilliseconds":  20.4473,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  30.0911,
+                     "PeakWorkingSetBytes":  8544256,
+                     "PeakPrivateMemoryBytes":  3682304,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  4,
+                     "WallClockMilliseconds":  250.2195,
+                     "PeakWorkingSetBytes":  33533952,
+                     "PeakPrivateMemoryBytes":  26603520,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  143476992.93,
+                                            "MedianMilliseconds":  5.4179,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  119685179.03,
+                                            "MedianMilliseconds":  0.9021,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  44650393.05,
+                                            "MedianMilliseconds":  0.2417,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  471217530.99,
+                                            "MedianMilliseconds":  6.5986,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  28.797900000000002,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1294336,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  249.51770000000002,
+                     "PeakWorkingSetBytes":  33538048,
+                     "PeakPrivateMemoryBytes":  26611712,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  118854486.8,
+                                            "MedianMilliseconds":  6.5403,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  123293365.31,
+                                            "MedianMilliseconds":  0.8757,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  62890442.89,
+                                            "MedianMilliseconds":  0.1716,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  512886762.89,
+                                            "MedianMilliseconds":  6.0625,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  51.825900000000004,
+                     "PeakWorkingSetBytes":  18657280,
+                     "PeakPrivateMemoryBytes":  4247552,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  485.33050000000003,
+                     "PeakWorkingSetBytes":  45232128,
+                     "PeakPrivateMemoryBytes":  28196864,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  94851258.02,
+                                            "MedianMilliseconds":  8.1954,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  107709497.21,
+                                            "MedianMilliseconds":  1.0024,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  36202616.57,
+                                            "MedianMilliseconds":  0.2981,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  145264682.39,
+                                            "MedianMilliseconds":  21.4049,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  96.1207,
+                     "PeakWorkingSetBytes":  18796544,
+                     "PeakPrivateMemoryBytes":  5459968,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  5,
+                     "WallClockMilliseconds":  646.3111,
+                     "PeakWorkingSetBytes":  55533568,
+                     "PeakPrivateMemoryBytes":  32796672,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  151795352.47,
+                                            "MedianMilliseconds":  5.121,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  138491534.12,
+                                            "MedianMilliseconds":  0.7796,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  40208643.82,
+                                            "MedianMilliseconds":  0.2684,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  448858285.33,
+                                            "MedianMilliseconds":  6.9273,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  48.569500000000005,
+                     "PeakWorkingSetBytes":  17358848,
+                     "PeakPrivateMemoryBytes":  4964352,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  455.6619,
+                     "PeakWorkingSetBytes":  45223936,
+                     "PeakPrivateMemoryBytes":  28196864,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  104971304.34,
+                                            "MedianMilliseconds":  7.4053,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  126500292.91,
+                                            "MedianMilliseconds":  0.8535,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  33525939.73,
+                                            "MedianMilliseconds":  0.3219,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  152782877.02,
+                                            "MedianMilliseconds":  20.3516,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  83.0269,
+                     "PeakWorkingSetBytes":  20082688,
+                     "PeakPrivateMemoryBytes":  5545984,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  702.9074,
+                     "PeakWorkingSetBytes":  50012160,
+                     "PeakPrivateMemoryBytes":  31866880,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  122826444.19,
+                                            "MedianMilliseconds":  6.3288,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  88578226.27,
+                                            "MedianMilliseconds":  1.2189,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  35291039.9,
+                                            "MedianMilliseconds":  0.3058,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  430733085.83,
+                                            "MedianMilliseconds":  7.2188,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  32.4943,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1290240,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  6,
+                     "WallClockMilliseconds":  247.6312,
+                     "PeakWorkingSetBytes":  36474880,
+                     "PeakPrivateMemoryBytes":  29011968,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  150162072.36,
+                                            "MedianMilliseconds":  5.1767,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  130664407.6,
+                                            "MedianMilliseconds":  0.8263,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  58876159.3,
+                                            "MedianMilliseconds":  0.1833,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  452364990.69,
+                                            "MedianMilliseconds":  6.8736,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  25.882,
+                     "PeakWorkingSetBytes":  6115328,
+                     "PeakPrivateMemoryBytes":  2035712,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  238.5721,
+                     "PeakWorkingSetBytes":  33521664,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  150362489.84,
+                                            "MedianMilliseconds":  5.1698,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  130128962.28,
+                                            "MedianMilliseconds":  0.8297,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  56770120.99,
+                                            "MedianMilliseconds":  0.1901,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  487179744.3,
+                                            "MedianMilliseconds":  6.3824,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  53.6704,
+                     "PeakWorkingSetBytes":  12689408,
+                     "PeakPrivateMemoryBytes":  4235264,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  481.6295,
+                     "PeakWorkingSetBytes":  45096960,
+                     "PeakPrivateMemoryBytes":  24870912,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  105812915.17,
+                                            "MedianMilliseconds":  7.3464,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  116886434.99,
+                                            "MedianMilliseconds":  0.9237,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  34790457.77,
+                                            "MedianMilliseconds":  0.3102,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  144822196.24,
+                                            "MedianMilliseconds":  21.4703,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  81.0119,
+                     "PeakWorkingSetBytes":  19128320,
+                     "PeakPrivateMemoryBytes":  5595136,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  7,
+                     "WallClockMilliseconds":  657.2902,
+                     "PeakWorkingSetBytes":  55382016,
+                     "PeakPrivateMemoryBytes":  32804864,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  159008325.32,
+                                            "MedianMilliseconds":  4.8887,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  138137154.55,
+                                            "MedianMilliseconds":  0.7816,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  31020408.16,
+                                            "MedianMilliseconds":  0.3479,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  449227924.18,
+                                            "MedianMilliseconds":  6.9216,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  96.1778,
+                     "PeakWorkingSetBytes":  20086784,
+                     "PeakPrivateMemoryBytes":  5550080,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  647.4492,
+                     "PeakWorkingSetBytes":  50016256,
+                     "PeakPrivateMemoryBytes":  31846400,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  160894150.76,
+                                            "MedianMilliseconds":  4.8314,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  157044363.64,
+                                            "MedianMilliseconds":  0.6875,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  40059391.24,
+                                            "MedianMilliseconds":  0.2694,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  444723886.89,
+                                            "MedianMilliseconds":  6.9917,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  56.500400000000006,
+                     "PeakWorkingSetBytes":  14503936,
+                     "PeakPrivateMemoryBytes":  4571136,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  464.4175,
+                     "PeakWorkingSetBytes":  45232128,
+                     "PeakPrivateMemoryBytes":  24657920,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  110528081.9,
+                                            "MedianMilliseconds":  7.033,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  109246180.31,
+                                            "MedianMilliseconds":  0.9883,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  36895726.5,
+                                            "MedianMilliseconds":  0.2925,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  151076991.85,
+                                            "MedianMilliseconds":  20.5814,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  29.6842,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1294336,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  8,
+                     "WallClockMilliseconds":  229.43820000000002,
+                     "PeakWorkingSetBytes":  33521664,
+                     "PeakPrivateMemoryBytes":  26722304,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  146959826.07,
+                                            "MedianMilliseconds":  5.2895,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  149168278.53,
+                                            "MedianMilliseconds":  0.7238,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  62671312.43,
+                                            "MedianMilliseconds":  0.1722,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  495913237.64,
+                                            "MedianMilliseconds":  6.27,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  50.551100000000005,
+                     "PeakWorkingSetBytes":  16580608,
+                     "PeakPrivateMemoryBytes":  4935680,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  481.7891,
+                     "PeakWorkingSetBytes":  45260800,
+                     "PeakPrivateMemoryBytes":  24915968,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  90266033.42,
+                                            "MedianMilliseconds":  8.6117,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  125924889.2,
+                                            "MedianMilliseconds":  0.8574,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  35711449.37,
+                                            "MedianMilliseconds":  0.3022,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  164227894.77,
+                                            "MedianMilliseconds":  18.9333,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  25.918100000000003,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1290240,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  250.70000000000002,
+                     "PeakWorkingSetBytes":  33525760,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  135477709.23,
+                                            "MedianMilliseconds":  5.7378,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  138207885.3,
+                                            "MedianMilliseconds":  0.7812,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  64972907.89,
+                                            "MedianMilliseconds":  0.1661,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  493129063.98,
+                                            "MedianMilliseconds":  6.3054,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  91.044000000000011,
+                     "PeakWorkingSetBytes":  19337216,
+                     "PeakPrivateMemoryBytes":  5578752,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  9,
+                     "WallClockMilliseconds":  1217.8479,
+                     "PeakWorkingSetBytes":  50020352,
+                     "PeakPrivateMemoryBytes":  31838208,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  106012055.75,
+                                            "MedianMilliseconds":  7.3326,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  67425217.01,
+                                            "MedianMilliseconds":  1.6013,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  17703412.07,
+                                            "MedianMilliseconds":  0.6096,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  209357392.94,
+                                            "MedianMilliseconds":  14.852,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  223.6166,
+                     "PeakWorkingSetBytes":  15740928,
+                     "PeakPrivateMemoryBytes":  4755456,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  825.2938,
+                     "PeakWorkingSetBytes":  45166592,
+                     "PeakPrivateMemoryBytes":  28188672,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  40797107.15,
+                                            "MedianMilliseconds":  19.0539,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  33434906.48,
+                                            "MedianMilliseconds":  3.2292,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  14803840.88,
+                                            "MedianMilliseconds":  0.729,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  115847289.34,
+                                            "MedianMilliseconds":  26.8403,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  108.1768,
+                     "PeakWorkingSetBytes":  19017728,
+                     "PeakPrivateMemoryBytes":  5472256,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  735.2459,
+                     "PeakWorkingSetBytes":  50012160,
+                     "PeakPrivateMemoryBytes":  31838208,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  149210895.06,
+                                            "MedianMilliseconds":  5.2097,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  130917909.54,
+                                            "MedianMilliseconds":  0.8247,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  39881744.27,
+                                            "MedianMilliseconds":  0.2706,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  405738370.2,
+                                            "MedianMilliseconds":  7.6635,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  25.770300000000002,
+                     "PeakWorkingSetBytes":  2572288,
+                     "PeakPrivateMemoryBytes":  1294336,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  10,
+                     "WallClockMilliseconds":  290.71930000000003,
+                     "PeakWorkingSetBytes":  33517568,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  120012351.02,
+                                            "MedianMilliseconds":  6.4772,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  121901320.99,
+                                            "MedianMilliseconds":  0.8857,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  57649572.65,
+                                            "MedianMilliseconds":  0.1872,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  328780518.75,
+                                            "MedianMilliseconds":  9.4573,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "startup",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  112.00800000000001,
+                     "PeakWorkingSetBytes":  19030016,
+                     "PeakPrivateMemoryBytes":  5472256,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "jit-pgo",
+                     "Kind":  "workload",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  1050.4931000000001,
+                     "PeakWorkingSetBytes":  50028544,
+                     "PeakPrivateMemoryBytes":  31862784,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  758,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  105245599.78,
+                                            "MedianMilliseconds":  7.386,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  64516283.24,
+                                            "MedianMilliseconds":  1.6735,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  19182367.58,
+                                            "MedianMilliseconds":  0.5626,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  194444159.56,
+                                            "MedianMilliseconds":  15.9911,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "startup",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  36.3039,
+                     "PeakWorkingSetBytes":  9457664,
+                     "PeakPrivateMemoryBytes":  3690496,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "native-aot",
+                     "Kind":  "workload",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  509.8618,
+                     "PeakWorkingSetBytes":  33525760,
+                     "PeakPrivateMemoryBytes":  26591232,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  761,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  84260365.29,
+                                            "MedianMilliseconds":  9.2255,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  63867494.82,
+                                            "MedianMilliseconds":  1.6905,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  31731843.58,
+                                            "MedianMilliseconds":  0.3401,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  284892708.58,
+                                            "MedianMilliseconds":  10.9142,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "startup",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  63.0142,
+                     "PeakWorkingSetBytes":  18092032,
+                     "PeakPrivateMemoryBytes":  4997120,
+                     "RetainedManagedBytes":  null,
+                     "StdoutBytes":  28,
+                     "StderrBytes":  0,
+                     "Operations":  [
+
+                                    ]
+                 },
+                 {
+                     "Mode":  "ready-to-run",
+                     "Kind":  "workload",
+                     "Iteration":  11,
+                     "WallClockMilliseconds":  570.0209,
+                     "PeakWorkingSetBytes":  45223936,
+                     "PeakPrivateMemoryBytes":  28184576,
+                     "RetainedManagedBytes":  3966000,
+                     "StdoutBytes":  763,
+                     "StderrBytes":  0,
+                     "Operations":  [
+                                        {
+                                            "Operation":  "顺序遍历更新",
+                                            "OperationsPerSecond":  68559736.11,
+                                            "MedianMilliseconds":  11.3382,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1078632282
+                                        },
+                                        {
+                                            "Operation":  "随机实体访问",
+                                            "OperationsPerSecond":  80911270.98,
+                                            "MedianMilliseconds":  1.3344,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  1472495664
+                                        },
+                                        {
+                                            "Operation":  "结构变化",
+                                            "OperationsPerSecond":  27349214.39,
+                                            "MedianMilliseconds":  0.3946,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  0
+                                        },
+                                        {
+                                            "Operation":  "缓存查询",
+                                            "OperationsPerSecond":  135075153.35,
+                                            "MedianMilliseconds":  23.0196,
+                                            "MedianAllocatedBytes":  712,
+                                            "Checksum":  3640037376
+                                        }
+                                    ]
+                 }
+             ],
+    "Limitations":  [
+                        "Results are machine-local medians and are not portable across SDK, CPU, OS, thermal state, or source revision.",
+                        "Startup samples use a warmed OS file cache after one warmup process; cold boot and antivirus effects are outside this report.",
+                        "The single-thread legacy ECS proxy isolates runtime code generation effects but does not represent full GameSvr networking, Roslyn scripting, or database work.",
+                        "All three modes use the same explicit comparison compile slice, excluding unused third-party ECS candidates so their AOT warnings and deployment bytes cannot contaminate the legacy workload.",
+                        "ReadyToRun retains Tiered Compilation and Dynamic PGO, representing the deployable mixed mode rather than permanently pinning all methods to R2R code.",
+                        "Native AOT cannot be applied to GameSvr because its Roslyn runtime compilation remains a functional requirement."
+                    ]
+}

@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 TActor.DrawEffSurface 与 SM_HIDE 尸体保留中的 body surface 隐藏：开启隐藏尸体时，非 m_boItemExplore、race<>0 的死亡 Actor 只跳过 body surface/尸体 marker 保留，m_boItemExplore 与 race=0 尸体继续进入实际绘制队列，同时保留 actor draw pass、名字/血条和附加特效边界。",
+  "status": "actor_death_body_surface_hide_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "TActor.DrawEffSurface 尸体透明隐藏：按 g_gcGeneral[8] && !m_boItemExplore && race != 0 跳过 body surface，同时保留阴影、名字、附加特效边界。"
+    ],
+    "checked": false,
+    "reason": "当前阶段已接入主渲染路径的 body surface 跳过、SM_HIDE 尸体 marker 保留判断、隐藏尸体开启时的 corpse marker 逐个旧端条件过滤和规则测试；不同 Actor 派生类的全部 body/weapon/hair/effect 细节、尸体 hover 文本、像素级绘制顺序和截图验证仍未完整覆盖。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor.pas:2493-2512",
+      "rule": "TActor.DrawEffSurface 在 source/dsurface 有效后，若 m_boDeath、g_gcGeneral[8]、not m_boItemExplore 且 m_btRace<>0，则直接 Exit，不绘制该 surface。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2663-2671",
+      "rule": "TActor.DrawChr 调用 DrawEffSurface 绘制 m_BodySurface；因此该分支应作用在 body surface 绘制点，而不是整只 Actor 的 draw pass。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1150-1168",
+      "rule": "ProcessObjects 对隐藏尸体的 idle 对象跳过动态处理，但 DeleteActor/free actor 与目标清理仍走独立逻辑，不能用 draw-list 整体删除替代 surface 级隐藏。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas:1161-1180",
+      "rule": "DrawScreen 对 m_boDeath、非 skeleton 且 m_boItemExplore 的焦点尸体显示“(可探索)”名字；普通隐藏尸体分支不绘制焦点名字。"
+    }
+  ],
+  "implemented": [
+    "LegacyActorDisplayRules 新增 ShouldSkipDeathBodySurface，用同一旧端条件表达 DrawEffSurface 的 surface 级跳过。",
+    "LegacyActorDisplayRules 新增 ShouldSkipCorpseMarkerOnHide，复用同一旧端条件，避免 SM_HIDE 在隐藏尸体开关开启时误丢 m_boItemExplore 和 race=0 尸体 marker。",
+    "LegacyActorDisplayRules 新增 ShouldCreateCorpseMarkerOnHide，并接入 Main.HandleHideActor；SM_HIDE 隐藏死亡 Actor 时统一保留 m_boItemExplore 与 race=0 尸体 marker，同时继续过滤商人。",
+    "LegacyActorDisplayRules 新增 ShouldQueueCorpseMarkerForDraw，固定 corpse marker 绘制队列要同时满足旧对象不在 active actor list 且不被隐藏尸体规则过滤。",
+    "Main 的 actor draw pass 不再因 IsDeathBodyHidden 直接跳过整只 Actor。",
+    "人形、NPC 和怪物 body surface 绘制前检查 ShouldSkipDeathBodySurface；怪物阴影、特殊死亡附加特效、名字、伤害弹字和血条仍保留在同一 draw pass。",
+    "Main.HandleHideActor 不再因 _hideDeathBody 无条件跳过 corpse marker；只有旧端会隐藏的普通非探索怪物尸体才不保留 marker，m_boItemExplore 尸体继续生成可绘制 corpse marker。",
+    "Main 主渲染循环处理 corpse marker 时不再被 _hideDeathBody 整体短路，而是逐个调用 ShouldQueueCorpseMarkerForDraw；因此 m_boItemExplore 或 race=0 的尸体 marker 在隐藏尸体开启时仍能进入 actorDraws。",
+    "LegacyActorDisplayRulesFollowOldHideDeathBody 增加 ShouldSkipDeathBodySurface、ShouldCreateCorpseMarkerOnHide 和 ShouldQueueCorpseMarkerForDraw 对普通尸体、m_boItemExplore 尸体、race 0 人形尸体和商人尸体的断言。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "updated": [
+      "LegacyActorDisplayRulesFollowOldHideDeathBody"
+    ],
+    "expectedPassedChecks": 654
+  },
+  "notCompleted": [
+    "人形 Actor 的武器、衣服、头发、翅膀和绑定特效完整旧绘制顺序仍在 D 组待办中。",
+    "不同怪物派生类对 DrawEffSurface、DrawEff、特殊 body/effect 的覆盖仍需随 B 组 race 迁移继续补齐。",
+    "隐藏尸体后的焦点命中、尸体 hover 文本和像素级截图验证尚未完整迁移。"
+  ]
+}

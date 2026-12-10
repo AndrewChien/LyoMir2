@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 UI_0508 他人状态窗 DUserState1/UserState1 的基础显示、纸娃娃、装备槽、五行属性字样、关闭、拖动入口和行会名点击回填聊天。",
+  "status": "user_state_window_classic_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 UI_0508 他人状态窗装备页阶段绘制、关闭/拖动入口和行会名点击回填；完整 TDWindow/TDButton 控件树、透明像素命中、hover/down/disabled、点击音、时装/内功/扩展页、非 UI_0508 分支、真实字体栅格和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyUserStateWindowRules.cs",
+      "summary": "新增 DUserState1 旧资源索引、默认锚点、关闭按钮、纸娃娃底图/叠加锚点、姓名/行会文字锚点、装备槽、440 + Hair mod 10 发型规则和行会名点击热区。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增他人状态窗状态、关闭热区、拖动位置和独立纸娃娃光效帧；LastUserState 新快照到达时自动打开并绘制旧式窗口，点击行会名热区时打开聊天输入并回填行会名。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展 LegacyUserStateWindowRulesFollowOldDUserState1Dialog，覆盖 DUserState1 资源、坐标、发型、装备槽、人物属性字样和行会名点击回填规则。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2161-2193",
+      "rules": [
+        "UI_0508 DUserState1 使用 g_WMainImages[800]，默认 Left=SCREENWIDTH-232, Top=0。",
+        "DNecklaceUS1..DCharmUS1 装备槽沿用旧坐标，DCloseUS1 使用 g_WMainImages[371] at 8,39。"
+      ],
+      "newImplementation": "LegacyUserStateWindowRules + Main.TryDrawUserStateWindowUi。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:4084-4091; ClMain.pas:14031-14055",
+      "rules": [
+        "ClientGetSendUserState 解码 TUserStateInfo 后调用 FrmDlg.OpenUserState(UserState)。",
+        "OpenUserState 保存 UserState1 并显示 DUserState1。"
+      ],
+      "newImplementation": "MirWorldState.TryApplyUserState 保存 LastUserState；Main.TryDrawUserStateWindowUi 检测新快照并自动显示窗口。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13983+",
+      "rules": [
+        "DUserState1DirectPaint 绘制 WMain[800] 背景。",
+        "sex=DRESSfeature(UserState1.Feature) mod 2；WMain3[29/30] 纸娃娃底图位于 Left+38,Top+52。",
+        "叠加锚点为 Left+31,Top+96。",
+        "发型使用 WMain[440 + HAIRfeature(UserState1.Feature) mod 10]，不同于 DStateWin 的 hair div 2 + sex。",
+        "姓名居中于 Left+122,Top+23；行会职位绘制于 Left+45,Top+58。"
+      ],
+      "newImplementation": "LegacyUserStateWindowRules.GetPaperDollBackgroundRect/GetPaperDollOverlayBasePoint/GetHairImageIndex/GetHeaderLayout + Main.DrawHeaderText/DrawUserStatePaperDoll。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/MShare.pas",
+      "lines": "FState.pas:13983+; MShare.pas:209",
+      "rules": [
+        "UserState1.btHumAttr in [1..5] 时绘制 g_sHumAttr[1..5]。",
+        "坐标 Left+170,Top+52，颜色 GetRGB(149/221/147/057/045)，24 号旧 隶书 字体。"
+      ],
+      "newImplementation": "LegacyUserStateWindowRules.TryBuildHumAttributeTextLine 复用 LegacyStateWindowRules.TryBuildHumAttributeTextLine。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "15032-15045",
+      "rules": [
+        "UI_0508 DUserState1MouseDown 使用窗口局部 X > 42 且 X < 201、Y > 54 且 Y < 71 作为行会名点击热区。",
+        "UserState1.GuildName 非空时显示 DEdChat、设置焦点、Text := GuildName、光标移动到 AnsiTextLength(Text)，SelLength := 0。"
+      ],
+      "newImplementation": "LegacyUserStateWindowRules.GetGuildClickRect/ContainsGuildClickPoint/TryBuildGuildChatInputText + Main.cs 他人状态窗面板点击分支调用 OpenChatInput(guildName)。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "15189-15191",
+      "rules": [
+        "DCloseUS1Click 将 DUserState1.Visible 设为 False。"
+      ],
+      "newImplementation": "Main.cs 关闭按钮隐藏当前他人状态窗；新 LastUserState 快照到达后重新自动打开。"
+    }
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passed": 385
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warningNote": "最终完整 Release 编译通过，0 个警告，0 个错误。"
+    }
+  },
+  "notCompleted": [
+    "当前仍是 Main.cs 阶段自绘，不是旧 TDWindow/TDButton 控件树；透明像素命中、hover/down/disabled、遮挡冒泡和完整点击音未完成。",
+    "他人状态窗只接入装备页阶段绘制；旧页签隐藏、时装页、非 UI_0508 坐标分支、内功状态图和其它扩展页未迁移。",
+    "纸娃娃完整 DrawBlend 像素校准、双 tooltip、截图级对照和所有特殊装备分支仍未完成。",
+    "姓名、行会职位和 隶书 五行字样仍走当前 legacy 文本管线；真实旧 GDI/PXL 字体栅格与字体族选择未完成。"
+  ]
+}

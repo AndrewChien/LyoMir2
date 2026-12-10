@@ -1,0 +1,155 @@
+using GameSvr.Scripting;
+
+namespace LomScripts.Drops
+{
+    /// <summary>
+    /// 自动生成：对齐 Envir/Drops/00LotteryStunt.txt
+    /// Key：Drops/00LotteryStunt
+    /// </summary>
+    public sealed class Drops_00LotteryStunt_6d9cb4e7 : IScriptModule
+    {
+        public void Register(ScriptRegistry registry)
+        {
+            var table = new DropTableDefinition("Drops/00LotteryStunt");
+
+            table.Drops.Add(DropEntryDefinition.Item(500, "破坏之书1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "破坏之书2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "破坏之书3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "破坏之书4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "破坏秘籍1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "破坏秘籍2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "破坏秘籍3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "破坏秘籍4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "破坏神功1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "破坏神功2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "破坏神功3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "破坏神功4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "魔法之书1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "魔法之书2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "魔法之书3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "魔法之书4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "魔法秘籍1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "魔法秘籍2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "魔法秘籍3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "魔法秘籍4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "魔法神功1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "魔法神功2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "魔法神功3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "魔法神功4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "道术之书1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "道术之书2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "道术之书3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "道术之书4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "道术秘籍1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "道术秘籍2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "道术秘籍3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "道术秘籍4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "道术神功1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "道术神功2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "道术神功3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "道术神功4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "功力之书1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "功力之书2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "功力之书3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "功力之书4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "功力秘籍1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "功力秘籍2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "功力秘籍3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "功力秘籍4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "功力神功1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "功力神功2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "功力神功3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "功力神功4"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "守护结晶1"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "守护结晶2"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "守护结晶3"));
+            table.Drops.Add(DropEntryDefinition.Item(250, "守护结晶4"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "除魔结晶1"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "除魔结晶2"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "除魔结晶3"));
+            table.Drops.Add(DropEntryDefinition.Item(250, "除魔结晶4"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "集中结晶1"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "集中结晶2"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "集中结晶3"));
+            table.Drops.Add(DropEntryDefinition.Item(250, "集中结晶4"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "金刚原石1"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "金刚原石2"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "金刚原石3"));
+            table.Drops.Add(DropEntryDefinition.Item(250, "金刚原石4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "守护原石1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "守护原石2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "守护原石3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "守护原石4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "除魔原石1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "除魔原石2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "除魔原石3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "除魔原石4"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "回避原石1"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "回避原石2"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "回避原石3"));
+            table.Drops.Add(DropEntryDefinition.Item(250, "回避原石4"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "肉体还丹1"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "肉体还丹2"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "肉体还丹3"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "肉体还丹4"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "魔性还丹1"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "魔性还丹2"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "魔性还丹3"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "魔性还丹4"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "体力宝丹1"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "体力宝丹2"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "体力宝丹3"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "体力宝丹4"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "魔力宝丹1"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "魔力宝丹2"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "魔力宝丹3"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "魔力宝丹4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "肉体灵宝丸1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "肉体灵宝丸2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "肉体灵宝丸3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "肉体灵宝丸4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "魔性灵宝丸1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "魔性灵宝丸2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "魔性灵宝丸3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "魔性灵宝丸4"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "真气保养丹1"));
+            table.Drops.Add(DropEntryDefinition.Item(300, "真气保养丹2"));
+            table.Drops.Add(DropEntryDefinition.Item(400, "真气保养丹3"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "真气保养丹4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀短刀1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀短刀2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀短刀3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀短刀4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀宝刀1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀宝刀2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀宝刀3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀宝刀4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀之爪1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀之爪2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀之爪3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀之爪4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀之角1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀之角2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀之角3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀之角4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀血眼1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀血眼2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀血眼3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀血眼4"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "朱雀心脏1"));
+            table.Drops.Add(DropEntryDefinition.Item(1200, "朱雀心脏2"));
+            table.Drops.Add(DropEntryDefinition.Item(1400, "朱雀心脏3"));
+            table.Drops.Add(DropEntryDefinition.Item(1600, "朱雀心脏4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "朱雀之泪1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "朱雀之泪2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "朱雀之泪3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "朱雀之泪4"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "朱雀之翼1"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "朱雀之翼2"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "朱雀之翼3"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "朱雀之翼4"));
+
+            registry.Drops.Register(table);
+        }
+    }
+}

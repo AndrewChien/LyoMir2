@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移 MirClient/Main.cs 经典主背包金币与交易窗口 DDGoldClick/DealZeroGold 的 Index=-97/-98 拖拽联动、数量输入条件、CM_DEALCHGGOLD 发送、基础动作阻塞，并阶段性接入交易金币数量输入的 DMessageDlg DialogSize=1 旧资源框和确定按钮；后续已阶段接入交易格旧 TDGrid 事件状态和基础 add/del，并继续补充 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 和 add FAIL 旧提示。",
+  "status": "main_bag_classic_deal_gold_drag_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖交易金币 Index=-97/-98 拖拽、数量输入条件、CM_DEALCHGGOLD 发送、基础 4000ms 阻塞、远端金币音效，以及交易金币数量输入的 DialogSize=1 旧背景和确定按钮阶段接入；后续已阶段性接入 DDealDlg/DDealRemoteDlg 背景、基础按钮、金币/姓名文本和前 5x2 格基础绘制，并阶段性接入 DDealOk/DDealClose/DDGold 的 MouseDown/MouseMove/MouseUp 和 ClickInv；后续继续阶段接入 DDGrid 与交易中主背包格的 MouseDown/MouseUp 同格触发、基础 add/del 和部分可重叠物数量输入；后续继续补充 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 和 add FAIL 重叠失败旧提示；后续继续补充确认发送成功后的 _legacyDealEndSent、4000ms 阻塞和移动交易物回填；本轮继续阶段覆盖 DDealOk/DDealClose/DDGold 的旧贴图非透明像素命中；但旧 TDButton/TDGrid 完整控件树、交易物品完整状态机、交易按钮 hover/disabled、其它未覆盖按钮点击音、交易格和其它控件透明真实命中、mbAbort、DxDlgEdit 完整绘制、旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支仍未完整迁移，并已确认旧端无交易结束按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增旧式交易金币动作阻塞和 -97/-98 金币拖拽 helper；交易金币按钮改为 DDGoldClick 风格，背包金币放到交易金币按钮时输入并发送 CM_DEALCHGGOLD，交易金币放回背包金币按钮时发送 0；本轮继续把交易金币数量输入切到 LegacyDMessageClassic1。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "新增 DialogSize=1 legacy text prompt 布局，供交易金币数量输入阶段复用。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "取消、确定和改金币发送返回是否真正发出，供旧端 g_dwDealActionTick / g_boDealEnd 状态只在发包成功时推进。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "金币变更 OK/FAIL 回包释放旧交易动作阻塞，远端金币变化回包触发音效回调。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典交易金币拖拽协议阶段性迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-drag-state.md",
+      "summary": "更新金币拖拽旧记录中的 DealZeroGold 边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-drag-state.json",
+      "summary": "同步金币拖拽旧记录中的 DealZeroGold 边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.md",
+      "summary": "更新金币丢弃记录，说明交易金币索引已阶段性接入但旧弹框仍未完整迁移。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.json",
+      "summary": "同步金币丢弃记录边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DGold/DDGoldClick/DealZeroGold 阶段落地项。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.md",
+      "summary": "记录游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的旧源码依据和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.json",
+      "summary": "同步游戏内金币数量输入接入旧 DMessageDlg DialogSize=1 的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DGold/DDGoldClick/DealZeroGold 阶段落地项。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-state.md",
+      "summary": "后续补充 DDGold/DDealOk/DDealClose 的 MouseUp 同区域触发和 ClickInv 节流记录。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "后续补充交易格旧 TDGrid 事件状态、基础 add/del 和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-fail-state.md",
+      "summary": "后续补充交易 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 和 add FAIL 旧提示。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13937-13942",
+      "rules": [
+        "DealZeroGold 在 not g_boDealEnd 且 g_nDealGold > 0 时设置 g_dwDealActionTick=GetTickCount+4000。",
+        "调用 frmMain.SendChangeDealGold(0)。"
+      ],
+      "newImplementation": "Main.TryDealZeroGoldFromLegacyDragAsync 在交易金币 -97 放回主背包金币按钮时发送 CM_DEALCHGGOLD, Recog=0，并设置旧动作阻塞。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13945-13958",
+      "rules": [
+        "DDGoldClick 在 g_Myself=nil 时退出。",
+        "未结束且 GetTickCount > g_dwDealActionTick 才处理。",
+        "没有移动物且 g_nDealGold > 0 时播放 s_money 并设置 g_boItemMoving=True、g_MovingItem.Index=-97、金币名称。"
+      ],
+      "newImplementation": "Main.HandleLegacyDealGoldClickAsync 在交易打开、未结束、旧动作未阻塞且 DealMyGold > 0 时启动 ItemDragSource.Gold，_itemDragSourceIndex=-97，并播放 SndMoney=106。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13960-13977",
+      "rules": [
+        "移动物 Index 为 -97 或 -98 时由 DDGoldClick 清移动状态。",
+        "Index=-98 且名称是 g_sGoldName 时打开 DMessageDlg('请输入' + g_sGoldName + '数量：', [mbOk, mbAbort])。",
+        "通过 GetValidStrVal 和 Str_ToInt 解析 DGold。",
+        "仅在 DGold <= g_nDealGold + g_Myself.m_nGold 且 DGold > 0 时 SendChangeDealGold(DGold) 并设置 4000ms 阻塞。"
+      ],
+      "newImplementation": "Main.PromptLegacyDealGoldFromBagGoldAsync 在 -98 放到 DealButton.Gold 时清拖拽、打开 OK-only 输入、按 ParseLegacyDialogInt 解析，范围满足后调用 DealSystem.TrySendChangeGoldAsync。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1538-1542,4688-4708",
+      "rules": [
+        "DxDlgEdit 初始化为 Left=40、Top=80、Width=375、Height=18。",
+        "DialogSize=1 使用 WMain[360] 背景、消息 39,38、按钮起点 XBase=330、ly=126。"
+      ],
+      "newImplementation": "LegacyDMessageClassic1 按旧 DialogSize=1 背景、按钮和 DxDlgEdit 坐标阶段绘制交易金币数量输入。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11790-11795",
+      "rules": [
+        "DGoldClick 遇到移动金币 -97/-98 时取消移动。",
+        "Index=-97 时调用 DealZeroGold。"
+      ],
+      "newImplementation": "Main.TryHandleLegacyBagGoldClickAsync 在 ItemDragSource.Gold 再次点击主背包金币时取消移动，-97 分支调用 TryDealZeroGoldFromLegacyDragAsync。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7518-7524",
+      "rules": [
+        "SendChangeDealGold 使用 MakeDefaultMsg(CM_DEALCHGGOLD, gold, 0, 0, 0)。"
+      ],
+      "newImplementation": "DealSystem.TrySendChangeGoldAsync 调用 SendClientMessageAsync(Grobal2.CM_DEALCHGGOLD, gold, 0, 0, 0, token)。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11416-11431",
+      "rules": [
+        "SM_DEALCHGGOLD_OK/FAIL 更新 g_nDealGold 和 g_MySelf.m_nGold，并把 g_dwDealActionTick 设置为当前 tick。",
+        "SM_DEALREMOTECHGGOLD 更新 g_nDealRemoteGold 并播放 s_money。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 金币变更 OK/FAIL 后回调释放 Main 的旧动作阻塞；远端金币变化回调播放 SndMoney。"
+    }
+  ],
+  "implementedStates": [
+    "背包金币 -98 拖到交易金币按钮才打开数量输入。",
+    "交易金币按钮在 DealMyGold > 0 且旧动作未阻塞时拿起 -97 交易金币。",
+    "-97 放回主背包金币按钮执行 DealZeroGold，发送 CM_DEALCHGGOLD 且 Recog=0。",
+    "数量输入使用 OK-only 弹框，已阶段性使用旧 WMain[360] 背景、WMain[361/362] 确定按钮和旧 DxDlgEdit 坐标，保留旧 GetValidStrVal/Str_ToInt(...,0) 主要整数路径。",
+    "金币变更发送后设置 4000ms 旧动作阻塞，收到 OK/FAIL 回包后释放到当前 tick。",
+    "SM_DEALREMOTECHGGOLD 播放 s_money=106。",
+    "交易金币拖拽复用旧 Items[115] 鼠标跟随图标。",
+    "后续已把交易金币按钮点击从 MouseDown 直接业务触发改为旧式 MouseUp 同按钮热区释放后触发，并为 DDGold 保存独立 ClickInv 节流。",
+    "后续已把背包金币 -98 放到我方交易格时复用 DDGoldClick 的阶段路径，同时交易中主背包格和交易格本身已按旧 TDGrid MouseDown/MouseUp 同格规则触发基础业务。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DDealDlg/DDealRemoteDlg 的 WMain[389/390] 背景、WMain[28] 金币按钮、WMain[391] 确认按钮、WMain[64] 关闭按钮和基础坐标已由后续阶段接入；DDealOk/DDealClose/DDGold 的 MouseDown/MouseMove/MouseUp 与 ClickInv 已阶段接入，但只覆盖常态贴图、前 5x2 格基础绘制和我方基础命中；完整 TDButton/TDGrid 状态仍未迁移。",
+    "旧 DDGridGridSelect 的基础物品放入/取回、部分重叠物数量输入和 TDGrid MouseDown/MouseUp 同格触发已由后续阶段覆盖；add OK 服务端 MakeIndex/Count 和 add FAIL 重叠失败提示已由后续记录阶段覆盖；g_DealDlgItem 完整待确认状态、pending rollback 核心回退已由后续记录阶段覆盖，旧 g_MovingItem.Index 精确来源、CancelItemMoving 全分支和完整控件树仍未完整迁移。",
+    "旧 DMessageDlg 的 DialogSize=1 资源框和确定按钮贴图已阶段接入交易金币数量输入；但按钮 hover、点击音、输入框 DirectPaint、mbAbort 行为和模态遮挡顺序未完整迁移。",
+    "g_boDealEnd 的确认后锁定标记、4000ms 阻塞和交易结束后移动物回填已由后续记录阶段覆盖；确定/取消按钮 hover/disabled、其它未覆盖按钮点击音和通用控件树仍未完整迁移；后续已确认 DDealOk/DDealClose 绑定 DccCloseDirectPaint 并阶段接入按下绘制，后续已阶段覆盖 DDealOk/DDealClose/DDGold 的旧贴图非透明像素命中，且旧端没有确认后按钮禁用贴图规则。",
+    "g_sGoldName 可配置金币名称未全量接入，本轮仍沿用当前中文金币文案。",
+    "旧 GetValidStrVal 和 Delphi Str_ToInt 的浮点/十六进制边界尚未扩展为通用 legacy 解析器。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 DMessageDlg 控件树、mbAbort 和 DxDlgEdit DirectPaint。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。"
+  ]
+}

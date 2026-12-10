@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 g_MySelf.m_SlaveObject 可证明子集：按 actor 名字括号主人名识别自己的召唤物，普通隐藏按 cdir/死亡状态决定保留或删除，SM_HEROSTATEDISPEAR recog<>0 只移除召唤物引用，CleanObjects 保留自己/英雄/自己的召唤物，并把自动挂机道士治疗候选接入该集合。",
+  "status": "actor_hide_slave_cleanobjects_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。",
+      "基于旧客户端与服务端源码实现自动行走、自动战斗、自动拾取、技能释放、普通攻击失败反馈和服务端校正后的状态回滚规则。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖召唤物名字归属、普通隐藏删除特例、CleanObjects 保留和自动挂机候选接入；m_nWaitForRecogId 隐藏等待和 m_boDelActionAfterFinished 可证明子集已由后续阶段覆盖，但完整召唤物生命周期、服务端确认、DeleteActor 全局副作用、其它特殊 Actor 类和尸体 TTL 仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas:9764-9786",
+      "rule": "SM_TURN 名字尾部解析后，括号内主人名等于 g_MySelf.m_sUserName 时加入 g_MySelf.m_SlaveObject。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:534-543",
+      "rule": "IsMySlaveObject 遍历 g_MySelf.m_SlaveObject 判断自己的召唤物。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:548-560",
+      "rule": "CleanObjects 保留 g_MySelf、g_MySelf.m_HeroObject 和 IsMySlaveObject，清理其它 actor。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3641-3658",
+      "rule": "SM_HIDE 对自己的召唤物在 cdir<>0 或 Actor.m_boDeath 时 DeleteActor(chrid, True)，否则退出保留。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:10580-10599",
+      "rule": "SM_HEROSTATEDISPEAR recog<>0 只从 g_MySelf.m_SlaveObject 删除对应引用。"
+    },
+    {
+      "source": "MirClient/HeroActor.pas:1092-1130",
+      "rule": "道士自动治疗按 g_MySelf.m_SlaveObject 顺序选择召唤物治疗候选。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState 新增 MySlaveActorIds，并在 actor 名字、自己名字、改脸、隐藏删除、重连、地图加载和状态消失路径中维护。",
+    "名字括号主人名等于当前主角名时加入 MySlaveActorIds；主人名不匹配或名字更新后移除。",
+    "ApplyActorHide 对自己的活召唤物且 cdir=0 时保留；cdir<>0 或 IsDead=true 时删除并移除集合。",
+    "MirActorStatusMessageHandlers 将 packet.Header.Series 传入 ApplyActorHide，并在活召唤物 cdir=0 早退时跳过 onHideActor 等映射隐藏副作用。",
+    "ApplyClearObjects 保留自己、当前英雄和 MySlaveActorIds 中仍存在的 actor，清理普通 actor。",
+    "ApplyHeroStateDisappear(recog<>0) 移除召唤物引用但保留 actor。",
+    "Main 自动挂机道士上下文从 MySlaveActorIds 构造 AutoPlayTaoistSlaveTarget 候选。",
+    "新增 legacy 行为测试覆盖召唤物名字归属、活召唤物 cdir=0 早退不触发隐藏副作用、隐藏 cdir/死亡删除分支、非本人召唤名普通删除、CleanObjects 保留和引用移除后的清理。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyMySlaveHideFollowsOldOwnerNameList",
+      "LegacyClearObjectsKeepsMyselfHeroAndSlaves"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "召唤物归属目前只覆盖名字括号主人名路径，其它服务端字段、特殊召唤名格式和跨地图重建仍未完整确认。",
+    "m_nWaitForRecogId 的隐藏提前退出已由 actor-hide-changeface-delete-target-state 阶段覆盖；m_boDelActionAfterFinished 的 race 83 火龙死亡和 herb-like SM_DIGDOWN 子集已由 actor-hide-delete-after-action-state 阶段覆盖。",
+    "m_dwDeleteTime/g_FreeActorList 的可映射删除快照已由后续 actor-free-list-delete-time-state 覆盖；DeleteActor 对目标、焦点、魔法目标、Delphi 对象指针身份和 TActor.Free 资源释放的完整副作用尚未复刻。",
+    "自动挂机召唤物治疗已经有候选列表，但完整服务端确认、消失后重新召唤、施法失败回退和状态交错仍未闭环。",
+    "完整尸体保留、消失、清理 TTL 仍未完成。"
+  ]
+}

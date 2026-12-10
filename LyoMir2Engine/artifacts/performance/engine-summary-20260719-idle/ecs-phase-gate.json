@@ -1,0 +1,606 @@
+﻿{
+  "generatedAt": "2026-07-19T10:30:14.2683212+08:00",
+  "environment": {
+    "framework": ".NET 8.0.29",
+    "operatingSystem": "Microsoft Windows 10.0.26200",
+    "architecture": "X64",
+    "runtimeVersion": "8.0.29",
+    "logicalProcessorCount": 16,
+    "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "serverGc": false,
+    "dynamicCodeSupported": true,
+    "dynamicCodeCompiled": true,
+    "gcLatencyMode": "Interactive",
+    "tieredCompilation": "0",
+    "tieredPgo": "default",
+    "readyToRun": "0"
+  },
+  "input": {
+    "sourcePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2\\GameSvr\\DataAssets\\Envir\\MonGen.txt",
+    "sha256": "9A52CCB5ED3FA7B1C1473AD0528077928CDE595D0FB3DFAB90F58846E536EFAA",
+    "encoding": "GBK/CP936\uFF08\u53EA\u8BFB\u89E3\u6790\uFF0C\u6E90\u6587\u4EF6\u672A\u6539\u5199\uFF09",
+    "parsedSpawnRows": 3090,
+    "ignoredRows": 1,
+    "monsterCount": 26992,
+    "activeMonsterCount": 24292,
+    "distinctMapCount": 223
+  },
+  "componentWidths": {
+    "identityBytes": 16,
+    "positionBytes": 16,
+    "vitalsBytes": 32,
+    "aiStateBytes": 40,
+    "totalHotBytesPerMonster": 104
+  },
+  "scenario": {
+    "samples": 7,
+    "sequentialIterations": 32,
+    "randomAccessCount": 107968,
+    "structuralEntityCount": 1349,
+    "structuralIterations": 8,
+    "cachedQueryIterations": 128,
+    "parallelIterations": 32,
+    "parallelism": 8
+  },
+  "warmupInvocations": 32,
+  "interleavedCandidateOrder": true,
+  "candidates": [
+    {
+      "name": "\u65E7\u5F0F\u53EF\u53D8\u5BF9\u8C61\u57FA\u7EBF",
+      "version": "reference-object-1",
+      "license": "\u9879\u76EE\u5185\u65E7\u5F0F\u5BF9\u8C61\u6A21\u578B\u57FA\u7EBF",
+      "retainedManagedBytes": 3966000,
+      "validationStateSha256": "C52453EAB53333433AB570D4235C2B8CC1C31A86B91EF5B3F664DBC393F07C69",
+      "operations": [
+        {
+          "operation": "\u771F\u5B9E\u4E32\u884C\u9636\u6BB5\u6279\u6B21",
+          "samples": 7,
+          "operationsPerSample": 4005480,
+          "medianMilliseconds": 12.31,
+          "minimumMilliseconds": 11.635,
+          "maximumMilliseconds": 13.0597,
+          "operationsPerSecond": 325384240.45,
+          "medianAllocatedBytes": 1336,
+          "checksum": 6041955618,
+          "sampleMilliseconds": [
+            12.8106,
+            11.7038,
+            11.635,
+            13.0597,
+            11.901,
+            12.31,
+            12.5793
+          ]
+        },
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 4.5094,
+          "minimumMilliseconds": 4.3507,
+          "maximumMilliseconds": 5.9121,
+          "operationsPerSecond": 172383022.13,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            4.3507,
+            4.5094,
+            4.5226,
+            5.9121,
+            5.8032,
+            4.4455,
+            4.3924
+          ]
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 0.7444,
+          "minimumMilliseconds": 0.5911,
+          "maximumMilliseconds": 0.783,
+          "operationsPerSecond": 145040300.91,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1472495664,
+          "sampleMilliseconds": [
+            0.7625,
+            0.5911,
+            0.783,
+            0.6176,
+            0.7758,
+            0.6795,
+            0.7444
+          ]
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 0.1992,
+          "minimumMilliseconds": 0.1781,
+          "maximumMilliseconds": 0.2106,
+          "operationsPerSecond": 54176706.83,
+          "medianAllocatedBytes": 1336,
+          "checksum": 0,
+          "sampleMilliseconds": [
+            0.1992,
+            0.1794,
+            0.2008,
+            0.1872,
+            0.1781,
+            0.2106,
+            0.2077
+          ]
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 6.2219,
+          "minimumMilliseconds": 6.0176,
+          "maximumMilliseconds": 6.3684,
+          "operationsPerSecond": 499747022.61,
+          "medianAllocatedBytes": 1336,
+          "checksum": 3640037376,
+          "sampleMilliseconds": [
+            6.1111,
+            6.2219,
+            6.3596,
+            6.1439,
+            6.3268,
+            6.3684,
+            6.0176
+          ]
+        },
+        {
+          "operation": "\u53D7\u63A7\u5E76\u884C\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 1.5296,
+          "minimumMilliseconds": 1.3333,
+          "maximumMilliseconds": 1.868,
+          "operationsPerSecond": 508200836.82,
+          "medianAllocatedBytes": 110240,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            1.5442,
+            1.3333,
+            1.3622,
+            1.5296,
+            1.868,
+            1.8095,
+            1.4333
+          ]
+        }
+      ],
+      "qualitativeNotes": [
+        "\u6BCF\u602A\u7269\u4E00\u4E2A\u53EF\u53D8\u5F15\u7528\u5BF9\u8C61\uFF0C\u70ED\u5B57\u6BB5\u4E0E ECS \u5019\u9009\u5B8C\u5168\u76F8\u540C\uFF1B\u4F5C\u4E3A\u4FDD\u5B88\u65E7\u5BF9\u8C61\u904D\u5386\u57FA\u7EBF\u3002",
+        "\u6D3B\u8DC3/\u975E\u6D3B\u8DC3\u5217\u8868\u4F7F\u7528 swap-back\uFF0C\u907F\u514D\u6545\u610F\u5F15\u5165 O(n) \u5220\u9664\u6765\u5938\u5927 ECS \u4F18\u52BF\u3002",
+        "\u4E0D\u7B49\u540C\u4E8E\u5B8C\u6574 TMonster \u5927\u5BF9\u8C61\uFF0C\u56E0\u6B64\u4EFB\u4F55\u6027\u80FD\u4F18\u52BF\u7ED3\u8BBA\u5747\u6309\u4FDD\u5B88\u4E0B\u754C\u89E3\u91CA\u3002"
+      ]
+    },
+    {
+      "name": "\u81EA\u7814\u6700\u5C0F Archetype/Chunk",
+      "version": "poc-2",
+      "license": "\u9879\u76EE\u5185\u81EA\u7814\u4EE3\u7801",
+      "retainedManagedBytes": 3040176,
+      "validationStateSha256": "C52453EAB53333433AB570D4235C2B8CC1C31A86B91EF5B3F664DBC393F07C69",
+      "operations": [
+        {
+          "operation": "\u771F\u5B9E\u4E32\u884C\u9636\u6BB5\u6279\u6B21",
+          "samples": 7,
+          "operationsPerSample": 4005480,
+          "medianMilliseconds": 7.2634,
+          "minimumMilliseconds": 6.8669,
+          "maximumMilliseconds": 8.8518,
+          "operationsPerSecond": 551460748.41,
+          "medianAllocatedBytes": 1336,
+          "checksum": 6041955618,
+          "sampleMilliseconds": [
+            7.396,
+            8.8518,
+            6.9238,
+            7.4024,
+            6.954,
+            7.2634,
+            6.8669
+          ]
+        },
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 3.2133,
+          "minimumMilliseconds": 3.0567,
+          "maximumMilliseconds": 3.564,
+          "operationsPerSecond": 241914542.68,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            3.0848,
+            3.564,
+            3.2594,
+            3.2133,
+            3.1545,
+            3.3729,
+            3.0567
+          ]
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 0.9222,
+          "minimumMilliseconds": 0.8783,
+          "maximumMilliseconds": 1.1965,
+          "operationsPerSecond": 117076556.06,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1472495664,
+          "sampleMilliseconds": [
+            0.9343,
+            0.9815,
+            0.9222,
+            0.8783,
+            0.9031,
+            1.1965,
+            0.9194
+          ]
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 0.3698,
+          "minimumMilliseconds": 0.3443,
+          "maximumMilliseconds": 0.4469,
+          "operationsPerSecond": 29183342.35,
+          "medianAllocatedBytes": 1336,
+          "checksum": 0,
+          "sampleMilliseconds": [
+            0.3443,
+            0.3583,
+            0.3698,
+            0.4469,
+            0.3678,
+            0.3806,
+            0.3726
+          ]
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 2.4071,
+          "minimumMilliseconds": 2.2922,
+          "maximumMilliseconds": 2.4944,
+          "operationsPerSecond": 1291751900.63,
+          "medianAllocatedBytes": 1336,
+          "checksum": 3640037376,
+          "sampleMilliseconds": [
+            2.4944,
+            2.2922,
+            2.3559,
+            2.4906,
+            2.4071,
+            2.3189,
+            2.4389
+          ]
+        },
+        {
+          "operation": "\u53D7\u63A7\u5E76\u884C\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 1.1056,
+          "minimumMilliseconds": 0.8534,
+          "maximumMilliseconds": 1.9137,
+          "operationsPerSecond": 703096960.93,
+          "medianAllocatedBytes": 102696,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            1.0717,
+            1.3009,
+            1.2527,
+            1.9137,
+            0.8534,
+            1.1056,
+            0.9246
+          ]
+        }
+      ],
+      "qualitativeNotes": [
+        "\u65E0\u7B2C\u4E09\u65B9\u8BB8\u53EF\u548C\u66FF\u6362\u98CE\u9669\uFF0C\u6570\u636E\u5E03\u5C40\u4E0E\u7ED3\u6784\u53D8\u66F4\u5B8C\u5168\u53EF\u63A7\u3002",
+        "PoC \u53EA\u5B9E\u73B0\u672C\u573A\u666F\u9700\u8981\u7684\u4E24 Archetype\u3001512 \u5B9E\u4F53 Chunk \u548C\u7A33\u5B9A\u4F4D\u7F6E\u8868\u3002",
+        "\u7EF4\u62A4\u6210\u672C\u6700\u9AD8\uFF1B\u67E5\u8BE2\u7EC4\u5408\u3001generation\u3001\u547D\u4EE4\u7F13\u51B2\u3001\u8C03\u8BD5\u5DE5\u5177\u548C AOT \u8986\u76D6\u5747\u9700\u81EA\u884C\u5EFA\u8BBE\u3002"
+      ]
+    },
+    {
+      "name": "Arch",
+      "version": "2.0.0.0",
+      "license": "Apache-2.0\uFF08Arch 2.1.0 NuGet \u5305\u5185 Arch.nuspec\uFF09",
+      "retainedManagedBytes": 4216872,
+      "validationStateSha256": "C52453EAB53333433AB570D4235C2B8CC1C31A86B91EF5B3F664DBC393F07C69",
+      "operations": [
+        {
+          "operation": "\u771F\u5B9E\u4E32\u884C\u9636\u6BB5\u6279\u6B21",
+          "samples": 7,
+          "operationsPerSample": 4005480,
+          "medianMilliseconds": 13.8933,
+          "minimumMilliseconds": 13.0067,
+          "maximumMilliseconds": 16.591,
+          "operationsPerSecond": 288302994.97,
+          "medianAllocatedBytes": 145472,
+          "checksum": 6041955618,
+          "sampleMilliseconds": [
+            13.8933,
+            16.591,
+            13.0067,
+            13.6677,
+            14.2619,
+            14.1487,
+            13.7171
+          ]
+        },
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 4.0469,
+          "minimumMilliseconds": 3.8608,
+          "maximumMilliseconds": 4.3118,
+          "operationsPerSecond": 192083817.24,
+          "medianAllocatedBytes": 2048,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            4.3071,
+            3.8936,
+            3.9423,
+            4.0469,
+            4.3118,
+            3.8608,
+            4.1517
+          ]
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 2.5127,
+          "minimumMilliseconds": 2.3841,
+          "maximumMilliseconds": 2.6287,
+          "operationsPerSecond": 42968917.9,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1472495664,
+          "sampleMilliseconds": [
+            2.5178,
+            2.5127,
+            2.4501,
+            2.6287,
+            2.4437,
+            2.5314,
+            2.3841
+          ]
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 1.1997,
+          "minimumMilliseconds": 1.1389,
+          "maximumMilliseconds": 1.2497,
+          "operationsPerSecond": 8995582.23,
+          "medianAllocatedBytes": 144664,
+          "checksum": 0,
+          "sampleMilliseconds": [
+            1.1997,
+            1.1646,
+            1.2464,
+            1.2153,
+            1.2497,
+            1.1389,
+            1.1964
+          ]
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 5.3803,
+          "minimumMilliseconds": 5.3231,
+          "maximumMilliseconds": 5.5285,
+          "operationsPerSecond": 577918703.42,
+          "medianAllocatedBytes": 2048,
+          "checksum": 3640037376,
+          "sampleMilliseconds": [
+            5.3789,
+            5.5285,
+            5.3364,
+            5.4509,
+            5.4126,
+            5.3231,
+            5.3803
+          ]
+        },
+        {
+          "operation": "\u53D7\u63A7\u5E76\u884C\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 3.189,
+          "minimumMilliseconds": 2.898,
+          "maximumMilliseconds": 3.862,
+          "operationsPerSecond": 243757917.84,
+          "medianAllocatedBytes": 105928,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            3.189,
+            3.8372,
+            3.185,
+            2.9033,
+            3.862,
+            3.3048,
+            2.898
+          ]
+        }
+      ],
+      "qualitativeNotes": [
+        "\u7EAF C#\uFF1Bnet8.0 \u8D44\u4EA7\u53EF\u7528\uFF1B\u5305\u5185\u6587\u6863\u58F0\u660E\u652F\u6301 AOT\u3002",
+        "\u539F\u751F\u63D0\u4F9B Archetype/Chunk\u3001\u67E5\u8BE2\u7F13\u5B58\u548C\u5E76\u884C\u67E5\u8BE2\uFF1B\u4E1A\u52A1\u901A\u8FC7 IMonsterEcsCandidate \u9694\u79BB\u3002",
+        "\u8C03\u8BD5\u65F6\u9700\u7406\u89E3 Entity generation\u3001Archetype \u8FC1\u79FB\u4E0E World \u751F\u547D\u5468\u671F\u3002"
+      ]
+    },
+    {
+      "name": "DefaultEcs",
+      "version": "0.17.2.0",
+      "license": "MIT-0\uFF08DefaultEcs 0.17.2 NuGet \u5305\u5185 DefaultEcs.nuspec\uFF09",
+      "retainedManagedBytes": 6052016,
+      "validationStateSha256": "C52453EAB53333433AB570D4235C2B8CC1C31A86B91EF5B3F664DBC393F07C69",
+      "operations": [
+        {
+          "operation": "\u771F\u5B9E\u4E32\u884C\u9636\u6BB5\u6279\u6B21",
+          "samples": 7,
+          "operationsPerSample": 4005480,
+          "medianMilliseconds": 14.432,
+          "minimumMilliseconds": 13.8573,
+          "maximumMilliseconds": 16.0608,
+          "operationsPerSecond": 277541574.28,
+          "medianAllocatedBytes": 1336,
+          "checksum": 6041955618,
+          "sampleMilliseconds": [
+            14.6444,
+            14.3523,
+            14.432,
+            14.7693,
+            13.8573,
+            16.0608,
+            14.2301
+          ]
+        },
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 6.0229,
+          "minimumMilliseconds": 5.834,
+          "maximumMilliseconds": 6.5142,
+          "operationsPerSecond": 129064736.26,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            5.968,
+            5.8778,
+            6.1149,
+            6.1559,
+            6.0229,
+            6.5142,
+            5.834
+          ]
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 1.3143,
+          "minimumMilliseconds": 1.2704,
+          "maximumMilliseconds": 1.4115,
+          "operationsPerSecond": 82148672.3,
+          "medianAllocatedBytes": 1336,
+          "checksum": 1472495664,
+          "sampleMilliseconds": [
+            1.3375,
+            1.317,
+            1.4115,
+            1.3009,
+            1.2973,
+            1.2704,
+            1.3143
+          ]
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 0.354,
+          "minimumMilliseconds": 0.3367,
+          "maximumMilliseconds": 0.3592,
+          "operationsPerSecond": 30485875.71,
+          "medianAllocatedBytes": 1336,
+          "checksum": 0,
+          "sampleMilliseconds": [
+            0.3592,
+            0.357,
+            0.3572,
+            0.3511,
+            0.3522,
+            0.3367,
+            0.354
+          ]
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 5.8137,
+          "minimumMilliseconds": 5.72,
+          "maximumMilliseconds": 6.4632,
+          "operationsPerSecond": 534835990.85,
+          "medianAllocatedBytes": 1336,
+          "checksum": 3640037376,
+          "sampleMilliseconds": [
+            6.0291,
+            5.72,
+            5.7331,
+            5.8075,
+            5.8137,
+            6.4632,
+            5.9352
+          ]
+        },
+        {
+          "operation": "\u53D7\u63A7\u5E76\u884C\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 1.9546,
+          "minimumMilliseconds": 1.9235,
+          "maximumMilliseconds": 2.666,
+          "operationsPerSecond": 397699785.12,
+          "medianAllocatedBytes": 107872,
+          "checksum": 1078632282,
+          "sampleMilliseconds": [
+            1.9292,
+            2.666,
+            1.9651,
+            1.9546,
+            2.1871,
+            1.9235,
+            1.9367
+          ]
+        }
+      ],
+      "qualitativeNotes": [
+        "\u7EAF C#\uFF1Bnetstandard2.1 \u8D44\u4EA7\u53EF\u7528\u4E8E\u5F53\u524D net8.0\u3002",
+        "EntitySet \u662F\u6301\u7EED\u7EF4\u62A4\u7684\u7F13\u5B58\u67E5\u8BE2\uFF1B\u672C\u6D4B\u8BD5\u7528\u56FA\u5B9A\u5206\u533A Parallel.For \u6BD4\u8F83\u5E76\u884C\u8BBF\u95EE\u3002",
+        "API \u7B80\u6D01\uFF0C\u4F46\u7EC4\u4EF6\u8BA2\u9605/EntitySet \u751F\u547D\u5468\u671F\u548C\u5E76\u53D1\u5199\u7EA6\u675F\u9700\u8981\u989D\u5916\u89C4\u8303\u3002"
+      ]
+    }
+  ],
+  "phaseGate": {
+    "passed": true,
+    "baseline": "\u65E7\u5F0F\u53EF\u53D8\u5BF9\u8C61\u57FA\u7EBF",
+    "candidate": "\u81EA\u7814\u6700\u5C0F Archetype/Chunk",
+    "stateSha256": "C52453EAB53333433AB570D4235C2B8CC1C31A86B91EF5B3F664DBC393F07C69",
+    "representativeElapsedRatio": 0.59,
+    "representativeMaxElapsedRatio": 0.8,
+    "representativeWinningSamples": 7,
+    "representativeRequiredWinningSamples": 5,
+    "totalSamples": 7,
+    "representativeSampleMaxElapsedRatio": 0.85,
+    "cachedQueryElapsedRatio": 0.3869,
+    "cachedQueryMaxElapsedRatio": 0.8,
+    "parallelElapsedRatio": 0.7228,
+    "parallelMaxElapsedRatio": 0.85,
+    "retainedManagedBytesRatio": 0.7666,
+    "retainedManagedBytesMaxRatio": 0.85,
+    "representativeMedianAllocatedBytes": 1336,
+    "structuralMedianAllocatedBytes": 1336,
+    "failures": []
+  }
+}

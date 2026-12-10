@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移英雄独立 DHStateWin 装备页 DHSW* 槽位的拖拽拿起、拖放穿戴/卸装、Alt+点击卸装入口和非槽位面板拖拽消费。",
+  "status": "main_hero_state_window_equipment_moving_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖英雄包视图打开时 DHStateWin 装备槽的基础拖拽/卸装/穿戴协议入口；完整旧 TDButton 事件树、透明像素命中、hover/down/disabled、完整点击音、英雄纸娃娃全 Blend 特效、英雄内功页、他人状态窗、右键边界复查和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryHitTestHeroStateUseItemSlot、TryHitTestHeroStatePanel 和 TryHandleHeroStateUseSlotDropAsync；TryBeginUseItemDragFromSlot 支持显式英雄装备来源；英雄状态窗装备槽接入拖拽拿起、拖放穿戴/卸装和 Alt+点击卸装，非槽位面板命中消费拖拽恢复。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog，验证 DHSW* 复用旧 DSW* 装备槽坐标。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DHStateWin 英雄装备槽交互阶段记录，保持角色状态窗口大项未完成。"
+    },
+    {
+      "file": "Resource/Migration/main-hero-state-window-equipment-moving-state.md",
+      "summary": "新增本轮人类可读迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "扩展 DHStateWin 装备槽交互资源审计记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "扩展 DHStateWin 装备槽交互机器可读审计记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "记录 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 的装备槽坐标扩展覆盖。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "记录 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 的装备槽坐标扩展覆盖。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2102-2159",
+      "rules": [
+        "DHStateWin 的 DHSW* 装备槽沿用主角 DSW* 坐标。"
+      ],
+      "newImplementation": "TryHitTestHeroStateUseItemSlot 在独立英雄状态窗装备页按 LegacyHeroStateWindowRules.TryGetUseSlotRect 命中英雄装备槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "7980-8175,4134-4170",
+      "rules": [
+        "装备移动物使用负数 g_MovingItem.Index。",
+        "英雄装备移动物使用 HERO_MIIDX_OFFSET=5000。",
+        "拿起装备时清空来源槽，取消时恢复原槽。"
+      ],
+      "newImplementation": "从 DHStateWin 拿起英雄装备时调用 TryBeginUseItemDragFromSlot(..., heroOverride: true)，继续使用现有英雄装备拖拽恢复路径。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11470-11480",
+      "rules": [
+        "装备移动物拖到背包侧进入卸装协议。"
+      ],
+      "newImplementation": "英雄装备拖到英雄包格时复用 EquipSystem.TryTakeOffDetachedItemAsync，发送 CM_HEROTAKEOFFITEM。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11385-11460",
+      "rules": [
+        "包裹物拖到装备槽按目标槽位尝试穿戴。"
+      ],
+      "newImplementation": "英雄包物品拖到 DHStateWin 装备槽时复用 EquipSystem.TryTakeOnMovingItemAsync，发送 CM_HEROTAKEONITEM。"
+    }
+  ],
+  "newTests": [
+    "LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 扩展 DHSW* 装备槽坐标断言"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warnings": "项目既有 Vulkan 过时 API / 非空属性和 .NET 预览 SDK 提示警告"
+    }
+  },
+  "notCompleted": [
+    "本阶段要求英雄包视图打开后进行拖拽/卸装；未声明在主背包视图或背包关闭时完成旧交互全量行为。",
+    "仍未接入 DHSW* 的完整 TDButton 控件树、透明像素 hit mask、hover/down/disabled、按下态、完整点击音和旧控件冒泡顺序。",
+    "装备槽裸右键边界已有前序源码记录，但本轮没有扩展新的右键业务；后续仍需结合完整控件树复查。",
+    "英雄纸娃娃装备变化后的衣服/武器/头盔/时装/内力状态图全 DrawBlend、英雄内功页、他人状态窗和截图级像素对照仍未完整迁移。"
+  ]
+}

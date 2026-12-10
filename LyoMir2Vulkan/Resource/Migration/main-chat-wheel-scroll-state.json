@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-05-21",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 ClMain.pas 的聊天板鼠标滚轮公式，并接入新端游戏内鼠标滚轮处理。",
+  "status": "chat_wheel_scroll_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧源码实现聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏显示规则。",
+      "增加 UI 命中测试：按钮真实区域、透明区域穿透、拖动边界、焦点切换、滚轮滚动；断言依据旧 DWinCtl.pas 源码规则。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 ClMain.FormMouseWheel 的聊天板滚轮公式和新端调用点；旧 DBChat/DBChatWin/DMBChat/DBDBChatScroll 控件树、真实资源绘制、滚动条联动、聊天频道/历史/颜色和真实窗口遮挡冒泡仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15388-15440",
+      "rules": [
+        "WheelDelta > 0 上滚，WheelDelta < 0 下滚",
+        "Ctrl 滚轮按 VIEWCHATLINE 翻页",
+        "非 Ctrl 且 DBChat 不可见时按 1 行滚动",
+        "非 Ctrl 且 DBChat 可见时按最多 3 行滚动",
+        "ChatBoardTop 夹取到 0..ChatStrs.Count-1",
+        "本过程不调用 g_DWinMan.MouseWheel"
+      ],
+      "newImplementation": "MirLegacyChatWheelScroll.ApplyWheelDelta and Main.HandleRenderControlMouseWheel"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21",
+      "rules": ["VIEWCHATLINE = 9"],
+      "newImplementation": "MirLegacyChatWheelScroll.DefaultViewChatLine and Main.ViewChatLine"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyChatWheelScroll.cs",
+      "summary": "新增旧聊天板滚轮公式纯函数。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "游戏内鼠标滚轮改用旧公式更新 _chatBoardTop。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增普通 1/3 行滚动、Ctrl 翻页和边界夹取检查。"
+    }
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 23
+  },
+  "notCompleted": [
+    "尚未接入旧 DBChat/DBChatWin 真实控件树、资源贴图、透明命中和遮挡冒泡。",
+    "尚未迁移 DBChatPrev/DBChatNext/DMBChat/DBDBChatScroll 与滚轮后的滑块位置同步。",
+    "DBChat.Visible 已从 _chatStatusLarge 阶段代理拆出为 _chatPanelVisible，并覆盖 DBHideChatClick、输入关闭和展开区点击的阶段来源；旧 DBChat/DBChatWin/DMBChat 控件树内其他可见性来源仍需随真实控件树迁移继续补齐。",
+    "尚未完成聊天频道、输入限制、历史浏览、私聊、复制粘贴、颜色和系统消息显示规则。"
+  ]
+}

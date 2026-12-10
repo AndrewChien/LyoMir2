@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移自己的摆摊窗口 DGridStore 基础拖拽入口：背包格拖到摊位格打开 DWStoreItemPrice，摊位已有物品可拿起并释放到背包侧下架；后续记录已阶段接入 g_WaitingStallItem/UpdateBagStallItem 核心等待项、摊位格拿起清槽/取消恢复状态和主背包侧 NeedIdentify=4 非营业摊位物品撤回拿起；本轮补明旧 AddStallItem 不按释放格指定落点。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只覆盖 DGridStore 基础拖拽入口；后续记录已阶段接入等待项核心状态，但旧 TDGrid/TDEdit/TDButton 完整状态、旧提示系统和大量其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖基础拖拽上架到定价窗和阶段性摊位物品下架入口；后续记录已阶段接入 g_WaitingStallItem/UpdateBagStallItem 核心等待项和摊位格拿起清槽/取消恢复状态，但完整 TDGrid 事件、旧输入框、旧按钮和旧提示系统仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:17185-17218",
+      "rule": "DGridStoreGridSelect：无移动物品且摊位格有物品时设置 g_boItemMoving、g_MovingItem.Index=idx+STALL_MIIDX_OFFSET、拷贝摊位物品并清空原格；已有移动物品且来源背包格 6..MAXBAGITEM-1、CanAddStallItem 成功时设置 g_WaitingStallItem、取消移动、清空价格输入、显示 DWStoreItemPrice 并聚焦；摊位满弹旧提示；已有摊位移动物品时 AddStallItem。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:689-706",
+      "rule": "AddStallItem 先按同 MakeIndex 替换已有非空槽，未命中时写入第一个 s.Name='' 空槽；释放到哪个 DGridStore 可见格不会成为指定落点。"
+    },
+    {
+      "source": "MirClient/FState.pas:27363-27423",
+      "rule": "价格窗取消恢复等待物品状态；确认时给等待物品写 NeedIdentify/Price，非营业 AddStallItem 成功后 UpdateBagStallItem(...,4) 并播放物品音，营业时发送 CM_UPDATESTALLITEM。"
+    },
+    {
+      "source": "MirClient/MShare.pas:934-940",
+      "rule": "g_WStall=80，g_WStallPrice=81，g_PStallPrice0=82，g_PStallPrice1=83。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ItemDragSource.Stall、摆摊专用拖拽处理和经典主背包命中辅助；自己的摆摊窗口打开时，主背包实际格子 6 及以上物品可拖到 DGridStore 打开 DWStoreItemPrice。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "摊位已有物品可作为阶段性 Stall 拖拽来源拿起；后续记录 main-stall-slot-drag-state.* 已把拿起推进到真实清槽、取消/放回恢复和拖回背包侧按营业状态下架。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "摊位满时显示旧 DMessageDlg DialogSize=1 风格提示；Alt+点击阶段入口同步限制为主背包格 6 及以上，并复用相同的满摊/已上架检查。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "后续记录 main-stall-waiting-state.* 已阶段接入 g_WaitingStallItem 与 UpdateBagStallItem 核心状态：价格窗等待项、取消恢复、确认后主背包 NeedIdentify=4/5 标记和营业中回包回滚。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "后续记录 main-stall-slot-drag-state.* 已阶段接入摊位已有物品移动状态：拿起时真实清空本地摊位槽，取消/放回时按旧 AddStallItem 语义恢复，拖回背包侧按营业状态下架或等待 CM_UPDATESTALLITEM 回包。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "后续记录 main-stall-bag-needidentify-pickup.* 已阶段接入主背包侧 NeedIdentify=4 非营业摊位物品撤回：点击拿起前恢复主背包标记并按物品名与 MakeIndex 从本地摊位槽删除，NeedIdentify=5 仍禁止。"
+    }
+  ],
+  "covered": [
+    "主背包在摆摊窗口打开时按经典背包实际格子命中，而不是特殊 UI 临时 8x7 面板。",
+    "背包格 6 及以上物品拖到 DGridStore 旧格子会打开旧资源定价窗。",
+    "摊位已有物品可拿起，后续记录已阶段实现拿起清槽、取消/放回恢复和释放到主背包侧下架。",
+    "主背包侧 NeedIdentify=4 非营业摊位物品点击拿起已由后续记录阶段性补齐：先恢复背包标记并从本地摊位槽删除，再继续普通拖拽；NeedIdentify=5 仍禁止。",
+    "价格窗可见时阻断摆摊格和背包拖拽穿透，不依赖当帧是否已完成旧资源绘制。",
+    "摊位满时不打开价格窗，并弹出阶段性旧提示。"
+  ],
+  "notCompleted": [
+    "后续记录已阶段实现旧 g_WaitingStallItem 核心等待项、UpdateBagStallItem 主背包 NeedIdentify 状态流和摊位格拿起清槽/取消恢复，但尚未接入完整旧 TDGrid 清格/回包/换位状态机。",
+    "摊位格释放回摊位侧当前按旧 AddStallItem 的同 MakeIndex 替换/首空槽扫描恢复；旧源码没有按释放格指定落点，因此不再把“指定落点”列为未迁移目标。",
+    "未迁移摊位格内部完整换位、Shift 拆分、双击、右键、滚轮、透明真实命中和点击音全规则。",
+    "价格窗取消/确认的核心等待项恢复、失败回包和营业中 CM_UPDATESTALLITEM 回滚已阶段接入；旧阻塞弹框、提示音和完整控件事件顺序仍未完整等价。",
+    "旧 TDButton/TDEdit/DMessageDlg 完整状态、DirectPaint、选区、IME、阻塞式事件循环和 HideAllControls/RestoreHideControls 仍未迁移。",
+    "整个摆摊系统仍未完成，根计划中的摆摊窗口大项和资源选择规则大项不能打勾。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "errors": 0
+  }
+}

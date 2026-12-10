@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "调整 MirClient/Main.cs 经典主背包 DGoldClick 金币移动入口与 DrawMovingObject 金币拖拽图标。",
+  "status": "main_bag_classic_gold_drag_state_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前记录只覆盖经典主背包 DGoldClick 的金币移动入口、s_money 音效和旧 Items[115] 金币拖拽图标；后续 main-bag-classic-drop-gold-dialog 已阶段性迁移金币丢弃数量输入和 SendDropGold 协议；后续 main-bag-classic-deal-gold-drag 已阶段性迁移交易金币 Index=-97/-98、DealZeroGold 和 CM_DEALCHGGOLD 协议链；后续 main-bag-classic-gold-button-state 已阶段性迁移 DGold 旧 TDButton 按下态和 MouseUp 同区域触发；后续 main-bag-classic-button-clickinv-throttle 已阶段性迁移 DGold 及其它经典背包手写按钮的 150ms ClickInv 节流；旧 DMessageDlg 资源框/输入框完整绘制、金币拆分、完整交易窗口资源控件树、旧 TDButton hover/disabled/透明命中和 TDGrid 状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ItemDragSource.Gold、SndMoney=106、DGoldClick 启动/取消金币移动，金币移动时绘制 Items[115] 并阻断普通物品拖拽和地图点击穿透。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包金币拖拽入口迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-icon-text.md",
+      "summary": "更新 DGold 旧记录的未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-gold-icon-text.json",
+      "summary": "同步 DGold 旧记录的未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DGold/DrawMovingObject 金币拖拽图标阶段落地项。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DGold/DrawMovingObject 金币拖拽图标阶段落地项；后续记录补充 DGold 按下态。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.md",
+      "summary": "后续记录已补充 DBackgroundBackgroundClick 丢金币输入和 CM_DROPGOLD 协议发送。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.json",
+      "summary": "后续记录已补充 DBackgroundBackgroundClick 丢金币输入和 CM_DROPGOLD 协议发送。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11780-11789",
+      "rules": [
+        "DGoldClick 在 not g_boItemMoving 且金币大于 0 时播放 s_money。",
+        "设置 g_boItemMoving=True、g_MovingItem.Index=-98、g_MovingItem.item.s.Name=g_sGoldName。"
+      ],
+      "newImplementation": "Main.TryHandleLegacyBagGoldClick 点击 _bagGoldRect 时设置 ItemDragSource.Gold、_itemDragSourceIndex=-98、_itemDragGoldAmount=_world.MyGold 并播放 SndMoney=106。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11790-11795",
+      "rules": [
+        "当前 g_MovingItem.Index 为 -97 或 -98 时再次点击 DGold 取消移动状态。",
+        "Index=-97 时额外调用 DealZeroGold。"
+      ],
+      "newImplementation": "当前拖拽来源为 Gold 时再次点击 _bagGoldRect 调用 ClearItemDrag；后续 main-bag-classic-deal-gold-drag 已阶段性迁移 Index=-97/DealZeroGold 清零交易金币分支。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "1524-1536",
+      "rules": [
+        "DrawMovingObject 对金币使用 g_WBagItemImages.Images[115]。"
+      ],
+      "newImplementation": "TryDrawClassicBagUi.DrawDragOverlay 在 ItemDragSource.Gold 时绘制 Items[115]；资源不可用时不使用 _whiteTexture 占位。"
+    },
+    {
+      "file": "MirClient/SoundUtil.pas",
+      "lines": "100",
+      "rules": [
+        "s_money=106。"
+      ],
+      "newImplementation": "Main 新增 SndMoney=106，金币移动启动时调用 TryPlayUiSfx(SndMoney)。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4326-4341",
+      "rules": [
+        "背景点击移动金币会打开丢弃金币数量输入框并发送 SendDropGold。"
+      ],
+      "newImplementation": "后续 main-bag-classic-drop-gold-dialog 已阶段性接入数量输入和 CM_DROPGOLD 发送；旧 DMessageDlg 资源框、按钮贴图和输入框绘制仍未完整迁移。"
+    }
+  ],
+  "remainingSelfDrawPaths": [
+    "DBackgroundBackgroundClick 的丢金币数量输入框与 SendDropGold 协议已在后续 main-bag-classic-drop-gold-dialog 中阶段性迁移；旧 DMessageDlg 资源框、按钮状态和输入框绘制仍未完整等价。",
+    "交易窗口 DDGoldClick、DealZeroGold、金币交易数量输入和服务端金币变更回包已在后续 main-bag-classic-deal-gold-drag 中阶段性迁移；旧 DDealDlg/DDealRemoteDlg 资源控件树、DDRGold 远端按钮资源状态和交易物品完整状态机仍未完整迁移。",
+    "金币拆分和完整交易失败 UI 状态机未完整迁移。",
+    "DGold 旧 TDButton down 态已在后续 main-bag-classic-gold-button-state 中阶段迁移，150ms ClickInv 节流已在后续 main-bag-classic-button-clickinv-throttle 中阶段迁移；hover、disabled、透明命中和完整点击音类别状态机未迁移。",
+    "旧 g_sGoldName 可配置金币名称未全量接入。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 DMessageDlg 资源框/按钮贴图/输入框绘制、金币拆分和完整交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。"
+  ]
+}

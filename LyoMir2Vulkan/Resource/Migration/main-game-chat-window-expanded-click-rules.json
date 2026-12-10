@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-05-30",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移展开聊天窗口 DBChatWinMouseDown 的局部命中、nY 偏移、行号计算和点击回填入口。",
+  "status": "main_game_chat_window_expanded_click_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DBChatWinMouseDown 的展开聊天窗口点击阶段语义；旧 DBChat/DBChatWin/DMBChat 完整控件树、频道、IME、右键菜单、遮挡冒泡和完整输入行为仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24452-24455",
+      "summary": "DBChatWinInRealArea 总是返回 True。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24474-24476",
+      "summary": "DBChatWinMouseDown 使用 nY=(12-g_ChatWindowLines)*15，命中区为 X=21..337、Y=-204+nY..-204+VIEWCHATLINE*12。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24476-24489",
+      "summary": "命中行号为 ChatBoardTop + (Y + 204 - nY) div 12；Ctrl 填整行，普通点击填私聊前缀；命中区内无行则清空 DEdChat.Text。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24337-24345",
+      "summary": "DBChatRangeClick 让 g_ChatWindowLines 在 4/8/12 间循环，并影响 nY。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24429-24450",
+      "summary": "DBChatWinDirectPaint 中 WLib.Images[FaceIndex] 后的 DrawBlend_Mix 背景绘制、Canvas 颜色设置和 TextOutA 文字输出均为注释代码；真实底栏聊天文字仍由 DBottomDirectPaint 绘制。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增展开聊天窗口局部命中常量、nY 偏移、局部/屏幕命中、行号解析方法，并记录 DBChatWinDirectPaint 背景/文字绘制为旧端注释分支。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "展开聊天状态下点击先按 DBChatWinMouseDown 规则选行，旧局部规则未命中时保留上一阶段点击映射。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增展开聊天窗口点击规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整聊天窗口项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "g_ChatWindowLines=12 时局部命中区为 21..337、-204..-96。",
+    "g_ChatWindowLines=8 时局部 top 按 nY 移动到 -144。",
+    "g_ChatWindowLines=4 时旧公式形成空局部命中区。",
+    "旧包含式右/下边界和 div 12 行号结果已有测试。",
+    "Ctrl/普通点击文本仍复用旧 ExtractUserName 规则。",
+    "DBChatWinDirectPaint 的背景 DrawBlend_Mix 和文字 TextOutA 是旧端注释代码，规则层断言不得把它们作为活跃绘制缺口。"
+  ],
+  "notCompleted": [
+    "尚未创建真实旧 DBChat/DBChatWin/DMBChat 控件树。",
+    "屏幕适配仍基于当前阶段聊天板文本原点，未完整复刻 DWinCtl 父子坐标。",
+    "旧透明命中、遮挡冒泡、鼠标捕获、点击音和 DBChat.Visible 全部来源仍未完整接入。",
+    "DBChatWinDirectPaint 背景/文字输出是旧端注释分支，不作为待绘制资源；DMBChat、DBChatWin 父子可见性、真实控件树和滚动遮挡仍未完整接入。",
+    "DEdChat 的 IME、选区、右键菜单、ANSI 光标索引、复制粘贴和完整焦点链仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,352 @@
+{
+    "generatedAt":  "2026-05-19",
+    "updatedAt":  "2026-06-01",
+    "sourceRoot":  "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+    "encodingNote":  "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+    "scope":  "阶段迁移 MirClient/Main.cs 行会主窗口 DGuildDlg：停用 _whiteTexture 临时矩形 fallback，补回服务端回包打开首页/成员页、旧 Left=0 Top=-3 默认坐标、首页/成员列表查询节流、聊天页签缓存、3 行滚动、单一 GuildTopLine 滚动位、26 行正文边界、掌门管理按钮可见性、添加/删除成员、联盟/取消联盟、公告/职位编辑 DGuildEditNotice 专用窗口阶段布局和协议入口、旧 GuildStrs/GuildMembers 显示和编辑源、行会标题 Char(7) 数据保留与绘制前剥离、旧 GuildStrs.Objects 可选 TColor 承载与绘制转换、成员变更 OK 后刷新成员列表、行会服务端结果旧 DMessageDlg 文本映射、DGuildEditNotice 内部按钮真实非透明像素命中，以及主窗口按钮真实非透明像素命中、MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域触发、150ms ClickInv 冷却、主按钮 csNorm 点击音、公告/职位编辑框 Memo 区滚轮可视滚动、点击定位输入光标、Delete 删除光标后字符、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色、鼠标拖选扩展选区、按旧 TDMemo.RefListWidth 的 Width-20 可视折行映射，以及首页/成员列表/聊天页共用单一 GuildTopLine，按钮点击不提前清零、服务端回包打开时才重置滚动顶行，并补回行会聊天拒收和黑名单过滤顺序；后续 main-game-bottom-refuse-buttons-state 阶段已把底栏四个 DBRefuse* 按钮接到运行期门控。",
+    "status":  "main_guild_dialog_button_click_sound_partial",
+    "todoStatus":  {
+                       "rootPlanItem":  "基于旧客户端/服务端源码实现行会窗口：公告、成员列表、职位、申请/退出/编辑、滚动、链接命令、关闭行为。",
+                       "checked":  false,
+                       "reason":  "当前覆盖 DGuildDlg 主背景、回包打开、旧 Left=0 Top=-3 默认坐标、首页/成员列表查询、聊天缓存切换、单一 GuildTopLine、滚动步长、26 行正文边界、掌门按钮可见性、添加/删除成员、联盟/取消联盟、公告/职位编辑 DGuildEditNotice 专用窗口阶段布局和协议入口、首页 GuildStrs 分段打包、成员列表 GuildStrs/GuildMembers 编辑源、标题 Char(7) 数据保留与绘制前剥离、旧 GuildStrs.Objects 可选 TColor 承载与绘制转换、成员变更 OK 后刷新成员列表，添加/删除成员、职位更新、联盟/取消联盟和创建行会服务端结果旧 DMessageDlg 文本子集，以及主窗口和 DGuildEditNotice 内部按钮真实像素命中、捕获/释放触发和主按钮 csNorm 点击音子集；前序补入公告/职位编辑框 Memo 区滚轮可视滚动、点击定位输入光标、插入点编辑、Delete 删除光标后字符、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色、鼠标拖选扩展选区，以及按旧 TDMemo.RefListWidth 的 Width-20 宽度建立可视折行表；前序补正单一 GuildTopLine，首页/成员列表/聊天页共用顶行，Home/List/Chat 点击不提前清零，服务端回包打开时才重置；后续已把底栏四个 DBRefuse* 按钮接到运行期门控；但真实 Memo 控件、系统滚动条、IME、右键菜单、真实 TextOut/BoldTextOut 字体度量、战争/取消战争点击过程和完整服务端联动仍未完整迁移。旧源码确认 DGuildDlg 主按钮默认只绘制 FaceIndex，未绑定专属按下态 DirectPaint。"
+                   },
+    "changedFiles":  [
+                         {
+                             "file":  "MirClient/Main.cs",
+                             "summary":  "TryDrawGroupGuildUi 不再要求 _whiteTexture；WMain 或 WMain[180] 不可用时清空热区并返回 false；新增聊天按钮热区、聊天页绘制、3 行滚动、26 行正文边界、旧 GuildDisplayLines 渲染、行会回包打开 UI 回调、掌门管理按钮可见性、添加/删除成员、联盟/取消联盟、公告/职位 DGuildEditNotice 专用窗口阶段编辑；本轮新增行会正文绘制前剥离行首 Char(7)，并在显示行存在 LegacyColor 时按 Delphi TColor 转换绘制颜色；前序已新增服务端打开首页/成员列表时重置到旧 Left=0 Top=-3、行会主窗口按钮真实非透明像素命中、MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域触发、每按钮 150ms ClickInv 冷却和鼠标捕获释放收口；本轮再补主行会按钮旧 csNorm 点击音；前序补公告/职位编辑框 Memo 区滚轮可视滚动，并把行会主窗口滚动收敛为单一 _guildScrollTop，Home/List/Chat 点击不提前清零，服务端回包打开时才重置。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyGuildWindowRules.cs",
+                             "summary":  "新增行会窗口滚动和按钮点击音纯规则，固化旧 DGuildDlg 的 26 行可见边界、3 行滚动步长、GuildTopLine+12<Count 下滚条件、主按钮 ClickCount=csNorm，以及战争/取消战争无旧点击过程的边界。"
+                         },
+                         {
+                             "file":  "MirClient/Main.LoginUi.cs",
+                             "summary":  "修正 LoginUiScreen.None 下旧 DMessageDlg 文本输入框的鼠标点击和释放布局；新增 LegacyGuildEditNotice 文本输入布局，按旧 WMain[204]、WMain[361/362]、WMain[64/65] 绘制公告/职位编辑窗口、Memo 区和提示文本；本轮新增 DGEOk/DGEClose MouseDown/MouseUp 的真实非透明像素命中，保存 Memo 区可见首行以支持滚轮滚动，并接入点击定位输入光标、插入点输入、退格、Delete、左右/Home/End 光标移动、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色和鼠标拖选扩展选区；本轮继续按旧 TDMemo.RefListWidth 的 Width-20 宽度建立可视折行表，绘制、滚动、鼠标定位、上下/翻页和选区均使用折行后的可视行映射。"
+                         },
+                         {
+                             "file":  "MirClient/Main.cs",
+                             "summary":  "本轮在主鼠标移动分发中优先交给 LegacyGuildEditNotice Memo 拖选捕获处理，避免拖选期间落到其它 UI hover/拖动路径。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/GuildSystem.cs",
+                             "summary":  "新增行会首页/成员列表查询入口、旧 g_dwQueryMsgTick 3000ms 查询节流、服务端回包打开首页/成员页状态、聊天页签状态、CM_GUILDADDMEMBER/CM_GUILDDELMEMBER/CM_GUILDUPDATENOTICE/CM_GUILDUPDATERANKINFO 字符串发送封装；本轮新增成员变更 OK 后的 CM_GUILDMEMBERLIST 刷新入口。"
+                         },
+                         {
+                             "file":  "MirClient.Core/World/MirWorldState.cs",
+                             "summary":  "新增行会聊天缓存，按旧 GuildChats 超过 500 条后删除最旧 101 条；新增旧 GuildStrs 显示行、旧 GuildMembers 编辑源、GBK 字节 fmstr 打包和尾部分隔符旧循环语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Messages/MirChatGroupGuildMessageHandlers.cs",
+                             "summary":  "SM_GUILDMESSAGE 除普通聊天外同步写入行会聊天缓存，并接入旧拒收/黑名单门控。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyChatReceiveRules.cs",
+                             "summary":  "新增旧聊天接收门控 helper，固化 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 的拒收分支和旧 ExtractUserName 黑名单解析顺序。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Messages/MirGroupGuildMessageHandlers.cs",
+                             "summary":  "SM_OPENGUILDDLG/SM_SENDGUILDMEMBERLIST 应用数据后回调 UI 打开首页/成员页。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "新增行会聊天缓存溢出删除 101 条、首页 GuildStrs 分段显示、成员列表显示/编辑源、标题/职位行旧 TColor 对象承载、服务端结果文本、成员变更刷新、滚动规则、主按钮点击音规则和聊天页切换恢复上一页态回归测试。"
+                         },
+                         {
+                             "file":  "ClientParityRestorationPlan.md",
+                             "summary":  "补充行会窗口阶段性说明，保持待办未勾选。"
+                         },
+                         {
+                             "file":  "Resource/Migration/main-guild-dialog-selfdraw-removal.md",
+                             "summary":  "补充行会窗口交互迁移的人类可读记录。"
+                         },
+                         {
+                             "file":  "Resource/Migration/main-guild-dialog-selfdraw-removal.json",
+                             "summary":  "补充行会窗口交互迁移的机器可读记录。"
+                         },
+                         {
+                             "file":  "MirClient.Core/World/MirGuildDisplayLine.cs",
+                             "summary":  "行会显示行结构新增 LegacyColor，可承载旧 GuildStrs.Objects 的 Delphi TColor，并保留 White 兼容标记。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyGuildServerMessageRules.cs",
+                             "summary":  "新增行会服务端 OK/FAIL 回包的旧 DMessageDlg 文本映射，集中覆盖添加/删除成员、职位更新、联盟/取消联盟和创建行会结果。"
+                         }
+                     ],
+    "coveredOldSourceRules":  [
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "2821-2823",
+                                      "rules":  [
+                                                    "DGuildDlg 初始化 Left=0 Top=0",
+                                                    "DGuildDlg.SetImgIndex(g_WMainImages, 180)"
+                                                ],
+                                      "newImplementation":  "Main.TryDrawGroupGuildUi 使用 WMain[180] 的实际尺寸作为行会窗口背景。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15345-15349",
+                                      "rules":  [
+                                                    "ShowGuildDlg 设置 DGuildDlg.Visible=True",
+                                                    "ShowGuildDlg 设置 DGuildDlg.Top=-3 Left=0",
+                                                    "ShowGuildDlg 设置 GuildTopLine=0"
+                                                ],
+                                      "newImplementation":  "服务端 SM_OPENGUILDDLG/SM_SENDGUILDMEMBERLIST 回包后重置滚动，并把新端行会窗口坐标恢复为旧 Left=0 Top=-3；拖动夹取允许保留 Top=-3 顶部偏移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15627-15649",
+                                      "rules":  [
+                                                    "DGuildDlgDirectPaint 绘制 WLib.Images[FaceIndex]",
+                                                    "标题 Guild 绘制于 Left+320 Top+13",
+                                                    "正文从 Left+24 Top+41 开始，行高 14",
+                                                    "GuildStrs.Objects[i] 非 0 时作为文本颜色，否则按 BoGuildChat 选择 GetRGB(2) 或 clSilver"
+                                                ],
+                                      "newImplementation":  "Main.TryDrawGroupGuildUi 继续以 panelX+320/panelY+13 和 panelX+24/panelY+41 绘制标题和正文，行高 14；聊天页默认色阶段接入 GetRGB(2)，标题 LegacyColor、行首 Char(7) 绘制前剥离和旧 TColor 转 Color4 已阶段接入。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15651-15675",
+                                      "rules":  [
+                                                    "DGDUpClick 每次上滚 3 行",
+                                                    "DGDDownClick 在 GuildTopLine+12\u003cGuildStrs.Count 时下滚 3 行",
+                                                    "DGDCloseClick 隐藏窗口并设置 BoGuildChat=False"
+                                                ],
+                                      "newImplementation":  "Main.cs 行会滚动按钮改为每次 3 行，绘制时按可见行数夹取；关闭窗口时 GuildSystem.CloseAll 清空 ChatVisible。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15682-15692",
+                                      "rules":  [
+                                                    "DGDHomeClick 和 DGDListClick 受 g_dwQueryMsgTick 3000ms 查询节流",
+                                                    "DGDHomeClick 发送 CM_GUILDHOME 并设置 BoGuildChat=False",
+                                                    "DGDListClick 发送 CM_GUILDMEMBERLIST 并设置 BoGuildChat=False"
+                                                ],
+                                      "newImplementation":  "GuildSystem.TryQueryHome/TryOpenMemberList 按 3000ms 冷却发送 CM_GUILDHOME/CM_GUILDMEMBERLIST，并关闭聊天页签。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15766-15787",
+                                      "rules":  [
+                                                    "AddGuildChat 追加 GuildChats",
+                                                    "GuildChats.Count \u003e 500 时删除最旧 101 条",
+                                                    "BoGuildChat=True 时 GuildStrs.Assign(GuildChats)",
+                                                    "DGDChatClick 在 GuildStrs 与 GuildChats 之间切换"
+                                                ],
+                                      "newImplementation":  "MirWorldState.AddGuildChat 保留同样的缓存上限删除规则；TryDrawGroupGuildUi 在 GuildSystem.ChatVisible 时显示 GuildChatLines；聊天按钮切换 ChatVisible，并保留当前 GuildTopLine；关闭聊天后恢复先前首页或成员列表页态。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15345-15372",
+                                      "rules":  [
+                                                    "GuildCommanderMode=True 时显示 DGDAddMem/DGDDelMem/DGDEditNotice/DGDEditGrade/DGDAlly/DGDBreakAlly/DGDWar/DGDCancelWar",
+                                                    "GuildCommanderMode=False 时隐藏这些管理按钮"
+                                                ],
+                                      "newImplementation":  "Main.TryDrawGroupGuildUi 只在 world.GuildCommanderMode 为 true 时绘制并建立管理按钮热区；非掌门模式不绘制这些按钮。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15696-15733",
+                                      "rules":  [
+                                                    "DGDAddMemClick 使用 DMessageDlg 输入人物名后 SendGuildAddMem",
+                                                    "DGDDelMemClick 使用 DMessageDlg 输入人物名后 SendGuildDelMem",
+                                                    "DGDAllyClick 确认后 SendSay(\u0027@联盟\u0027)",
+                                                    "DGDBreakAllyClick 输入行会名后 SendSay(\u0027@取消联盟 \u0027 + name)"
+                                                ],
+                                      "newImplementation":  "Main.HandleGuildClickAsync 通过旧 DMessageDlg 文本输入或 Classic1 确认框接入同文案，并调用 GuildSystem 发送 CM_GUILDADDMEMBER/CM_GUILDDELMEMBER 或 ChatSendSystem 发送 @联盟/@取消联盟。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15375-15475,15737-15759; SceneUI/DWinCtl.pas:5073-5124",
+                                      "rules":  [
+                                                    "ShowGuildEditNotice 使用 DGuildEditNotice WMain[204] 和 Memo.Lines.Assign(GuildNotice)",
+                                                    "公告每行拼接 CR，空行额外补一个空格，超过 14000 字符截断并提示",
+                                                    "ShowGuildEditGrade 在 GuildMembers 为空时提示先点击成员列表",
+                                                    "职位编辑使用 Memo.Lines.Assign(GuildMembers)，每行拼接 CR，超过 15000 字符截断并提示"
+                                                ],
+                                      "newImplementation":  "Main 和 Main.LoginUi 阶段接入 DGuildEditNotice：公告/职位入口改用 LegacyGuildEditNotice，绘制 WMain[204] 专用背景、DGEOk WMain[361]/按下 WMain[362]、DGEClose WMain[64]/按下 WMain[65]、Memo 区 Left+16 Top+36 571x246 和 Left+18 Top+291 黄色提示；继续复用多行输入实现数据拼接、长度截断、成员列表为空提示和协议发送；本轮新增 Memo 区滚轮每次 3 行可视滚动，支持点击估算行列后定位输入光标，并支持 Delete 删除光标后字符、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色和鼠标拖选扩展选区；本轮继续按旧 TDMemo.RefListWidth 的 Width-20 可视折行规则把长行拆成可视行，并将绘制、滚轮、鼠标定位、上下/翻页和选区映射回原始文本索引。真实 Memo 控件、系统滚动条与阻塞循环仍未迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "10394-10449",
+                                      "rules":  [
+                                                    "SM_GUILDMESSAGE 解码后进入聊天板",
+                                                    "SM_GUILDMESSAGE 同时调用 FrmDlg.AddGuildChat"
+                                                ],
+                                      "newImplementation":  "MirChatGroupGuildMessageHandlers.SM_GUILDMESSAGE 调用 world.AddGuildChat 后继续 AddChatLine。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "13668-13756,13759-13806",
+                                      "rules":  [
+                                                    "ClientGetOpenGuildDlg 解析首页并调用 ShowGuildDlg",
+                                                    "ClientGetSendGuildMemberList 清空 GuildStrs/GuildMembers 并写入成员列表"
+                                                ],
+                                      "newImplementation":  "MirGroupGuildMessageHandlers 在应用首页/成员列表数据后回调 Main.cs 打开对应行会页并重置滚动。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "7474-7480,7556-7610",
+                                      "rules":  [
+                                                    "底栏打开行会发送 CM_OPENGUILDDLG",
+                                                    "窗口首页按钮发送 CM_GUILDHOME",
+                                                    "窗口成员列表按钮发送 CM_GUILDMEMBERLIST",
+                                                    "添加成员发送 CM_GUILDADDMEMBER + EncodeString(who)",
+                                                    "删除成员发送 CM_GUILDDELMEMBER + EncodeString(who)",
+                                                    "更新公告发送 CM_GUILDUPDATENOTICE + EncodeString(notices)",
+                                                    "更新职位发送 CM_GUILDUPDATERANKINFO + EncodeString(rankinfo)"
+                                                ],
+                                      "newImplementation":  "GuildSystem.ToggleDialog 保留 CM_OPENGUILDDLG；TryQueryHome/TryOpenMemberList 分别发送 CM_GUILDHOME/CM_GUILDMEMBERLIST；本轮新增添加/删除成员和公告/职位更新字符串协议封装。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClFunc.pas",
+                                      "lines":  "226-236",
+                                      "rules":  [
+                                                    "fmstr(Str,Len) 按 Length(AnsiString(Str)) 补空格",
+                                                    "任何字符串至少追加 1 个空格"
+                                                ],
+                                      "newImplementation":  "MirWorldState.FmStrAnsi 使用 GBK 字节数实现旧 fmstr 补空格规则。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "13668-13756",
+                                      "rules":  [
+                                                    "ClientGetOpenGuildDlg 按 \u003cNotice\u003e/\u003cKillGuilds\u003e/\u003cAllyGuilds\u003e 和任意 \u003c...\u003e 标题构建 GuildStrs",
+                                                    "敌对行会和联盟行会按 fmstr(data,18) 横向打包",
+                                                    "Length(linestr)\u003e80 时先写入当前 linestr 并清空"
+                                                ],
+                                      "newImplementation":  "MirWorldState.ApplyOpenGuildDialog 生成 MirGuildDisplayLine，保留 Char(7) 白色标题、空行、公告行、GBK 字节 80 边界和旧超过边界时跳过当前 token 的行为。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "13695,13703,13715,13732",
+                                      "rules":  [
+                                                    "首页标题行使用 Char(7) 前缀",
+                                                    "标题行通过 GuildStrs.Objects 写入白色颜色对象"
+                                                ],
+                                      "newImplementation":  "MirWorldState 数据层继续保留 Char(7) 前缀和 clWhite 颜色对象；Main.TryDrawGroupGuildUi 绘制前只剥离行首 Char(7)，并按旧 TColor 转换绘制颜色，避免控制符成为可见文本。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "13759-13806",
+                                      "rules":  [
+                                                    "ClientGetSendGuildMemberList 清空 GuildStrs/GuildMembers",
+                                                    "#rank 只更新当前 rank",
+                                                    "*rankname 写空行和白色职位标题，掌门模式显示 fmstr((rank),3) 前缀",
+                                                    "普通成员按 fmstr(data,18) 横向打包，同时写入 GuildMembers 编辑源"
+                                                ],
+                                      "newImplementation":  "MirWorldState.ApplyGuildMemberList 生成旧成员显示行、MirGuildMember rank 元数据和 GuildMemberEditLines；Main.BuildGuildRankEditInitialText 使用 GuildMemberEditLines。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "15627-15649,15651-15675",
+                                      "rules":  [
+                                                    "DGuildDlgDirectPaint 正文 n*14\u003e356 时停止，最多显示 26 行",
+                                                    "DGDDownClick 仅在 GuildTopLine+12\u003cGuildStrs.Count 时下滚 3 行"
+                                                ],
+                                      "newImplementation":  "Main.TryDrawGroupGuildUi 使用 LegacyGuildWindowRules.VisibleLineCount=26；ScrollDown 按旧 GuildTopLine+12\u003cCount 边界判断；Main.cs 只保留单一 _guildScrollTop，Home/List/Chat 点击不提前清零，SM_OPENGUILDDLG/SM_SENDGUILDMEMBERLIST 回包打开时才重置。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "11454-11540",
+                                      "rules":  [
+                                                    "SM_GUILDADDMEMBER_OK 和 SM_GUILDDELMEMBER_OK 后调用 SendGuildMemberList",
+                                                    "SM_GUILDADDMEMBER_FAIL、SM_GUILDDELMEMBER_FAIL、SM_GUILDRANKUPDATE_FAIL、SM_GUILDMAKEALLY_OK/FAIL、SM_GUILDBREAKALLY_OK/FAIL、SM_BUILDGUILD_OK/FAIL 按 msg.Recog 显示旧 DMessageDlg([mbOk]) 文本"
+                                                ],
+                                      "newImplementation":  "MirGroupGuildMessageHandlers 通过 onRefreshGuildMemberList 回调刷新成员列表，并通过 LegacyGuildServerMessageRules + showLegacyMessage 回调显示旧 Classic1 行会弹框文本。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "219-220,2855-2860,15358-15368",
+                                      "rules":  [
+                                                    "DGDWar/DGDCancelWar 只有字段、资源索引、坐标和掌门模式显隐",
+                                                    "当前旧源码检索未发现 DGDWar/DGDCancelWar 的 Click 过程声明或实现"
+                                                ],
+                                      "newImplementation":  "新端只保留战争/取消战争按钮的掌门模式显示，不新增猜测命令。"
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "551-559,936-977",
+                                      "rules":  [
+                                                    "TDControl.InRange 对资源按钮读取真实像素，透明像素穿透",
+                                                    "TDButton.MouseDown 捕获按钮，MouseMove 离开/移回更新 Downed，MouseUp 同区域触发 Click",
+                                                    "TDButton.ClickInv 小于等于 150ms 时跳过点击"
+                                                ],
+                                      "newImplementation":  "Main.cs 行会主窗口按钮使用 WMain 对应图片做真实非透明像素命中；MouseDown 记录捕获，MouseMove 更新 pressed，MouseUp 仍在同按钮真实像素区域时触发，并以每按钮时间戳复现 150ms ClickInv 冷却。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.dfm; MirClient/FState.pas; SceneUI/DWinCtl.pas",
+                                      "lines":  "FState.dfm:DGuildDlg 按钮对象; FState.pas:5074-5081; DWinCtl.pas:1452-1568",
+                                      "rules":  [
+                                                    "DGuildDlg 主按钮均配置 ClickCount=csNorm 与 OnClickSound=DLoginNewClickSound",
+                                                    "DLoginNewClickSound 将 csNorm 映射为 s_norm_button_click",
+                                                    "TDButton.MouseUp 通过真实命中和 150ms 冷却后先触发 FOnClickSound，再触发 FOnClick",
+                                                    "DGDWar/DGDCancelWar 没有旧点击过程但仍保留按钮点击音配置"
+                                                ],
+                                      "newImplementation":  "Main.cs 行会主窗口按钮成功 MouseUp 时先播放 MirLegacyClickSound.Normal，再执行按钮动作；DGDWar/DGDCancelWar 仍不发送猜测命令，只保留普通点击音。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; SceneUI/DWinCtl.pas",
+                                      "lines":  "15375-15475; 551-559",
+                                      "rules":  [
+                                                    "DGuildEditNotice 内部 DGEOk/DGEClose 是 TDButton 资源按钮",
+                                                    "TDControl.InRange 对资源按钮读取真实像素，透明像素穿透"
+                                                ],
+                                      "newImplementation":  "Main.LoginUi.cs 的 LegacyGuildEditNotice 对 DGEOk WMain[361] 和 DGEClose WMain[64] 接入 MouseDown/MouseUp 真实非透明像素命中，透明区域不触发确定或关闭。"
+                                  }
+                              ],
+    "removedOrStoppedSelfDrawPaths":  [
+                                          "行会窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+                                          "行会窗口不再使用 C# 动态宽高临时面板显示成员或公告。",
+                                          "WMain 或 WMain[180] 不可用时不建立可见面板和关闭热区。",
+                                          "非掌门模式不再绘制管理按钮贴图，也不建立这些按钮热区。",
+                                          "公告/职位编辑不再落到通用 C# 多行输入弹框，改为旧 DGuildEditNotice 资源窗口阶段布局。",
+                                          "DrawFallbackPlain 局部函数已删除。"
+                                      ],
+    "remainingSelfDrawPaths":  [
+                                   "行会标题和正文仍使用当前 _uiTextDrawList 文本路径，只阶段接入聊天页默认 GetRGB(2)、旧 GuildStrs.Objects 可选 TColor、白色标题兼容标记和行首 Char(7) 绘制前剥离；旧 FontManager 度量和 TextOut/BoldTextOut 仍未迁移。",
+                                   "旧 Top=-3 打开位置和单一 GuildTopLine 滚动位已阶段接入；拖动边界和置顶尚未完整迁移，主行会按钮已阶段接入真实非透明像素命中，但尚未进入统一旧控件树。",
+                                   "编辑公告、职位已接入旧 DGuildEditNotice WMain[204] 专用窗口、DGEOk/DGEClose 基础绘制、按钮真实非透明像素命中、Memo 区滚轮可视滚动、点击定位输入光标、Delete 删除光标后字符、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色、鼠标拖选、按 TDMemo.RefListWidth 宽度阶段折行和协议入口，但仍是阶段性多行输入载体；未迁移真实 Memo 控件、系统滚动条、IME、右键菜单、HideAllControls/RestoreHideControls、阻塞事件循环、hover/disabled 和 BoldTextOut 黑底/粗体精确效果。",
+                                   "添加/删除成员、联盟/取消联盟已接入旧输入/确认、发送链路、服务端结果提示、主按钮真实像素触发子集和旧普通点击音；旧源码确认主行会按钮默认只绘制 FaceIndex，未绑定专属按下态 DirectPaint；完整服务端联动仍未迁移。",
+                                   "战争/取消战争按钮只按掌门模式显示贴图；旧点击过程在当前旧源码检索中未找到，未实现猜测命令。",
+                                   "按钮 ClickInv 冷却和 csNorm 点击音已在 DGuildDlg 主按钮输入路径阶段接入；旧源码确认主行会按钮默认只绘制 FaceIndex，未绑定专属按下态 DirectPaint；完整 MirLegacyButton 控件树尚未接入。",
+                                   "成员列表已接入旧 fmstr(data,18) 横向排版、职位标题 clWhite 颜色对象和 GuildMembers 编辑源文本；但仍未迁移旧控件树、真实字体度量和按钮完整状态。",
+                                   "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+                               ],
+    "verification":  [
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildChatCacheTrimsLegacyOverflowBatch，覆盖 GuildChats 超过 500 条时删除最旧 101 条。",
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildHomeBuildsLegacySectionDisplayLines，覆盖首页 GuildStrs 的 Notice/KillGuilds/AllyGuilds 标题、空行、GBK fmstr 打包和旧 80 字节边界。",
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildMemberListBuildsLegacyDisplayAndEditLines，覆盖成员列表职位标题、掌门 rank 前缀、成员打包行和 GuildMembers 编辑源。",
+                         "本轮编译覆盖 MirClient.Core、MirClient 主项目和完整 LyoMir2Client.sln；后续仍需协议驱动 UI 状态测试覆盖 CM_OPENGUILDDLG/CM_GUILDHOME/CM_GUILDMEMBERLIST/CM_GUILDADDMEMBER/CM_GUILDDELMEMBER/CM_GUILDUPDATENOTICE/CM_GUILDUPDATERANKINFO 发包时序和服务端回包打开状态。",
+                         "本轮针对性编译 MirClient 主项目通过，确认 LegacyGuildEditNotice 布局、按钮绘制和多行 Enter 行为无编译错误；完整解决方案构建在最终回答前执行。",
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildServerResultMessagesFollowLegacyDMessageText，覆盖行会添加/删除成员、职位更新、联盟/取消联盟和创建行会结果的旧 DMessageDlg 文本。",
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildMemberMutationOkRefreshesLegacyMemberList，覆盖成员添加/删除 OK 后继续刷新成员列表的旧 SendGuildMemberList 语义。",
+                         "MirClient.Core.LegacyUi.Tests 新增 LegacyGuildWindowScrollRulesFollowOldGuildTopLine，覆盖 26 行可见边界、3 行滚动步长和 GuildTopLine+12<Count 下滚条件。",
+                         "MirClient.Core.LegacyUi.Tests 新增 LegacyGuildWindowButtonClickSoundsFollowOldDGuildDlg，覆盖 DGuildDlg 主按钮 ClickCount=csNorm 点击音，以及 DGDWar/DGDCancelWar 无旧点击过程但保留点击音的边界。",
+                         "MirClient.Core.LegacyUi.Tests 新增 GuildChatTogglePreservesPreviousPageVisibility，覆盖聊天页关闭后恢复先前首页或成员列表页态。",
+                         "本轮直接运行 dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release，318 项行为检查通过。",
+                         "本轮执行 dotnet build LyoMir2Client.sln -c Release，构建通过，0 个错误，保留 47 个既有 Vulkan/Silk.NET/nullable 警告。",
+                         "本轮人工复查 Main.cs 行会按钮路径，确认 MouseDown 捕获、MouseMove pressed 更新、MouseUp 同真实像素区域触发和鼠标捕获释放路径均已接入。",
+                         "本轮人工复查 FState.pas ShowGuildDlg，确认服务端打开行会窗口时旧坐标为 Left=0 Top=-3；新端已同步该默认打开位置。",
+                         "本轮补充 Main.TryDrawGroupGuildUi 行会正文绘制前 Char(7) 剥离；数据层保留 Char(7) 的既有 LegacyUi 测试继续作为回归约束。",
+                         "本轮补充 MirGuildDisplayLine.LegacyColor，并扩展 GuildHomeBuildsLegacySectionDisplayLines 与 GuildMemberListBuildsLegacyDisplayAndEditLines，覆盖标题/职位行 clWhite TColor 对象和普通行无颜色对象。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的 DGEOk/DGEClose 真实非透明像素命中；dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的 Memo 区滚轮可视滚动与可见首行保存；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，真实 Memo 控件、选区/IME/系统滚动条仍未迁移。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的点击定位输入光标和插入点编辑；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的上下键逐行移动光标；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的 PageUp/PageDown 翻页移动光标；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的 Delete 删除光标后字符；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的键盘选区、Ctrl+A/C/X 和可见行选中底色；JSON 解析已通过，dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的鼠标拖选扩展选区和可见首行边缘推进；JSON 解析已通过，dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.LoginUi.cs LegacyGuildEditNotice 的旧 TDMemo.RefListWidth Width-20 可视折行映射；JSON 解析已通过，dotnet build LyoMir2Client.sln -c Release 已通过。",
+                         "本轮补充 Main.cs 行会窗口单一 GuildTopLine 滚动位；dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，388 项行为检查通过。",
+                         "本轮补充 Main.cs 行会主按钮 csNorm 点击音；JSON 解析已通过，dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release 已通过，394 项行为检查通过，dotnet build LyoMir2Client.sln -c Release 已通过。"
+                     ],
+    "notCompleted":  [
+                         "尚未完整迁移 DGuildDlgDirectPaint 的真实字体度量和 TextOut/BoldTextOut；Char(7) 目前只完成数据保留与绘制前行首剥离。",
+                         "GuildStrs.Objects 的可选 TColor 承载与正文绘制转换已阶段接入；仍未完整迁移旧 FontManager/TextOut/BoldTextOut 的字体度量与所有文本效果。",
+                         "尚未完整迁移 DGuildEditNotice 的真实 Memo 控件、系统滚动条、IME、右键菜单、HideAllControls/RestoreHideControls 和阻塞 ShowModal 循环；当前完成 WMain[204] 背景、Memo 区、DGEOk/DGEClose、提示文本、按钮真实像素命中、滚轮可视滚动、点击定位输入光标、Delete 删除光标后字符、上下键逐行移动、PageUp/PageDown 翻页移动、键盘选区、Ctrl+A/C/X、可见行选中底色、鼠标拖选扩展选区和按旧 Width-20 宽度阶段折行的布局。",
+                         "尚未完整迁移添加/删除成员、联盟/取消联盟的完整结果联动；主按钮透明真实命中和普通点击音仅完成输入触发子集，旧源码未发现专属按下态 DirectPaint。",
+                         "尚未找到并迁移战争/取消战争按钮的旧点击过程，因此当前只显示按钮，不发送猜测命令。",
+                         "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+                     ]
+}

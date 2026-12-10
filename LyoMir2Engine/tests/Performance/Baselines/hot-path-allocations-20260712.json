@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-07-12",
+  "configuration": "Release",
+  "environment": {
+    "os": "Windows 11 10.0.26200.8655",
+    "cpu": "Intel Core i9-9900",
+    "logicalCores": 16,
+    "runtime": ".NET 8.0.28",
+    "jit": "X64 RyuJIT x86-64-v3",
+    "gc": "Concurrent Workstation",
+    "benchmarkDotNet": "0.15.8",
+    "job": "ShortRun"
+  },
+  "operationSize": 1024,
+  "results": [
+    {
+      "name": "LegacyArrayListMagicMembership",
+      "meanNanoseconds": 239699.3,
+      "allocatedBytes": 262144,
+      "gen0Per1000Operations": 31.25
+    },
+    {
+      "name": "DirectMagicMembership",
+      "meanNanoseconds": 591.139,
+      "allocatedBytes": 0,
+      "gen0Per1000Operations": 0
+    },
+    {
+      "name": "LegacyClassLogQueue",
+      "meanNanoseconds": 23971,
+      "allocatedBytes": 32768,
+      "gen0Per1000Operations": 3.9063
+    },
+    {
+      "name": "StructLogQueue",
+      "meanNanoseconds": 20132,
+      "allocatedBytes": 0,
+      "gen0Per1000Operations": 0
+    }
+  ],
+  "gates": {
+    "membershipBehaviorMatched": true,
+    "optimizedMembershipAllocatedBytes": 0,
+    "structLogRecordAllocatedBytes": 0,
+    "boundedLogQueue": true,
+    "criticalFallback": true
+  }
+}

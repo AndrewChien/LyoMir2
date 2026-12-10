@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移游戏主底栏 HP/MP 文字、经验条和包裹负重条的独立 Core 资源 HUD 规则：旧 DBottomDirectPaint 文本、颜色、WMain[7] 源矩形、目的坐标和缺图/门槛不画行为。",
+  "status": "main_game_bottom_resource_hud_rules",
+  "todoStatus": {
+    "rootPlanItems": [
+      "HP/MP/经验/负重条宽度、文字和颜色按旧 `DBottomDirectPaint` 单独锁定。"
+    ],
+    "checked": true,
+    "reason": "本轮新增 LegacyBottomResourceHudRules 聚合 HP/MP 文本与 EXP/负重条，扩展 meter crop 为完整源矩形，并让 Main 消费该 Core 入口；地图名、坐标、时钟、安全区、PK 模式仍按后续待办推进。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8872-8875",
+      "summary": "DBottomDirectPaint 使用 BoldText 在 28,SCREENHEIGHT-37 和 88,SCREENHEIGHT-37 输出 HP/MP，前景 clWhite、阴影 clBlack，并将当前值限制到 Max。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8909-8929",
+      "summary": "经验条和包裹负重条仅在 MaxExp 与 MaxWeight 均大于 0 时绘制 WMain[7]；rc 从 d.ClientRect 开始，按 Round(rc.Right / (Max / Current)) 改写宽度，目的点分别为 SCREENWIDTH-134,SCREENHEIGHT-73 与 SCREENWIDTH-134,SCREENHEIGHT-40。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16321-16335",
+      "summary": "DBotMouseMove 的等级、经验、包裹负重提示使用 G_RC_LEVEL/G_RC_EXP/G_RC_WEIGTH 本地热区和 clBlack 上浮提示；本轮保持既有提示规则，不扩展到后续地图/PK 文本。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomResourceHudRules.cs",
+      "summary": "新增资源 HUD 聚合规则，统一输出 HP/MP 文字行与经验/负重 meter draw-plan，并暴露旧 clWhite/clBlack 与 WMain[7] 常量。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomMeterHudRules.cs",
+      "summary": "LegacyBottomMeterHudCrop 增加 SourceLeft/SourceTop，完整锁定旧 d.ClientRect 起点为 0,0 的源矩形语义。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏 HP/MP 文字与 EXP/负重条改为消费 LegacyBottomResourceHudRules；绘制时使用 Core 返回的完整源矩形，不再在 Main 中隐含 0,0。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomResourceHudRulesLockOldBarsTextAndColors 测试，覆盖 HP/MP 文本、颜色、Bold/阴影、EXP/负重 WMain[7] 源矩形宽度与目的坐标。"
+    }
+  ],
+  "coveredState": [
+    "HP/MP 文本按旧端 clWhite/clBlack、BoldText、28/88 横坐标和 SCREENHEIGHT-37 纵坐标输出。",
+    "HP/MP 当前值按旧显示语义夹到 0..Max，避免超过 Max 的显示值。",
+    "经验条与包裹负重条统一使用 WMain[7]，源矩形左上固定 0,0，宽度按旧 Round(width / (max / current)) 公式计算。",
+    "经验条目的点固定为 SCREENWIDTH-134,SCREENHEIGHT-73；负重条固定为 SCREENWIDTH-134,SCREENHEIGHT-40。",
+    "MaxExp 或 MaxWeight 不满足、当前值为 0、纹理缺失或源矩形为空时保持旧端不画。"
+  ],
+  "notCompleted": [
+    "地图名、坐标、时钟、安全区、PK 模式文本仍属于下一条根计划待办。",
+    "等级文本、英雄荣耀、英雄能量和连击准备 HUD 的完整偏移归后续特殊 HUD 待办收口。",
+    "DButtonHP/DButtonMP/G_RC_EXP/G_RC_WEIGTH 的完整 Legacy 控件树、透明命中、父子冒泡和通用 DirectPaint 遍历仍未完整迁移。"
+  ]
+}

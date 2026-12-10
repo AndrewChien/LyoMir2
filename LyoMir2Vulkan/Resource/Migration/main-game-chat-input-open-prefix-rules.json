@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移聊天输入打开时的空格、回车、@、!、/ 预填规则，包含行会聊天页 !~ 前缀。",
+  "status": "main_game_chat_input_open_prefix_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖聊天输入打开时的前缀预填子集；完整聊天频道、IME、选区、右键菜单、ANSI 光标索引、DBChat/DBChatWin/DMBChat 控件树和行会聊天完整链路仍未迁移完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3063-3079",
+      "summary": "空格或回车打开 DEdChat，BoGuildChat 为真时预填 !~，否则清空文本。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3081-3100",
+      "summary": "@、!、/ 打开 DEdChat；@ 和 ! 直接预填当前字符，/ 根据 WhisperName 长度决定是否预填 /name 。"
+    },
+    {
+      "source": "Resource/Migration/main-guild-dialog-selfdraw-removal.md",
+      "lines": "阶段记录",
+      "summary": "新端 GuildSystem.ChatVisible 对应旧端 FrmDlg.BoGuildChat 的行会聊天页阶段状态。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatInputOpenRules.cs",
+      "summary": "新增聊天输入打开预填纯规则，集中处理空格/回车和 @/!/slash 命令键。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "空格和回车按 GuildSystem.ChatVisible 决定是否预填 !~；@、!、/ 改走统一命令键规则。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增聊天输入打开预填规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整聊天输入项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "普通游戏场景空格和回车打开聊天输入时预填空串。",
+    "行会聊天页显示时空格和回车打开聊天输入预填 !~。",
+    "@ 和 ! 打开聊天输入时直接预填当前字符。",
+    "/ 打开聊天输入时继续使用旧 WhisperName 长度规则。",
+    "非聊天打开快捷字符不被命令键规则消费。"
+  ],
+  "notCompleted": [
+    "DEdChat.ChangeCurPos、SelStart、SelLength 的 ANSI 光标索引和真实 DirectPaint 尚未完整迁移。",
+    "完整聊天频道、频道颜色、输入限制、复制粘贴、IME、选区、右键菜单和滚动条联动仍未完成。",
+    "DBChat、DBChatWin、DMBChat 旧控件树、遮挡冒泡、透明命中、点击音和窗口焦点链仍未完整接入。",
+    "行会聊天页完整协议、Memo、滚动和专用控件仍未迁移完成。"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐旧 SM_USERSTALL 打开他人摊位时记录 g_nStallX/g_nStallY，并在主角离开锚点 8 格后自动隐藏 DWUserStall 的基础状态。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖他人摊位 SM_USERSTALL 可见分支的距离锚点和离开 8 格自动关闭；完整摊位数据生命周期、旧控件完整事件、提示和购买成功链路仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增他人摊位距离锚点子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "ClMain.pas:8732-8742",
+      "rule": "SM_USERSTALL 解包后按 ItemCount > 0 显示 DWUserStall；窗口可见时把 g_nStallX/g_nStallY 设为当前 g_MySelf.m_nCurrX/Y。"
+    },
+    {
+      "source": "ClMain.pas:2310-2317",
+      "rule": "逻辑帧中若 g_nStallX <> -1，且 X 或 Y 与当前主角坐标差值 >= 8，则清 g_nStallX 并调用 DBUserStallCloseClick。"
+    },
+    {
+      "source": "ClMain.pas:6036-6041",
+      "rule": "换图分支在 g_nStallX <> -1 时清锚点并关闭他人摊位窗口。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 UserStallAnchorSet/UserStallAnchorX/UserStallAnchorY；SM_USERSTALL 可见时记录主角坐标，距离 >= 8 时消费清理，重连/登录/地图加载清锚点。"
+    },
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增 HideByLegacyCloseClick 和 TryCloseForDistance，按世界状态锚点只隐藏 DWUserStall，不清当前选择。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "逻辑帧调用他人摊位距离关闭检查，地图加载后关闭查看他人摊位窗口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicUserStallDistanceAnchorClosesOnFarMove。"
+    }
+  ],
+  "covered": [
+    "SM_USERSTALL ItemCount > 0 时保存当前主角坐标为他人摊位锚点。",
+    "主角与锚点 X/Y 差值均小于 8 时不关闭窗口。",
+    "主角与锚点任一坐标差值 >= 8 时隐藏 DWUserStall、清锚点并保留当前选择。",
+    "地图加载阶段清理距离锚点并关闭查看他人摊位窗口。"
+  ],
+  "newTests": [
+    "ClassicUserStallDistanceAnchorClosesOnFarMove"
+  ],
+  "notCompleted": [
+    "旧端隐藏窗口后 uBlock、CurActor、DoShop 等完整生命周期仍未完整迁移。",
+    "他人摊位完整 TDGrid/TDButton 控件树、真实透明命中、右键、双击、滚轮、完整提示和购买成功链路仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 302,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

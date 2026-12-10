@@ -1,0 +1,184 @@
+{
+  "SchemaVersion": 1,
+  "EvaluationDate": "2026-07-14",
+  "GeneratedAtUtc": "2026-07-13T21:11:43.2780383Z",
+  "SourceRevision": "72ed8d4505511132d02d585628da594cb633bc7c",
+  "SourceWorkingTreeModified": true,
+  "OverallPassed": true,
+  "Environment": {
+    "OperatingSystem": "Microsoft Windows NT 10.0.26200.0",
+    "SdkVersion": "11.0.100-preview.5.26302.115",
+    "SdkChannel": "preview",
+    "GlobalJsonPresent": false,
+    "TargetFramework": "net8.0",
+    "InstalledTargetRuntimeVersion": "8.0.28",
+    "RuntimeIdentifier": "win-x64",
+    "Configuration": "Release"
+  },
+  "Policy": {
+    "OptInProperty": "LyoMir2NativeAotEvaluation",
+    "ApprovedRequiresZeroAotOrTrimWarnings": true,
+    "StartupObservationMilliseconds": 2000,
+    "SymbolsExcludedFromRuntimeDeploymentBytes": true,
+    "InvariantGlobalization": false,
+    "DefaultReleaseBehaviorUnchanged": true
+  },
+  "Targets": [
+    {
+      "Project": "LoginGate",
+      "Role": "gateway",
+      "Classification": "Approved",
+      "PublishAttempted": true,
+      "PublishExitCode": 0,
+      "NativeExecutableBytes": 4333056,
+      "SymbolBytes": 19294692,
+      "AotOrTrimWarningIds": [],
+      "StartupProbe": {
+        "CommandArguments": [],
+        "Passed": true,
+        "AliveAfterObservation": true,
+        "ExitCode": null,
+        "StdoutBytes": 232,
+        "StderrBytes": 0
+      },
+      "Decision": "Native AOT is approved as an explicit opt-in evaluation profile."
+    },
+    {
+      "Project": "SelGate",
+      "Role": "gateway",
+      "Classification": "Approved",
+      "PublishAttempted": true,
+      "PublishExitCode": 0,
+      "NativeExecutableBytes": 4368384,
+      "SymbolBytes": 19704292,
+      "AotOrTrimWarningIds": [],
+      "StartupProbe": {
+        "CommandArguments": [],
+        "Passed": true,
+        "AliveAfterObservation": true,
+        "ExitCode": null,
+        "StdoutBytes": 232,
+        "StderrBytes": 0
+      },
+      "Decision": "Native AOT is approved as an explicit opt-in evaluation profile."
+    },
+    {
+      "Project": "GameGate",
+      "Role": "gateway",
+      "Classification": "Conditional",
+      "PublishAttempted": true,
+      "PublishExitCode": 0,
+      "NativeExecutableBytes": 9718784,
+      "SymbolBytes": 45337060,
+      "AotOrTrimWarningIds": [
+        "IL2104",
+        "IL3053"
+      ],
+      "PackageWarnings": [
+        {
+          "Package": "Spectre.Console",
+          "Version": "0.44.0",
+          "WarningIds": [
+            "IL2104"
+          ]
+        },
+        {
+          "Package": "SixLabors.ImageSharp",
+          "Version": "2.0.0",
+          "WarningIds": [
+            "IL2104",
+            "IL3053"
+          ]
+        }
+      ],
+      "StartupProbe": {
+        "CommandArguments": [],
+        "Passed": true,
+        "AliveAfterObservation": true,
+        "ExitCode": null,
+        "StdoutBytes": 2555,
+        "StderrBytes": 0
+      },
+      "Decision": "Publishing and startup pass, but third-party console logo dependencies retain AOT and trim warnings. Remove or upgrade that path before production approval."
+    },
+    {
+      "Project": "RobotSvr",
+      "Role": "protocol-tool-and-load-host",
+      "Classification": "Approved",
+      "PublishAttempted": true,
+      "PublishExitCode": 0,
+      "NativeExecutableBytes": 7089152,
+      "SymbolBytes": 33793012,
+      "AotOrTrimWarningIds": [],
+      "StartupProbe": {
+        "CommandArguments": [
+          "--help"
+        ],
+        "Passed": true,
+        "AliveAfterObservation": false,
+        "ExitCode": 0,
+        "StdoutBytes": null,
+        "StderrBytes": 0
+      },
+      "Decision": "Native AOT is approved for the standalone protocol robot and load host after source-generated JSON migration."
+    },
+    {
+      "Project": "Performance.LoadTests",
+      "Role": "combined-in-process-capacity-runner",
+      "Classification": "Blocked",
+      "PublishAttempted": true,
+      "PublishExitCode": 1,
+      "NativeExecutableBytes": null,
+      "SymbolBytes": null,
+      "AotOrTrimWarningIds": [],
+      "GuardDiagnostic": "LYOAOT002",
+      "StartupProbe": null,
+      "Decision": "The combined runner references GameSvr for in-process probes and must remain JIT. A future protocol-only AOT host must be a separate executable."
+    },
+    {
+      "Project": "GameSvr",
+      "Role": "dynamic-script-game-server",
+      "Classification": "Prohibited",
+      "PublishAttempted": true,
+      "PublishExitCode": 1,
+      "NativeExecutableBytes": null,
+      "SymbolBytes": null,
+      "AotOrTrimWarningIds": [],
+      "GuardDiagnostic": "LYOAOT001",
+      "StartupProbe": null,
+      "Decision": "Roslyn runtime compilation and collectible script load contexts require dynamic code; Native AOT is prohibited."
+    }
+  ],
+  "Verification": {
+    "NativeAotContractTests": {
+      "Passed": 7,
+      "Failed": 0
+    },
+    "RobotSvrJsonAndReplayTests": {
+      "Passed": 15,
+      "Failed": 0
+    },
+    "RobotCoreTests": {
+      "Passed": 123,
+      "Failed": 0
+    },
+    "SimulationTests": {
+      "Passed": 134,
+      "Failed": 0
+    },
+    "ScriptCompatibilityTests": {
+      "Passed": 2002,
+      "Failed": 0
+    },
+    "SolutionReleaseBuild": {
+      "Warnings": 0,
+      "Errors": 0
+    }
+  },
+  "Limitations": [
+    "The repository has no global.json, so this net8.0 evaluation was driven by an installed .NET 11 preview SDK.",
+    "A two-second startup probe validates process initialization only; it is not an end-to-end gateway traffic test.",
+    "PDB symbol bytes are reported separately, are not part of the runtime deployment size, and can vary between otherwise identical native publishes.",
+    "This evaluation does not compare JIT plus PGO, ReadyToRun, and Native AOT throughput or memory; that is the next independent work item."
+  ]
+}

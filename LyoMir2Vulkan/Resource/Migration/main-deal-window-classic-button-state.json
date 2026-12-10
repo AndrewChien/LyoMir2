@@ -1,0 +1,137 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 经典交易窗口 DDealOk、DDealClose、DDGold 的 TDButton MouseDown/MouseMove/MouseUp 事件顺序和 ClickInv 150ms 节流。",
+  "status": "main_deal_window_classic_button_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典交易窗口 DDealOk、DDealClose、DDGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域触发和独立 ClickInv 150ms 节流；后续已阶段接入三个交易按钮的旧贴图非透明像素命中、DDGrid 与交易中主背包格的 MouseDown 捕获、MouseUp 同格触发、基础 add/del 和部分可重叠物数量输入，并继续补充 add OK 服务端 MakeIndex/Count 和 add FAIL 重叠失败提示；后续确认锁定记录已阶段接入确认发送成功后的锁定标记、4000ms 阻塞和移动交易物回填；hover、disabled、focus、通用 MirLegacyButton 控件树、完整 TDGrid 控件树、旧 g_MovingItem.Index 精确来源、CancelItemMoving 全分支和完整交易物品状态机仍未完整迁移；后续已确认旧端没有交易结束 tdisable 禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增经典交易按钮捕获、按下事件状态、节流状态和三个独立 ClickInv 字段，并把交易金币、确认、取消业务移动到 MouseUp 同按钮热区释放后执行；后续透明命中记录已把三者命中收窄到旧贴图非透明像素。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易按钮事件状态阶段性迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.md",
+      "summary": "同步交易窗口资源记录中的按钮事件状态和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.json",
+      "summary": "同步交易窗口资源记录中的按钮事件状态和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-deal-gold-drag.md",
+      "summary": "同步交易金币记录中的交易按钮 MouseUp/ClickInv 阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-deal-gold-drag.json",
+      "summary": "同步交易金币记录中的交易按钮 MouseUp/ClickInv 阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "后续补充交易格旧 TDGrid 事件状态和基础 add/del 阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.json",
+      "summary": "后续补充交易格旧 TDGrid 事件状态和基础 add/del 阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-fail-state.md",
+      "summary": "后续补充 add/del 回包 pending 来源槽、add OK 服务端 MakeIndex/Count 和 add FAIL 旧提示。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步资源审查记录中的经典交易按钮事件状态。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源审查记录中的经典交易按钮事件状态。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2789-2810",
+      "rules": [
+        "DDealOk.SetImgIndex(g_WMainImages,391); Left=155; Top=128。",
+        "DDealClose.SetImgIndex(g_WMainImages,64); Left=220; Top=42。",
+        "DDGold.SetImgIndex(g_WMainImages,28); Left=11; Top=137。"
+      ],
+      "newImplementation": "Main.cs 复用经典交易窗口旧按钮热区处理 MouseDown/MouseMove/MouseUp。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1524",
+      "rules": [
+        "MouseDown 命中后先检查 ClickInv，非冷却时设置 Downed=True 并 SetDCapture(self)。"
+      ],
+      "newImplementation": "TryPressClassicDealButton 在冷却外设置 _classicDealButtonCaptured/_classicDealButtonPressed 并捕获渲染控件。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1484",
+      "rules": [
+        "MouseMove 在捕获中离开/移回热区会更新 Downed。"
+      ],
+      "newImplementation": "HandleRenderControlMouseMove 按原按钮热区更新 _classicDealButtonPressed；后续透明命中记录已改为旧贴图非透明像素判断。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1529-1552",
+      "rules": [
+        "MouseUp 只有仍在 Downed 且 InRange 时触发 OnClick；ClickInv 150ms 内不触发。"
+      ],
+      "newImplementation": "TryReleaseClassicDealButtonAsync 只有 MouseUp 同按钮热区才执行交易业务；冷却内只消费并清空对应 ClickInv；后续透明命中记录已改为旧贴图非透明像素判断。"
+    },
+    {
+      "file": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "binary DFM; 5308-5354",
+      "rules": [
+        "DDealOk/DDealClose 绑定 OnDirectPaint=DccCloseDirectPaint。",
+        "DccCloseDirectPaint 在 Downed=True 时绘制 WLib.Images[FaceIndex]。"
+      ],
+      "newImplementation": "DDealOk/DDealClose 的旧按下绘制已由 main-deal-window-classic-button-directpaint-state 阶段覆盖；DDGold 仍按旧 DFM 常态绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13389-13412,13945-13977",
+      "rules": [
+        "DDealOkClick 发送确认并设置 4000ms 动作阻塞与 g_boDealEnd。",
+        "DDealCloseClick 关闭交易窗口并发送取消。",
+        "DDGoldClick 处理 -97/-98 交易金币拖拽。"
+      ],
+      "newImplementation": "MouseUp 同区域释放后分别复用 DealSystem.TrySendEndAsync、DealSystem.TrySendCancelAsync 和 HandleLegacyDealGoldClickAsync。"
+    }
+  ],
+  "implementedStates": [
+    "DDealOk、DDealClose、DDGold MouseDown 只建立捕获和按下事件状态，不直接触发业务。",
+    "MouseMove 离开原按钮热区取消按下事件状态，移回热区恢复。",
+    "MouseUp 仍在同一按钮热区才触发交易确认、取消或交易金币逻辑。",
+    "DDealOk、DDealClose、DDGold 分别保存独立 ClickInv 冷却时间。",
+    "150ms 内 MouseDown 只消费事件，MouseUp 同热区清空冷却且不触发业务。",
+    "经典交易资源缺失、交易关闭、英雄背包视图和重连清理时清空按钮捕获/按下/节流状态。"
+  ],
+  "remainingSelfDrawPaths": [
+    "交易按钮尚未替换为通用 MirLegacyButton 控件树实例。",
+    "旧 TDButton hover、disabled、FFloating、焦点和完整遮挡/冒泡顺序仍未接入交易窗口；按钮透明真实命中已由后续记录阶段覆盖。",
+    "DDealOk/DDealClose 的旧 DccCloseDirectPaint 按下绘制已由 main-deal-window-classic-button-directpaint-state 阶段覆盖；DDGold 仍按旧 DFM 常态绘制。",
+    "DDealOkClick 中交易结束后移动 -20..-29 交易物品回填交易数组的状态已由后续确认锁定记录阶段覆盖。",
+    "旧 TDGrid 已由后续阶段覆盖 MouseDown/MouseUp 同格触发、基础交易物品放入/取回和部分重叠物数量输入；add OK 服务端 MakeIndex/Count 和 add FAIL 重叠失败提示已由后续记录阶段覆盖；但完整控件树、透明命中、hover/selected、旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支、远端 20 项数组行为和完整提示/音效仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移完整交易物品状态机。"
+  ]
+}

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <LangVersion>12.0</LangVersion>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <StripSymbols>true</StripSymbols>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
+  </PropertyGroup>
+</Project>

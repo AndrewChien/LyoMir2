@@ -1,0 +1,30 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>分类</th>
+                <th>脚本</th>
+                <th>归档</th>
+                <th>大小</th>
+                <th>修改时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    <td>@item.Category</td>
+                    <td class="code-cell">@item.RelativePath</td>
+                    <td>@(item.IsLegacyArchive ? "是" : "否")</td>
+                    <td>@item.SizeBytes</td>
+                    <td>@item.LastModifiedUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminScriptFileDto> Items { get; set; } = Array.Empty<AdminScriptFileDto>();
+}

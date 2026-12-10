@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝交易明细窗 DWYbDealItems 的购买、取消收购、取消出售按钮 OnClick 动作发送守卫和节流边界。",
+  "status": "main_ybdeal_items_action_send_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。",
+      "增加协议驱动状态测试，覆盖服务端成功/失败/取消/数量变化后的 UI 与背包状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只移除新端 DWYbDealItems 动作发送的额外商人 ID 拒绝和 250ms 业务层门控，恢复旧端只依赖窗口可见与 TDButton 150ms ClickInv 的阶段行为；完整 TDWindow 控件树、协议回包状态闭环和服务端联调仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26321-26327",
+      "summary": "DBYbCalcelSellClick 只判断 DWYbDealItems.Visible，随后关闭窗口并调用 SendClientMessage(CM_CANCELYBSELL, g_nCurMerchant, 0, 0, 0)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26347-26361",
+      "summary": "DBYbBuyItemsClick 与 DBYbBuyCancelClick 同样只判断 DWYbDealItems.Visible，随后分别发送 CM_AFFIRMYBDEAL 和 CM_CANCELYBDEAL；没有业务层 250ms 门控，也没有 g_nCurMerchant<=0 拒绝分支。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1506-1556",
+      "summary": "TDButton.MouseDown/MouseUp 使用 ClickInv 与 150ms 判断节流，并在 MouseUp 同按钮命中时播放点击音和调用 FOnClick。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealWindowRules.cs",
+      "summary": "新增 ActionSendCooldownMs=0、ActionRequiresVisibleWindow=true、ActionRequiresCurrentMerchant=false，明确动作发送只保留旧窗口可见守卫，按钮节流由 TDButton 规则承担。"
+    },
+    {
+      "file": "MirClient.Core/Systems/YbDealSystem.cs",
+      "summary": "TrySendAction 移除 CurrentMerchantId<=0 拒绝和 _lastActionMs 250ms 门控；窗口可见且模式匹配时先关闭 DWYbDealItems，再按当前 g_nCurMerchant 等价值发送协议。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealItemsActionSendRulesFollowLegacyClickHandlers，覆盖无商人 ID 时仍关闭发送、连续重开后取消收购不被额外冷却挡住、出售模式取消出售只依赖窗口可见。"
+    }
+  ],
+  "coveredState": [
+    "DBYbBuyItemsClick 阶段等价：DWYbDealItems 可见时关闭窗口并发送 CM_AFFIRMYBDEAL，即使当前商人 ID 为 0 也不在业务层拒绝。",
+    "DBYbBuyCancelClick 阶段等价：连续打开下一笔订单后可立即关闭并发送 CM_CANCELYBDEAL，不受新端额外 250ms 门控影响。",
+    "DBYbCalcelSellClick 阶段等价：出售明细可见时关闭窗口并发送 CM_CANCELYBSELL。",
+    "动作按钮的重复点击节流仍由 Main.cs 中已阶段迁移的 TDButton ClickInv=150ms 负责。"
+  ],
+  "notCompleted": [
+    "DWYbDealItems 仍未落到真实 TDWindow/TDButton 控件树，当前动作入口仍由 Main.cs 阶段性命中分发承载。",
+    "旧端按钮 hover/disabled、caption、父子冒泡、窗口遮挡顺序和浮动层级仍未完整迁移。",
+    "动作发送后的 SM_AFFIRMYBDEA_FAIL、SM_CANCELYBSELL_FAIL 回包虽已接入旧弹框文本，但完整协议驱动 UI 与背包状态闭环仍未完整迁移。",
+    "根计划的元宝寄售整体窗口仍未完成，因此不勾选。"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "完成 MirLegacyWindow.DirectPaint/Legacy UI manager DirectPaint 的可消费输出计划，覆盖父窗口自身背景条目、可见子控件正序递归、父子绝对坐标、原始 DControls 下标、按钮/复选框当前状态图号和旧 ModalDWindow 追加绘制顺序。",
+  "status": "legacy_window_directpaint_plan_completed",
+  "oldClientEvidence": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1420",
+      "rules": [
+        "TDControl.DirectPaint 先绘制自身 OnDirectPaint 或 WLib.Images[FaceIndex]",
+        "DControls 按 0..Count-1 正序递归绘制，隐藏子控件跳过",
+        "SurfaceX(Left)/SurfaceY(Top) 作为默认贴图绘制坐标"
+      ]
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2434-2453",
+      "rules": [
+        "TDWinManager.DirectPaint 按 DWinList 正序绘制可见窗口",
+        "可见 ModalDWindow 在 DWinList 之后再额外 DirectPaint 一次"
+      ]
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyDirectPaintEntry.cs",
+      "summary": "新增 DirectPaint 输出条目，携带控件引用、父控件、原始 child index、深度、绝对坐标、尺寸、图号和 Background 标记。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+      "summary": "新增 DirectPaint/EnumerateDirectPaintOrder，按旧 DirectPaint 正序输出自身和可见子控件。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiManager.cs",
+      "summary": "新增 manager DirectPaint/EnumerateDirectPaintOrder，复刻普通窗口正序加模态窗口末尾追加。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyButton.cs; MirClient.Core/LegacyUi/MirLegacyCheckBox.cs",
+      "summary": "DirectPaint 图号改用当前旧状态图号，供窗口迁移时消费 Down/Move/Checked 等状态结果。"
+    }
+  ],
+  "tests": [
+    "WindowDirectPaintOutputsParentAndChildren",
+    "ManagerDirectPaintAppendsModalAfterWindows"
+  ],
+  "todoStatus": {
+    "rootPlanItem": "MirLegacyWindow.DirectPaint 输出父背景和子控件顺序，供窗口逐步替换宿主自绘。",
+    "checked": true,
+    "notCheckedItems": [
+      "MirLegacyButton Disabled/Visible/Downed/Checked 与 FaceIndex fallback 的完整组合仍在后续计划项中单独迁移。",
+      "MirLegacyGrid/MoveButton/TextEdit/Hint 仍按后续计划项继续补齐。"
+    ]
+  },
+  "verification": [
+    "dotnet run --project .\\MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "Get-Content .\\Resource\\Migration\\legacy-window-directpaint-plan-state.json -Encoding UTF8 | ConvertFrom-Json | Out-Null",
+    "dotnet build .\\LyoMir2Client.sln -c Release"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "恢复 MirClient/Main.cs 经典主背包 DItemGrid 中 NeedIdentify=4/5 的旧 FillRectAlpha 状态遮罩。",
+  "status": "main_bag_classic_needidentify_overlay_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖经典主背包 NeedIdentify=4/5 的旧 FillRectAlpha 遮罩；背包完整 TDGrid 事件、摆摊状态流和完整物品操作状态机仍未迁移；金币拖拽、reserve[3] 光效、丢金币协议和交易金币联动已在后续记录中阶段性迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 主背包格子绘制后追加 NeedIdentify=4/5 的旧式半透明遮罩。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典主背包 NeedIdentify 遮罩迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "更新 DItemGrid/DHeroItemGrid/DrawMovingObject 落地项、允许状态叠加说明和当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源选择审查数据、计数和未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11764-11775",
+      "rules": [
+        "主背包 DItemGridGridPaint 在绘制图标、叠加数量和 reserve[3] 光效后调用 UpdateBagStallItem。",
+        "rc.Left = Rect.Left + (ColWidth - 36) div 2，rc.Top = Rect.Top + (RowHeight - 28) div 2，rc.Right = rc.Left + 33，rc.Bottom = rc.Top + 30。",
+        "NeedIdentify=4 时 FillRectAlpha(rc, GetRGB(2), 70)。",
+        "NeedIdentify=5 时 FillRectAlpha(rc, clOlive, 70)。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 在主背包格子绘制后对 NeedIdentify=4/5 绘制 33x30 半透明遮罩；GetRGB(2) 使用 Mir2ColorTable.GetArgb(2)，clOlive 使用 RGB(128,128,0)，alpha 为 70/255。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18179-18339",
+      "rules": [
+        "英雄背包 DHeroItemGridGridPaint 同段只包含图标、数量和 reserve[3] 光效。",
+        "该片段没有主背包 DItemGridGridPaint 末尾的 NeedIdentify=4/5 FillRectAlpha 遮罩。"
+      ],
+      "newImplementation": "本轮没有给英雄背包添加无源码依据的 NeedIdentify 遮罩。"
+    }
+  ],
+  "allowedWhiteTextureUsage": [
+    "本轮新增的 _whiteTexture 绘制仅作为旧 FillRectAlpha 的 1x1 纯色填充载体。",
+    "该路径不用于窗口背景、按钮、槽位、页签、滚动条、提示框底图或物品缺图占位。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 reserve[3] 光效、WMain/WMain2/WMain3/Wui/StateEffect/WStateItem 主/英雄背包和拖拽叠加已在后续 main-bag-classic-reserve3-effect 记录中阶段性迁移；交易、摆摊、状态窗等其他窗口同类分支仍未完整覆盖。",
+    "主背包 UpdateBagStallItem 的完整状态流、摆摊添加/删除确认链和超时回滚仍未完全等价。",
+    "数量文本仍使用新端 NameDrawInfo，未完全等价旧 BoldTextOut 黑边绘制。",
+    "金币拖拽 DGoldClick、WBagItem[115]、丢金币协议和交易金币联动已在后续记录中阶段性迁移；拆分、使用、右键、快捷栏同步、完整交易窗口、仓库/摆摊/寄售联动和点击音仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移 TDGrid 事件、摆摊状态流或完整拖拽物品状态机。",
+    "Main.cs 仍有其它窗口背景、按钮、槽位、页签、滚动条、语音气泡和资源缺失兜底临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

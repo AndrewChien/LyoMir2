@@ -1,0 +1,370 @@
+[
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.ComparisonCompileSliceRemovesUnusedThirdPartyCandidatesOnlyWhenExplicit",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\EcsComparison\\Performance.EcsComparison.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: [\"LoginSvr\", \"DB\", \"LoginSqlSaveResilience.cs\"])",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\LoginSvr\\DB\\LoginSqlSaveResilience.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M3MapShardPocAcceptanceTests.PocAcceptanceTracksCrossMapProductionMigrationWithoutClaimingFullWorld",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.EcsRolloutMatrixRemainsWhileRobotCoreIsPermanentlyAuthoritative",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\RobotPlay\\RobotPlayObject.SharedCore.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: \"arch\")",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\tests\\src\\GameSvr\\DataAssets\\Envir\\MonGen.txt'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.M11CompletionHasAcceptedDesignReportAndCheckedTodo",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Architecture\\ADR\\ADR-0096-m11-authoritative-robot-core-retirement.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportKeepsThroughputSemanticsAndAllRawSamples",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\runtime-mode-comparison-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportKeepsCorrectnessHardwareAndMeasurementPolicyAuditable",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\vectorization-evaluation-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsIngressBoundaryAcceptanceTests.AcceptanceEvidenceRecordsCostRollbackAndUnfinishedShardBoundary",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.ProductionTickUsesBoundedInputDeferredStructuralAndBatchedOutputBoundaries",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\UsrSystem\\UsrEngn.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.AbilityResultIsRecordedOnlyAsAnIdealizedUpperBound",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\vectorization-evaluation-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.ExactOccupancyMetricsRemainSingleAtomicValues",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Diagnostics\\GameServerMetrics.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.GameOverloadProtectionTests.ProductionIntegrationKeepsMonitorWorldAndGateOwnershipBoundaries",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameAdminMetricsMonitorService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.CustomObjectPoolsAreBoundedResettableAndRejectDuplicateReturns",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule\\Sockets\\SocketAsyncEventArgPool.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.GameServerAotGuardMatchesItsDynamicCodeRequirements",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameSvr.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase3WorldTickStageTests.StageSplitPreservesLegacyWorldCallOrderAndMetrics",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.IntrinsicsRemainAnIsolatedGuardedBenchmarkWithManagedFallbacks",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Benchmarks\\VectorizationEvaluation.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.ProductionEntrypointsUseLifecycleFacadeAndUserEngineNoLongerOwnsLegacyStateFields",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameApp.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2NetworkThreadIsolationTests.EvidenceRecordsSafetyCostRollbackBoundaryAndCompletionScope",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M7InProcessRobotCoreAcceptanceTests.M7AcceptanceKeepsLegacyRetirementSeparate",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2SharedBroadcastPayloadTests.DefaultProductionSourceHasNoPerObserverBodyCopy",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Simulation\\BroadcastOutputPipeline.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.AutomaticRuntimeFlushDoesNotRebuildTheFullCharacterSnapshot",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Scripting\\RobotLifecycleService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.RuntimeTuningRoutesKeepProcessOwnershipAuthorizationAndAuditBoundaries",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameAdminHostedService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.MultiProducerTelemetryUsesBoundedStripedCounters",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Scripting\\ScriptCacheMetrics.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.WindowsMeasurementScriptKeepsTheThreeModesComparableAndAuditable",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Tools\\Measure-RuntimeModes.ps1'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.BlazorDashboardIsAuthorizedRefreshableResponsiveAndCoversRequiredViews",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\AdminWeb\\Components\\Pages\\Observability.razor'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.LegacyScriptDifferentialReplayTests.ReferenceSourceFingerprintsAndMarkersAreFrozen",
+    "Message": "冻结的旧引擎源码不存在：01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/ScriptParsers.cs"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.OperationalRecoveryBaselineProvesAllInScopeScenariosAndExcludesLongSoak",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Baselines\\operational-recovery-drill-20260716.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1StructuredLoggingAcceptanceTests.ProductionHostsUseSharedStructuredPipelines",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameGate\\LogQueue.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: \"default\")",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\tests\\src\\GameSvr\\DataAssets\\Envir\\MonGen.txt'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2OutputCoalescingTests.ProductionSourceInventoryAdrAndReportKeepTheSafetyBoundary",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Simulation\\WorldCommandBuffer.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2InternalGatewayFramingAcceptanceTests.EvidenceRecordsRolloutOwnershipAndMeasuredFramingCost",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: \"chunk\")",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\tests\\src\\GameSvr\\DataAssets\\Envir\\MonGen.txt'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportProvesStartupMemoryAndDeploymentTradeoffs",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\runtime-mode-comparison-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.BoundedBoundaryAcceptanceTests.ActiveRuntimeContainsNoUnboundedChannelAndKeepsFourBoundedDomains",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ProtocolSpanEvidenceDocumentsMeasuredScopeAndPhaseTwoBoundary",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Architecture\\ADR\\ADR-0100-phase1-span-protocol-parsing.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.AuthoritativeDecisionHasOneBoundedWorldInputCallChain",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\RobotPlay\\RobotPlayObject.Base.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2ModernClientSocketTransportTests.ArchitectureInventoryAndPerformanceEvidenceDescribeTheCompletedMigration",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.OptInProfileKeepsGlobalizationAndDeploymentPolicyExplicit",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\AotEvaluation\\NativeAotEvaluation.props'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.M10CompletionRecordsCapacityFaultRecoveryAndRollbackBoundaries",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RobotLinearityGateTests.CommittedReportEnforcesThreeTierCpuMemoryThreadAndTimerLinearity",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Baselines\\robot-linearity-gate-20260716.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.SensitiveProtocolPoolBuffersAreClearedBeforeReturn",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule\\EDcode.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CommittedEvaluationKeepsWarningsSizesAndBoundariesAuditable",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\native-aot-evaluation-20260714.json'."
+  },
+  {
+    "Name": "Robot.Core.Tests.RobotSvrHeadlessDependencyTests.RobotSvrProjectAndAssemblyHaveNoWindowsDesktopDependencies",
+    "Message": "Assert.Equal() Failure: Strings differ\r"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.RealMonGenDataParsesExpectedRowsAndMonsterCount",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\tests\\src\\GameSvr\\DataAssets\\Envir\\MonGen.txt'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.LockClassificationInventoryTests.ProductionLocksAreCompletelyClassifiedAndUseCanonicalDiagnosticsWrappers",
+    "Message": "System.IO.InvalidDataException : Build/publish/Server/Mir200/Envir/CSharpScripts/SystemScripts/00Default/OfflineRobotSupport.cs:171:17 发现未分类的新 lock：Build/publish/Server/Mir200/Envir/CSharpScripts/SystemScripts/00Default/OfflineRobotSupport.cs|ScheduleLock"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleFacadeIsTheOnlyProductionOwnerOfQueuePersistenceAndHotReload",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Scripting\\RobotLifecycleService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2GatewayFlowControlTests.EvidencePinsSchemaSafetyCostAndHonestTodoBoundary",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.RawGatesBoundariesManagedSolutionOperationsAndCiSupportAcceptance",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Baselines\\final-performance-gate-20260716.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.ThreeCandidatesProduceIdenticalStateForSameRealMonsterFlow",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\tests\\src\\GameSvr\\DataAssets\\Envir\\MonGen.txt'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayLogsUseTheSameHardCapacityAndExposeDrops",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameGate\\LogQueue.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: [\"DBSvr\", \"DB\", \"SqlSaveResilience.cs\"])",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\DBSvr\\DB\\SqlSaveResilience.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.NetStandardSystemModuleDoesNotInheritExecutableAotProperties",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule\\SystemModule.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsDomainBoundaryAcceptanceTests.AcceptanceEvidenceKeepsPerformanceRollbackAndFutureExpansionRule",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M9PersistenceGlobalServiceAcceptanceTests.M9CompletionRecordsPermanentOwnershipBoundaries",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "Robot.Core.Tests.RobotSvrCiIntegrationTests.SolutionBuildsRobotSvrInReleaseConfigurations",
+    "Message": "Assert.Contains() Failure: Sub-string not found\r"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CombinedLoadRunnerCannotBypassTheGameServerBoundary",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\LoadTests\\Performance.LoadTests.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.SourceGeneratorEvaluationTests.DecisionsKeepGeneratorScopeNarrowAndDoNotInstallAnAnalyzer",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Benchmarks\\Performance.Benchmarks.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1CompactCollectionAcceptanceTests.CompletionEvidenceRecordsAcceptedDesignMeasuredResultAndCheckedTodo",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase2PooledReceiveStateMachineTests.EvidencePinsSchemaBenchmarkRollbackAndHonestTodoBoundary",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Phase1EvidenceDocumentsMeasuredScopeAndLoggingBoundary",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Architecture\\ADR\\ADR-0097-phase1-hot-path-cleanup.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.SendMoveHintMsgParsesTailControlsAsObservableCompatibleNoOp",
+    "Message": "System.Text.Json.JsonReaderException : 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleDataContractsHaveExactlyOneSourceDefinition",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Scripting\\RobotLifecycleModels.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.ConfirmedProductionHotPathsContainNoLinqTemporaryBoxingOrReflectionDispatch",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\RobotPlay\\RobotPlayObject.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.BenchmarkHostExposesMinimalStartupAndDynamicCodeProofs",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\EcsComparison\\Program.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentCapacityModelProvesCpuMemoryAndRobotLowerBounds",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\m10-capacity-model-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.LockExternalCallGuardTests.ProductionLocksDoNotExecuteIoNetworkLoggingScriptsOrCallbacks",
+    "Message": "发现持锁执行脚本、日志、文件/数据库/网络 IO、资源释放或外部回调："
+  },
+  {
+    "Name": "Robot.Core.Tests.M8RobotSvrAcceptanceTests.HeadlessHostAndM8AcceptanceDoNotRestoreLegacyClientAuthority",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentRobotStaircaseProvesAllThreeBoundedCapacityTiers",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\m10-robot-staircase-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.ProductionSourcesContainNoRetiredRobotSymbols",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1PooledBufferAcceptanceTests.EveryPoolDomainDefinesCapacityAndClearPolicy",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameGate\\SendQueue.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.GameSvrPerceptionProjectsRecoveryLootAndHostDirectives",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\RobotPlay\\RobotPlayObject.SharedCore.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M6AuthorityAcceptanceTests.M6AcceptanceKeepsPlayerComplexDomainsSeparate",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.RobotRunUsesOnlySharedHighLevelDecisionAndHostMaintenance",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\RobotPlay\\RobotPlayObject.Base.cs'."
+  },
+  {
+    "Name": "Robot.Core.Tests.RobotSvrCiIntegrationTests.DedicatedWorkflowBuildsTestsAndSmokeRunsRobotSvr",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\.github\\workflows\\robotsvr-ci.yml'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CandidateProjectsImportOnlyTheExplicitOptInProfile",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\LoginGate\\LoginGate.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.MagicFirePayloadUsesManagedExplicitLittleEndianEncoding",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\Players\\TPlayObject.Message.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayConsumersReportDropDeltasWithoutRecursiveEnqueue",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameGate\\TimedService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1CachingAcceptanceTests.ActiveProductionSourcesUseSharedLegacyEncodingCache",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportRejectsPackingForCurrentDistanceAndVisibilityLayouts",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Results\\vectorization-evaluation-20260714.json'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TBaseObjectEcsFacadeProductionTests.ProductionUserEngineInstallsBothFacadeRoutesAndLegacyApiStaysStorageOpaque",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\UsrSystem\\UsrEngn.PlayerEcsProjection.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.AcceptanceEvidenceKeepsScopeAndRollbackExplicit",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.M5AuthorityAcceptanceTests.M5AcceptanceRecordsItsHistoricalMigrationBoundary",
+    "Message": "System.IO.FileNotFoundException : Could not find file 'H:\\GameSource\\LyoMir2\\LyoMir2\\极致性能与统一假人架构改造TODO.md'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ActiveProtocolIngressUsesSpanCodecsWithoutRangeCopies",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\LoginGate\\ClientSession.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.CustomButtonCommandsParseAndRunAsObservableImplemented",
+    "Message": "System.Text.Json.JsonReaderException : 'A' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 1."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.CompletedCriteriaHaveEvidenceAndOperationalDrillsAreComplete",
+    "Message": "极致性能与统一假人架构改造TODO.md"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.AotSensitiveCodeUsesStaticMetadataInsteadOfRuntimeReflection",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\RobotSvr\\Host\\RobotSvrJsonContext.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.EvaluationIncludesPortableVectorExplicitAvx2PackingAndFallbacks",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\Performance\\Benchmarks\\Performance.Benchmarks.csproj'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.GameOverloadAuditLedgerTests.AuditRoutesRemainAuthenticatedAndPageAccessProtected",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameAdminHostedService.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.AllSolutionProjectsDisableUnsafeCompilation",
+    "Message": "Assert.Equal() Failure: Values differ\r"
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.CounterImplementationForbidsUnboundedThreadRegistration",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\SystemModule\\Common\\StripedLongCounterSet.cs'."
+  },
+  {
+    "Name": "GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.DedicatedRobotHostEndpointAvoidsSerializingFullRobotListsAndRemainsAuthorized",
+    "Message": "System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\\GameSource\\LyoMir2\\LyoMir2\\GameSvr\\GameAdminRobotService.cs'."
+  }
+]

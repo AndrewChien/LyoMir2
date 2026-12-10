@@ -1,0 +1,1803 @@
+@page "/modules/robots/runtime"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Text.Json
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminRobotModuleService RobotModuleService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject HttpClient Http
+
+<PageTitle>假人运行</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>假人运行</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/robots">返回假人</a>
+        <a href="/modules/robots/control">控制台</a>
+        <a href="/modules/robots/recovery">恢复处置</a>
+        <a href="/modules/robots/operations">控制结果</a>
+        <a href="/modules/robots/logs">日志列表</a>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    ErrorClass="@BuildErrorNoticeClass(error)"
+                    Notice="@notice" />
+
+@if (runtimeRobots is null || overview is null)
+{
+    <AdminStatePanel Message="正在加载假人运行页。" />
+}
+else
+{
+    var activeRows = GetFilteredActiveRows();
+    var queuedRows = GetFilteredQueuedRows();
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">活动假人</div>
+            <div class="metric-value">@runtimeRobots.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待上线队列</div>
+            <div class="metric-value">@runtimeRobots.QueueCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">异常活动</div>
+            <div class="metric-value">@GetAbnormalActiveCount()</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待复活</div>
+            <div class="metric-value">@GetPendingReviveCount()</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">恢复来源</div>
+            <div class="metric-value">@runtimeRobots.Queued.Count(item => item.HasRuntimeState)</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>筛选</h2>
+            <span class="muted">按角色、地图、配置和状态查找</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="keyword" placeholder="角色名 / 账号 / 地图 / 配置文件" />
+                </label>
+                <label>
+                    <span>状态</span>
+                    <select class="cell-input" @bind="statusFilter">
+                        <option value="">全部</option>
+                        <option value="异常态">异常态</option>
+                        <option value="恢复态">恢复态</option>
+                        <option value="待复活">待复活</option>
+                        <option value="守护态">守护态</option>
+                        <option value="配置排队">配置排队</option>
+                        <option value="活动">活动</option>
+                        <option value="队列">队列</option>
+                    </select>
+                </label>
+                <label>
+                    <span>当前对象</span>
+                    <input class="cell-input" value="@GetSelectedTargetName()" readonly />
+                </label>
+            </div>
+            <div class="toolbar">
+                <button class="action-button" @onclick="ApplyFilters">应用筛选</button>
+                <button class="secondary-button" @onclick="ClearFilters">清空</button>
+                <button class="secondary-button" @onclick="ReloadAsync" disabled="@isLoading">刷新</button>
+            </div>
+            <div class="muted">本页以运行查看和单对象处置为主；补足上线、停止全部、清空队列和恢复运行态等批量动作仍统一从控制台执行。</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>运行处置</h2>
+            <span class="muted">当前对象状态流转</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label><span>当前对象</span><input class="cell-input" value="@GetSelectedTargetName()" readonly /></label>
+                <label><span>对象状态</span><input class="cell-input" value="@GetSelectedDispositionState()" readonly /></label>
+            </div>
+            <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                <Authorized>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="SaveRuntimeSnapshotAsync" disabled="@isActionBusy">保存运行态</button>
+                        <button class="secondary-button" @onclick="ReloadSelectedConfigAsync" disabled="@(isActionBusy || !HasSelectedRuntimeTarget())">重载当前配置</button>
+                        <button class="danger-button" @onclick="KickSelectedRuntimeTargetAsync" disabled="@(isActionBusy || !HasSelectedRuntimeTarget())">停止/移除当前对象</button>
+                        <a href="/modules/robots/control">批量控制台</a>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="muted">当前账号没有假人配置与控制能力，仅可查看运行态。</div>
+                </NotAuthorized>
+            </AuthorizeView>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>状态</th>
+                            <th>建议动作</th>
+                            <th>执行边界</th>
+                            <th>结果回看</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetRuntimeDispositionRows())
+                        {
+                            <tr>
+                                <td>@item.State</td>
+                                <td>@item.Action</td>
+                                <td>@item.Boundary</td>
+                                <td>@item.Result</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (runtimeActionRows.Count > 0)
+            {
+                <div class="surface-subtitle">最近处置回执</div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>动作</th>
+                                <th>角色</th>
+                                <th>来源</th>
+                                <th>结果</th>
+                                <th>地图</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in runtimeActionRows.Take(12))
+                            {
+                                <tr>
+                                    <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>@item.ActionName</td>
+                                    <td class="code-cell">@FormatValue(item.CharacterName)</td>
+                                    <td>@FormatValue(item.Source)</td>
+                                    <td><span class="@ResultClass(GetOperationItemStatus(item.Result))">@FormatValue(item.Result)</span></td>
+                                    <td class="code-cell">@FormatValue(item.MapName)</td>
+                                    <td>@FormatValue(item.Detail)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>活动假人</h2>
+                <span class="muted">@activeRows.Count / @overview.RuntimeLogPanel.ActiveRobotEntries.Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>角色名</th>
+                            <th>地图位置</th>
+                            <th>账号</th>
+                            <th>AI 状态</th>
+                            <th>最后行为</th>
+                            <th>当前目标</th>
+                            <th>配置文件</th>
+                            <th>状态标签</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in activeRows)
+                        {
+                            <tr class="@(selectedRuntimeDetail?.CharacterName == item.CharacterName ? "selected-row" : null)" @onclick="() => LoadDetailAsync(item.CharacterName)">
+                                <td class="code-cell">@item.CharacterName</td>
+                                <td class="code-cell">@item.MapName (@item.X,@item.Y)</td>
+                                <td class="code-cell">@item.Account</td>
+                                <td>@item.AiStatus</td>
+                                <td>@GetNormalizedRuntimeBehavior(item)</td>
+                                <td class="code-cell">@FormatValue(item.CurrentTarget)</td>
+                                <td class="code-cell">@item.ConfigFileName</td>
+                                <td>@GetRuntimeStateBadge(item)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>待上线队列</h2>
+                <span class="muted">@queuedRows.Count / @runtimeRobots.Queued.Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>角色名</th>
+                            <th>地图位置</th>
+                            <th>家园位置</th>
+                            <th>挂机地图</th>
+                            <th>配置文件</th>
+                            <th>来源</th>
+                            <th>守护状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in queuedRows)
+                        {
+                            <tr class="@(selectedQueuedRobot?.CharacterName == item.CharacterName ? "selected-row" : null)" @onclick="() => SelectQueuedRobotAsync(item)">
+                                <td class="code-cell">@item.CharacterName</td>
+                                <td class="code-cell">@item.MapName (@item.X,@item.Y)</td>
+                                <td class="code-cell">@item.HomeMap (@item.HomeX,@item.HomeY)</td>
+                                <td class="code-cell">@FormatValue(item.ManagedMapName)</td>
+                                <td class="code-cell">@item.ConfigFileName</td>
+                                <td>@(item.HasRuntimeState ? "运行态恢复" : "配置排队")</td>
+                                <td>@BuildQueuedProtectSummary(item)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>状态分布</h2>
+                <span class="muted">活动对象</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>状态</th>
+                            <th>数量</th>
+                            <th>警告</th>
+                            <th>样本</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetActiveStatusRows())
+                        {
+                            <tr @onclick="() => ApplyStatusShortcut(item.Filter)">
+                                <td>@item.Title</td>
+                                <td>@item.Count</td>
+                                <td>@item.WarningCount</td>
+                                <td class="code-cell">@FormatValue(item.SampleTarget)</td>
+                                <td>@item.Detail</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>队列来源</h2>
+                <span class="muted">待上线对象</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>来源</th>
+                            <th>数量</th>
+                            <th>样本</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetQueuedSourceRows())
+                        {
+                            <tr @onclick="() => ApplyStatusShortcut(item.Filter)">
+                                <td>@item.Title</td>
+                                <td>@item.Count</td>
+                                <td class="code-cell">@FormatValue(item.SampleTarget)</td>
+                                <td>@item.Detail</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>对象详情</h2>
+            <span class="muted">@GetSelectedTargetName()</span>
+        </div>
+        <div class="surface-body">
+            @if (selectedRuntimeDetail is null)
+            {
+                <div class="empty">请选择活动假人或待上线队列记录。</div>
+            }
+            else if (!selectedRuntimeDetail.Found)
+            {
+                <div class="empty">未找到指定假人详情。</div>
+            }
+            else
+            {
+                <div class="grid-two-columns">
+                    <label><span>角色名</span><input class="cell-input" value="@selectedRuntimeDetail.CharacterName" readonly /></label>
+                    <label><span>账号</span><input class="cell-input" value="@FormatValue(selectedRuntimeDetail.Account)" readonly /></label>
+                    <label><span>当前位置</span><input class="cell-input" value="@(selectedRuntimeDetail.MapName + " (" + selectedRuntimeDetail.X + "," + selectedRuntimeDetail.Y + ")")" readonly /></label>
+                    <label><span>家园位置</span><input class="cell-input" value="@(selectedRuntimeDetail.HomeMap + " (" + selectedRuntimeDetail.HomeX + "," + selectedRuntimeDetail.HomeY + ")")" readonly /></label>
+                    <label><span>等级 / 职业 / 性别</span><input class="cell-input" value="@(selectedRuntimeDetail.Level + " / " + selectedRuntimeDetail.Job + " / " + selectedRuntimeDetail.Gender)" readonly /></label>
+                    <label><span>驻留地图</span><input class="cell-input" value="@FormatValue(selectedRuntimeDetail.ManagedMapName)" readonly /></label>
+                    <label><span>AI 状态</span><input class="cell-input" value="@(selectedRuntimeDetail.AiStarted ? "已启动" : "未启动")" readonly /></label>
+                    <label><span>配置文件</span><input class="cell-input" value="@FormatValue(selectedRuntimeDetail.AiConfigResolvedFileName)" readonly /></label>
+                    <label><span>当前目标</span><input class="cell-input" value="@BuildRobotRuntimeTargetSummary(selectedRuntimeDetail)" readonly /></label>
+                    <label><span>最后行为</span><input class="cell-input" value="@FormatValue(selectedRuntimeDetail.BehaviorSummary)" readonly /></label>
+                    <label><span>携带金币</span><input class="cell-input" value="@selectedRuntimeDetail.Gold" readonly /></label>
+                    <label><span>生命 / 魔法</span><input class="cell-input" value="@(selectedRuntimeDetail.Hp + "/" + selectedRuntimeDetail.MaxHp + " | " + selectedRuntimeDetail.Mp + "/" + selectedRuntimeDetail.MaxMp)" readonly /></label>
+                    <label><span>守护状态</span><input class="cell-input" value="@BuildRobotProtectSummary(selectedRuntimeDetail)" readonly /></label>
+                    <label><span>恢复状态</span><input class="cell-input" value="@BuildRobotRestoreSummary(selectedRuntimeDetail)" readonly /></label>
+                    <label><span>背包物品数</span><input class="cell-input" value="@selectedRuntimeDetail.BagItemCount" readonly /></label>
+                    <label><span>已穿戴装备数</span><input class="cell-input" value="@selectedRuntimeDetail.EquippedItemCount" readonly /></label>
+                </div>
+                <div class="notice info">@FormatValue(selectedRuntimeDetail.Summary)</div>
+                <div class="toolbar">
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Control(selectedRuntimeDetail.CharacterName)">带入控制台</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Logs(selectedRuntimeDetail.CharacterName)">查看日志</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Recovery(selectedRuntimeDetail.CharacterName, ResolveRecoveryLane(selectedRuntimeDetail))">恢复处置</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Operations(selectedRuntimeDetail.CharacterName)">控制结果</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (selectedRuntimeDetail is not null && selectedRuntimeDetail.Found)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>背包与装备编辑</h2>
+                <span class="muted">@BuildInventoryEditorSubtitle()</span>
+            </div>
+            <div class="surface-body">
+                @if (selectedRuntimeDetail.IsQueued)
+                {
+                    <div class="empty">该假人当前仍在待上线队列，暂不能编辑实时背包和装备。请上线后再操作。</div>
+                }
+                else
+                {
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <div class="grid-two-columns">
+                                <label>
+                                    <span>新增物品编号</span>
+                                    <input class="cell-input" type="number" min="1" @bind="newInventoryItemIndex" />
+                                </label>
+                                <label>
+                                    <span>新增持久</span>
+                                    <input class="cell-input" type="number" min="0" max="65535" @bind="newInventoryDura" />
+                                </label>
+                                <label>
+                                    <span>新增最大持久</span>
+                                    <input class="cell-input" type="number" min="0" max="65535" @bind="newInventoryDuraMax" />
+                                </label>
+                                <label>
+                                    <span>扩展值</span>
+                                    <input class="cell-input" @bind="newInventoryValuesText" placeholder="14 个 0-255 数字，可用逗号或空格分隔" />
+                                </label>
+                                <label>
+                                    <span>选中物品</span>
+                                    <select class="cell-input" @bind="selectedInventoryItemKey" @bind:after="LoadSelectedInventoryItemIntoEditor">
+                                        <option value="">请选择背包或装备物品</option>
+                                        @foreach (var item in GetInventoryEditableItems())
+                                        {
+                                            <option value="@BuildInventoryItemKey(item)">@BuildInventoryItemOption(item)</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>穿戴槽位</span>
+                                    <select class="cell-input" @bind="targetEquipSlotIndex">
+                                        @foreach (var slot in EquipSlots)
+                                        {
+                                            <option value="@slot.Index">@slot.Name</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>当前持久</span>
+                                    <input class="cell-input" type="number" min="0" max="65535" @bind="editInventoryDura" disabled="@(!HasSelectedInventoryItem())" />
+                                </label>
+                                <label>
+                                    <span>最大持久</span>
+                                    <input class="cell-input" type="number" min="0" max="65535" @bind="editInventoryDuraMax" disabled="@(!HasSelectedInventoryItem())" />
+                                </label>
+                                <label>
+                                    <span>选中扩展值</span>
+                                    <input class="cell-input" @bind="editInventoryValuesText" disabled="@(!HasSelectedInventoryItem())" placeholder="14 个 0-255 数字" />
+                                </label>
+                                <label>
+                                    <span>操作原因</span>
+                                    <input class="cell-input" @bind="inventoryReason" placeholder="例如：修复假人配置、补发测试装备" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="action-button" @onclick="PrepareInventoryAddAsync" disabled="@isActionBusy">新增到背包前确认</button>
+                                <button class="secondary-button" @onclick="PrepareInventoryUpdateAsync" disabled="@(isActionBusy || !HasSelectedInventoryItem())">保存属性前确认</button>
+                                <button class="secondary-button" @onclick="PrepareInventoryEquipAsync" disabled="@(isActionBusy || !IsSelectedInventoryBagItem())">穿戴前确认</button>
+                                <button class="secondary-button" @onclick="PrepareInventoryUnequipAsync" disabled="@(isActionBusy || !IsSelectedInventoryEquippedItem())">卸下前确认</button>
+                                <button class="danger-button" @onclick="PrepareInventoryDeleteAsync" disabled="@(isActionBusy || !HasSelectedInventoryItem())">删除前确认</button>
+                            </div>
+                            @if (pendingInventoryChallenge is not null)
+                            {
+                                <div class="notice warning">@pendingInventoryChallenge.Summary</div>
+                                @if (!string.IsNullOrWhiteSpace(pendingInventoryChallenge.Detail))
+                                {
+                                    <div class="muted">@pendingInventoryChallenge.Detail</div>
+                                }
+                                <div class="toolbar">
+                                    <button class="danger-button" @onclick="ConfirmInventoryOperationAsync" disabled="@isActionBusy">确认执行</button>
+                                    <button class="secondary-button" @onclick="CancelInventoryChallenge" disabled="@isActionBusy">取消</button>
+                                </div>
+                                <div class="muted">确认码有效期至 @pendingInventoryChallenge.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+                            }
+                            <div class="muted">新增会先进入背包；需要穿戴时先选中背包物品，再选择目标装备槽位。装备可直接保存属性、卸下到背包或删除。</div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="muted">当前账号没有假人配置与控制能力，仅可查看背包和装备。</div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                }
+            </div>
+        </div>
+
+        <div class="table-two-columns">
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>背包清单</h2>
+                    <span class="muted">@selectedRuntimeDetail.BagItems.Count 项，点击行可编辑</span>
+                </div>
+                @if (selectedRuntimeDetail.BagItems.Count == 0)
+                {
+                    <div class="surface-body">
+                        <div class="empty">当前未读取到背包物品。</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>槽位</th>
+                                    <th>物品名</th>
+                                    <th>物品编号</th>
+                                    <th>实例号</th>
+                                    <th>持久</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedRuntimeDetail.BagItems)
+                                {
+                                    <tr class="@(selectedInventoryItemKey == BuildInventoryItemKey(item) ? "selected-row" : null)" @onclick="() => SelectInventoryItem(item)">
+                                        <td>@BuildInventorySlotLabel(item)</td>
+                                        <td>@FormatValue(item.Name)</td>
+                                        <td class="code-cell">@item.ItemIndex</td>
+                                        <td class="code-cell">@item.MakeIndex</td>
+                                        <td>@BuildRobotItemDurability(item)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>已穿戴装备</h2>
+                    <span class="muted">@selectedRuntimeDetail.EquippedItems.Count 项，点击行可编辑</span>
+                </div>
+                @if (selectedRuntimeDetail.EquippedItems.Count == 0)
+                {
+                    <div class="surface-body">
+                        <div class="empty">当前未读取到已穿戴装备。</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>部位</th>
+                                    <th>装备名</th>
+                                    <th>物品编号</th>
+                                    <th>实例号</th>
+                                    <th>持久</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedRuntimeDetail.EquippedItems)
+                                {
+                                    <tr class="@(selectedInventoryItemKey == BuildInventoryItemKey(item) ? "selected-row" : null)" @onclick="() => SelectInventoryItem(item)">
+                                        <td>@FormatValue(item.SlotName)</td>
+                                        <td>@FormatValue(item.Name)</td>
+                                        <td class="code-cell">@item.ItemIndex</td>
+                                        <td class="code-cell">@item.MakeIndex</td>
+                                        <td>@BuildRobotItemDurability(item)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private GameServerAdminRobotListDto? runtimeRobots;
+    private AdminRobotModuleOverviewDto? overview;
+    private GameServerAdminRobotDetailDto? selectedRuntimeDetail;
+    private GameServerAdminQueuedRobotDto? selectedQueuedRobot;
+    private IReadOnlyList<RuntimeOperationItemRow> runtimeActionRows = Array.Empty<RuntimeOperationItemRow>();
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private string keyword = string.Empty;
+    private string statusFilter = string.Empty;
+    private bool isLoading;
+    private bool isActionBusy;
+    private int newInventoryItemIndex;
+    private int? newInventoryDura;
+    private int? newInventoryDuraMax;
+    private string newInventoryValuesText = string.Empty;
+    private string selectedInventoryItemKey = string.Empty;
+    private int editInventoryDura;
+    private int editInventoryDuraMax;
+    private string editInventoryValuesText = string.Empty;
+    private int targetEquipSlotIndex = 1;
+    private string inventoryReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingInventoryChallenge;
+    private object? pendingInventoryRequest;
+    private string pendingInventoryUrl = string.Empty;
+    private HttpMethod pendingInventoryMethod = HttpMethod.Post;
+    private string pendingInventoryActionName = string.Empty;
+    private string pendingInventorySuccessMessage = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "character")]
+    public string? QueryCharacter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? QueryTarget { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? QueryStatus { get; set; }
+
+    [SupplyParameterFromQuery(Name = "keyword")]
+    public string? QueryKeyword { get; set; }
+
+    private static readonly IReadOnlyList<EquipSlotOption> EquipSlots =
+    [
+        new(0, "衣服"),
+        new(1, "武器"),
+        new(2, "照明物"),
+        new(3, "项链"),
+        new(4, "头盔"),
+        new(5, "左手镯"),
+        new(6, "右手镯"),
+        new(7, "左戒指"),
+        new(8, "右戒指"),
+        new(9, "物品"),
+        new(10, "腰带"),
+        new(11, "鞋子"),
+        new(12, "宝石")
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        ApplyQueryParameters();
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        error = null;
+        try
+        {
+            runtimeRobots = await RuntimeProxyService.GetRobotsAsync(null, CancellationToken.None);
+            overview = await RobotModuleService.GetOverviewAsync(runtimeRobots, cancellationToken: CancellationToken.None);
+            subtitle = "生成于 " + runtimeRobots.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+
+            var preferred = selectedRuntimeDetail?.CharacterName
+                ?? selectedQueuedRobot?.CharacterName
+                ?? ResolveQueryCharacter()
+                ?? runtimeRobots.Active.FirstOrDefault()?.CharacterName
+                ?? runtimeRobots.Queued.FirstOrDefault()?.CharacterName
+                ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(preferred))
+            {
+                await LoadDetailAsync(preferred);
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            runtimeRobots = new GameServerAdminRobotListDto();
+            overview = await RobotModuleService.GetOverviewAsync(cancellationToken: CancellationToken.None);
+            subtitle = "读取失败";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ApplyQueryParameters()
+    {
+        var queryCharacter = ResolveQueryCharacter();
+        if (!string.IsNullOrWhiteSpace(queryCharacter))
+        {
+            keyword = queryCharacter;
+        }
+        else if (!string.IsNullOrWhiteSpace(QueryKeyword))
+        {
+            keyword = QueryKeyword.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryStatus))
+        {
+            var normalizedStatus = QueryStatus.Trim();
+            if (IsRuntimeStatusFilter(normalizedStatus))
+            {
+                statusFilter = normalizedStatus;
+            }
+        }
+    }
+
+    private string? ResolveQueryCharacter()
+    {
+        return FirstText(QueryCharacter, QueryTarget);
+    }
+
+    private static bool IsRuntimeStatusFilter(string value)
+    {
+        return value is "" or "异常态" or "恢复态" or "待复活" or "守护态" or "配置排队" or "活动" or "队列";
+    }
+
+    private IReadOnlyList<AdminRobotRuntimeActiveRobotEntryDto> GetFilteredActiveRows()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<AdminRobotRuntimeActiveRobotEntryDto>();
+        }
+
+        var normalizedKeyword = keyword.Trim();
+        return overview.RuntimeLogPanel.ActiveRobotEntries
+            .Where(item => string.IsNullOrWhiteSpace(normalizedKeyword)
+                || item.CharacterName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Account.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.MapName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.ConfigFileName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.AiStatus.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.CurrentTarget.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase))
+            .Where(MatchesActiveStatusFilter)
+            .ToArray();
+    }
+
+    private IReadOnlyList<GameServerAdminQueuedRobotDto> GetFilteredQueuedRows()
+    {
+        if (runtimeRobots is null)
+        {
+            return Array.Empty<GameServerAdminQueuedRobotDto>();
+        }
+
+        var normalizedKeyword = keyword.Trim();
+        return runtimeRobots.Queued
+            .Where(item => string.IsNullOrWhiteSpace(normalizedKeyword)
+                || item.CharacterName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.MapName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.HomeMap.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.ManagedMapName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.ConfigFileName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase))
+            .Where(MatchesQueuedStatusFilter)
+            .ToArray();
+    }
+
+    private bool MatchesActiveStatusFilter(AdminRobotRuntimeActiveRobotEntryDto item)
+    {
+        return statusFilter switch
+        {
+            "" => true,
+            "异常态" => IsActiveAbnormal(item),
+            "恢复态" => item.RuntimeFlags.Contains("恢复态", StringComparison.OrdinalIgnoreCase),
+            "待复活" => item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase),
+            "守护态" => item.RuntimeFlags.Contains("守护", StringComparison.OrdinalIgnoreCase),
+            "活动" => true,
+            "队列" => false,
+            "配置排队" => false,
+            _ => true
+        };
+    }
+
+    private bool MatchesQueuedStatusFilter(GameServerAdminQueuedRobotDto item)
+    {
+        return statusFilter switch
+        {
+            "" => true,
+            "异常态" => item.ProtectStatus && !item.ProtectOk,
+            "恢复态" => item.HasRuntimeState,
+            "待复活" => item.AutoReviveCount > 0,
+            "守护态" => item.ProtectStatus,
+            "配置排队" => !item.HasRuntimeState,
+            "队列" => true,
+            "活动" => false,
+            _ => true
+        };
+    }
+
+    private async Task SelectQueuedRobotAsync(GameServerAdminQueuedRobotDto item)
+    {
+        selectedQueuedRobot = item;
+        await LoadDetailAsync(item.CharacterName);
+    }
+
+    private async Task LoadDetailAsync(string characterName)
+    {
+        if (string.IsNullOrWhiteSpace(characterName))
+        {
+            return;
+        }
+
+        error = null;
+        try
+        {
+            selectedRuntimeDetail = await RuntimeProxyService.GetRobotDetailAsync(characterName, CancellationToken.None);
+            selectedQueuedRobot = runtimeRobots?.Queued.FirstOrDefault(item => string.Equals(item.CharacterName, characterName, StringComparison.OrdinalIgnoreCase));
+            SyncSelectedInventoryEditor();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task SaveRuntimeSnapshotAsync()
+    {
+        await SendRuntimeRobotActionAsync(
+            "/api/admin/runtime/robots/state-snapshot",
+            new { },
+            "保存运行态",
+            "已保存假人运行态。");
+    }
+
+    private async Task ReloadSelectedConfigAsync()
+    {
+        var target = GetSelectedActionTarget();
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            error = "请先从活动假人或待上线队列中选择对象。";
+            return;
+        }
+
+        await SendRuntimeRobotActionAsync(
+            "/api/admin/runtime/robots/reload-configs",
+            new GameServerAdminRobotConfigReloadRequestDto { Target = target },
+            "重载当前配置",
+            "已请求重载假人配置：" + target);
+    }
+
+    private async Task KickSelectedRuntimeTargetAsync()
+    {
+        var target = GetSelectedActionTarget();
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            error = "请先从活动假人或待上线队列中选择对象。";
+            return;
+        }
+
+        await SendRuntimeRobotActionAsync(
+            "/api/admin/runtime/robots/kick",
+            new GameServerAdminRobotKickRequestDto { Target = target },
+            "停止/移除当前对象",
+            "已请求停止或移除假人：" + target);
+    }
+
+    private async Task<bool> SendRuntimeRobotActionAsync(string url, object payload, string actionName, string successMessage, HttpMethod? method = null, string? challengeId = null)
+    {
+        isActionBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(method ?? HttpMethod.Post, url);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            if (!string.IsNullOrWhiteSpace(challengeId))
+            {
+                request.Headers.Add("X-Admin-Challenge-Id", challengeId);
+            }
+
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "假人运行处置失败。");
+            }
+
+            notice = BuildRuntimeActionNotice(successMessage, responseBody);
+            runtimeActionRows = BuildRuntimeOperationItemRows(responseBody, actionName);
+            await ReloadAsync();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+        finally
+        {
+            isActionBusy = false;
+        }
+    }
+
+    private async Task PrepareInventoryAddAsync()
+    {
+        if (!TryGetEditableRobotName(out var characterName))
+        {
+            return;
+        }
+
+        try
+        {
+            if (newInventoryItemIndex <= 0)
+            {
+                throw new InvalidOperationException("请输入需要新增的物品编号。");
+            }
+
+            var request = new GameServerAdminRobotInventoryAddRequestDto
+            {
+                CharacterName = characterName,
+                ItemIndex = newInventoryItemIndex,
+                Dura = newInventoryDura,
+                DuraMax = newInventoryDuraMax,
+                Values = ParseInventoryValues(newInventoryValuesText),
+                Reason = NormalizeInventoryReason()
+            };
+            await PrepareInventoryChallengeAsync(
+                "AddItem",
+                BuildRuntimeRobotInventoryTarget("AddItem", characterName, request.ItemIndex, -1),
+                "确认新增假人背包物品：" + characterName + " / 物品编号 " + request.ItemIndex,
+                request.Reason,
+                "/api/admin/runtime/robots/inventory/items",
+                HttpMethod.Post,
+                request,
+                "新增背包物品",
+                "已新增假人背包物品。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task PrepareInventoryUpdateAsync()
+    {
+        if (!TryGetEditableRobotName(out var characterName))
+        {
+            return;
+        }
+
+        try
+        {
+            var item = FindSelectedInventoryItem()
+                ?? throw new InvalidOperationException("请先选择需要保存的背包或装备物品。");
+            var request = new GameServerAdminRobotInventoryUpdateRequestDto
+            {
+                CharacterName = characterName,
+                Area = item.Area,
+                SlotIndex = item.SlotIndex,
+                MakeIndex = item.MakeIndex,
+                Dura = editInventoryDura,
+                DuraMax = editInventoryDuraMax,
+                Values = ParseInventoryValues(editInventoryValuesText),
+                Reason = NormalizeInventoryReason()
+            };
+            await PrepareInventoryChallengeAsync(
+                "UpdateItem",
+                BuildRuntimeRobotInventoryTarget("UpdateItem", characterName, item.MakeIndex, item.SlotIndex),
+                "确认保存假人物品属性：" + characterName + " / " + FormatValue(item.Name) + " / 实例 " + item.MakeIndex,
+                request.Reason,
+                "/api/admin/runtime/robots/inventory/items",
+                HttpMethod.Put,
+                request,
+                "保存物品属性",
+                "已保存假人物品属性。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task PrepareInventoryEquipAsync()
+    {
+        if (!TryGetEditableRobotName(out var characterName))
+        {
+            return;
+        }
+
+        try
+        {
+            var item = FindSelectedInventoryItem()
+                ?? throw new InvalidOperationException("请先选择需要穿戴的背包物品。");
+            if (!IsInventoryBagArea(item))
+            {
+                throw new InvalidOperationException("只有背包物品可以执行穿戴。");
+            }
+
+            var request = new GameServerAdminRobotInventoryEquipRequestDto
+            {
+                CharacterName = characterName,
+                MakeIndex = item.MakeIndex,
+                SlotIndex = targetEquipSlotIndex,
+                Reason = NormalizeInventoryReason()
+            };
+            await PrepareInventoryChallengeAsync(
+                "EquipItem",
+                BuildRuntimeRobotInventoryTarget("EquipItem", characterName, item.MakeIndex, targetEquipSlotIndex),
+                "确认穿戴假人背包物品：" + characterName + " / " + FormatValue(item.Name) + " -> " + ResolveEquipSlotName(targetEquipSlotIndex),
+                request.Reason,
+                "/api/admin/runtime/robots/inventory/items/equip",
+                HttpMethod.Post,
+                request,
+                "穿戴背包物品",
+                "已穿戴假人背包物品。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task PrepareInventoryUnequipAsync()
+    {
+        if (!TryGetEditableRobotName(out var characterName))
+        {
+            return;
+        }
+
+        try
+        {
+            var item = FindSelectedInventoryItem()
+                ?? throw new InvalidOperationException("请先选择需要卸下的已穿戴装备。");
+            if (!IsInventoryEquippedArea(item))
+            {
+                throw new InvalidOperationException("只有已穿戴装备可以执行卸下。");
+            }
+
+            var request = new GameServerAdminRobotInventoryUnequipRequestDto
+            {
+                CharacterName = characterName,
+                SlotIndex = item.SlotIndex,
+                MakeIndex = item.MakeIndex,
+                Reason = NormalizeInventoryReason()
+            };
+            await PrepareInventoryChallengeAsync(
+                "UnequipItem",
+                BuildRuntimeRobotInventoryTarget("UnequipItem", characterName, item.MakeIndex, item.SlotIndex),
+                "确认卸下假人装备：" + characterName + " / " + FormatValue(item.Name),
+                request.Reason,
+                "/api/admin/runtime/robots/inventory/items/unequip",
+                HttpMethod.Post,
+                request,
+                "卸下装备到背包",
+                "已卸下假人装备到背包。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task PrepareInventoryDeleteAsync()
+    {
+        if (!TryGetEditableRobotName(out var characterName))
+        {
+            return;
+        }
+
+        try
+        {
+            var item = FindSelectedInventoryItem()
+                ?? throw new InvalidOperationException("请先选择需要删除的背包或装备物品。");
+            var request = new GameServerAdminRobotInventoryDeleteRequestDto
+            {
+                CharacterName = characterName,
+                Area = item.Area,
+                SlotIndex = item.SlotIndex,
+                MakeIndex = item.MakeIndex,
+                Reason = NormalizeInventoryReason()
+            };
+            await PrepareInventoryChallengeAsync(
+                "DeleteItem",
+                BuildRuntimeRobotInventoryTarget("DeleteItem", characterName, item.MakeIndex, item.SlotIndex),
+                "确认删除假人物品：" + characterName + " / " + FormatValue(item.Name) + " / 实例 " + item.MakeIndex,
+                request.Reason,
+                "/api/admin/runtime/robots/inventory/items/delete",
+                HttpMethod.Post,
+                request,
+                "删除物品",
+                "已删除假人物品。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task PrepareInventoryChallengeAsync(
+        string action,
+        string target,
+        string summary,
+        string detail,
+        string url,
+        HttpMethod method,
+        object request,
+        string actionName,
+        string successMessage)
+    {
+        error = null;
+        notice = null;
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingInventoryChallenge = await SensitiveActionService.CreateChallengeAsync(
+            authState.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = target,
+                Summary = summary,
+                Detail = detail
+            });
+        pendingInventoryRequest = request;
+        pendingInventoryUrl = url;
+        pendingInventoryMethod = method;
+        pendingInventoryActionName = actionName;
+        pendingInventorySuccessMessage = successMessage;
+    }
+
+    private async Task ConfirmInventoryOperationAsync()
+    {
+        if (pendingInventoryChallenge is null || pendingInventoryRequest is null || string.IsNullOrWhiteSpace(pendingInventoryUrl))
+        {
+            return;
+        }
+
+        var executed = await SendRuntimeRobotActionAsync(
+            pendingInventoryUrl,
+            pendingInventoryRequest,
+            pendingInventoryActionName,
+            pendingInventorySuccessMessage,
+            pendingInventoryMethod,
+            pendingInventoryChallenge.ChallengeId);
+        if (executed)
+        {
+            ClearInventoryChallenge();
+        }
+    }
+
+    private void CancelInventoryChallenge()
+    {
+        ClearInventoryChallenge();
+        error = null;
+    }
+
+    private void ClearInventoryChallenge()
+    {
+        pendingInventoryChallenge = null;
+        pendingInventoryRequest = null;
+        pendingInventoryUrl = string.Empty;
+        pendingInventoryMethod = HttpMethod.Post;
+        pendingInventoryActionName = string.Empty;
+        pendingInventorySuccessMessage = string.Empty;
+    }
+
+    private bool TryGetEditableRobotName(out string characterName)
+    {
+        characterName = selectedRuntimeDetail?.CharacterName ?? string.Empty;
+        if (selectedRuntimeDetail is null || !selectedRuntimeDetail.Found || selectedRuntimeDetail.IsQueued || string.IsNullOrWhiteSpace(characterName))
+        {
+            error = "请先选择一个活动假人；待上线队列没有实时背包和装备可编辑。";
+            return false;
+        }
+
+        return true;
+    }
+
+    private IReadOnlyList<GameServerAdminRobotItemDetailDto> GetInventoryEditableItems()
+    {
+        if (selectedRuntimeDetail is null || selectedRuntimeDetail.IsQueued)
+        {
+            return Array.Empty<GameServerAdminRobotItemDetailDto>();
+        }
+
+        return selectedRuntimeDetail.BagItems
+            .Concat(selectedRuntimeDetail.EquippedItems)
+            .ToArray();
+    }
+
+    private void SelectInventoryItem(GameServerAdminRobotItemDetailDto item)
+    {
+        selectedInventoryItemKey = BuildInventoryItemKey(item);
+        LoadInventoryItemIntoEditor(item);
+    }
+
+    private void LoadSelectedInventoryItemIntoEditor()
+    {
+        var item = FindSelectedInventoryItem();
+        if (item is not null)
+        {
+            LoadInventoryItemIntoEditor(item);
+        }
+    }
+
+    private void SyncSelectedInventoryEditor()
+    {
+        var items = GetInventoryEditableItems();
+        if (items.Count == 0)
+        {
+            selectedInventoryItemKey = string.Empty;
+            editInventoryDura = 0;
+            editInventoryDuraMax = 0;
+            editInventoryValuesText = string.Empty;
+            return;
+        }
+
+        var selected = items.FirstOrDefault(item => string.Equals(BuildInventoryItemKey(item), selectedInventoryItemKey, StringComparison.OrdinalIgnoreCase))
+            ?? items.FirstOrDefault();
+        if (selected is not null)
+        {
+            SelectInventoryItem(selected);
+        }
+    }
+
+    private void LoadInventoryItemIntoEditor(GameServerAdminRobotItemDetailDto item)
+    {
+        editInventoryDura = item.Dura;
+        editInventoryDuraMax = item.DuraMax;
+        editInventoryValuesText = FormatInventoryValues(item.Values);
+        if (IsInventoryEquippedArea(item))
+        {
+            targetEquipSlotIndex = item.SlotIndex;
+        }
+    }
+
+    private GameServerAdminRobotItemDetailDto? FindSelectedInventoryItem()
+    {
+        if (string.IsNullOrWhiteSpace(selectedInventoryItemKey))
+        {
+            return null;
+        }
+
+        return GetInventoryEditableItems()
+            .FirstOrDefault(item => string.Equals(BuildInventoryItemKey(item), selectedInventoryItemKey, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool HasSelectedInventoryItem()
+    {
+        return FindSelectedInventoryItem() is not null;
+    }
+
+    private bool IsSelectedInventoryBagItem()
+    {
+        var item = FindSelectedInventoryItem();
+        return item is not null && IsInventoryBagArea(item);
+    }
+
+    private bool IsSelectedInventoryEquippedItem()
+    {
+        var item = FindSelectedInventoryItem();
+        return item is not null && IsInventoryEquippedArea(item);
+    }
+
+    private static bool IsInventoryBagArea(GameServerAdminRobotItemDetailDto item)
+    {
+        return !string.Equals(item.Area, "Equipped", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsInventoryEquippedArea(GameServerAdminRobotItemDetailDto item)
+    {
+        return string.Equals(item.Area, "Equipped", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string BuildInventoryItemKey(GameServerAdminRobotItemDetailDto item)
+    {
+        return (string.IsNullOrWhiteSpace(item.Area) ? "Bag" : item.Area.Trim())
+            + ":" + item.SlotIndex
+            + ":" + item.MakeIndex;
+    }
+
+    private static string BuildInventoryItemOption(GameServerAdminRobotItemDetailDto item)
+    {
+        return BuildInventorySlotLabel(item)
+            + " / " + FormatValue(item.Name)
+            + " / 物品 " + item.ItemIndex
+            + " / 实例 " + item.MakeIndex;
+    }
+
+    private static string BuildInventorySlotLabel(GameServerAdminRobotItemDetailDto item)
+    {
+        if (IsInventoryEquippedArea(item))
+        {
+            return string.IsNullOrWhiteSpace(item.SlotName) ? "装备槽 " + item.SlotIndex : item.SlotName;
+        }
+
+        return item.SlotIndex >= 0 ? "背包 " + (item.SlotIndex + 1) : "背包";
+    }
+
+    private string BuildInventoryEditorSubtitle()
+    {
+        if (selectedRuntimeDetail is null)
+        {
+            return "请选择活动假人";
+        }
+
+        if (selectedRuntimeDetail.IsQueued)
+        {
+            return "待上线队列仅可查看";
+        }
+
+        return "背包 " + selectedRuntimeDetail.BagItemCount + " 项 / 装备 " + selectedRuntimeDetail.EquippedItemCount + " 项";
+    }
+
+    private static string ResolveEquipSlotName(int index)
+    {
+        return EquipSlots.FirstOrDefault(slot => slot.Index == index)?.Name ?? ("槽位 " + index);
+    }
+
+    private static string FormatInventoryValues(IReadOnlyList<int>? values)
+    {
+        return values == null || values.Count == 0
+            ? string.Empty
+            : string.Join(", ", values);
+    }
+
+    private static IReadOnlyList<int> ParseInventoryValues(string value)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return Array.Empty<int>();
+        }
+
+        var segments = normalized
+            .Split(new[] { ',', ';', ' ', '\t', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (segments.Length > 14)
+        {
+            throw new InvalidOperationException("扩展值最多填写 14 个。");
+        }
+
+        var values = new List<int>(segments.Length);
+        foreach (var segment in segments)
+        {
+            if (!int.TryParse(segment, out var parsed) || parsed < 0 || parsed > 255)
+            {
+                throw new InvalidOperationException("扩展值必须是 0-255 之间的数字。");
+            }
+
+            values.Add(parsed);
+        }
+
+        return values;
+    }
+
+    private string NormalizeInventoryReason()
+    {
+        var normalized = (inventoryReason ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        return string.IsNullOrWhiteSpace(normalized) ? "后台假人物品编辑" : normalized;
+    }
+
+    private static string BuildRuntimeRobotInventoryTarget(string action, string characterName, int makeIndex, int slotIndex)
+    {
+        return "GameSvr:Runtime:RobotInventory:" + action.Trim()
+            + ":" + (characterName ?? string.Empty).Trim()
+            + ":" + makeIndex
+            + ":" + slotIndex;
+    }
+
+    private void ApplyFilters()
+    {
+        selectedRuntimeDetail = null;
+        selectedQueuedRobot = null;
+    }
+
+    private void ClearFilters()
+    {
+        keyword = string.Empty;
+        statusFilter = string.Empty;
+    }
+
+    private void ApplyStatusShortcut(string filter)
+    {
+        statusFilter = filter;
+        keyword = string.Empty;
+        selectedRuntimeDetail = null;
+        selectedQueuedRobot = null;
+    }
+
+    private int GetAbnormalActiveCount()
+    {
+        return overview?.RuntimeLogPanel.ActiveRobotEntries.Count(IsActiveAbnormal) ?? 0;
+    }
+
+    private int GetPendingReviveCount()
+    {
+        return overview?.RuntimeLogPanel.ActiveRobotEntries.Count(item => item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase)) ?? 0;
+    }
+
+    private IReadOnlyList<RuntimeStatusRow> GetActiveStatusRows()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<RuntimeStatusRow>();
+        }
+
+        var active = overview.RuntimeLogPanel.ActiveRobotEntries;
+        return
+        [
+            BuildActiveStatusRow("异常态", "异常态", active.Where(IsActiveAbnormal).ToArray(), "AI、守护或复活状态需要关注。"),
+            BuildActiveStatusRow("恢复态", "恢复态", active.Where(item => item.RuntimeFlags.Contains("恢复态", StringComparison.OrdinalIgnoreCase)).ToArray(), "角色状态来自最近运行态恢复。"),
+            BuildActiveStatusRow("待复活", "待复活", active.Where(item => item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase)).ToArray(), "等待复活后重新进入运行。"),
+            BuildActiveStatusRow("守护态", "守护态", active.Where(item => item.RuntimeFlags.Contains("守护", StringComparison.OrdinalIgnoreCase)).ToArray(), "开启守护或存在守护偏移。")
+        ];
+    }
+
+    private IReadOnlyList<QueueSourceRow> GetQueuedSourceRows()
+    {
+        if (runtimeRobots is null)
+        {
+            return Array.Empty<QueueSourceRow>();
+        }
+
+        var restored = runtimeRobots.Queued.Where(item => item.HasRuntimeState).ToArray();
+        var configured = runtimeRobots.Queued.Where(item => !item.HasRuntimeState).ToArray();
+        var guarded = runtimeRobots.Queued.Where(item => item.ProtectStatus).ToArray();
+        return
+        [
+            new QueueSourceRow("运行态恢复", "恢复态", restored.Length, restored.FirstOrDefault()?.CharacterName ?? string.Empty, "来自最近保存的运行态记录。"),
+            new QueueSourceRow("配置排队", "配置排队", configured.Length, configured.FirstOrDefault()?.CharacterName ?? string.Empty, "来自 AutoLogin 与假人配置池。"),
+            new QueueSourceRow("守护队列", "守护态", guarded.Length, guarded.FirstOrDefault()?.CharacterName ?? string.Empty, "队列对象开启守护配置。")
+        ];
+    }
+
+    private static RuntimeStatusRow BuildActiveStatusRow(string title, string filter, IReadOnlyList<AdminRobotRuntimeActiveRobotEntryDto> source, string detail)
+    {
+        return new RuntimeStatusRow(
+            title,
+            filter,
+            source.Count,
+            source.Count(IsActiveAbnormal),
+            source.FirstOrDefault()?.CharacterName ?? string.Empty,
+            detail);
+    }
+
+    private static bool IsActiveAbnormal(AdminRobotRuntimeActiveRobotEntryDto item)
+    {
+        return item.AiStatus.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || item.AiStatus.Contains("告警", StringComparison.OrdinalIgnoreCase)
+            || item.RuntimeFlags.Contains("守护偏移", StringComparison.OrdinalIgnoreCase)
+            || item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetRuntimeStateBadge(AdminRobotRuntimeActiveRobotEntryDto item)
+    {
+        if (item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase))
+        {
+            return "待复活";
+        }
+
+        if (item.AiStatus.Contains("失败", StringComparison.OrdinalIgnoreCase))
+        {
+            return "配置异常";
+        }
+
+        if (item.RuntimeFlags.Contains("守护偏移", StringComparison.OrdinalIgnoreCase))
+        {
+            return "守护异常";
+        }
+
+        if (item.RuntimeFlags.Contains("恢复态", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复态";
+        }
+
+        if (item.RuntimeFlags.Contains("守护", StringComparison.OrdinalIgnoreCase))
+        {
+            return "守护态";
+        }
+
+        return "正常";
+    }
+
+    private static string GetNormalizedRuntimeBehavior(AdminRobotRuntimeActiveRobotEntryDto item)
+    {
+        if (item.RuntimeFlags.Contains("待复活", StringComparison.OrdinalIgnoreCase))
+        {
+            return "等待复活后重新进入运行";
+        }
+
+        if (item.AiStatus.Contains("失败", StringComparison.OrdinalIgnoreCase))
+        {
+            return "配置加载失败";
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.LastBehavior))
+        {
+            return item.LastBehavior;
+        }
+
+        return string.IsNullOrWhiteSpace(item.RuntimeFlags) ? "运行中" : item.RuntimeFlags;
+    }
+
+    private static string BuildQueuedProtectSummary(GameServerAdminQueuedRobotDto item)
+    {
+        if (!item.ProtectStatus)
+        {
+            return "正常";
+        }
+
+        return item.ProtectOk
+            ? "守护中"
+            : "守护异常";
+    }
+
+    private static string BuildRobotRuntimeTargetSummary(GameServerAdminRobotDetailDto detail)
+    {
+        if (string.IsNullOrWhiteSpace(detail.CurrentTargetName))
+        {
+            return "当前无目标";
+        }
+
+        var segments = new List<string> { detail.CurrentTargetName };
+        if (!string.IsNullOrWhiteSpace(detail.CurrentTargetKind))
+        {
+            segments.Add(detail.CurrentTargetKind);
+        }
+
+        if (!string.IsNullOrWhiteSpace(detail.CurrentTargetMapName))
+        {
+            segments.Add(detail.CurrentTargetMapName + " (" + detail.CurrentTargetX + "," + detail.CurrentTargetY + ")");
+        }
+
+        return string.Join(" / ", segments);
+    }
+
+    private static string BuildRobotProtectSummary(GameServerAdminRobotDetailDto detail)
+    {
+        if (!detail.ProtectStatus)
+        {
+            return "正常";
+        }
+
+        var status = detail.ProtectOk ? "守护中" : "守护异常";
+        return status + " | 目标点 (" + detail.ProtectTargetX + "," + detail.ProtectTargetY + ")";
+    }
+
+    private static string BuildRobotRestoreSummary(GameServerAdminRobotDetailDto detail)
+    {
+        var states = new List<string>
+        {
+            detail.CharacterStateRestored ? "角色状态已恢复" : "角色状态未恢复",
+            detail.AiConfigLoaded ? "配置已加载" : "配置未加载"
+        };
+
+        if (detail.AutoRevivePending)
+        {
+            states.Add("待复活");
+        }
+
+        if (detail.AutoReviveCount > 0)
+        {
+            states.Add("复活次数 " + detail.AutoReviveCount);
+        }
+
+        return string.Join(" | ", states);
+    }
+
+    private static string BuildRobotItemDurability(GameServerAdminRobotItemDetailDto item)
+    {
+        return item.Dura + "/" + item.DuraMax;
+    }
+
+    private IReadOnlyList<RuntimeDispositionRow> GetRuntimeDispositionRows()
+    {
+        if (!HasSelectedRuntimeTarget())
+        {
+            return
+            [
+                new RuntimeDispositionRow("未选择", "先从活动假人或待上线队列选择对象", "本页只做单对象处置", "选择后显示处置回执。"),
+                new RuntimeDispositionRow("批量动作", "进入批量控制台", "补足、清队列、停止全部和恢复运行态仍要求弹框提示", "控制结果页统一回看。")
+            ];
+        }
+
+        if (selectedQueuedRobot is not null)
+        {
+            return
+            [
+                new RuntimeDispositionRow("待上线队列", "停止/移除当前对象", "只移除当前队列角色，不影响其他活动假人", "本页回显 QueueRemoved / NotFound。"),
+                new RuntimeDispositionRow(selectedQueuedRobot.HasRuntimeState ? "恢复态队列" : "配置排队", "保存运行态后核对队列来源", "保存只生成快照，不改变当前对象状态", "控制结果页可回看 Captured。")
+            ];
+        }
+
+        return
+        [
+            new RuntimeDispositionRow(GetSelectedDispositionState(), "重载当前配置", "只影响当前活动假人的 AI 配置加载", "本页回显 ReloadSucceeded / ReloadFailed。"),
+            new RuntimeDispositionRow("活动对象", "停止/移除当前对象", "只请求停止当前活动假人；同名队列也会同步移除", "本页回显 ActiveKickRequested / QueueRemoved。"),
+            new RuntimeDispositionRow("运行快照", "保存运行态", "保存当前活动与队列对象，供后续恢复使用", "本页回显 Captured。")
+        ];
+    }
+
+    private bool HasSelectedRuntimeTarget()
+    {
+        return !string.IsNullOrWhiteSpace(GetSelectedActionTarget());
+    }
+
+    private string GetSelectedActionTarget()
+    {
+        return selectedRuntimeDetail?.CharacterName
+            ?? selectedQueuedRobot?.CharacterName
+            ?? string.Empty;
+    }
+
+    private string GetSelectedDispositionState()
+    {
+        if (selectedQueuedRobot is not null)
+        {
+            return selectedQueuedRobot.HasRuntimeState ? "待上线队列 / 恢复态" : "待上线队列 / 配置排队";
+        }
+
+        if (selectedRuntimeDetail is not null && selectedRuntimeDetail.Found)
+        {
+            if (selectedRuntimeDetail.AutoRevivePending)
+            {
+                return "活动对象 / 待复活";
+            }
+
+            if (!selectedRuntimeDetail.AiConfigLoaded)
+            {
+                return "活动对象 / 配置异常";
+            }
+
+            if (selectedRuntimeDetail.ProtectStatus && !selectedRuntimeDetail.ProtectOk)
+            {
+                return "活动对象 / 守护异常";
+            }
+
+            return "活动对象 / 运行中";
+        }
+
+        return "-";
+    }
+
+    private string GetSelectedTargetName()
+    {
+        return selectedRuntimeDetail?.CharacterName
+            ?? selectedQueuedRobot?.CharacterName
+            ?? "-";
+    }
+
+    private static string ResolveRecoveryLane(GameServerAdminRobotDetailDto detail)
+    {
+        if (detail.CharacterStateRestored || detail.IsQueued || detail.AutoRevivePending || detail.AutoReviveCount > 0)
+        {
+            return "恢复链路";
+        }
+
+        if (detail.ProtectStatus && !detail.ProtectOk)
+        {
+            return "回收链路";
+        }
+
+        return string.Empty;
+    }
+
+    private static string? FirstText(params string?[] values)
+    {
+        return values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static IReadOnlyList<RuntimeOperationItemRow> BuildRuntimeOperationItemRows(string body, string actionName)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return Array.Empty<RuntimeOperationItemRow>();
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (!TryGetJsonProperty(document.RootElement, "Items", out var itemsElement)
+                || itemsElement.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<RuntimeOperationItemRow>();
+            }
+
+            var rows = new List<RuntimeOperationItemRow>();
+            foreach (var item in itemsElement.EnumerateArray())
+            {
+                rows.Add(new RuntimeOperationItemRow(
+                    DateTimeOffset.UtcNow,
+                    actionName,
+                    ReadJsonString(item, "CharacterName"),
+                    ReadJsonString(item, "Source"),
+                    ReadJsonString(item, "Result"),
+                    ReadJsonString(item, "Detail"),
+                    ReadJsonString(item, "MapName")));
+            }
+
+            return rows.ToArray();
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<RuntimeOperationItemRow>();
+        }
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (TryGetJsonProperty(document.RootElement, "Message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+
+            if (TryGetJsonProperty(document.RootElement, "Summary", out var summaryElement))
+            {
+                return summaryElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string BuildRuntimeActionNotice(string fallback, string body)
+    {
+        return TryExtractMessage(body) ?? fallback;
+    }
+
+    private static string ReadJsonString(JsonElement root, string propertyName)
+    {
+        return TryGetJsonProperty(root, propertyName, out var value)
+            ? value.ValueKind switch
+            {
+                JsonValueKind.String => value.GetString() ?? string.Empty,
+                JsonValueKind.Number => value.ToString(),
+                JsonValueKind.True => "true",
+                JsonValueKind.False => "false",
+                _ => string.Empty
+            }
+            : string.Empty;
+    }
+
+    private static bool TryGetJsonProperty(JsonElement root, string propertyName, out JsonElement value)
+    {
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in root.EnumerateObject())
+            {
+                if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = property.Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
+    private static string ResultClass(string result)
+    {
+        return result switch
+        {
+            "成功" => "status status-ok",
+            "失败" => "status status-failed",
+            _ => "status status-warning"
+        };
+    }
+
+    private static string GetOperationItemStatus(string result)
+    {
+        if (result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("NotFound", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Error", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "失败";
+        }
+
+        if (result.Contains("Skipped", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Ghost", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Warning", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Kept", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("警告", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "成功";
+    }
+
+    private static string BuildErrorNoticeClass(string? message)
+    {
+        return !string.IsNullOrWhiteSpace(message)
+            && (message.Contains("Token", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("未配置", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("401", StringComparison.OrdinalIgnoreCase))
+            ? "notice warning"
+            : "notice error";
+    }
+
+    private sealed record RuntimeStatusRow(
+        string Title,
+        string Filter,
+        int Count,
+        int WarningCount,
+        string SampleTarget,
+        string Detail);
+
+    private sealed record QueueSourceRow(
+        string Title,
+        string Filter,
+        int Count,
+        string SampleTarget,
+        string Detail);
+
+    private sealed record RuntimeDispositionRow(
+        string State,
+        string Action,
+        string Boundary,
+        string Result);
+
+    private sealed record RuntimeOperationItemRow(
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string CharacterName,
+        string Source,
+        string Result,
+        string Detail,
+        string MapName);
+
+    private sealed record EquipSlotOption(int Index, string Name);
+}

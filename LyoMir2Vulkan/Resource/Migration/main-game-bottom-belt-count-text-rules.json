@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏底栏快捷物品槽位、完整图标居中和叠加数量文字绘制规则。",
+  "status": "main_game_bottom_belt_count_text_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖旧 DBelt1DirectPaint 中实际生效的快捷物品图标和叠加数量文字；槽号 PomiTextOut 是注释代码，技能键位、金币/货币、PK/安全区和状态图标文字仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2630-2658",
+      "summary": "DBelt1..6 坐标为 SCREENWIDTH div 2 - 115 + n*43，宽 32，高 29，Top=59。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9199-9220",
+      "summary": "DBelt1DirectPaint 在物品名不为空时取 GetWBagItemImg，并使用 Left + (Width - d.Width) div 2 与 Top + (Height - d.Height) div 2 绘制完整 d.ClientRect。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9212-9217",
+      "summary": "Overlap > 0 时把 Dura 转成字符串，并调用 BoldTextOut(iconX + 26 - FontManager.Default.TextWidth(s), iconY + 20, clSilver, clBlack, s)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9223",
+      "summary": "PomiTextOut(idx + 1) 槽号文字已被注释，旧端实际不绘制快捷物品槽号。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyTextRenderingRules.cs",
+      "summary": "增加 clSilver 常量。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBeltTextRules.cs",
+      "summary": "新增底栏快捷物品槽位、完整图标居中和叠加数量文字规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawItemBeltIcons 改用旧规则绘制完整图标和银字黑描边数量。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加底栏快捷物品数量规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD 文字项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "底栏快捷物品 0..5 槽位坐标与热区集中到规则类。",
+    "快捷物品图标按完整贴图尺寸居中绘制，不再裁剪到 32x29 槽内。",
+    "叠加数量按 Overlap > 0、Dura 文本、iconX+26-TextWidth(s)、iconY+20、clSilver/clBlack 和 BoldOutline 绘制。",
+    "明确旧端槽号文字是注释代码，新端不添加 1..6 槽号。"
+  ],
+  "notCompleted": [
+    "数量文字宽度仍通过阶段性的旧规则常量表达，不是真实旧 FontManager.Default PXL/GDI 栅格输出。",
+    "快捷栏技能键位、魔法快捷键设置弹框、快捷栏拖拽交互和按钮全状态仍未完整迁移。",
+    "底栏金币/货币、PK/安全区、状态图标文字、聊天输入框和提示命中仍属于后续 HUD 文字待办。",
+    "主 HUD 完整控件树、资源绘制顺序、遮挡和窗口尺寸适配仍未完成。"
+  ]
+}

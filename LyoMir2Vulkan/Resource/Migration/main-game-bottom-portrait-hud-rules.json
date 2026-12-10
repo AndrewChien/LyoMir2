@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移游戏主底栏左侧头像/生命魔法区 draw-plan：普通 WMain[4] HP/MP 裁剪、28 级前战士 WMain[5/6] 分支、龙化 Magic10[240/260/280] 叠层资源门槛和遮挡顺序。",
+  "status": "main_game_bottom_portrait_hud_draw_plan",
+  "todoStatus": {
+    "rootPlanItems": [
+      "底栏头像绘制资源、偏移和遮挡顺序按旧 `DBottom` 拆成 Core draw-plan。"
+    ],
+    "checked": true,
+    "reason": "本轮已把 DBottom 左侧头像/生命魔法区的资源选择、裁剪偏移和龙化叠层顺序下沉到 Core draw-plan，并由 Main 统一消费；HP/MP/经验/负重文字和其它 HUD 布局仍按后续独立待办推进。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8819-8845",
+      "summary": "DBottomDirectPaint 在 MaxHP/MaxMP 均大于 0 时绘制左侧 HP/MP 图形；28 级前战士使用 WMain[5] 背景与 WMain[6] HP 填充，普通分支使用 WMain[4] 左半 HP、右半 MP。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8835-8858",
+      "summary": "普通分支只有在 WMain[4] 存在时才继续绘制龙化叠层；龙化按 m_nGenAniCount mod 14 依次 DrawBlend Magic10[240+i]、[260+i]、[280+i]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2985-2998",
+      "summary": "DButtonHP、DButtonMP 和 DBVigour 的本地热区分别固定在 40/91、87/91、62/91；本轮只迁绘制计划，不改变后续控件树与提示待办。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomPortraitHudRules.cs",
+      "summary": "新增底栏头像/生命魔法区 draw-plan，输出 WMain 裁剪层与 Magic10 Blend 层的资源库、索引、源矩形、目的坐标和顺序。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawBottomBarUi 改为通过 LegacyBottomPortraitHudRules.BuildDrawPlan 绘制左侧头像/生命魔法区；龙化叠层受 WMain[4] 存在门槛约束，不再独立于普通头像资源绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomPortraitHudDrawPlanFollowsOldDBottom 测试，覆盖普通 HP/MP 后叠龙化、缺 WMain[4] 不画龙化、低级战士 WMain[5/6] 顺序和跳过龙化。"
+    }
+  ],
+  "coveredState": [
+    "普通头像/生命魔法区使用 WMain[4]，HP 源矩形为左半，MP 源矩形为右半，并按 DBottom.Top+91 偏移绘制。",
+    "28 级前战士分支使用 WMain[5] 背景后接 WMain[6] HP 填充，坐标和右侧 2 像素裁剪沿用旧端。",
+    "龙化叠层顺序固定在 HP/MP 之后，资源为 Magic10[240+i]、[260+i]、[280+i]，坐标为 37,btop+90、32,btop+90、-64,btop-10。",
+    "普通 WMain[4] 缺失时不再单独绘制 Magic10 龙化叠层，符合旧 Pascal 分支结构。"
+  ],
+  "notCompleted": [
+    "HP/MP/经验/负重条宽度、文字和颜色仍按根计划下一条单独迁移和勾选。",
+    "DButtonHP/DButtonMP/DBVigour 的完整 Legacy 控件树、透明命中、提示、冒泡和点击语义仍未完整迁移。",
+    "地图名、坐标、时钟、安全区、PK 模式、英雄能量/荣耀和其它底栏按钮仍按后续待办推进。"
+  ]
+}

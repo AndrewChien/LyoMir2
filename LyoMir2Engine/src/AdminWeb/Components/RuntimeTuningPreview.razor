@@ -1,0 +1,48 @@
+@if (Errors.Count > 0)
+{
+    <div class="notice error runtime-tuning-preview">
+        @foreach (RuntimeTuningValidationErrorDto item in Errors)
+        {
+            <div>@item.Message</div>
+        }
+    </div>
+}
+else
+{
+    <div class="notice @(Valid ? "ok" : "warning") runtime-tuning-preview">@Message</div>
+}
+
+@if (Changes.Count > 0)
+{
+    <div class="table-wrap runtime-tuning-preview-table">
+        <table class="admin-table">
+            <thead>
+                <tr><th>参数</th><th>当前</th><th>目标</th></tr>
+            </thead>
+            <tbody>
+                @foreach (RuntimeTuningChangeDto change in Changes)
+                {
+                    <tr>
+                        <td>@change.DisplayName</td>
+                        <td>@change.Before.ToString("N0")</td>
+                        <td><strong>@change.After.ToString("N0")</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool Valid { get; set; }
+
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public IReadOnlyList<RuntimeTuningChangeDto> Changes { get; set; } = Array.Empty<RuntimeTuningChangeDto>();
+
+    [Parameter]
+    public IReadOnlyList<RuntimeTuningValidationErrorDto> Errors { get; set; } = Array.Empty<RuntimeTuningValidationErrorDto>();
+}

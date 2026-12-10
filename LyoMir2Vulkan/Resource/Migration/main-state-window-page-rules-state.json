@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 角色状态窗口 DStateWin 的 UI_0508 页签、装备槽矩形、状态/属性/技能页基础布局规则，补齐属性页旧 WMain3[32] 背景和 16 行文字。",
+  "status": "main_state_window_page_rules_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖主角 DStateWin 的页签、装备槽矩形、能力值、属性页基础文字、技能页基础列表与分页；完整装备拖拽/卸装、纸娃娃全特效、经络、连击、英雄/他人状态、真实 TDWindow/TDButton 控件树和快捷键弹框完整 modal 仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "新增 DStateWin 旧资源索引、坐标、页签命中、装备槽、属性页文本、技能页行布局、页码和快捷键图标规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "状态窗口页签、装备槽命中、属性页、技能页和页签点击改用 LegacyStateWindowRules；属性页绘制 WMain3[32] 并补齐旧 16 行文字。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStateWindowRulesFollowOldDStateWinDialog 行为测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DStateWin 页签与页面规则阶段记录，保持角色状态窗口大项未完成。"
+    },
+    {
+      "file": "Resource/Migration/main-state-window-page-rules-state.md",
+      "summary": "新增本轮人类可读迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "扩展 DStateWin 资源选择审计记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "扩展 DStateWin 资源选择机器可读审计记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "记录新增 DStateWin 规则行为测试并更新测试数量。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "记录新增 DStateWin 规则行为测试并更新测试数量。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2037-2044",
+      "rules": [
+        "DStateWin.SetImgIndex(g_WMainImages, 800)",
+        "DStateWin.Left = SCREENWIDTH - 232, Top = 0",
+        "DBState.SetImgIndex(g_WMainImages, 802, 3, 62)"
+      ],
+      "newImplementation": "LegacyStateWindowRules 固化 WindowImageIndex=800、AbilityPageWindowImageIndex=806、WindowRightInset=232 和 DBState 802..805。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2068-2078",
+      "rules": [
+        "DStMag0..6 与 DSW* 装备槽旧 AdjustPos 坐标",
+        "DCloseState WMain[371] at 8,39",
+        "DStPageUp WMain[398] at 213,113",
+        "DStPageDown WMain[396] at 213,143"
+      ],
+      "newImplementation": "LegacyStateWindowRules.TryGetUseSlotRect/GetCloseRect/GetMagicPageUpRect/GetMagicPageDownRect 固化旧坐标，Main.cs 复用同一规则。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5819-5869",
+      "rules": [
+        "StatePage=1 能力值从 Left+110,Top+96 起按 20px 间距输出",
+        "StatePage=2 绘制 WMain3[32] 于 Left+38,Top+50",
+        "属性页文本从 Left+58,Top+60 起，值列 +75，行高 14",
+        "Weight/WearWeight/HandWeight 超上限值为 clRed",
+        "元宝数量行使用 clYellow"
+      ],
+      "newImplementation": "LegacyStateWindowRules.BuildAbilityTextLines/BuildAttributeTextLines 生成旧坐标和颜色；Main.cs 在属性页绘制 WMain3[32]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5869-5920",
+      "rules": [
+        "StatePage=3 技能页绘制 WMain2[743] 于 Left+38,Top+50",
+        "DStMag1..6 使用 46,57/94/132/169/206/243，31x33",
+        "技能文字按 37px 行距，Level/Exp 图标使用 WMain[112/111]",
+        "快捷键 E..L/1..8 使用 WMain3[148..163]",
+        "页码绘制于 bbx+210,bby+273，页数为 (g_MagicList.Count+5) div 6"
+      ],
+      "newImplementation": "LegacyStateWindowRules.TryGetMagicRowLayout/GetMagicKeyIconIndex/BuildMagicPageNumberLine 固化旧技能页布局；Main.cs 使用旧颜色和 Plain/BoldOutline 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "27060-27242",
+      "rules": [
+        "DBStateDirectPaint 按 WMain[802+StatePage] 绘制页签",
+        "选中页签 GetRGB(103)，未选中 GetRGB(92)，BoldTextOut 黑边",
+        "DBStateMouseUp 使用 X=5..27 与四段 Y 命中切页"
+      ],
+      "newImplementation": "LegacyStateWindowRules.BuildTabTextLines/TryGetPageFromWindowLocalPoint 固化页签绘制与命中；Main.cs 切到技能页时重置页码并查询技能。"
+    }
+  ],
+  "newTests": [
+    "LegacyStateWindowRulesFollowOldDStateWinDialog"
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 373
+  },
+  "notCompleted": [
+    "装备页仍未完整迁移 DSWWeapon/DSWDress/... 的 TDButton 事件、卸装协议、右键、透明命中、点击音和失败回退。",
+    "人物纸娃娃仍未完整迁移衣服/武器/头盔 reserve 特效、时装、斗笠、发型扩展和旧 GetWStateImg 全分支。",
+    "技能快捷键弹框仍未完整迁移 ShowModal、按钮按下/hover/disabled、键盘焦点、点击音和旧 DKeySelDlg 完整事件顺序。",
+    "经络页、连击页、英雄状态窗口、他人状态窗口和新 UI 分支仍未完整迁移。",
+    "真实旧字体栅格、FontManager.Default.TextHeight('龍') 精确度量、透明像素命中和完整 TDWindow/TDButton 控件树仍未完整迁移。"
+  ]
+}

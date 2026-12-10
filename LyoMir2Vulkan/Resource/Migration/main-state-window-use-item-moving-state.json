@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 角色状态窗口 DStateWin/DHStateWin 装备槽拖拽移动物的清源、取消恢复、玩家/英雄负数移动索引和 detached 卸装发送前状态。",
+  "status": "main_state_window_use_item_moving_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖装备槽移动物清源、取消恢复、HERO_MIIDX_OFFSET=5000 索引编码和 detached 卸装 pending；右键卸装、透明命中、完整 TDButton 控件树、人物纸娃娃全特效、经络页、连击列表、英雄/他人状态和失败极端组合仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "增加 HeroMovingIndexOffset=5000、装备槽索引校验、玩家/英雄装备移动物负数索引编码和反解规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/EquipSystem.cs",
+      "summary": "增加 TryTakeOffDetachedItemAsync，用已从装备槽脱离的移动物设置 UseItemPending 并发送 CM_TAKEOFFITEM/CM_HEROTAKEOFFITEM。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "装备槽拖拽拿起时清空来源装备槽；ClearItemDrag 默认恢复装备槽；装备移动物拖到背包和精炼槽卸装改用 detached takeoff，并按发送结果决定是否恢复原槽。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStateWindowUseItemDragRulesFollowOldMovingItemModel，覆盖旧负数 moving index、英雄偏移和装备槽清源/恢复。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 装备移动物清源/取消恢复阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "7980-8175",
+      "rules": [
+        "装备槽空手点击时 g_MovingItem.Index := -(sel + 1)",
+        "g_MovingItem.item := g_UseItems[sel]",
+        "g_UseItems[sel].s.Name := ''",
+        "g_boItemMoving := True"
+      ],
+      "newImplementation": "TryBeginUseItemDragFromSlot 调用 TryRemoveUseItemBySlot 清空玩家/英雄装备来源槽，并保存 _itemDragSource=Use、_itemDragSourceIndex 和 _itemDragItem。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4134-4170",
+      "rules": [
+        "CancelItemMoving 对 idx < 0 的玩家装备来源恢复 g_UseItems[n]",
+        "英雄装备来源使用 HERO_MIIDX_OFFSET=5000 恢复 g_HeroUseItems[n]"
+      ],
+      "newImplementation": "LegacyStateWindowRules.GetUseMovingIndex/TryGetUseSlotFromMovingIndex 固化玩家与英雄负数索引；ClearItemDrag 默认 SetUseItemSlot 恢复装备来源槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11470-11480",
+      "rules": [
+        "背包格收到装备来源 moving item 时按 -(g_MovingItem.Index + 1) 发送 SendTakeOffItem"
+      ],
+      "newImplementation": "装备移动物释放到背包格时调用 TryTakeOffDetachedItemAsync，用已脱离移动物发送卸装，不再二次从装备栏移除。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7042-7078",
+      "rules": [
+        "SendTakeOffItem/HeroSendTakeOffItem 使用 CM_TAKEOFFITEM/CM_HEROTAKEOFFITEM",
+        "Recog=MakeIndex, Param=where, Series=0, body=ItemName"
+      ],
+      "newImplementation": "TryTakeOffDetachedItemAsync 发送同一命令和参数格式，并进入 InventoryPendingSystem 的 takeOff pending。"
+    }
+  ],
+  "newTests": [
+    "LegacyStateWindowUseItemDragRulesFollowOldMovingItemModel"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 374
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "右键卸装、双击/右键分支和完整 TDButton 捕获、hover/down/disabled 状态仍未迁移。",
+    "装备槽透明像素真实命中、完整点击音类别、旧提示文本和套装提示仍未完整迁移。",
+    "人物纸娃娃衣服/武器/头盔/特效、经络页、连击列表、英雄状态、他人状态和新 UI 分支仍未完整迁移。",
+    "本轮只保证拖拽清源、取消恢复和发送前 pending；服务端失败回包之外的极端交错、精炼完整拖拽和其它 CancelItemMoving 来源分支仍需后续补齐。"
+  ]
+}

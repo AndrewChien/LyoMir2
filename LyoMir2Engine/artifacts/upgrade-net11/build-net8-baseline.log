@@ -1,0 +1,63 @@
+  正在确定要还原的项目…
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\Robot.Core.csproj (用时 117 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\AdminContracts.csproj (用时 117 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\LyoMicroServer.Shared.csproj (用时 117 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\GameSvr.Transport.csproj (用时 158 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\SystemModule.csproj (用时 23 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\Performance.TraceAnalysis.csproj (用时 161 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\Performance.EcsComparison.csproj (用时 156 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\Performance.SpatialIndexComparison.csproj (用时 156 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\GameSvr.Simulation.Tests.csproj (用时 166 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\LoginSvr\LoginSvr.csproj (用时 169 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\LoginGate\LoginGate.csproj (用时 31 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniResSrv\MiniResSrv.csproj (用时 167 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\DBSvr\DBSvr.csproj (用时 170 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj (用时 15 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\MiniClientTool\MiniClientTool.csproj (用时 184 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\Robot.GameSvrAdapter.csproj (用时 2 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\SelGate\SelGate.csproj (用时 15 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\GameGate\GameGate.csproj (用时 17 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\Robot.ProtocolAdapter.csproj (用时 3 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\DBMigrator.csproj (用时 187 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj (用时 16 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\GameSvr.Simulation.csproj (用时 3 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\RobotSvr\RobotSvr.csproj (用时 20 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj (用时 190 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\src\MakePlayer\MakePlayer.csproj (用时 8 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj (用时 193 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\Robot.Core.Tests.csproj (用时 29 毫秒)。
+  已还原 H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj (用时 164 毫秒)。
+  SystemModule -> H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\netstandard2.1\SystemModule.dll
+  AdminContracts -> H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net8.0\AdminContracts.dll
+  LyoMicroServer.Shared -> H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Release\net8.0\LyoMicroServer.Shared.dll
+  Performance.EcsComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\bin\Release\net8.0\Performance.EcsComparison.dll
+  Robot.Core -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Release\net8.0\Robot.Core.dll
+  GameSvr.Transport -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Release\net8.0\GameSvr.Transport.dll
+  Performance.TraceAnalysis -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\bin\Release\net8.0\Performance.TraceAnalysis.dll
+  GameSvr.Simulation -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\bin\Release\net8.0\GameSvr.Simulation.dll
+  MiniResSrv -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\MiniResSrv.dll
+  SelGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SelGate.dll
+  LoginSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\LoginSvr.dll
+  MiniClientTool -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\MiniClientTool.dll
+  LoginGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\LoginGate.dll
+  GameGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameGate.dll
+  MakePlayer -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\MakePlayer.dll
+  DBSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\DBSvr.dll
+  Robot.ProtocolAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\bin\Release\net8.0\Robot.ProtocolAdapter.dll
+  Robot.GameSvrAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\bin\Release\net8.0\Robot.GameSvrAdapter.dll
+  AdminCore -> H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\bin\Release\net8.0\AdminCore.dll
+  RobotSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\RobotSvr.dll
+  Performance.SpatialIndexComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\bin\Release\net8.0\Performance.SpatialIndexComparison.dll
+  DBMigrator -> H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\bin\Release\net8.0\DBMigrator.dll
+  GameSvr.Simulation.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\bin\Release\net8.0\GameSvr.Simulation.Tests.dll
+  Robot.Core.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\bin\Release\net8.0\Robot.Core.Tests.dll
+  GameSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.dll
+  Performance.LoadTests -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\bin\Release\net8.0\Performance.LoadTests.dll
+  AdminWeb -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminWeb.dll
+  GameSvr.ScriptCompatibilityTests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\bin\Release\net8.0\GameSvr.ScriptCompatibilityTests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:31.56

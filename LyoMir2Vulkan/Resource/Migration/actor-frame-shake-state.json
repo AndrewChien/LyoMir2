@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入 THumActor.RunFrameAction 与 TGhostShipMonster.RunFrameAction 中可由动作实例、帧号、race/appearance 直接判定的屏幕震动来源。",
+  "status": "actor_frame_shake_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 Actor 帧屏幕震动子集。后续已阶段接入 THumActor 可推导同帧普通特效/文件音子集，由 actor-heavy-hit-map-effect-state 覆盖 SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集，由 actor-special-skill-hero-char-effect-state 覆盖 m_boSSkill THeroCharEffect 子集，并由 actor-human-new-magic-trigger-state 覆盖 EffectNumber=111 m_boNewMagic/bss 早触发子集；AxeMon/HerbActor 其它特殊类、完整施法链、完整 Actor 动作状态机、死亡灰度叠加和旧 m_ObjSurface 裁剪仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor2.pas:1027-1082",
+      "rule": "THumActor.RunFrameAction 中 SM_SMITELONGHIT 二阶段 frame=4 触发 X/Y=2；SM_SMITELONGHIT3 frame=4 触发 X/Y=3；SM_SMITEWIDEHIT2 frame=10 触发 X=4/Y=3；SM_SMITELONGHIT2 frame=11 触发 X/Y=2。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1128-1161",
+      "rule": "HumanActor 中同源 THumActor.RunFrameAction 分支覆盖主角/人形 Actor 的同帧震动规则。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:1282-1293",
+      "rule": "SM_SMITELONGHIT 首阶段结束后 m_boSmiteLongHit 从 1 切到 2，并继续用同一 action 进入 ActSmiteLongHit2 二阶段。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:5108-5118,5214-5235",
+      "rule": "TGhostShipMonster.SM_LIGHTING 对 appearance 354/815 置 m_boSmiteWideHit2=True，并在 RunFrameAction frame=5 触发 X=4/Y=3 或 X=7/Y=5。"
+    }
+  ],
+  "implementedRules": {
+    "human": [
+      {
+        "action": "SM_SMITELONGHIT",
+        "phase": "ActSmiteLongHit2",
+        "frame": 4,
+        "shakeX": 2,
+        "shakeY": 2
+      },
+      {
+        "action": "SM_SMITELONGHIT3",
+        "frame": 4,
+        "shakeX": 3,
+        "shakeY": 3
+      },
+      {
+        "action": "SM_SMITEWIDEHIT2",
+        "frame": 10,
+        "shakeX": 4,
+        "shakeY": 3
+      },
+      {
+        "action": "SM_SMITELONGHIT2",
+        "frame": 11,
+        "shakeX": 2,
+        "shakeY": 2
+      }
+    ],
+    "ghostShipMonster": [
+      {
+        "race": 123,
+        "appearance": 354,
+        "action": "SM_LIGHTING",
+        "frame": 5,
+        "shakeX": 4,
+        "shakeY": 3
+      },
+      {
+        "race": 123,
+        "appearance": 815,
+        "action": "SM_LIGHTING",
+        "frame": 5,
+        "shakeX": 7,
+        "shakeY": 5
+      }
+    ],
+    "dedupe": "运行时按 actor recogId、ActionStartTimestamp、Action、frame 和 SM_SMITELONGHIT 二阶段标记去重，避免同一动作帧重复触发。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameShakeRules.cs",
+      "summary": "新增 Actor 帧震动纯规则，集中旧人形动作二阶段帧解析、旧帧号和 X/Y 次数。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Play 逻辑帧新增 TryTickActorFrameShake，按 actor action start、action、frame 和二阶段标记去重触发 LegacyScreenShakeRules。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyActorFrameShakeFollowsOldRunFrameAction，覆盖人形四个动作帧、SM_SMITELONGHIT 二阶段门控、鬼船怪 354/815 差异和非目标分支不触发。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyActorFrameShakeFollowsOldRunFrameAction"
+    ],
+    "passedChecks": 238
+  },
+  "notCompleted": [
+    "后续已阶段接入旧 THumActor.RunFrameAction 可由动作/帧/方向推导的 TNormalDrawEffect 与部分文件音，由 actor-heavy-hit-map-effect-state 覆盖 SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集，由 actor-special-skill-hero-char-effect-state 覆盖 m_boSSkill THeroCharEffect 子集，并由 actor-human-new-magic-trigger-state 覆盖 EffectNumber=111 m_boNewMagic/bss 早触发子集；完整施法链和完整 m_boSmite* 内部状态仍未完整迁移。",
+    "AxeMon.pas 中其它特殊类、HerbActor.pas、其它 monster appearance 的逐帧特效/声音/震动分支仍未完整迁移。",
+    "旧 m_boMsgMuch、g_boSpeedRate、ServerAcceptNextAction 对实际帧推进的完整影响仍未全部接入。",
+    "死亡灰度与震动叠加顺序、旧 m_ObjSurface 源矩形裁剪边界和截图/像素级验证仍未完成。"
+  ]
+}

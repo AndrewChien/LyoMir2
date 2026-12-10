@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入旧 THumActor.RunFrameAction 中可由动作实例、旧帧号和方向直接判定的同帧 TNormalDrawEffect 与即时文件音子集。",
+  "status": "actor_frame_normal_effect_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 THumActor.RunFrameAction 中可直接由动作/帧/方向推导的普通特效和即时文件音子集；后续已由 actor-heavy-hit-map-effect-state 覆盖 SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集，由 actor-special-skill-hero-char-effect-state 覆盖 m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集，并由 actor-human-new-magic-trigger-state 覆盖 EffectNumber=111 m_boNewMagic/bss 早触发子集。完整 TNormalDrawEffect/THeroCharEffect、完整施法链、特殊 Actor 类和完整动作状态机仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor2.pas:1027-1102",
+      "rule": "THumActor.RunFrameAction 中 SM_SMITELONGHIT 二阶段、SM_SMITEWIDEHIT2、SM_SMITELONGHIT2、SM_SMITEHIT、SM_HERO_LONGHIT2、SM_HERO_LONGHIT 的同帧文件音和普通特效分支。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1106-1181",
+      "rule": "HumanActor 中同源 THumActor.RunFrameAction 分支覆盖主角/人形 Actor 的同帧普通特效和文件音。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:342-428; MirClient/HumanActor.pas:351-437",
+      "rule": "动作开始设置 m_boSmiteWideHit2/m_boSmiteLongHit2 等旧内部标记；本轮仅迁移能由当前动作和旧帧号可靠推出的分支。"
+    },
+    {
+      "source": "MirClient/magiceff.pas:1973-2012",
+      "rule": "TNormalDrawEffect.Create/DrawEff/Run 的普通特效参数、半格绘制偏移、严格大于帧推进和生命周期语义由 LegacyNormalDrawEffect 运行时承接。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "action": "SM_SMITELONGHIT",
+      "phase": "ActSmiteLongHit2",
+      "frame": 4,
+      "archive": "CboEffect",
+      "startIndex": "dir * 10 + 2003",
+      "frames": 4,
+      "frameTimeMs": 115,
+      "blend": true,
+      "soundFile": "Wav\\cboZs3_start.wav"
+    },
+    {
+      "action": "SM_SMITEWIDEHIT2",
+      "frame": 8,
+      "soundFile": "Wav\\squarehit.wav"
+    },
+    {
+      "action": "SM_SMITEWIDEHIT2",
+      "frame": 10,
+      "archive": "Magic2",
+      "startIndex": "1391",
+      "frames": 14,
+      "frameTimeMs": 75,
+      "blend": true
+    },
+    {
+      "action": "SM_SMITELONGHIT2",
+      "frame": 8,
+      "soundFile": "Wav\\squarehit.wav"
+    },
+    {
+      "action": "SM_SMITELONGHIT2",
+      "frame": 11,
+      "archive": "Magic5",
+      "startIndex": "dir * 10 + 555",
+      "frames": 5,
+      "frameTimeMs": 90,
+      "blend": true
+    },
+    {
+      "action": "SM_SMITEHIT",
+      "frame": 14,
+      "archive": "CboEffect",
+      "startIndex": "dir * 20 + 175",
+      "frames": 2,
+      "frameTimeMs": 115,
+      "blend": true
+    },
+    {
+      "action": "SM_HERO_LONGHIT2",
+      "frame": 4,
+      "archive": "Magic5",
+      "startIndex": "dir * 10 + 555",
+      "frames": 5,
+      "frameTimeMs": 85,
+      "blend": true
+    },
+    {
+      "action": "SM_HERO_LONGHIT",
+      "frame": 4,
+      "archive": "Magic5",
+      "startIndex": "dir * 10 + 715",
+      "frames": 5,
+      "frameTimeMs": 85,
+      "blend": true
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameNormalEffectRules.cs",
+      "summary": "新增人形 RunFrameAction 同帧普通特效和即时文件音纯规则，集中二阶段帧解析、资源库、起始帧、帧数、帧间隔、Blend 和文件音。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryTickActorFrameNormalEffects，Play 逻辑帧按 actor action start、action、frame 和二阶段标记去重；视觉特效独立于音效开关创建，即时文件音受音效开关控制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyActorFrameNormalEffectsFollowOldRunFrameAction，覆盖各动作帧、资源参数、文件音和世界运行时接收。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyActorFrameNormalEffectsFollowOldRunFrameAction"
+    ],
+    "expectedPassedChecks": 249
+  },
+  "notCompleted": [
+    "SM_HEAVYHIT 的 TMapEffect、矿石事件、s_strike_stone 和相关地图事件分支已由 actor-heavy-hit-map-effect-state 阶段覆盖；旧 SM_SITDOWN frame=5 的同源分支因当前人形动作表不可稳定触达，本阶段不声明完成。",
+    "m_boSSkill 触发的 THeroCharEffect(g_cboEffect,3990,15,70,Self) 已由 actor-special-skill-hero-char-effect-state 阶段覆盖 EffectNumber=104..110,112..114 的第 1 帧子集；EffectNumber=111 m_boNewMagic/bss 早触发子集已由 actor-human-new-magic-trigger-state 阶段覆盖，但完整施法链仍未完成。",
+    "旧 SM_SMITELONGHIT3 注释分支不作为已迁移内容；当前只保留已迁移的同帧屏幕震动。",
+    "完整 m_boSmite* 内部状态机、m_boMsgMuch、g_boSpeedRate、ServerAcceptNextAction 对实际帧推进的完整影响仍未迁移。",
+    "AxeMon.pas、HerbActor.pas 和其它特殊 Actor 类的逐帧特效/声音/震动分支仍未完整覆盖。"
+  ]
+}

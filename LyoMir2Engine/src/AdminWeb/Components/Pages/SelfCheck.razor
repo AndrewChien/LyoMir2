@@ -1,0 +1,10 @@
+@page "/self-check"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@inject NavigationManager NavigationManager
+
+@code {
+    protected override void OnInitialized()
+    {
+        NavigationManager.NavigateTo("/", replace: true);
+    }
+}

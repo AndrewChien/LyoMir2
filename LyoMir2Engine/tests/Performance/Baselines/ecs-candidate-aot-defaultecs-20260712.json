@@ -1,0 +1,102 @@
+﻿{
+  "generatedAt": "2026-07-12T14:44:32.1788177+08:00",
+  "environment": {
+    "framework": ".NET 8.0.27",
+    "operatingSystem": "Microsoft Windows 10.0.26200",
+    "architecture": "X64",
+    "runtimeVersion": "8.0.27",
+    "logicalProcessorCount": 16,
+    "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "serverGc": false,
+    "gcLatencyMode": "Interactive",
+    "tieredPgo": "default",
+    "readyToRun": "default"
+  },
+  "input": {
+    "sourcePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2\\GameSvr\\DataAssets\\Envir\\MonGen.txt",
+    "sha256": "9A52CCB5ED3FA7B1C1473AD0528077928CDE595D0FB3DFAB90F58846E536EFAA",
+    "encoding": "GBK/CP936\uFF08\u53EA\u8BFB\u89E3\u6790\uFF0C\u6E90\u6587\u4EF6\u672A\u6539\u5199\uFF09",
+    "parsedSpawnRows": 3090,
+    "ignoredRows": 1,
+    "monsterCount": 26992,
+    "activeMonsterCount": 24292,
+    "distinctMapCount": 223
+  },
+  "componentWidths": {
+    "identityBytes": 16,
+    "positionBytes": 16,
+    "vitalsBytes": 32,
+    "aiStateBytes": 40,
+    "totalHotBytesPerMonster": 104
+  },
+  "scenario": {
+    "samples": 7,
+    "sequentialIterations": 32,
+    "randomAccessCount": 107968,
+    "structuralEntityCount": 1349,
+    "structuralIterations": 8,
+    "cachedQueryIterations": 128,
+    "parallelIterations": 32,
+    "parallelism": 8
+  },
+  "candidates": [
+    {
+      "name": "DefaultEcs",
+      "version": "0.17.2.0",
+      "license": "MIT-0\uFF08DefaultEcs 0.17.2 NuGet \u5305\u5185 DefaultEcs.nuspec\uFF09",
+      "retainedManagedBytes": 2380440,
+      "validationStateSha256": "51CEF39082EA45BEDA7A0BB872AA452763647A6C83AFC67B9366A5F3AF4FA3A2",
+      "operations": [
+        {
+          "operation": "\u987A\u5E8F\u904D\u5386\u66F4\u65B0",
+          "samples": 7,
+          "operationsPerSample": 777344,
+          "medianMilliseconds": 8.8643,
+          "minimumMilliseconds": 6.6607,
+          "maximumMilliseconds": 12.8094,
+          "operationsPerSecond": 87693782.93,
+          "medianAllocatedBytes": 712,
+          "checksum": 1209389650114
+        },
+        {
+          "operation": "\u968F\u673A\u5B9E\u4F53\u8BBF\u95EE",
+          "samples": 7,
+          "operationsPerSample": 107968,
+          "medianMilliseconds": 1.0239,
+          "minimumMilliseconds": 0.985,
+          "maximumMilliseconds": 1.6528,
+          "operationsPerSecond": 105447797.64,
+          "medianAllocatedBytes": 712,
+          "checksum": 1456920720
+        },
+        {
+          "operation": "\u7ED3\u6784\u53D8\u5316",
+          "samples": 7,
+          "operationsPerSample": 10792,
+          "medianMilliseconds": 0.4228,
+          "minimumMilliseconds": 0.3991,
+          "maximumMilliseconds": 0.76,
+          "operationsPerSecond": 25525070.96,
+          "medianAllocatedBytes": 712,
+          "checksum": 0
+        },
+        {
+          "operation": "\u7F13\u5B58\u67E5\u8BE2",
+          "samples": 7,
+          "operationsPerSample": 3109376,
+          "medianMilliseconds": 7.5836,
+          "minimumMilliseconds": 6.8464,
+          "maximumMilliseconds": 14.4646,
+          "operationsPerSecond": 410013186.35,
+          "medianAllocatedBytes": 712,
+          "checksum": 5348126720
+        }
+      ],
+      "qualitativeNotes": [
+        "\u7EAF C#\uFF1Bnetstandard2.1 \u8D44\u4EA7\u53EF\u7528\u4E8E\u5F53\u524D net8.0\u3002",
+        "EntitySet \u662F\u6301\u7EED\u7EF4\u62A4\u7684\u7F13\u5B58\u67E5\u8BE2\uFF1B\u672C\u6D4B\u8BD5\u7528\u56FA\u5B9A\u5206\u533A Parallel.For \u6BD4\u8F83\u5E76\u884C\u8BBF\u95EE\u3002",
+        "API \u7B80\u6D01\uFF0C\u4F46\u7EC4\u4EF6\u8BA2\u9605/EntitySet \u751F\u547D\u5468\u671F\u548C\u5E76\u53D1\u5199\u7EA6\u675F\u9700\u8981\u989D\u5916\u89C4\u8303\u3002"
+      ]
+    }
+  ]
+}

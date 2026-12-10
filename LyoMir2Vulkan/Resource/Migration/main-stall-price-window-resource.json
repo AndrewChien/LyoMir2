@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移游戏内自己的摆摊定价窗口 DWStoreItemPrice 的旧资源背景、页签、输入、确认、取消和关闭基础行为；本轮补入确认上架成功后的旧 ItemClickSound 请求，并收窄营业中 SM_UPDATESTALLITEM add 成功回包只有本地 AddStallItem 等价恢复成功才标 NeedIdentify=5 和播放音效的边界。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只覆盖 DWStoreItemPrice 的阶段性旧资源绘制和基础交互；DGridStore 基础拖拽入口和等待项核心状态已由后续记录阶段接入，但旧 TDButton/TDEdit/TDGrid 完整状态、旧提示系统和大量其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖定价窗口基础资源、确认校验、成功上架物品点击音请求和营业中 add 成功回包的本地恢复失败回退边界；后续记录已阶段接入背包拖到 DGridStore 打开价格窗、摊位物品拖回背包侧下架和 g_WaitingStallItem/UpdateBagStallItem 核心等待项，但旧输入框、旧按钮状态、完整点击音规则和阻塞式旧提示仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:934-940",
+      "rule": "g_WStallPrice=81，g_PStallPrice0=82，g_PStallPrice1=83。"
+    },
+    {
+      "source": "MirClient/MShare.pas:906-907",
+      "rule": "g_sGameConfigClose1=46，g_sGameConfigClose2=47。"
+    },
+    {
+      "source": "MirClient/FState.pas:3677-3711",
+      "rule": "DWStoreItemPrice 使用 g_opui[g_WStallPrice]；窗口位置为 (SCREENWIDTH - 324) div 2 与 ((SCREENHEIGHT - 40) - Height) div 2；页签 10,15 和 110,15；输入 128,80；确定/取消 WMain2[277] 于 180,106 和 232,106；关闭 opUI[46] 于 302,1。"
+    },
+    {
+      "source": "MirClient/FState.pas:21770-21813",
+      "rule": "DirectPaint 绘制 g_WStallPrice 背景、物品名、范围文本和输入标签；元宝页提示文本为 8,000,000 元宝，但确认校验源码仍是 150,000,000。"
+    },
+    {
+      "source": "MirClient/FState.pas:27363-27423",
+      "rule": "取消隐藏窗口并清等待物品；确认时空输入退出，金币/元宝均校验 1..150000000，超上限写回 150000000，非营业 AddStallItem，营业发送 CM_UPDATESTALLITEM。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:8597-8623",
+      "rule": "营业中 SM_UPDATESTALLITEM add 成功后先调用 AddStallItem；只有返回成功才 UpdateBagStallItem(...,5) 并播放 ItemClickSound，否则 UpdateBagStallItem(...,0) 且清等待项。"
+    },
+    {
+      "source": "MirClient/FState.pas:27425-27483",
+      "rule": "页签点击清空输入、设置 PageActive、设置 DWStoreItemPrice.Tag=4/5、MaxLength=9；页签未激活用 opUI[82]/GetRGB(92)，激活用 opUI[83]/Top-2/GetRGB(95)。"
+    },
+    {
+      "source": "MirClient/FState.pas:17185-17218",
+      "rule": "旧端拖拽背包物品到 DGridStore 时设置 g_WaitingStallItem，清空 DxEditStoreItemPrice，显示 DWStoreItemPrice 并聚焦输入框。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "rule": "二进制组件数据确认 DWStoreItemPrice.Tag=5、DBStorePage1.Tag=4、DBStorePage2.Tag=5、DBStorePage2.PageActive=True、页签 caption、确定/取消 caption、NomberOnly=True 和 MaxLength=9。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增价格窗状态、待定价物品、货币页签、输入框和热区缓存；关闭/重连/切换背包等路径会清理价格窗状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 在自己的摆摊窗口之后绘制 DWStoreItemPrice，要求 NewopUI/opUI[81/82/83/46] 和 WMain2[277] 可用；资源缺失时清空价格窗热区并不退回临时面板。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "价格窗可见且成功绘制时优先拦截鼠标和键盘；支持页签切换、数字输入、Backspace、粘贴、Enter 确认、Esc 取消、Tab 切换货币。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主背包拖到 DGridStore 与 Alt+点击阶段入口均从临时 PromptTextAsync 改为 OpenStallPriceWindow；确认后调用 StallSystem.TryAddItemAsync，价格范围按旧 OK Click 校验为 1..150000000。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "后续记录 main-stall-waiting-state.* 已将价格窗待上架物品收敛到 StallSystem 等待项，并按旧 UpdateBagStallItem 主背包 6+ 匹配规则阶段更新 NeedIdentify；本轮补入非营业本地上架成功后的旧 ItemClickSound 请求，并让营业中 add 成功回包只有本地 AddStallItem 等价恢复成功才标 NeedIdentify=5 和播放音效，恢复失败则回退 NeedIdentify=0。"
+    }
+  ],
+  "resourcePolicy": {
+    "requiresLegacyResources": [
+      "NewopUI/opUI[81] DWStoreItemPrice background",
+      "NewopUI/opUI[82] price tab normal",
+      "NewopUI/opUI[83] price tab active",
+      "NewopUI/opUI[46] price close button",
+      "WMain2[277] ok/cancel button"
+    ],
+    "fallbackBehavior": "关键旧资源缺失或尚未解码时不显示价格窗，不建立页签、输入、确定、取消、关闭热区，不退回 PromptTextAsync 或 _whiteTexture 临时价格面板。"
+  },
+  "covered": [
+    "旧背景、页签、确定、取消、关闭资源索引和坐标。",
+    "默认元宝页激活；页签切换清空输入；输入 9 位数字限制。",
+    "金币/元宝确认校验 1..150000000，超上限写回 150000000。",
+    "非营业本地上架成功后，按旧端请求物品点击音播放。",
+    "营业中 SM_UPDATESTALLITEM add 成功回包后，只有本地摊位数组恢复成功才标记背包 NeedIdentify=5 并播放物品点击音；恢复失败会回退背包 NeedIdentify=0 且不播放。",
+    "价格窗可见时拦截键鼠，避免点击穿透到摆摊窗口或背包。",
+    "后续记录已阶段接入主背包格 6 及以上拖到 DGridStore 打开价格窗，Alt+点击仅保留为同一价格窗阶段入口。",
+    "后续记录已阶段接入 StallSystem 等待项和 UpdateBagStallItem 主背包 NeedIdentify 标记规则。"
+  ],
+  "notCompleted": [
+    "DGridStore 基础拖拽上架入口和 g_WaitingStallItem 核心等待项已阶段接入，但旧 TDGrid 清格/回包/换位状态机仍未迁移。",
+    "UpdateBagStallItem 主背包 6+ 标记规则已阶段接入，但完整旧格子移动状态和提示链仍未迁移。",
+    "DxEditStoreItemPrice 旧 TDEdit DirectPaint、选区、光标、IME、鼠标聚焦和完整焦点恢复仍未迁移。",
+    "DBStoreItemPriceOk/Cancel/Close 旧 TDButton hover/down/disabled、透明真实命中和完整鼠标捕获释放规则仍未完整迁移；按钮点击音已由 main-stall-classic-button-state 阶段覆盖，物品上架成功音已由本轮覆盖，但全窗口点击音仍未完整清零。",
+    "旧 DMessageDlg 阻塞式事件循环和 HideAllControls/RestoreHideControls 仍未完整迁移。",
+    "营业中 SM_UPDATESTALLITEM add 回包的本地恢复成功/失败边界已阶段覆盖，但其它回包组合、购买成功链路和完整旧事件链仍未迁移。",
+    "整个摆摊系统仍未完成，不应勾选根计划中的摆摊完成项。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "warnings": 2,
+    "errors": 0
+  }
+}

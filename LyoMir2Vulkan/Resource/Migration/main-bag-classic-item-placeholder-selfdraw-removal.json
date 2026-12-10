@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 中经典主背包 DItemGrid、英雄背包 DHeroItemGrid 和拖拽物品图标缺失时的 _whiteTexture 占位 fallback。",
+  "status": "main_bag_classic_item_placeholder_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只停用经典背包物品图标缺失和拖拽图标缺失时的临时占位；旧 TDGrid、物品光效、NeedIdentify 遮罩、拖拽完整绘制、提示、拆分、丢弃、使用、右键和窗口联动仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 中主/英雄背包格子图标缺失时不再绘制 _whiteTexture 占位和首字标签；拖拽图标无法解析时直接跳过占位。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包物品图标缺失占位停用的阶段性范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DItemGrid/DHeroItemGrid 图标缺失占位停用项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DItemGrid/DHeroItemGrid 图标缺失占位停用项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11606-11630",
+      "rules": [
+        "DItemGridGridPaint 使用 frmMain.GetWBagItemImg(g_ItemArr[idx].s.looks)",
+        "只有 d <> nil 时才调用 dsurface.Draw 绘制主背包物品图标",
+        "图标缺失时没有临时色块、边框或首字标签 fallback"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 主背包格子只在 Items/Items2/ShineItems 图标可用时绘制图标，缺失时不绘制 _whiteTexture 占位。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18179-18205",
+      "rules": [
+        "DHeroItemGridGridPaint 使用 frmMain.GetWBagItemImg(g_HeroItemArr[idx].s.looks)",
+        "只有 d <> nil 时才调用 dsurface.Draw 绘制英雄背包物品图标",
+        "图标缺失时没有临时色块、边框或首字标签 fallback"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 英雄背包格子只在 Items/Items2/ShineItems 图标可用时绘制图标，缺失时不绘制 _whiteTexture 占位。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "1520-1536",
+      "rules": [
+        "DrawMovingObject 使用 frmMain.GetWBagItemImg(g_MovingItem.Item.S.looks)",
+        "只有 d <> nil 时绘制拖拽物品和叠加数量"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 的 DrawDragOverlay 在拖拽图标无法解析时直接返回，不绘制 _whiteTexture 32x32 占位。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "14335-14360",
+      "rules": [
+        "GetWBagItemImg(idx) 在 idx<10000 时取 g_WBagItemImages",
+        "idx<20000 时取 g_WBagItemImages2",
+        "idx<30000 时取 g_ShineItems",
+        "超出范围或资源缺失时返回 nil"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 仍按 Items/Items2/ShineItems 解析 looks，资源缺失时不构造替代贴图。"
+    }
+  ],
+  "stoppedSelfDrawPaths": [
+    "英雄背包格子图标缺失时不再绘制 _whiteTexture 深色占位块和物品名首字标签。",
+    "主背包格子图标缺失时不再绘制 _whiteTexture 深色占位块和物品名首字标签。",
+    "拖拽物品图标无法解析时不再绘制 _whiteTexture 白色边框、深色 32x32 占位块和物品名首字标签。"
+  ],
+  "remainingSelfDrawPaths": [
+    "拖拽物品图标成功时仍保留新端白色边框与 0.85 透明绘制，尚未按旧 DrawMovingObject 的无边框绘制完整迁移。",
+    "通用非经典背包、仓库、交易、寄售、摆摊和用户摊位面板仍有大量 _whiteTexture 临时面板与物品格占位。",
+    "NeedIdentify=4/5、寄售/摆摊等待状态、光效 reserve[3] 和物品可用性状态仍未完整迁移旧绘制分支。",
+    "物品提示文本、装备对比、拆分弹框、丢弃确认、使用/装备/英雄交换和服务端回包状态机仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移 DItemGrid/DHeroItemGrid 的旧 TDGrid 事件与绘制语义。",
+    "Main.cs 仍有其它窗口背景、按钮、槽位、页签、滚动条、语音气泡和资源缺失兜底临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

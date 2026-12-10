@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-05-26",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧客户端场景 BGM 与出现音效决策：登录、选角、死亡 BGM 常量模型、登录/选角/Play 场景关闭 SilenceSound 分支、SM_MAPDESCRIPTION 地图音乐 Music/<id>.mp3 循环播放、同 ID 不重复重启和 SilenceSound 分支，EffectSound 音效开关恢复当前地图 MP3 子集，EffectSoundLevel/g_lWavMaxVol 音量级别读写和 DMBVolume 滑块子集，Play 场景 s_main_theme=102 普通音效定时器，SM_ALIVE/SM_DIGUP 怪物 m_nAppearSound 出现音效子集，BGList.lst 解析/加载数据层，以及下载完成后的旧 .lst 重载数据层。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧源码实现场景 BGM 切换：登陆、选角、进游戏、换地图、死亡/复活、特殊地图。",
+      "checked": false,
+      "reason": "本轮完成登录/选角常量规则、登录/选角/Play 场景关闭 SilenceSound 分支、bmg_gameover 常量模型、换地图 MP3 播放分支和同 ID 不重启门控、主角 SM_NOWDEATH 的 game-over BGM 与 SM_ALIVE/SM_DIGUP 静音分支、Play 场景 s_main_theme=102 在进入后 1ms 首次/后续 46000ms 间隔播放的普通音效定时器、怪物 m_nAppearSound 出现音效子集、EffectSound 音效开关关闭静音/重新打开恢复当前地图 MP3 子集、EffectSoundLevel/g_lWavMaxVol 音量级别读写和 DMBVolume 滑块子集、BGList.lst 解析/加载数据层，以及旧 .lst 下载完成后的 sound list 合并、BGList/91.lst 追加和失败保留数据层；旧 EffectBKGSound 已确认对应怪物简装，不作为 BGM 完成项；其它窗口关闭恢复地图音乐全路径、真正的背景音乐独立开关、特殊地图 BGList 实际播放选择、真实微端下载协议、完整 Actor 声音表/全部动作音效和 OpenAL/BASS 全局静音细节仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/SoundUtil.pas:13-20",
+      "rule": "bmg_intro、bmg_select、bmg_field、bmg_gameover 是直接文件路径常量；Var_UI=176 和其它 Var_UI 分支不同。"
+    },
+    {
+      "source": "MirClient/IntroScn.pas:647-676",
+      "rule": "登录场景打开播放 PlayBKGSound(bmg_intro)，关闭时 SilenceSound。"
+    },
+    {
+      "source": "MirClient/IntroScn.pas:1288-1299",
+      "rule": "选角场景通过 SoundOnTimer 播放 PlayBKGSound(bmg_select)，关闭时 SilenceSound。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:1137-1165",
+      "rule": "LoadBGMusicList 读取非空非注释行，按 ':'、空格或 Tab 分隔地图名与音乐文件名，保存到 FBGMusicList；缺失列表走 AddDownLoadFile。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:1289-1293",
+      "rule": "初始化加载 sound2.lst/sound.lst 后调用 LoadBGMusicList('.\\wav\\BGList.lst')。"
+    },
+    {
+      "source": "MirClient/uLocalMessageer.pas:260-271",
+      "rule": "下载完成的 .lst 文件名包含 91 时重新调用 LoadBGMusicList(AFileName)，其它 .lst 调用 LoadSoundList(AFileName)。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:521-526",
+      "rule": "游戏场景关闭时调用 SilenceSound，并隐藏聊天输入和底栏。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:11982-11997",
+      "rule": "地图音乐开关开启且 msg.Recog 相对 g_nLastMapMusic 变化时，更新 g_nLastMapMusic 并循环播放 .\\Music\\<g_nLastMapMusic>.mp3；msg.Recog=-1 或开关关闭时 SilenceSound。"
+    },
+    {
+      "source": "MirClient/FState.pas:4037-4055",
+      "rule": "OpenSoundOption(False) 切换 g_SndMgr.Silent 并写 lscfg.ini [Setup] EffectSound；重新打开声音且 g_nLastMapMusic >= 0 时循环播放当前地图 MP3，关闭时 SilenceSound。"
+    },
+    {
+      "source": "MirClient/MShare.pas:3580-3583",
+      "rule": "启动从 lscfg.ini [Setup] EffectSound 读取 g_gcGeneral[11] 并同步 g_SndMgr.Silent。"
+    },
+    {
+      "source": "MirClient/MShare.pas:3585-3586; MirClient/FState.pas:12398-12404",
+      "rule": "启动读取 lscfg.ini [Setup] EffectSoundLevel 并设置 g_SndMgr.Volume = Round(g_lWavMaxVol / 68 * 100)；DMBVolumeMouseMove 拖动后更新同一音量。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3013-3020",
+      "rule": "SM_NOWDEATH 时当 Self = g_MySelf 播放 bmg_gameover；SM_ALIVE/SM_DIGUP 先 SilenceSound 再播放出现音效。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2947-2972",
+      "rule": "怪物 m_nAppearSound 按 200 + soundAppearance * 10 计算；700..702 映射 37，703/705/707 映射 170，704/706/708 映射 171，其它使用 appearance。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:412-416",
+      "rule": "游戏场景主音效定时器播放 s_main_theme，间隔 46000ms。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacySceneMusicRules.cs",
+      "summary": "新增并扩展旧场景音乐纯规则，覆盖登录/选角 Var_UI 分支、登录/选角/Play 场景关闭 SilenceSound、死亡 BGM 常量、地图音乐 Music/<id>.mp3 / SilenceSound 决策和同 ID 不重启门控、EffectSound 开关恢复当前地图 MP3 和 Play 场景 s_main_theme=102 定时器。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "新增旧 Actor 出现音效纯规则，覆盖怪物 m_nAppearSound 公式、700..708 特例映射，以及玩家/商人默认不播放出现音。"
+    },
+    {
+      "file": "MirClient.Audio/MirBgMusicList.cs",
+      "summary": "新增旧 BGList.lst 解析器，按旧分隔符读取地图名和音乐文件名，提供大小写不敏感查询；本轮新增 Append 以保留下载后多次 LoadBGMusicList 追加数据层语义。"
+    },
+    {
+      "file": "MirClient.Audio/MirSoundList.cs",
+      "summary": "sound list 解析对齐旧 LoadSoundList 的 ':', 空格和 Tab 分隔符，并提供 Count/Merge 供下载后重载合并。"
+    },
+    {
+      "file": "MirClient.Audio/MirSoundManager.cs",
+      "summary": "SetResourceRoot 存在 BGList.lst 时加载旧背景音乐列表，缺失时继续请求 .\\wav\\BGList.lst；新增 ReloadLegacyListFile，按旧 .lst 下载完成分支重载 sound list 或 BGList，普通列表合并，BGList/91.lst 追加，失败保留旧表并按原始文件名请求下载；当前仅作为特殊地图音乐的数据基础。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "登录/选角 BGM 改为复用 LegacySceneMusicRules，当前默认按 Var_UI=185 分支播放；隐藏登录 UI 时按登录/选角分支应用旧 SilenceSound 关闭决策。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_MAPDESCRIPTION 改为应用旧地图音乐决策且传入当前 EffectSound 状态与上一条 MapMusicId，并新增 ApplyLegacySceneMusicDecision 统一执行循环播放文件或 SilenceSound；主角 SM_NOWDEATH 动作触发 game-over BGM，SM_ALIVE/SM_DIGUP 动作先触发静音分支，再按 LegacyActorSoundRules 播放怪物出现音效；Play 场景进入/离开时启停旧主音效定时器，逻辑帧按规则播放 102，离开 Play 与重连准备清理路径应用旧 Play 关闭 SilenceSound；设置页基础项音效读写 lscfg.ini [Setup] EffectSound 并恢复当前地图 MP3；启动和设置页读写 EffectSoundLevel 并绘制/拖动 DMBVolume。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacySoundOptionRules.cs",
+      "summary": "新增 EffectSoundLevel/g_lWavMaxVol 默认值、最大值、旧百分比映射、填充裁剪和 DMBVolume 滑块规则。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展 LegacySceneMusicRulesFollowOldBgmSwitching、LegacyPlaySceneMainThemeTimerFollowsOldInterval、LegacyActorAppearSoundFollowsOldMonsterMapping、MirSoundManagerLoadsLegacyBgMusicList 和 MirSoundManagerReloadsLegacyListFilesAfterDownloads，覆盖登录、选角、登录/选角/Play 关闭静音、死亡、地图音乐、同 ID 不重复重启、音效开关恢复当前地图音乐、游戏场景 46 秒主题音、怪物出现音效映射、旧 BGList.lst 解析/加载，以及下载后 .lst 重载规则。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充场景 BGM 阶段迁移范围和未完成边界，保持大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/soundutil-audio-extraction.md",
+      "summary": "补充地图音乐 MP3 与 EffectSoundLevel 音量级别阶段实现说明和未完成项。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "同步新增测试数量和场景音乐规则测试说明。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "同步新增测试数量和场景音乐规则测试说明。"
+    }
+  ],
+  "newRules": [
+    {
+      "name": "loginBgm",
+      "defaultVarUiPath": "wav\\log-in-long2.wav",
+      "varUi176Path": "wav\\Game over2.wav",
+      "loop": true
+    },
+    {
+      "name": "selectBgm",
+      "defaultVarUiPath": "wav\\main_theme.wav",
+      "varUi176Path": "wav\\sellect-loop2.wav",
+      "loop": true
+    },
+    {
+      "name": "sceneClose",
+      "introCloseAction": "SilenceSound",
+      "selectCloseAction": "SilenceSound",
+      "playCloseAction": "SilenceSound"
+    },
+    {
+      "name": "gameOverBgm",
+      "path": "wav\\game over2.wav",
+      "loop": true
+    },
+    {
+      "name": "mapMusic",
+      "positiveIdPattern": "Music\\<musicId>.mp3",
+      "sameIdAction": "NoChange",
+      "loop": true,
+      "negativeOrDisabledAction": "SilenceSound"
+    },
+    {
+      "name": "effectSoundOption",
+      "enabledWithCurrentMapMusicPattern": "Music\\<lastMapMusicId>.mp3",
+      "enabledWithoutCurrentMapMusicAction": "NoChange",
+      "disabledAction": "SilenceSound",
+      "configPath": "lscfg.ini",
+      "configSection": "Setup",
+      "configKey": "EffectSound"
+    },
+    {
+      "name": "effectSoundLevel",
+      "defaultLevel": 68,
+      "maxLevel": 68,
+      "volumePercentFormula": "Round(level / 68 * 100)",
+      "configPath": "lscfg.ini",
+      "configSection": "Setup",
+      "configKey": "EffectSoundLevel"
+    },
+    {
+      "name": "playSceneMainThemeTimer",
+      "soundId": 102,
+      "initialDelayMs": 1,
+      "intervalMs": 46000,
+      "loop": false
+    },
+    {
+      "name": "actorAppearSound",
+      "formula": "200 + soundAppearance * 10",
+      "specialAppearanceGroups": [
+        { "appearances": [700, 701, 702], "soundAppearance": 37, "soundId": 570 },
+        { "appearances": [703, 705, 707], "soundAppearance": 170, "soundId": 1900 },
+        { "appearances": [704, 706, 708], "soundAppearance": 171, "soundId": 1910 }
+      ],
+      "humanRaceSoundId": -1,
+      "merchantRaceSoundId": -1
+    },
+    {
+      "name": "bgMusicList",
+      "listPath": ".\\wav\\BGList.lst",
+      "separators": [":", "space", "tab"],
+      "missingListAction": "DownloadFileRequested",
+      "downloadReload": "BGList.lst 或文件名包含 91 的 .lst 追加到 BGList；失败保留旧表并按原始文件名继续请求下载。",
+      "runtimeSelection": "notCompleted"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacySceneMusicRulesFollowOldBgmSwitching", "LegacyPlaySceneMainThemeTimerFollowsOldInterval", "LegacyActorAppearSoundFollowsOldMonsterMapping", "LegacySoundOptionVolumeRulesFollowOldSlider", "MirSoundManagerLoadsLegacyBgMusicList", "MirSoundManagerReloadsLegacyListFilesAfterDownloads"],
+    "expectedPassedChecks": 251
+  },
+  "notCompleted": [
+    "EffectSound 音效开关已阶段接入 lscfg.ini [Setup] EffectSound 与设置页基础项；EffectSoundLevel 音量滑块已阶段接入旧资源、拖动和读写；EffectBKGSound 已按实际源码归入怪物简装设置项，真正的背景音乐独立开关、其它速度滑块和完整设置页保存流程仍未迁移。",
+    "HideLoginUi、OnSceneChanged(Play->*) 和重连准备路径已阶段改为旧 SilenceSound 决策；其它弹框/窗口关闭后恢复当前地图音乐的具体 FState 分支仍未逐一覆盖。",
+    "SM_ALIVE/SM_DIGUP 怪物出现音效已按旧 m_nAppearSound 阶段接入；完整 Actor 声音表、全部动作音效、施法/受击/脚步/特殊怪物分支仍未完整迁移。",
+    "OpenSoundOption(False) 重新打开声音恢复当前地图 MP3 已阶段覆盖；其它窗口关闭、弹框关闭和场景切换后恢复当前地图音乐的具体 FState 分支仍未逐一覆盖。",
+    "BGList.lst 解析、加载和下载后追加重载已阶段接入，但旧源码中未找到实际播放时查 FBGMusicList 的调用点；特殊地图 BGList 实际播放选择仍未迁移，当前运行时仍以服务端 SM_MAPDESCRIPTION.Recog 的数字 MP3 文件名为主。",
+    "真实微端下载协议、socket 消息格式和下载完成事件接线仍未完整迁移；当前只提供可调用的数据层入口。",
+    "OpenAL 播放、停止、通道释放与旧 BASS 全局 SilenceSound 的细节仍未完成对齐。"
+  ]
+}

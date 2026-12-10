@@ -1,0 +1,479 @@
+﻿{
+    "schemaVersion":  1,
+    "referenceFiles":  [
+                           {
+                               "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/ScriptParsers.cs",
+                               "sha256":  "c60737b4224c88d8e1d0a6d404d9a7c46b7c29b54a06128cc512d84acf75c6e7",
+                               "length":  102749
+                           },
+                           {
+                               "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ExecutionCode.cs",
+                               "sha256":  "f1fb2d0129d0d3e210859a957d0ac1f783e889090f12baf35b2a6fc4d340a88e",
+                               "length":  26689
+                           },
+                           {
+                               "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ConditionCode.cs",
+                               "sha256":  "3569249584ee8aa37ae8582682f3e5dfb7f670530cb8d9905aa9f39c2aa446d4",
+                               "length":  17025
+                           },
+                           {
+                               "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Processings/ExecutionProcessingSys.cs",
+                               "sha256":  "28fa218f800c67f1ae4683b63f8f91ada002c24a9392333d423b9d3eb35c8007",
+                               "length":  752435
+                           },
+                           {
+                               "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Processings/ConditionProcessingSys.cs",
+                               "sha256":  "8ea27cc6a3f498c12cd4414323b0319b28863dfeb9c240d20014231501978650",
+                               "length":  303813
+                           }
+                       ],
+    "sourceMarkers":  [
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ExecutionCode.cs",
+                              "contains":  "[ScriptDefName(\"MOV\")]"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ExecutionCode.cs",
+                              "contains":  "[ScriptDefName(\"PERCENT\")]"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ExecutionCode.cs",
+                              "contains":  "[ScriptDefName(\"SUM\")]"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ConditionCode.cs",
+                              "contains":  "[ScriptDefName(\"EQUAL\")]"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Consts/ConditionCode.cs",
+                              "contains":  "[ScriptDefName(\"LARGE\")]"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Processings/ExecutionProcessingSys.cs",
+                              "contains":  "ProcessExecutionMessage[(int)ExecutionCode.MovData] = ActionOfMovData;"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Processings/ExecutionProcessingSys.cs",
+                              "contains":  "ProcessExecutionMessage[(int)ExecutionCode.Percent] = ActionOfPercentData;"
+                          },
+                          {
+                              "path":  "01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/Processings/ConditionProcessingSys.cs",
+                              "contains":  "CheckVarNameNo(normNpc, playerActor, questConditionInfo"
+                          }
+                      ],
+    "parserCases":  [
+                        {
+                            "name":  "action-mov-fixed-variable",
+                            "kind":  "action",
+                            "text":  "MOV P01 10",
+                            "command":  "MOV",
+                            "opName":  "",
+                            "negated":  false,
+                            "parameters":  [
+                                               "P01",
+                                               "10",
+                                               ""
+                                           ]
+                        },
+                        {
+                            "name":  "action-four-engine-prefix",
+                            "kind":  "action",
+                            "text":  "H.SETMPAMODE 0 SAFE 1",
+                            "command":  "SETMPAMODE",
+                            "opName":  "H",
+                            "negated":  false,
+                            "parameters":  [
+                                               "0",
+                                               "SAFE",
+                                               "1"
+                                           ]
+                        },
+                        {
+                            "name":  "action-unicode-whitespace",
+                            "kind":  "action",
+                            "text":  "﻿MOV S1　中文​",
+                            "command":  "MOV",
+                            "opName":  "",
+                            "negated":  false,
+                            "parameters":  [
+                                               "S1",
+                                               "中文",
+                                               ""
+                                           ]
+                        },
+                        {
+                            "name":  "action-percent-three-operand",
+                            "kind":  "action",
+                            "text":  "PERCENT N2 N1 9",
+                            "command":  "PERCENT",
+                            "opName":  "",
+                            "negated":  false,
+                            "parameters":  [
+                                               "N2",
+                                               "N1",
+                                               "9"
+                                           ]
+                        },
+                        {
+                            "name":  "condition-not-equal",
+                            "kind":  "condition",
+                            "text":  "NOT EQUAL P01 12",
+                            "command":  "EQUAL",
+                            "opName":  "",
+                            "negated":  true,
+                            "parameters":  [
+                                               "P01",
+                                               "12",
+                                               ""
+                                           ]
+                        },
+                        {
+                            "name":  "condition-bang-large",
+                            "kind":  "condition",
+                            "text":  "!LARGE N1 14",
+                            "command":  "LARGE",
+                            "opName":  "",
+                            "negated":  true,
+                            "parameters":  [
+                                               "N1",
+                                               "14",
+                                               ""
+                                           ]
+                        },
+                        {
+                            "name":  "condition-small-numeric",
+                            "kind":  "condition",
+                            "text":  "SMALL N1 6",
+                            "command":  "SMALL",
+                            "opName":  "",
+                            "negated":  false,
+                            "parameters":  [
+                                               "N1",
+                                               "6",
+                                               ""
+                                           ]
+                        }
+                    ],
+    "scenarios":  [
+                      {
+                          "name":  "fixed-and-legacy-numeric",
+                          "initial":  {
+                                          "P01":  "7",
+                                          "N1":  "10",
+                                          "N2":  "5",
+                                          "N3":  "0",
+                                          "N4":  "0"
+                                      },
+                          "observe":  [
+                                          "P01",
+                                          "N1",
+                                          "N2",
+                                          "N3",
+                                          "N4"
+                                      ],
+                          "steps":  [
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV P01 10"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "INC P01 5"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DEC P01 3"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM N1 N2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MUL N3 N1 N2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DIV N3 5"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "PERCENT N4 N3 3"
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "EQUAL P01 12",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "LARGE N3 14",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "SMALL N4 501",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "NOT EQUAL N1 15",
+                                            "expected":  false
+                                        }
+                                    ],
+                          "expectedFinal":  {
+                                                "P01":  "12",
+                                                "N1":  "15",
+                                                "N2":  "5",
+                                                "N3":  "15",
+                                                "N4":  "500"
+                                            }
+                      },
+                      {
+                          "name":  "string-copy-and-concatenation",
+                          "initial":  {
+                                          "S1":  "left",
+                                          "S2":  "-right",
+                                          "S3":  ""
+                                      },
+                          "observe":  [
+                                          "S1",
+                                          "S2",
+                                          "S3"
+                                      ],
+                          "steps":  [
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM S1 S2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV S3 S1"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV S2 中文"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM S3 S2"
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "EQUAL S2 中文",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "NOT EQUAL S3 left-right中文",
+                                            "expected":  false
+                                        }
+                                    ],
+                          "expectedFinal":  {
+                                                "S1":  "left-right",
+                                                "S2":  "中文",
+                                                "S3":  "left-right中文"
+                                            }
+                      },
+                      {
+                          "name":  "mixed-two-and-three-operand-arithmetic",
+                          "initial":  {
+                                          "P02":  "12",
+                                          "P03":  "0",
+                                          "N5":  "30",
+                                          "N6":  "3",
+                                          "N7":  "0",
+                                          "N8":  "0",
+                                          "N9":  "0"
+                                      },
+                          "observe":  [
+                                          "P02",
+                                          "P03",
+                                          "N5",
+                                          "N6",
+                                          "N7",
+                                          "N8",
+                                          "N9"
+                                      ],
+                          "steps":  [
+                                        {
+                                            "kind":  "action",
+                                            "text":  "INC P02 8"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DEC N5 5"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM P02 N5"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DIV N5 N5 5"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MUL N7 P02 N6"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "PERCENT N8 P02 9"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV P03 N8"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV N9 N5"
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "EQUAL P02 45",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "SMALL N5 6",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "LARGE P03 499",
+                                            "expected":  true
+                                        }
+                                    ],
+                          "expectedFinal":  {
+                                                "P02":  "45",
+                                                "P03":  "500",
+                                                "N5":  "5",
+                                                "N6":  "3",
+                                                "N7":  "135",
+                                                "N8":  "500",
+                                                "N9":  "5"
+                                            }
+                      },
+                      {
+                          "name":  "signed-and-three-operand-arithmetic",
+                          "initial":  {
+                                          "N1":  "-9",
+                                          "N2":  "3",
+                                          "N3":  "12",
+                                          "N4":  "0",
+                                          "P03":  "10"
+                                      },
+                          "observe":  [
+                                          "N1",
+                                          "N2",
+                                          "N3",
+                                          "N4",
+                                          "P03"
+                                      ],
+                          "steps":  [
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DIV N1 2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MUL N2 N1 N2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM N3 N2"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "PERCENT N4 42 6"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "DEC P03 50"
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "EQUAL N1 -4",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "SMALL N2 0",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "SMALL P03 0",
+                                            "expected":  true
+                                        }
+                                    ],
+                          "expectedFinal":  {
+                                                "N1":  "-4",
+                                                "N2":  "-12",
+                                                "N3":  "0",
+                                                "N4":  "700",
+                                                "P03":  "-40"
+                                            }
+                      },
+                      {
+                          "name":  "cross-family-copy-and-negation",
+                          "initial":  {
+                                          "P01":  "21",
+                                          "P02":  "0",
+                                          "N1":  "0",
+                                          "S1":  "abc",
+                                          "S2":  "ABC",
+                                          "S3":  ""
+                                      },
+                          "observe":  [
+                                          "P01",
+                                          "P02",
+                                          "N1",
+                                          "S1",
+                                          "S2",
+                                          "S3"
+                                      ],
+                          "steps":  [
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV N1 P01"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV P02 N1"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "MOV S3 S1"
+                                        },
+                                        {
+                                            "kind":  "action",
+                                            "text":  "SUM S3 S2"
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "EQUAL P02 21",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "NOT EQUAL S1 xyz",
+                                            "expected":  true
+                                        },
+                                        {
+                                            "kind":  "condition",
+                                            "text":  "!LARGE N1 21",
+                                            "expected":  true
+                                        }
+                                    ],
+                          "expectedFinal":  {
+                                                "P01":  "21",
+                                                "P02":  "21",
+                                                "N1":  "21",
+                                                "S1":  "abc",
+                                                "S2":  "ABC",
+                                                "S3":  "abcABC"
+                                            }
+                      }
+                  ]
+}

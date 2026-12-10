@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 旧 g_boItemMoving 右键取消分支，并核准 DStateWin/DHStateWin 装备槽裸右键不触发 DSWWeaponClick/DHSWWeaponClick。",
+  "status": "main_state_window_use_item_right_click_cancel_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖移动物右键取消和装备槽裸右键命中边界；透明命中、完整 TDButton 控件树、人物纸娃娃全特效、经络页、连击列表、英雄/他人状态、完整点击音、技能快捷键弹框和失败极端组合仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMovingItemRules.cs",
+      "summary": "新增旧移动物右键取消规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "标记 DSW* 装备槽旧控件未开启 FRightClick，并提供右键 MouseDown 是否可到达装备槽的规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "右键按下且存在移动物时，在窗口分发前恢复当前拖拽来源并结束拖拽。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMovingItemRightClickCancelFollowsOldMouseDownBranch，并扩展状态窗装备移动物测试覆盖裸右键不命中装备槽。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 装备移动物右键取消阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "5257-5260",
+      "rules": [
+        "Button=mbRight 且 g_boItemMoving 时调用 FrmDlg.CancelItemMoving",
+        "取消后立即 Exit，不继续 g_DWinMan.MouseDown 窗口分发"
+      ],
+      "newImplementation": "HandleRenderControlMouseDownAsync 在窗口分发前通过 LegacyMovingItemRules.ShouldCancelOnRightMouseDown 取消当前拖拽并返回。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4134-4170",
+      "rules": [
+        "CancelItemMoving 按移动物来源恢复玩家/英雄装备槽、背包、英雄背包、交易、元宝寄售、摊位和探测槽"
+      ],
+      "newImplementation": "ClearItemDrag/ClearClassicDealItemDrag 复用当前新端已迁移的拖拽来源恢复入口。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas; MirClient/FState.dfm",
+      "lines": "DWinCtl.pas:984-1024,1176-1182,1499-1556; FState.dfm DSW*/DHSW* TDButton",
+      "rules": [
+        "TDControl.InRange 对右键要求 FRightClick=True",
+        "DSW*/DHSW* 装备槽 TDButton 未设置 FRightClick",
+        "裸右键不会触发 DSWWeaponClick/DHSWWeaponClick"
+      ],
+      "newImplementation": "LegacyStateWindowRules.UseSlotRightClickEnabled=false，CanUseSlotReceiveMouseDown(true)=false。"
+    }
+  ],
+  "newTests": [
+    "LegacyMovingItemRightClickCancelFollowsOldMouseDownBranch",
+    "LegacyStateWindowUseItemDragRulesFollowOldMovingItemModel"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 375
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "旧装备槽完整 TDButton 控件树、MouseDown 捕获、MouseUp 同控件释放、hover/down/disabled 绘制和透明像素命中仍未完整迁移。",
+    "装备槽提示、套装提示、完整点击音类别和拖拽失败极端组合仍未完整迁移。",
+    "人物纸娃娃衣服/武器/头盔/特效、经络页、连击列表、英雄状态、他人状态和技能快捷键设置弹框仍未完整迁移。",
+    "本轮只核准装备槽裸右键不是旧端直卸入口；后续若发现其它旧端右键卸装调用点，需要另行按源码补充。"
+  ]
+}

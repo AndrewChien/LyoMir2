@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性替换游戏内自己的摆摊设置窗口 DWHeroStore 与底栏摆摊按钮 DBotStore 的 C# 临时自绘路径；DWStoreItemPrice 价格窗口后续已在 main-stall-price-window-resource.* 中阶段迁移，DGridStore 基础拖拽入口后续已在 main-stall-grid-drag-entry.* 中阶段迁移，等待项核心状态后续已在 main-stall-waiting-state.* 中阶段迁移，摊位已有物品移动状态后续已在 main-stall-slot-drag-state.* 中阶段迁移。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本记录只覆盖 DWHeroStore 与 DBotStore 的阶段性旧资源绘制；DWStoreItemPrice、DGridStore 基础拖拽入口、等待项核心状态和摊位已有物品移动状态已由后续记录阶段迁移，但仓库、交易、寄售、完整 TDGrid/TDButton/TDEdit 状态、HUD 和其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本记录只覆盖自己的摆摊设置窗口基础显示、按钮热区、底栏入口和默认摊位名；DWStoreItemPrice、DGridStore 基础拖拽入口、g_WaitingStallItem/UpdateBagStallItem 核心等待项和摊位已有物品移动状态已由后续记录阶段迁移，但摊位格内完整换位、旧提示、旧按钮状态和完整事件顺序仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:934-940",
+      "rule": "g_WStall=80，g_WStallPrice=81，g_PStallPrice0=82，g_PStallPrice1=83，g_StallBot0=84，g_StallBot1=85，g_StallLooks=80。"
+    },
+    {
+      "source": "MirClient/FState.pas:3631-3660",
+      "rule": "DWHeroStore 使用 g_opui[g_WStall]，Left=100，Top=160；DxEditStoreName 30,36；DGridStore 28,55，5x2，格子 38x35；DBStoreBuy/Cancel 使用 WMain2[275] 于 47,143 和 126,143；DBStoreClose 使用 WMain[64] 于 239,1。"
+    },
+    {
+      "source": "MirClient/FState.pas:16987-172xx",
+      "rule": "DGridStoreGridPaint 使用 GetWBagItemImg 绘制物品图标；数量输出坐标为 Rect.Left+33-TextWidth(Dura), Rect.Top+20；reserve[3] 光效使用 ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems，100..249 分支为 100ms。"
+    },
+    {
+      "source": "MirClient/FState.pas:26387-26400",
+      "rule": "DWHeroStoreDirectPaint 只绘制 WLib.Images[FaceIndex]。"
+    },
+    {
+      "source": "MirClient/FState.pas:27302-27360",
+      "rule": "DBStoreBuyClick、DBStoreCancelClick、DBStoreCloseClick 分别处理开摊、收摊和隐藏自己的摆摊窗口。"
+    },
+    {
+      "source": "MirClient/FState.pas:27363-274xx",
+      "rule": "DWStoreItemPrice 确认/取消价格输入，金币与元宝价格范围均为 1..150000000。"
+    },
+    {
+      "source": "MirClient/FState.pas:9143-9174; MShare.pas:2087-2093; FState.pas:2500-2507",
+      "rule": "DBotStoreClick 打开或关闭 DWHeroStore，非营业时默认摊位名为 [%s]的摊位；DBotStoreDirectPaint 使用 g_opui[g_StallBot0 + Integer(Downed)]；按钮位置为 209+30*7,104。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 在主背包旧资源路径成功后绘制 DWHeroStore：要求 NewopUI/opUI[80]、WMain2[275] 和 WMain[64] 可用；绘制固定 100,160 窗口、30,36 名称区、28,55 的 5x2 物品格、47,143 开摊按钮、126,143 收摊按钮和 239,1 关闭按钮；关键资源缺失时清空自己的摊位热区，不退回 _whiteTexture 摆摊面板。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "自己的摊位物品图标按 Items/Items2/ShineItems 解析，缺图不再画 _whiteTexture 占位；数量按旧右对齐位置输出白色；reserve[3] 按旧 DGridStoreGridPaint 分支和 100ms ShineItems 节奏绘制。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryHitTestStallSlot/Button/Panel 改用本轮绘制产生的旧窗口、名称区和按钮热区；StallButton.Close 关闭自己的摆摊窗口；临时删除按钮热区不再由自己的摆摊窗口生成。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏 DrawBottomSmallButtons 新增 DBotStore 默认态 NewopUI[84] 绘制；点击底栏摆摊按钮会打开主背包、关闭他人摊位并 toggle 自己的摆摊窗口，非营业且名称为空时写入旧默认摊位名。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续记录 main-stall-grid-drag-entry.* 已阶段接入 DGridStore 基础拖拽入口：主背包格 6 及以上物品拖到摊位格打开 DWStoreItemPrice，摊位已有物品拖回背包侧下架，拖拽中同槽物品不重复绘制。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "后续记录 main-stall-waiting-state.* 已阶段接入 g_WaitingStallItem/UpdateBagStallItem 核心等待项和主背包 NeedIdentify=0/4/5 标记规则；main-stall-slot-drag-state.* 已阶段接入摊位已有物品拿起清槽、取消恢复和拖回背包侧下架状态。"
+    }
+  ],
+  "resourcePolicy": {
+    "requiresLegacyResources": [
+      "NewopUI/opUI[80]",
+      "WMain2[275]",
+      "WMain[64]"
+    ],
+    "optionalLegacyResources": [
+      "NewopUI/opUI[84] DBotStore default",
+      "NewopUI/opUI[85] DBotStore down",
+      "ui1/WMain/WMain2/WMain3/StateEffect/stateitem/ShineItems reserve[3] effects",
+      "NewopUI/opUI[81/82/83/46] 与 WMain2[277] DWStoreItemPrice price dialog resources，后续记录 main-stall-price-window-resource.* 已阶段迁移"
+    ],
+    "fallbackBehavior": "关键旧资源缺失或尚未解码时不显示 DWHeroStore，不建立面板/按钮热区，不退回 _whiteTexture 临时摆摊面板。"
+  },
+  "notCompleted": [
+    "DWStoreItemPrice 价格窗口已由后续记录 main-stall-price-window-resource.* 阶段迁移，DGridStore 基础背包拖拽到定价窗和摊位物品拖回背包侧下架已由 main-stall-grid-drag-entry.* 阶段迁移，等待项核心状态已由 main-stall-waiting-state.* 阶段迁移，摊位已有物品移动状态已由 main-stall-slot-drag-state.* 阶段迁移，但旧输入/按钮控件行为和完整 TDGrid 状态机仍未完成。",
+    "DxEditStoreName 只阶段性显示当前摊位名，旧 TDEdit DirectPaint、焦点、光标、选区、IME 和完整长度限制尚未迁移。",
+    "DBStoreBuy/DBStoreCancel 只绘制旧按钮底图和热区，旧 caption、hover/down/disabled、点击音和透明真实命中尚未完整迁移。",
+    "DGridStore 的基础拖拽上架/下架、摊位已有物品拿起清槽和取消恢复已阶段接入，营业中 SM_UPDATESTALLITEM add 本地恢复失败和 remove 失败恢复已由后续记录阶段覆盖，但双击/右键、摊位格内更多异常组合、完整旧事件链、GridSelect 完整回包状态机和旧提示系统尚未完整迁移；旧源码中摊位移动物放回不按释放格指定落点。",
+    "DBotStore 只绘制默认 g_StallBot0=84，Downed 状态 g_StallBot1=85、点击音和透明命中尚未完整迁移。",
+    "整个摆摊系统仍未完成，不应勾选根计划中的摆摊完成项。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "errors": 0
+  }
+}

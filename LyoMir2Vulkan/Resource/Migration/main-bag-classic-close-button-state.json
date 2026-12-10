@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典主背包 DCloseBag 与英雄背包 DCloseHeroBag 的旧 TDButton 按下态、鼠标捕获、MouseUp 同区域触发和 ClickInv 150ms 节流。",
+  "status": "main_bag_classic_close_button_state_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态：normal、hover、down、disabled、checked、focus、caption、hint、real-area hit test。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典主/英雄背包 DCloseBag/DCloseHeroBag 的 WMain[371] 按下态叠绘、鼠标捕获、MouseMove 离开/移回、MouseUp 同区域触发和后续补充的 150ms ClickInv 节流；后续已阶段覆盖 DBGameGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 ClickInv。hover、disabled、透明真实命中、完整点击音类别映射、通用 TDButton 接入和背包完整状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicBagCloseButton 捕获/按下状态，用旧 TDButton MouseDown/MouseMove/MouseUp 顺序处理 DCloseBag 与 DCloseHeroBag。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续为 DCloseBag/DCloseHeroBag 分别保存 ClickInv，按旧 TDButton 的 150ms 规则节流。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 在主背包或英雄背包关闭按钮按下时叠绘 WMain[371]，常态不额外绘制关闭贴图。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "关闭业务从 MouseDown 立即触发改为 MouseUp 同区域后触发，并沿用原有背包关闭清理链。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DCloseBag/DCloseHeroBag 按下态阶段迁移范围，保持背包和控件大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.md",
+      "summary": "同步经典背包窗口记录中的 DCloseBag/DCloseHeroBag 按下态、旧源码证据和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.json",
+      "summary": "同步经典背包窗口记录中的 DCloseBag/DCloseHeroBag 按下态、旧源码证据和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DItemBag/DHeroItemBag 资源审查条目的关闭按钮阶段落地状态。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DItemBag/DHeroItemBag 资源审查条目的关闭按钮阶段落地状态。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2375-2379",
+      "rules": [
+        "DCloseBag.SetImgIndex(g_WMainImages,371)。",
+        "DCloseBag.Left=336 Top=59 Width=14 Height=20。"
+      ],
+      "newImplementation": "常态不额外叠绘，按下态使用 WMain[371] 覆盖旧背景内置关闭图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2381-2383",
+      "rules": [
+        "DCloseHeroBag.SetImgIndex(g_WMainImages,371)。",
+        "DCloseHeroBag.Left=208 Top=0。"
+      ],
+      "newImplementation": "常态不额外叠绘，按下态使用 WMain[371] 覆盖旧背景内置关闭图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11097-11108",
+      "rules": [
+        "DCloseBagDirectPaint 只有 DCloseBag.Downed 时绘制 WLib.Images[FaceIndex]。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 只在 _classicBagCloseButtonPressed 为 Main/Hero 时叠绘 WMain[371]，不使用 FaceIndex+1。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11110-11113",
+      "rules": [
+        "DCloseBagClick 设置 DItemBag.Visible := False。"
+      ],
+      "newImplementation": "TryReleaseClassicBagCloseButton 在 MouseUp 同区域后调用 CloseClassicMainBagFromButton，沿用原有背包关闭清理链。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18387-18390",
+      "rules": [
+        "DCloseHeroBagClick 设置 DHeroItemBag.Visible := False。"
+      ],
+      "newImplementation": "TryReleaseClassicBagCloseButton 在 MouseUp 同区域后调用 CloseClassicHeroBagFromButton，关闭英雄背包视图并沿用原有清理链。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1560",
+      "rules": [
+        "TDButton.MouseDown 在 InRange 且未禁用时设置 Downed=True 并捕获鼠标。",
+        "TDButton.MouseMove 在捕获状态下按 InRange 更新 Downed。",
+        "TDButton.MouseUp 只有 Downed 且仍 InRange 时触发 OnClick。"
+      ],
+      "newImplementation": "HandleRenderControlMouseDown/Move/Up 通过 _classicBagCloseButtonCaptured 和 _classicBagCloseButtonPressed 阶段复刻 DCloseBag/DCloseHeroBag 的按下和释放触发。"
+    }
+    ,
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "rules": [
+        "TDButton.MouseDown 和 MouseUp 都按 ClickInv 做 150ms 节流。"
+      ],
+      "newImplementation": "_classicBagCloseMainClickInvMs/_classicBagCloseHeroClickInvMs 分别保存冷却；冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发关闭。"
+    }
+  ],
+  "implementedStates": [
+    "DCloseBag/DCloseHeroBag MouseDown 设置按下态，不立即关闭窗口。",
+    "DCloseBag 按下时叠绘 WMain[371]。",
+    "DCloseHeroBag 按下时叠绘 WMain[371]。",
+    "MouseMove 离开关闭按钮区域时取消按下态，移回时恢复按下态。",
+    "MouseUp 仍在原关闭按钮区域时才执行对应关闭业务。",
+    "150ms ClickInv 冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发业务。",
+    "主/英雄背包背景资源缺失或视图切换时清空关闭按钮捕获状态。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DCloseBag/DCloseHeroBag hover、disabled、透明真实命中和完整点击音类别映射未完整迁移。",
+    "DBGameGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv；down 视觉、hover、disabled、透明真实命中和完整点击音类别仍未迁移，其它背包按钮也未逐个接入旧 TDButton 完整状态。",
+    "背包 TDGrid 控件树、分页、重量、物品丢弃/使用/右键、旧提示系统、快捷栏同步仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移背包完整物品操作状态机。"
+  ]
+}

@@ -1,0 +1,74 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <RootNamespace>GameSvr</RootNamespace>
+        <UserSecretsId>1fd3fe7d-5ab8-4c52-b44f-47638c9af29a</UserSecretsId>
+        <LangVersion>10</LangVersion>
+        <Nullable>disable</Nullable>
+        <BaseOutputPath>bin\</BaseOutputPath>
+        <PackageId>GameSvr</PackageId>
+        <OutputType>Exe</OutputType>
+        <IsPublishable>True</IsPublishable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+      <WarningLevel>4</WarningLevel>
+      <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+      <Prefer32bit>false</Prefer32bit>
+      <Optimize>False</Optimize>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+      <Optimize>True</Optimize>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(RunConfiguration)' == 'MirServer' " />
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <Optimize>true</Optimize>
+        <DefineConstants>TRACE</DefineConstants>
+    </PropertyGroup>
+	
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis" Version="5.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageReference Include="MySqlConnector" Version="2.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Properties\launchSettings.json">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="CSharpScripts\**\*.cs" />
+    <Compile Remove="DataAssets\Envir\CSharpScripts\**\*.cs" />
+    <Compile Remove="ScriptSystem\ReferenceOpenMir2\**\*.cs" />
+    <Compile Include="ScriptSystem\ReferenceOpenMir2\ScriptEngine\Consts\*.cs" />
+    <Content Include="CSharpScripts\**\*.cs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
+      <TargetPath>Envir\CSharpScripts\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="DataAssets\Envir\**\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
+      <TargetPath>Envir\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdminContracts\AdminContracts.csproj" />
+    <ProjectReference Include="..\GameSvr.Simulation\GameSvr.Simulation.csproj" />
+    <ProjectReference Include="..\GameSvr.Transport\GameSvr.Transport.csproj" />
+    <ProjectReference Include="..\Robot.GameSvrAdapter\Robot.GameSvrAdapter.csproj" />
+    <ProjectReference Include="..\SystemModule\SystemModule.csproj">
+    </ProjectReference>
+  </ItemGroup>
+
+  <Target Name="RejectNativeAotForDynamicScripts"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(PublishAot)' == 'true'">
+    <Error Code="LYOAOT001"
+           Text="GameSvr requires Roslyn runtime compilation and collectible script load contexts; Native AOT is prohibited. Publish the JIT build instead." />
+  </Target>
+</Project>

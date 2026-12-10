@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 有点击业务按钮与底栏 DButtonShop 的旧 TDControl.InRange 透明像素命中。",
+  "status": "main_mall_button_transparent_hit_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "增加 UI 命中测试：按钮源码区域、透明穿透、拖动边界、焦点切换、滚轮滚动、遮挡和冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮只补齐商城入口与商城窗口内有点击业务按钮的 WMain/WMain3 不透明像素命中；后续已核准商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界；DButtonShopEffect 无业务捕获、完整控件树、遮挡冒泡、商品格选中态完整绘制、服务端失败弹框和旧字体度量仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "984-1009",
+      "rules": [
+        "TDControl.InRange 在矩形和右键门控后执行真实区域判定。",
+        "没有 FOnInRealArea 且 DisableTransparent=False 时读取 ImageSurface 或 WLib.Images[FaceIndex] 像素。",
+        "像素值 <=0 时 boInRange=False。"
+      ],
+      "newImplementation": "Main.IsMallButtonRealHit 通过 TryHitTestArchiveOpaquePixel 读取旧资源像素，透明区域不触发商城按钮 MouseDown/MouseMove/MouseUp。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "760-834",
+      "rules": [
+        "DButtonShop、DGameShopClose、DButtonShop1..10 使用默认 DisableTransparent=False。",
+        "这些按钮没有独立 OnInRealArea。"
+      ],
+      "newImplementation": "LegacyMallWindowRules.GetButtonResourceLibrary/GetButtonImageIndex 固化商城按钮 WLib 与 FaceIndex 来源。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1984-2033, 2528-2530",
+      "rules": [
+        "DButtonShop 使用 WMain3[297]。",
+        "DGameShopClose 使用 WMain[64]。",
+        "DButtonShop1..5 使用 WMain3[299..303]。",
+        "DButtonShop9/10 使用 WMain[388/387]。",
+        "DButtonShop6/7/8 使用 WMain3[304/305/306]。"
+      ],
+      "newImplementation": "新端按同一资源库与 FaceIndex 执行不透明像素命中。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas; MirClient/FState.dfm",
+      "lines": "1987-2035; 833-834",
+      "rules": [
+        "DGridShop1/DGridShop2 是 TDGrid，没有 WLib/ImageSurface 贴图命中。",
+        "旧端格子命中按控件矩形、ColWidth 和 RowHeight 计算。"
+      ],
+      "newImplementation": "本轮明确不把 DGridShop1/DGridShop2 列为像素透明命中缺口；后续已核准其右键同格选择和无 MouseMove/双击/滚轮专属业务边界，商品格选中态完整绘制和完整事件冒泡仍未完成。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城按钮资源库、FaceIndex 映射和不透明像素命中规则 helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "商城入口与商城窗口内有点击业务按钮改为旧资源不透明像素命中，捕获 MouseMove 和 MouseUp 释放复用同一真实命中。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城按钮透明命中规则测试，行为测试数从 399 项增至 400 项。"
+    }
+  ],
+  "coveredState": [
+    "DButtonShop 入口按钮使用 WMain3[297] 不透明像素命中。",
+    "DGameShopClose 使用 WMain[64] 不透明像素命中。",
+    "DButtonShop1..5 分类按钮使用 WMain3[299..303] 不透明像素命中。",
+    "DButtonShop9/10 翻页按钮使用 WMain[388/387] 不透明像素命中。",
+    "DButtonShop6/7/8 购买、赠送、底部关闭按钮使用 WMain3[304/305/306] 不透明像素命中。",
+    "透明区域 MouseDown 不进入按下态，MouseUp 不触发点击音或业务动作。"
+  ],
+  "notCompleted": [
+    "DButtonShopEffect 旧端无 OnClick/OnClickSound，本轮未宣称完整迁移其无业务鼠标捕获消费。",
+    "完整 TDWindow/TDButton/TDGrid 控件树、遮挡、冒泡、焦点和置顶顺序仍未完整迁移。",
+    "DGridShop1/DGridShop2 右键同格选择、无 MouseMove/双击/滚轮专属业务边界已由后续 main-mall-grid-event-boundary-state 接入；商品格选中态完整绘制和完整事件冒泡仍未迁移。",
+    "旧 FontManager.Default 度量、裁剪和 GDI/PXL 字体栅格仍未完整迁移。",
+    "商城服务端失败弹框、购买/赠送异常组合和 C# 服务端按钮开关集合写包仍未全量审查。"
+  ]
+}

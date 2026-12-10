@@ -1,0 +1,2271 @@
+@page "/modules/characters"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Text.Json
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+
+<PageTitle>角色管理</PageTitle>
+
+<AdminPageHeader Title="角色管理" Subtitle="面向运营人员和 GM 的角色查询、基础资料、位置处理、资产处理、背包与仓库物品处理。">
+    <Actions>
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </Actions>
+</AdminPageHeader>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>角色查询</h2>
+        <span class="muted">按角色名或账号检索</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <input class="text-input" @bind="keyword" @bind:event="oninput" placeholder="角色名或账号" />
+            <select class="text-input" @bind="status">
+                <option value="All">全部状态</option>
+                <option value="Active">正常</option>
+                <option value="Deleted">已删除</option>
+            </select>
+            <input class="text-input" type="number" min="1" max="200" @bind="take" />
+            <button class="action-button" @onclick="SearchAsync" disabled="@isBusy">查询</button>
+        </div>
+        <div class="muted">单次最多返回 200 个角色；物品写入前必须弹框提示并生成恢复包。</div>
+    </div>
+</div>
+
+@if (searchResult is null)
+{
+    <div class="surface">
+        <div class="empty">正在加载角色数据。</div>
+    </div>
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">匹配角色</div>
+            <div class="metric-value">@searchResult.TotalMatchedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">正常角色</div>
+            <div class="metric-value">@searchResult.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已删除</div>
+            <div class="metric-value">@searchResult.DeletedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">本页返回</div>
+            <div class="metric-value">@searchResult.ReturnedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">角色库</div>
+            <div class="metric-value">@searchResult.Provider</div>
+        </div>
+    </div>
+
+    <div class="admin-workbench">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>角色列表</h2>
+                <span class="muted">@searchResult.SourceStatus</span>
+            </div>
+            @if (searchResult.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有角色记录。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>角色</th>
+                                <th>状态</th>
+                                <th>账号</th>
+                                <th>职业</th>
+                                <th>等级</th>
+                                <th>地图</th>
+                                <th>坐标</th>
+                                <th>最近更新</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in searchResult.Items)
+                            {
+                                <tr class="@(IsSelected(item) ? "selected-row" : null)" @onclick="() => LoadCharacterAsync(item.Id)">
+                                    <td><strong>@item.CharacterName</strong></td>
+                                    <td>@RenderCharacterStatus(item)</td>
+                                    <td>@FormatEmpty(item.LoginId)</td>
+                                    <td>@item.JobName / @item.SexName</td>
+                                    <td>@FormatLevel(item)</td>
+                                    <td>@FormatEmpty(item.MapName)</td>
+                                    <td>@FormatPosition(item.MapName, item.X, item.Y)</td>
+                                    <td>@FormatTime(item.LastUpdatedAtUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>角色详情</h2>
+                <span class="muted">资料与处置</span>
+            </div>
+            @if (selectedDetail is null)
+            {
+                <div class="empty">请从左侧列表选择一个角色。</div>
+            }
+            else
+            {
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>角色名</span>
+                            <input class="cell-input" value="@selectedDetail.Character.CharacterName" readonly />
+                        </label>
+                        <label class="field">
+                            <span>账号</span>
+                            <input class="cell-input" value="@selectedDetail.Character.LoginId" readonly />
+                        </label>
+                        <label class="field">
+                            <span>状态</span>
+                            <input class="cell-input" value="@(selectedDetail.Character.IsDeleted ? "已删除" : "正常")" readonly />
+                        </label>
+                        <label class="field">
+                            <span>职业</span>
+                            <input class="cell-input" value="@(selectedDetail.Character.JobName + " / " + selectedDetail.Character.SexName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>等级</span>
+                            <input class="cell-input" value="@FormatLevel(selectedDetail.Character)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>PK 值</span>
+                            <input class="cell-input" value="@selectedDetail.Character.PkPoint" readonly />
+                        </label>
+                        <label class="field">
+                            <span>发型</span>
+                            <input class="cell-input" value="@selectedDetail.Hair" readonly />
+                        </label>
+                        <label class="field">
+                            <span>朝向</span>
+                            <input class="cell-input" value="@selectedDetail.Direction" readonly />
+                        </label>
+                        <label class="field">
+                            <span>当前地图</span>
+                            <input class="cell-input" value="@FormatEmpty(selectedDetail.Character.MapName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>当前坐标</span>
+                            <input class="cell-input" value="@FormatCoordinate(selectedDetail.Character.X, selectedDetail.Character.Y)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>回城地图</span>
+                            <input class="cell-input" value="@FormatEmpty(selectedDetail.HomeMapName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>回城坐标</span>
+                            <input class="cell-input" value="@FormatCoordinate(selectedDetail.HomeX, selectedDetail.HomeY)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>金币</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Character.Gold)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>元宝</span>
+                            <input class="cell-input" value="@(selectedDetail.GameGoldAvailable ? FormatNumber(selectedDetail.Character.GameGold) : "未接入")" readonly />
+                        </label>
+                        <label class="field">
+                            <span>积分</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Character.GamePoint)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>仓库密码</span>
+                            <input class="cell-input" value="@selectedDetail.StoragePasswordStatus" readonly />
+                        </label>
+                    </div>
+                    <div class="muted">创建时间：@FormatTime(selectedDetail.Character.CreatedAtUtc)；最近更新：@FormatTime(selectedDetail.Character.LastUpdatedAtUtc)</div>
+                </div>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>属性资料</strong>
+                        <span class="muted">等级、血蓝、经验与负重</span>
+                    </div>
+                    @if (!selectedDetail.AbilityAvailable)
+                    {
+                        <div class="empty">当前角色库没有属性资料表。</div>
+                    }
+                    else if (selectedDetail.Ability is null)
+                    {
+                        <div class="empty">该角色暂无属性资料记录。</div>
+                    }
+                    else
+                    {
+                        <div class="surface-body">
+                            <div class="field-grid">
+                                <label class="field"><span>HP</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Hp, selectedDetail.Ability.MaxHp)" readonly /></label>
+                                <label class="field"><span>MP</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Mp, selectedDetail.Ability.MaxMp)" readonly /></label>
+                                <label class="field"><span>经验</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Exp, selectedDetail.Ability.MaxExp)" readonly /></label>
+                                <label class="field"><span>防御</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Ac, selectedDetail.Ability.Mac)" readonly /></label>
+                                <label class="field"><span>攻击</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Dc, selectedDetail.Ability.Mc)" readonly /></label>
+                                <label class="field"><span>道术</span><input class="cell-input" value="@selectedDetail.Ability.Sc" readonly /></label>
+                                <label class="field"><span>背包负重</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.Weight, selectedDetail.Ability.MaxWeight)" readonly /></label>
+                                <label class="field"><span>穿戴负重</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.WearWeight, selectedDetail.Ability.MaxWearWeight)" readonly /></label>
+                                <label class="field"><span>腕力</span><input class="cell-input" value="@FormatPair(selectedDetail.Ability.HandWeight, selectedDetail.Ability.MaxHandWeight)" readonly /></label>
+                                <label class="field"><span>更新时间</span><input class="cell-input" value="@FormatTime(selectedDetail.Ability.ModifyTimeUtc)" readonly /></label>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>基础资料处理</strong>
+                                <span class="muted">等级、职业、PK 与外观</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行基础资料处理。</div>
+                                }
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>等级</span>
+                                        <input class="cell-input" type="number" min="0" max="1000" @bind="basicLevel" />
+                                    </label>
+                                    <label class="field">
+                                        <span>转生</span>
+                                        <input class="cell-input" type="number" min="0" max="100" @bind="basicReLevel" />
+                                    </label>
+                                    <label class="field">
+                                        <span>职业</span>
+                                        <select class="text-input" @bind="basicJob">
+                                            <option value="0">战士</option>
+                                            <option value="1">法师</option>
+                                            <option value="2">道士</option>
+                                            <option value="3">刺客</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>性别</span>
+                                        <select class="text-input" @bind="basicSex">
+                                            <option value="0">男</option>
+                                            <option value="1">女</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>PK 值</span>
+                                        <input class="cell-input" type="number" min="0" max="2000000" @bind="basicPkPoint" />
+                                    </label>
+                                    <label class="field">
+                                        <span>发型</span>
+                                        <input class="cell-input" type="number" min="0" max="255" @bind="basicHair" />
+                                    </label>
+                                    <label class="field">
+                                        <span>朝向</span>
+                                        <select class="text-input" @bind="basicDirection">
+                                            @for (var direction = 0; direction <= 7; direction++)
+                                            {
+                                                <option value="@direction">@direction</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="basicReason" placeholder="填写说明、转职转生修正、PK 修复或其他处理依据" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareBasicAsync" disabled="@(!CanPrepareBasic())">提交基础资料处理</button>
+                                </div>
+                                <div class="muted">提交后会同步主档等级；若角色属性资料存在，也会同步属性表等级。</div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>属性资料处理</strong>
+                                <span class="muted">血蓝、经验、战斗属性与负重</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行属性资料处理。</div>
+                                }
+                                @if (!selectedDetail.AbilityAvailable)
+                                {
+                                    <div class="empty">当前角色库没有属性资料表，不能执行属性资料处理。</div>
+                                }
+                                else if (selectedDetail.Ability is null)
+                                {
+                                    <div class="empty">该角色暂无属性资料记录，不能执行属性资料处理。</div>
+                                }
+                                else
+                                {
+                                    <div class="field-grid">
+                                        <label class="field"><span>当前 HP</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityHp" /></label>
+                                        <label class="field"><span>最大 HP</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMaxHp" /></label>
+                                        <label class="field"><span>当前 MP</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMp" /></label>
+                                        <label class="field"><span>最大 MP</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMaxMp" /></label>
+                                        <label class="field"><span>当前经验</span><input class="cell-input" type="number" min="0" max="9000000000000" @bind="abilityExp" /></label>
+                                        <label class="field"><span>最大经验</span><input class="cell-input" type="number" min="0" max="9000000000000" @bind="abilityMaxExp" /></label>
+                                        <label class="field"><span>防御下限</span><input class="cell-input" type="number" min="0" max="200000" @bind="abilityAc" /></label>
+                                        <label class="field"><span>防御上限</span><input class="cell-input" type="number" min="0" max="200000" @bind="abilityMac" /></label>
+                                        <label class="field"><span>攻击下限</span><input class="cell-input" type="number" min="0" max="200000" @bind="abilityDc" /></label>
+                                        <label class="field"><span>攻击上限</span><input class="cell-input" type="number" min="0" max="200000" @bind="abilityMc" /></label>
+                                        <label class="field"><span>道术</span><input class="cell-input" type="number" min="0" max="200000" @bind="abilitySc" /></label>
+                                        <label class="field"><span>当前背包负重</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityWeight" /></label>
+                                        <label class="field"><span>最大背包负重</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMaxWeight" /></label>
+                                        <label class="field"><span>当前穿戴负重</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityWearWeight" /></label>
+                                        <label class="field"><span>最大穿戴负重</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMaxWearWeight" /></label>
+                                        <label class="field"><span>当前腕力</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityHandWeight" /></label>
+                                        <label class="field"><span>最大腕力</span><input class="cell-input" type="number" min="0" max="2000000" @bind="abilityMaxHandWeight" /></label>
+                                        <label class="field field-wide">
+                                            <span>处理原因</span>
+                                            <input class="cell-input" @bind="abilityReason" placeholder="填写说明、属性异常修复或其他处理依据" />
+                                        </label>
+                                    </div>
+                                    <div class="toolbar">
+                                        <button class="secondary-button" @onclick="PrepareAbilityAsync" disabled="@(!CanPrepareAbility())">提交属性资料处理</button>
+                                    </div>
+                                    <div class="muted">当前值不能大于对应最大值；提交前会生成角色恢复包。</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>状态与关系处理</strong>
+                                <span class="muted">攻击模式、加成、召回与关系标记</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行状态与关系处理。</div>
+                                }
+                                <div class="field-grid">
+                                    <label class="field"><span>攻击模式</span><input class="cell-input" type="number" min="0" max="10" @bind="extendedAttackMode" /></label>
+                                    <label class="field"><span>战区死亡次数</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedFightZoneDieCount" /></label>
+                                    <label class="field"><span>幸运值</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedBodyLuck" /></label>
+                                    <label class="field"><span>生命加成</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedIncHealth" /></label>
+                                    <label class="field"><span>魔法加成</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedIncSpell" /></label>
+                                    <label class="field"><span>治疗加成</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedIncHealing" /></label>
+                                    <label class="field"><span>信用点</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedCreditPoint" /></label>
+                                    <label class="field"><span>奖励点</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedBonusPoint" /></label>
+                                    <label class="field"><span>饥饿状态</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedHungerStatus" /></label>
+                                    <label class="field"><span>付费点</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedPaymentPoint" /></label>
+                                    <label class="field"><span>登录锁定</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedLockLogon" /></label>
+                                    <label class="field"><span>结婚次数</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedMarryCount" /></label>
+                                    <label class="field"><span>组队召回时间</span><input class="cell-input" type="number" min="0" max="2000000" @bind="extendedGroupRecallTime" /></label>
+                                    <label class="field"><span>师傅名</span><input class="cell-input" maxlength="32" @bind="extendedMasterName" /></label>
+                                    <label class="field"><span>伴侣名</span><input class="cell-input" maxlength="32" @bind="extendedDearName" /></label>
+                                    <label class="field"><span><input type="checkbox" @bind="extendedAllowGroup" /> 允许组队</span></label>
+                                    <label class="field"><span><input type="checkbox" @bind="extendedAllowGroupRecall" /> 允许组队召回</span></label>
+                                    <label class="field"><span><input type="checkbox" @bind="extendedAllowGuildRecall" /> 允许行会召回</span></label>
+                                    <label class="field"><span><input type="checkbox" @bind="extendedIsMaster" /> 是否师傅</span></label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="extendedReason" placeholder="填写说明、社交关系修复、状态异常修复或其他处理依据" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareExtendedAsync" disabled="@(!CanPrepareExtended())">提交状态与关系处理</button>
+                                </div>
+                                <div class="muted">仓库密码等敏感字段不在此处编辑；提交前会生成角色恢复包。</div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>仓库密码处理</strong>
+                                <span class="muted">只清空，不显示原密码</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行仓库密码处理。</div>
+                                }
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>当前状态</span>
+                                        <input class="cell-input" value="@selectedDetail.StoragePasswordStatus" readonly />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="storagePasswordReason" placeholder="填写忘记仓库密码、客服说明或其他处理依据" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button danger-button" @onclick="PrepareStoragePasswordResetAsync" disabled="@(!CanPrepareStoragePasswordReset())">清空仓库密码</button>
+                                </div>
+                                <div class="muted">该操作不会读取或展示原密码；执行后角色仓库密码状态会变为未设置。</div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>位置处理</strong>
+                                <span class="muted">执行前弹框提示</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行位置处理。</div>
+                                }
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>当前地图</span>
+                                        <input class="cell-input" @bind="positionMapName" />
+                                    </label>
+                                    <label class="field">
+                                        <span>当前 X</span>
+                                        <input class="cell-input" type="number" min="0" max="9999" @bind="positionX" />
+                                    </label>
+                                    <label class="field">
+                                        <span>当前 Y</span>
+                                        <input class="cell-input" type="number" min="0" max="9999" @bind="positionY" />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="positionReason" placeholder="填写说明、卡点、误传送或其他处理依据" />
+                                    </label>
+                                </div>
+                                <label class="field" style="margin-bottom: .85rem;">
+                                    <span><input type="checkbox" @bind="updateHomePosition" /> 同时更新回城点</span>
+                                </label>
+                                @if (updateHomePosition)
+                                {
+                                    <div class="field-grid">
+                                        <label class="field">
+                                            <span>回城地图</span>
+                                            <input class="cell-input" @bind="homeMapName" />
+                                        </label>
+                                        <label class="field">
+                                            <span>回城 X</span>
+                                            <input class="cell-input" type="number" min="0" max="9999" @bind="homeX" />
+                                        </label>
+                                        <label class="field">
+                                            <span>回城 Y</span>
+                                            <input class="cell-input" type="number" min="0" max="9999" @bind="homeY" />
+                                        </label>
+                                    </div>
+                                }
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PreparePositionAsync" disabled="@(isOperationBusy || selectedDetail.Character.IsDeleted)">提交位置处理</button>
+                                </div>
+                                <div class="muted">执行前会生成角色恢复包；请先确认角色已离线，避免在线数据覆盖本次调整。</div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>资产处理</strong>
+                                <span class="muted">金币、元宝、积分</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (selectedDetail.Character.IsDeleted)
+                                {
+                                    <div class="notice warning">已删除角色不能执行资产处理。</div>
+                                }
+                                @if (!selectedDetail.GameGoldAvailable)
+                                {
+                                    <div class="notice warning">当前角色库未提供元宝字段，本次只能调整金币和积分。</div>
+                                }
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>金币</span>
+                                        <input class="cell-input" type="number" min="0" max="@MaxCurrencyInput" @bind="currencyGold" />
+                                    </label>
+                                    <label class="field">
+                                        <span>元宝</span>
+                                        <input class="cell-input" type="number" min="0" max="@MaxCurrencyInput" @bind="currencyGameGold" disabled="@(!selectedDetail.GameGoldAvailable)" />
+                                    </label>
+                                    <label class="field">
+                                        <span>积分</span>
+                                        <input class="cell-input" type="number" min="0" max="@MaxCurrencyInput" @bind="currencyGamePoint" />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="currencyReason" placeholder="填写说明、补偿、误扣或其他处理依据" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareCurrencyAsync" disabled="@(isOperationBusy || selectedDetail.Character.IsDeleted)">提交资产处理</button>
+                                </div>
+                                <div class="muted">执行前会生成角色恢复包并写入记录；请先确认角色已离线，避免在线保存覆盖本次调整。</div>
+                            </div>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="surface-body">
+                            <div class="notice warning">当前账号只有查看能力，不能执行角色写入处理。</div>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            }
+        </div>
+    </div>
+
+    @if (selectedDetail is not null)
+    {
+        <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+            <Authorized>
+                <div class="surface">
+                    <div class="surface-header">
+                        <h2>物品处理</h2>
+                        <span class="muted">背包与仓库</span>
+                    </div>
+                    <div class="surface-body">
+                        @if (selectedDetail.Character.IsDeleted)
+                        {
+                            <div class="notice warning">已删除角色不能执行物品处理。</div>
+                        }
+                        else
+                        {
+                            @if (!CanShowCharacterItemAdd())
+                            {
+                                <div class="notice warning">当前角色库缺少背包/仓库物品表或基础物品目录，暂不能新增物品。</div>
+                            }
+                            else
+                            {
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>新增物品</span>
+                                        <select class="text-input" value="@characterItemAddStdIndex" @onchange="OnCharacterItemAddStdItemChanged" disabled="@isOperationBusy">
+                                            @foreach (var item in selectedDetail.AvailableItems)
+                                            {
+                                                <option value="@item.StdIndex">@FormatCharacterItemCatalog(item)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>目标区域</span>
+                                        <select class="text-input" value="@characterItemAddArea" @onchange="OnCharacterItemAddAreaChanged" disabled="@isOperationBusy">
+                                            <option value="Backpack" disabled="@(!selectedDetail.BackpackAvailable)">背包</option>
+                                            <option value="Warehouse" disabled="@(!selectedDetail.WarehouseAvailable)">仓库</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>目标位置</span>
+                                        <input class="cell-input" type="number" min="0" max="4096" @bind="characterItemAddPosition" />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>新增原因</span>
+                                        <input class="cell-input" @bind="characterItemAddReason" placeholder="填写补发、误删恢复或其他说明依据" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareItemAddAsync" disabled="@(!CanPrepareItemAdd())">新增物品</button>
+                                </div>
+                                <div class="muted">新增物品默认使用基础物品最大持久，附加值为 0；需要特殊属性时可新增后再保存物品处理。</div>
+                            }
+
+                            @if (!HasEditableCharacterItems())
+                            {
+                                <div class="empty">该角色当前没有可处理的背包或仓库物品。</div>
+                            }
+                            else
+                            {
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>已有物品</span>
+                                        <select class="text-input" value="@characterItemSelection" @onchange="OnCharacterItemSelectionChanged" disabled="@isOperationBusy">
+                                            @foreach (var item in EnumerateCharacterItems())
+                                            {
+                                                <option value="@BuildCharacterItemSelectionValue(item)">@FormatCharacterItemSelection(item)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>当前持久</span>
+                                        <input class="cell-input" type="number" min="0" max="65535" @bind="characterItemDura" />
+                                    </label>
+                                    <label class="field">
+                                        <span>最大持久</span>
+                                        <input class="cell-input" type="number" min="0" max="65535" @bind="characterItemDuraMax" />
+                                    </label>
+                                    <label class="field">
+                                        <span>移动区域</span>
+                                        <select class="text-input" value="@characterItemMoveTargetArea" @onchange="OnCharacterItemMoveTargetAreaChanged" disabled="@isOperationBusy">
+                                            <option value="Backpack" disabled="@(!selectedDetail.BackpackAvailable)">背包</option>
+                                            <option value="Warehouse" disabled="@(!selectedDetail.WarehouseAvailable)">仓库</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>移动目标</span>
+                                        <input class="cell-input" type="number" min="0" max="4096" @bind="characterItemMoveTargetPosition" />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <input class="cell-input" @bind="characterItemReason" placeholder="填写说明、误修复、异常持久或其他处理依据" />
+                                    </label>
+                                </div>
+                                <div class="field-grid">
+                                            @for (var valueIndex = 0; valueIndex < characterItemValues.Length; valueIndex++)
+                                            {
+                                                var capturedIndex = valueIndex;
+                                                <label class="field">
+                                                    <span>V@(capturedIndex)</span>
+                                                    <input class="cell-input" type="number" min="0" max="255" @bind="characterItemValues[capturedIndex]" />
+                                                </label>
+                                            }
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareItemUpdateAsync" disabled="@(!CanPrepareItemUpdate())">保存物品处理</button>
+                                    <button class="secondary-button" @onclick="PrepareItemMoveAsync" disabled="@(!CanPrepareItemMove())">移动物品</button>
+                                    <button class="secondary-button danger-button" @onclick="PrepareItemDeleteAsync" disabled="@(!CanPrepareItemDelete())">删除物品</button>
+                                </div>
+                                <div class="muted">执行前会生成角色恢复包；当前支持背包、仓库内移动和背包/仓库跨区域移动已有物品。</div>
+                            }
+                        }
+                    </div>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="surface">
+                    <div class="surface-body">
+                        <div class="notice warning">当前账号只有查看能力，不能执行角色物品处理。</div>
+                    </div>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+
+        <div class="table-two-columns">
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>背包</h2>
+                    <span class="muted">@FormatItemCount(selectedDetail.BackpackItems.Count)</span>
+                </div>
+                @if (!selectedDetail.BackpackAvailable)
+                {
+                    <div class="empty">当前角色库没有背包物品表。</div>
+                }
+                else if (selectedDetail.BackpackItems.Count == 0)
+                {
+                    <div class="empty">该角色背包暂无物品。</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>位置</th>
+                                    <th>物品</th>
+                                    <th>编号</th>
+                                    <th>持久</th>
+                                    <th>附加值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedDetail.BackpackItems)
+                                {
+                                    <tr>
+                                        <td>@item.Position</td>
+                                        <td>@FormatItemName(item)</td>
+                                        <td>@item.StdIndex / @item.MakeIndex</td>
+                                        <td>@FormatPair(item.Dura, item.DuraMax)</td>
+                                        <td>@FormatValues(item.Values)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>仓库</h2>
+                    <span class="muted">@FormatItemCount(selectedDetail.WarehouseItems.Count)</span>
+                </div>
+                @if (!selectedDetail.WarehouseAvailable)
+                {
+                    <div class="empty">当前角色库没有仓库物品表。</div>
+                }
+                else if (selectedDetail.WarehouseItems.Count == 0)
+                {
+                    <div class="empty">该角色仓库暂无物品。</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>位置</th>
+                                    <th>物品</th>
+                                    <th>编号</th>
+                                    <th>持久</th>
+                                    <th>附加值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedDetail.WarehouseItems)
+                                {
+                                    <tr>
+                                        <td>@item.Position</td>
+                                        <td>@FormatItemName(item)</td>
+                                        <td>@item.StdIndex / @item.MakeIndex</td>
+                                        <td>@FormatPair(item.Dura, item.DuraMax)</td>
+                                        <td>@FormatValues(item.Values)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>角色恢复包</h2>
+                <span class="muted">最近 @selectedDetail.RecoveryPackages.Count 个</span>
+            </div>
+            <div class="surface-body">
+                @if (selectedDetail.RecoveryPackages.Count == 0)
+                {
+                    <div class="empty">当前角色暂未发现后台生成的恢复包。</div>
+                }
+                else
+                {
+                    <div class="field-grid">
+                        <label class="field field-wide">
+                            <span>恢复包</span>
+                            <select class="text-input" value="@characterRecoveryPackageSelection" @onchange="OnCharacterRecoveryPackageChanged" disabled="@isOperationBusy">
+                                @foreach (var package in selectedDetail.RecoveryPackages)
+                                {
+                                    <option value="@package.BackupPath">@FormatCharacterRecoveryPackage(package)</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="field field-wide">
+                            <span>回滚原因</span>
+                            <input class="cell-input" @bind="characterRecoveryReason" placeholder="填写误操作回滚、说明编号或其他恢复依据" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="PreviewCharacterRecoveryPackageAsync" disabled="@(!CanPreviewCharacterRecoveryPackage())">预览恢复包</button>
+                    </div>
+                    @if (characterRecoveryPreview is not null)
+                    {
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>恢复包状态</span>
+                                <input class="cell-input" value="@FormatCharacterRecoveryPreviewState(characterRecoveryPreview)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>SQL 语句</span>
+                                <input class="cell-input" value="@characterRecoveryPreview.StatementCount.ToString(CultureInfo.InvariantCulture)" readonly />
+                            </label>
+                            <label class="field field-wide">
+                                <span>备份路径</span>
+                                <input class="cell-input" value="@characterRecoveryPreview.BackupPath" readonly />
+                            </label>
+                            <label class="field field-wide">
+                                <span>SHA256</span>
+                                <input class="cell-input" value="@characterRecoveryPreview.Sha256" readonly />
+                            </label>
+                            <label class="field field-wide">
+                                <span>SQL 预览</span>
+                                <textarea class="text-input" rows="6" readonly>@FormatCharacterRecoveryPreviewSql(characterRecoveryPreview)</textarea>
+                            </label>
+                        </div>
+                        @if (!characterRecoveryPreview.CanRestore)
+                        {
+                            <div class="notice warning">@FormatCharacterRecoveryPreviewState(characterRecoveryPreview)</div>
+                        }
+                        else
+                        {
+                            <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                <Authorized>
+                                    <div class="toolbar">
+                                        <button class="action-button" @onclick="PrepareCharacterRecoveryRestoreAsync" disabled="@(!CanPrepareCharacterRecoveryRestore())">执行恢复包</button>
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="muted">当前账号没有备份恢复能力，不能执行角色恢复包回滚。</div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        }
+                    }
+                    @if (pendingRecoveryRestoreChallenge is not null)
+                    {
+                        <div class="notice warning">@pendingRecoveryRestoreChallenge.Summary</div>
+                        <div class="page-actions">
+                            <button class="action-button" @onclick="ConfirmCharacterRecoveryRestoreAsync" disabled="@isOperationBusy">确认回滚角色数据</button>
+                            <button class="secondary-button" @onclick="CancelCharacterRecoveryRestoreChallenge" disabled="@isOperationBusy">取消</button>
+                        </div>
+                    }
+                    <div class="muted">执行恢复包会先校验 SHA256，并在覆盖当前角色数据前再次生成恢复前备份。</div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@if (pendingChallenge is not null && pendingOperation is not null)
+{
+    <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                              Busy="@isOperationBusy"
+                              OnConfirm="@ConfirmOperationAsync"
+                              OnCancel="@CancelOperation" />
+}
+
+@if (latestOperationResult is not null)
+{
+    <AdminResultCard Title="最近操作结果">
+        <div class="field-grid">
+            <label class="field">
+                <span>角色</span>
+                <input class="cell-input" value="@latestOperationResult.CharacterName" readonly />
+            </label>
+            <label class="field">
+                <span>操作</span>
+                <input class="cell-input" value="@latestOperationResult.Operation" readonly />
+            </label>
+            <label class="field">
+                <span>恢复包</span>
+                <input class="cell-input" value="@FormatBackupCount(latestOperationResult.BackupFileCount)" readonly />
+            </label>
+            <label class="field">
+                <span>时间</span>
+                <input class="cell-input" value="@latestOperationResult.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly />
+            </label>
+        </div>
+        <div class="muted">@latestOperationResult.Message</div>
+    </AdminResultCard>
+}
+
+@code {
+    private const long MaxCurrencyInput = 2_000_000_000L;
+
+    private AdminCharacterSearchResultDto? searchResult;
+    private AdminCharacterDetailDto? selectedDetail;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingCharacterOperation? pendingOperation;
+    private AdminCharacterOperationResultDto? latestOperationResult;
+    private AdminCharacterRecoveryPreviewDto? characterRecoveryPreview;
+    private AdminSensitiveActionChallengeDto? pendingRecoveryRestoreChallenge;
+    private AdminCharacterRecoveryApplyRequestDto? pendingRecoveryRestoreRequest;
+    private string keyword = string.Empty;
+    private string status = "All";
+    private int take = 50;
+    private int basicLevel;
+    private int basicReLevel;
+    private int basicSex;
+    private int basicJob;
+    private int basicPkPoint;
+    private int basicHair;
+    private int basicDirection;
+    private string basicReason = string.Empty;
+    private int abilityHp;
+    private int abilityMp;
+    private int abilityMaxHp;
+    private int abilityMaxMp;
+    private long abilityExp;
+    private long abilityMaxExp;
+    private int abilityAc;
+    private int abilityMac;
+    private int abilityDc;
+    private int abilityMc;
+    private int abilitySc;
+    private int abilityWeight;
+    private int abilityMaxWeight;
+    private int abilityWearWeight;
+    private int abilityMaxWearWeight;
+    private int abilityHandWeight;
+    private int abilityMaxHandWeight;
+    private string abilityReason = string.Empty;
+    private int extendedAttackMode;
+    private int extendedFightZoneDieCount;
+    private int extendedBodyLuck;
+    private int extendedIncHealth;
+    private int extendedIncSpell;
+    private int extendedIncHealing;
+    private int extendedCreditPoint;
+    private int extendedBonusPoint;
+    private int extendedHungerStatus;
+    private int extendedPaymentPoint;
+    private int extendedLockLogon;
+    private int extendedMarryCount;
+    private bool extendedAllowGroup;
+    private bool extendedAllowGroupRecall;
+    private int extendedGroupRecallTime;
+    private bool extendedAllowGuildRecall;
+    private bool extendedIsMaster;
+    private string extendedMasterName = string.Empty;
+    private string extendedDearName = string.Empty;
+    private string extendedReason = string.Empty;
+    private string storagePasswordReason = string.Empty;
+    private string positionMapName = string.Empty;
+    private int positionX;
+    private int positionY;
+    private bool updateHomePosition;
+    private string homeMapName = string.Empty;
+    private int homeX;
+    private int homeY;
+    private string positionReason = string.Empty;
+    private long currencyGold;
+    private long currencyGameGold;
+    private long currencyGamePoint;
+    private string currencyReason = string.Empty;
+    private string characterItemSelection = string.Empty;
+    private int characterItemAddStdIndex;
+    private string characterItemAddArea = "Backpack";
+    private int characterItemAddPosition;
+    private string characterItemAddReason = string.Empty;
+    private int characterItemDura;
+    private int characterItemDuraMax;
+    private string characterItemMoveTargetArea = "Backpack";
+    private int characterItemMoveTargetPosition;
+    private int[] characterItemValues = new int[14];
+    private string characterItemReason = string.Empty;
+    private string characterRecoveryPackageSelection = string.Empty;
+    private string characterRecoveryReason = string.Empty;
+    private string? error;
+    private string? notice;
+    private bool isBusy;
+    private bool isOperationBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchAsync();
+    }
+
+    private Task ReloadAsync()
+    {
+        return SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var selectedId = selectedDetail?.Character.Id;
+            searchResult = await Http.GetFromJsonAsync<AdminCharacterSearchResultDto>(
+                "/api/admin/characters?keyword=" + Uri.EscapeDataString(keyword ?? string.Empty)
+                + "&status=" + Uri.EscapeDataString(status ?? "All")
+                + "&take=" + take);
+            if (searchResult is null)
+            {
+                throw new InvalidOperationException("未收到角色查询结果。");
+            }
+
+            if (selectedId.HasValue && searchResult.Items.Any(item => item.Id == selectedId.Value))
+            {
+                await LoadCharacterAsync(selectedId.Value, clearNotice: false);
+            }
+            else if (selectedDetail is not null)
+            {
+                selectedDetail = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task LoadCharacterAsync(long characterId, bool clearNotice = true)
+    {
+        if (characterId <= 0)
+        {
+            return;
+        }
+
+        isBusy = true;
+        if (clearNotice)
+        {
+            error = null;
+            notice = null;
+        }
+
+        try
+        {
+            selectedDetail = await Http.GetFromJsonAsync<AdminCharacterDetailDto>("/api/admin/characters/" + characterId.ToString(CultureInfo.InvariantCulture));
+            if (selectedDetail is null)
+            {
+                throw new InvalidOperationException("未收到角色详情。");
+            }
+
+            FillPositionForm(selectedDetail);
+            FillBasicForm(selectedDetail);
+            FillAbilityForm(selectedDetail);
+            FillExtendedForm(selectedDetail);
+            FillCurrencyForm(selectedDetail);
+            ResetCharacterItemFields(selectedDetail);
+            ResetCharacterRecoveryFields();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void FillBasicForm(AdminCharacterDetailDto detail)
+    {
+        basicLevel = detail.Character.Level;
+        basicReLevel = detail.Character.ReLevel;
+        basicSex = detail.Character.Sex;
+        basicJob = detail.Character.Job;
+        basicPkPoint = detail.Character.PkPoint;
+        basicHair = detail.Hair;
+        basicDirection = detail.Direction;
+    }
+
+    private void FillAbilityForm(AdminCharacterDetailDto detail)
+    {
+        var ability = detail.Ability;
+        abilityHp = ability?.Hp ?? 0;
+        abilityMp = ability?.Mp ?? 0;
+        abilityMaxHp = ability?.MaxHp ?? 0;
+        abilityMaxMp = ability?.MaxMp ?? 0;
+        abilityExp = ability?.Exp ?? 0;
+        abilityMaxExp = ability?.MaxExp ?? 0;
+        abilityAc = ability?.Ac ?? 0;
+        abilityMac = ability?.Mac ?? 0;
+        abilityDc = ability?.Dc ?? 0;
+        abilityMc = ability?.Mc ?? 0;
+        abilitySc = ability?.Sc ?? 0;
+        abilityWeight = ability?.Weight ?? 0;
+        abilityMaxWeight = ability?.MaxWeight ?? 0;
+        abilityWearWeight = ability?.WearWeight ?? 0;
+        abilityMaxWearWeight = ability?.MaxWearWeight ?? 0;
+        abilityHandWeight = ability?.HandWeight ?? 0;
+        abilityMaxHandWeight = ability?.MaxHandWeight ?? 0;
+    }
+
+    private void FillExtendedForm(AdminCharacterDetailDto detail)
+    {
+        extendedAttackMode = detail.AttackMode;
+        extendedFightZoneDieCount = detail.FightZoneDieCount;
+        extendedBodyLuck = detail.BodyLuck;
+        extendedIncHealth = detail.IncHealth;
+        extendedIncSpell = detail.IncSpell;
+        extendedIncHealing = detail.IncHealing;
+        extendedCreditPoint = detail.CreditPoint;
+        extendedBonusPoint = detail.BonusPoint;
+        extendedHungerStatus = detail.HungerStatus;
+        extendedPaymentPoint = detail.PaymentPoint;
+        extendedLockLogon = detail.LockLogon;
+        extendedMarryCount = detail.MarryCount;
+        extendedAllowGroup = detail.AllowGroup;
+        extendedAllowGroupRecall = detail.AllowGroupRecall;
+        extendedGroupRecallTime = detail.GroupRecallTime;
+        extendedAllowGuildRecall = detail.AllowGuildRecall;
+        extendedIsMaster = detail.IsMaster;
+        extendedMasterName = detail.MasterName;
+        extendedDearName = detail.DearName;
+    }
+
+    private void FillPositionForm(AdminCharacterDetailDto detail)
+    {
+        positionMapName = detail.Character.MapName;
+        positionX = detail.Character.X;
+        positionY = detail.Character.Y;
+        updateHomePosition = false;
+        homeMapName = detail.HomeMapName;
+        homeX = detail.HomeX;
+        homeY = detail.HomeY;
+    }
+
+    private void FillCurrencyForm(AdminCharacterDetailDto detail)
+    {
+        currencyGold = detail.Character.Gold;
+        currencyGameGold = detail.Character.GameGold;
+        currencyGamePoint = detail.Character.GamePoint;
+    }
+
+    private void ResetCharacterItemFields(AdminCharacterDetailDto detail)
+    {
+        var firstItem = EnumerateCharacterItems(detail).FirstOrDefault();
+        characterItemSelection = firstItem is null ? string.Empty : BuildCharacterItemSelectionValue(firstItem);
+        FillCharacterItemFields(firstItem);
+        ResetCharacterItemAddFields(detail);
+    }
+
+    private void ResetCharacterItemAddFields(AdminCharacterDetailDto detail)
+    {
+        characterItemAddStdIndex = detail.AvailableItems.FirstOrDefault(static item => item.DuraMax > 0)?.StdIndex
+            ?? detail.AvailableItems.FirstOrDefault()?.StdIndex
+            ?? 0;
+        characterItemAddArea = detail.BackpackAvailable ? "Backpack" : detail.WarehouseAvailable ? "Warehouse" : "Backpack";
+        characterItemAddPosition = FindFirstFreeCharacterItemPosition(detail, characterItemAddArea);
+    }
+
+    private void ResetCharacterRecoveryFields()
+    {
+        var firstPackage = selectedDetail?.RecoveryPackages.FirstOrDefault();
+        characterRecoveryPackageSelection = firstPackage?.BackupPath ?? string.Empty;
+        characterRecoveryPreview = null;
+        ClearPendingRecoveryRestore();
+    }
+
+    private void FillCharacterItemFields(AdminCharacterItemDto? item)
+    {
+        characterItemDura = item?.Dura ?? 0;
+        characterItemDuraMax = item?.DuraMax ?? 0;
+        characterItemMoveTargetArea = item is not null
+            ? ParseCharacterItemAreaKey(item.Area)
+            : selectedDetail?.BackpackAvailable == true ? "Backpack" : "Warehouse";
+        characterItemMoveTargetPosition = item?.Position ?? 0;
+        var values = new int[14];
+        if (item is not null)
+        {
+            for (var index = 0; index < values.Length && index < item.Values.Count; index++)
+            {
+                values[index] = item.Values[index];
+            }
+        }
+
+        characterItemValues = values;
+    }
+
+    private async Task PreparePositionAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Position",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/position",
+            new AdminCharacterPositionUpdateRequestDto
+            {
+                MapName = positionMapName,
+                X = positionX,
+                Y = positionY,
+                UpdateHomePosition = updateHomePosition,
+                HomeMapName = homeMapName,
+                HomeX = homeX,
+                HomeY = homeY,
+                Reason = positionReason
+            },
+            "调整角色位置：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、地图、坐标和处理原因无误。");
+    }
+
+    private async Task PrepareBasicAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Basic",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/basic",
+            new AdminCharacterBasicUpdateRequestDto
+            {
+                Level = basicLevel,
+                ReLevel = basicReLevel,
+                Sex = basicSex,
+                Job = basicJob,
+                PkPoint = basicPkPoint,
+                Hair = basicHair,
+                Direction = basicDirection,
+                Reason = basicReason
+            },
+            "调整角色基础资料：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认等级、转生、职业、性别、PK、发型、朝向和处理原因无误。");
+    }
+
+    private async Task PrepareAbilityAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Ability",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/ability",
+            new AdminCharacterAbilityUpdateRequestDto
+            {
+                Hp = abilityHp,
+                Mp = abilityMp,
+                MaxHp = abilityMaxHp,
+                MaxMp = abilityMaxMp,
+                Exp = abilityExp,
+                MaxExp = abilityMaxExp,
+                Ac = abilityAc,
+                Mac = abilityMac,
+                Dc = abilityDc,
+                Mc = abilityMc,
+                Sc = abilitySc,
+                Weight = abilityWeight,
+                MaxWeight = abilityMaxWeight,
+                WearWeight = abilityWearWeight,
+                MaxWearWeight = abilityMaxWearWeight,
+                HandWeight = abilityHandWeight,
+                MaxHandWeight = abilityMaxHandWeight,
+                Reason = abilityReason
+            },
+            "调整角色属性资料：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认血蓝、经验、战斗属性、负重和处理原因无误。");
+    }
+
+    private async Task PrepareExtendedAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Extended",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/extended",
+            new AdminCharacterExtendedUpdateRequestDto
+            {
+                AttackMode = extendedAttackMode,
+                FightZoneDieCount = extendedFightZoneDieCount,
+                BodyLuck = extendedBodyLuck,
+                IncHealth = extendedIncHealth,
+                IncSpell = extendedIncSpell,
+                IncHealing = extendedIncHealing,
+                CreditPoint = extendedCreditPoint,
+                BonusPoint = extendedBonusPoint,
+                HungerStatus = extendedHungerStatus,
+                PaymentPoint = extendedPaymentPoint,
+                LockLogon = extendedLockLogon,
+                MarryCount = extendedMarryCount,
+                AllowGroup = extendedAllowGroup,
+                AllowGroupRecall = extendedAllowGroupRecall,
+                GroupRecallTime = extendedGroupRecallTime,
+                AllowGuildRecall = extendedAllowGuildRecall,
+                IsMaster = extendedIsMaster,
+                MasterName = extendedMasterName,
+                DearName = extendedDearName,
+                Reason = extendedReason
+            },
+            "调整角色状态关系：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认状态、召回、师徒伴侣关系和处理原因无误。");
+    }
+
+    private async Task PrepareStoragePasswordResetAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "StoragePassword",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/storage-password/reset",
+            new AdminCharacterStoragePasswordResetRequestDto
+            {
+                Reason = storagePasswordReason
+            },
+            "清空角色仓库密码：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、当前仓库密码状态和处理原因无误。");
+    }
+
+    private async Task PrepareCurrencyAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Currency",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/currency",
+            new AdminCharacterCurrencyUpdateRequestDto
+            {
+                Gold = currencyGold,
+                GameGold = selectedDetail.GameGoldAvailable ? (long?)currencyGameGold : null,
+                GamePoint = currencyGamePoint,
+                Reason = currencyReason
+            },
+            "调整角色资产：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、金币、元宝、积分和处理原因无误。");
+    }
+
+    private async Task PrepareItemUpdateAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        var item = FindSelectedCharacterItem();
+        if (item is null)
+        {
+            error = "请先选择物品。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "ItemUpdate",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/items",
+            new AdminCharacterItemUpdateRequestDto
+            {
+                Area = item.Area,
+                Position = item.Position,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                Dura = characterItemDura,
+                DuraMax = characterItemDuraMax,
+                Values = characterItemValues,
+                Reason = characterItemReason
+            },
+            "调整角色物品：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、物品、持久、附加值和处理原因无误。");
+    }
+
+    private async Task PrepareItemAddAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        var item = FindSelectedCharacterItemCatalog();
+        if (item is null)
+        {
+            error = "请先选择基础物品。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "ItemAdd",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/items/add",
+            new AdminCharacterItemAddRequestDto
+            {
+                Area = characterItemAddArea,
+                Position = characterItemAddPosition,
+                StdIndex = item.StdIndex,
+                Reason = characterItemAddReason
+            },
+            "新增角色物品：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、基础物品、目标区域、目标位置和新增原因无误。");
+    }
+
+    private async Task PrepareItemDeleteAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        var item = FindSelectedCharacterItem();
+        if (item is null)
+        {
+            error = "请先选择物品。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "ItemDelete",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/items/delete",
+            new AdminCharacterItemDeleteRequestDto
+            {
+                Area = item.Area,
+                Position = item.Position,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                Reason = characterItemReason
+            },
+            "删除角色物品：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、物品和删除原因无误。");
+    }
+
+    private async Task PrepareItemMoveAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择角色。";
+            return;
+        }
+
+        var item = FindSelectedCharacterItem();
+        if (item is null)
+        {
+            error = "请先选择物品。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "ItemMove",
+            "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/items/move",
+            new AdminCharacterItemMoveRequestDto
+            {
+                Area = item.Area,
+                SourcePosition = item.Position,
+                MakeIndex = item.MakeIndex,
+                StdIndex = item.StdIndex,
+                TargetArea = characterItemMoveTargetArea,
+                TargetPosition = characterItemMoveTargetPosition,
+                Reason = characterItemReason
+            },
+            "移动角色物品：" + selectedDetail.Character.CharacterName,
+            "执行前会生成角色恢复包，执行后写入记录列表。请确认角色、物品、目标区域、目标位置和移动原因无误。");
+    }
+
+    private async Task PrepareOperationAsync(string operationKey, string url, object payload, string summary, string detail)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        error = null;
+        notice = null;
+        latestOperationResult = null;
+        ClearPendingRecoveryRestore();
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingOperation = new PendingCharacterOperation
+        {
+            CharacterId = selectedDetail.Character.Id,
+            Url = url,
+            Payload = payload
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                Target = BuildCharacterOperationTarget(operationKey, selectedDetail.Character.Id),
+                Summary = summary,
+                Detail = detail
+            });
+    }
+
+    private bool CanPreviewCharacterRecoveryPackage()
+    {
+        return !isOperationBusy
+            && selectedDetail is not null
+            && !string.IsNullOrWhiteSpace(characterRecoveryPackageSelection);
+    }
+
+    private async Task PreviewCharacterRecoveryPackageAsync()
+    {
+        if (selectedDetail is null || string.IsNullOrWhiteSpace(characterRecoveryPackageSelection))
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        ClearPendingRecoveryRestore();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/characters/" + selectedDetail.Character.Id.ToString(CultureInfo.InvariantCulture) + "/recovery-packages/preview");
+            request.Content = JsonContent.Create(new AdminCharacterRecoveryPreviewRequestDto
+            {
+                BackupPath = characterRecoveryPackageSelection
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "角色恢复包预览失败。");
+            }
+
+            characterRecoveryPreview = await response.Content.ReadFromJsonAsync<AdminCharacterRecoveryPreviewDto>()
+                ?? throw new InvalidOperationException("未收到角色恢复包预览结果。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private bool CanPrepareCharacterRecoveryRestore()
+    {
+        var preview = characterRecoveryPreview;
+        return !isOperationBusy
+            && selectedDetail is not null
+            && preview is { CanRestore: true }
+            && string.Equals(characterRecoveryPackageSelection, preview.BackupPath, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(preview.Sha256)
+            && !string.IsNullOrWhiteSpace(characterRecoveryReason);
+    }
+
+    private async Task PrepareCharacterRecoveryRestoreAsync()
+    {
+        if (selectedDetail is null || characterRecoveryPreview is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        latestOperationResult = null;
+        try
+        {
+            if (!characterRecoveryPreview.CanRestore)
+            {
+                throw new InvalidOperationException(FormatCharacterRecoveryPreviewState(characterRecoveryPreview));
+            }
+
+            if (!string.Equals(characterRecoveryPackageSelection, characterRecoveryPreview.BackupPath, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("恢复包选择已变化，请重新预览后再执行。");
+            }
+
+            var reason = NormalizeUiReason(characterRecoveryReason, "角色恢复包回滚原因");
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingRecoveryRestoreRequest = new AdminCharacterRecoveryApplyRequestDto
+            {
+                BackupPath = characterRecoveryPreview.BackupPath,
+                ExpectedSha256 = characterRecoveryPreview.Sha256,
+                Reason = reason
+            };
+            pendingChallenge = null;
+            pendingOperation = null;
+            pendingRecoveryRestoreChallenge = await SensitiveActionService.CreateChallengeAsync(
+                state.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.BackupRestore,
+                    Target = BuildCharacterOperationTarget("RecoveryRestore", selectedDetail.Character.Id),
+                    Summary = "确认从恢复包回滚角色数据：" + FormatEmpty(selectedDetail.Character.CharacterName)
+                        + " / SQL " + characterRecoveryPreview.StatementCount.ToString(CultureInfo.InvariantCulture)
+                        + " 条 / SHA256 " + FormatHash(characterRecoveryPreview.Sha256)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmCharacterRecoveryRestoreAsync()
+    {
+        if (selectedDetail is null || pendingRecoveryRestoreChallenge is null || pendingRecoveryRestoreRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var characterId = selectedDetail.Character.Id;
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/characters/" + characterId.ToString(CultureInfo.InvariantCulture) + "/recovery-packages/restore");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRecoveryRestoreChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingRecoveryRestoreRequest);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "角色恢复包回滚失败。");
+            }
+
+            latestOperationResult = await response.Content.ReadFromJsonAsync<AdminCharacterOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到角色恢复包回滚结果。");
+            var successNotice = latestOperationResult.Message + "；" + FormatBackupCount(latestOperationResult.BackupFileCount) + "。";
+            ClearPendingRecoveryRestore();
+            characterRecoveryPreview = null;
+            await SearchAsync();
+            await LoadCharacterAsync(characterId, clearNotice: false);
+            notice = successNotice;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmOperationAsync()
+    {
+        if (pendingChallenge is null || pendingOperation is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, pendingOperation.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingOperation.Payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "角色操作失败。");
+            }
+
+            latestOperationResult = await response.Content.ReadFromJsonAsync<AdminCharacterOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到角色操作结果。");
+            var characterId = pendingOperation.CharacterId;
+            var successNotice = latestOperationResult.Message + "；" + FormatBackupCount(latestOperationResult.BackupFileCount) + "。";
+            pendingChallenge = null;
+            pendingOperation = null;
+            await SearchAsync();
+            await LoadCharacterAsync(characterId, clearNotice: false);
+            notice = successNotice;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelOperation()
+    {
+        pendingChallenge = null;
+        pendingOperation = null;
+        error = null;
+    }
+
+    private void CancelCharacterRecoveryRestoreChallenge()
+    {
+        ClearPendingRecoveryRestore();
+        error = null;
+    }
+
+    private void ClearPendingRecoveryRestore()
+    {
+        pendingRecoveryRestoreChallenge = null;
+        pendingRecoveryRestoreRequest = null;
+    }
+
+    private bool IsSelected(AdminCharacterListItemDto item)
+    {
+        return selectedDetail is not null && selectedDetail.Character.Id == item.Id;
+    }
+
+    private void OnCharacterRecoveryPackageChanged(ChangeEventArgs args)
+    {
+        characterRecoveryPackageSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        characterRecoveryPreview = null;
+        ClearPendingRecoveryRestore();
+    }
+
+    private void OnCharacterItemSelectionChanged(ChangeEventArgs args)
+    {
+        characterItemSelection = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        pendingChallenge = null;
+        pendingOperation = null;
+        FillCharacterItemFields(FindSelectedCharacterItem());
+    }
+
+    private void OnCharacterItemAddStdItemChanged(ChangeEventArgs args)
+    {
+        if (int.TryParse(Convert.ToString(args.Value, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out var stdIndex))
+        {
+            characterItemAddStdIndex = stdIndex;
+        }
+
+        pendingChallenge = null;
+        pendingOperation = null;
+    }
+
+    private void OnCharacterItemAddAreaChanged(ChangeEventArgs args)
+    {
+        characterItemAddArea = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? "Backpack";
+        if (!IsCharacterItemAreaAvailable(characterItemAddArea))
+        {
+            characterItemAddArea = selectedDetail?.BackpackAvailable == true ? "Backpack" : "Warehouse";
+        }
+
+        if (selectedDetail is not null)
+        {
+            characterItemAddPosition = FindFirstFreeCharacterItemPosition(selectedDetail, characterItemAddArea);
+        }
+
+        pendingChallenge = null;
+        pendingOperation = null;
+    }
+
+    private void OnCharacterItemMoveTargetAreaChanged(ChangeEventArgs args)
+    {
+        characterItemMoveTargetArea = Convert.ToString(args.Value, CultureInfo.InvariantCulture) ?? "Backpack";
+        if (!IsCharacterItemAreaAvailable(characterItemMoveTargetArea))
+        {
+            characterItemMoveTargetArea = selectedDetail?.BackpackAvailable == true ? "Backpack" : "Warehouse";
+        }
+
+        if (selectedDetail is not null)
+        {
+            characterItemMoveTargetPosition = FindFirstFreeCharacterItemPosition(selectedDetail, characterItemMoveTargetArea);
+        }
+
+        pendingChallenge = null;
+        pendingOperation = null;
+    }
+
+    private bool HasEditableCharacterItems()
+    {
+        return selectedDetail is not null && EnumerateCharacterItems(selectedDetail).Any();
+    }
+
+    private bool CanShowCharacterItemAdd()
+    {
+        return selectedDetail is not null
+            && selectedDetail.AvailableItems.Count > 0
+            && (selectedDetail.BackpackAvailable || selectedDetail.WarehouseAvailable);
+    }
+
+    private AdminCharacterItemDto? FindSelectedCharacterItem()
+    {
+        if (selectedDetail is null || string.IsNullOrWhiteSpace(characterItemSelection))
+        {
+            return null;
+        }
+
+        return EnumerateCharacterItems(selectedDetail)
+            .FirstOrDefault(item => string.Equals(BuildCharacterItemSelectionValue(item), characterItemSelection, StringComparison.Ordinal));
+    }
+
+    private AdminCharacterItemCatalogItemDto? FindSelectedCharacterItemCatalog()
+    {
+        return selectedDetail?.AvailableItems.FirstOrDefault(item => item.StdIndex == characterItemAddStdIndex);
+    }
+
+    private bool CanPrepareItemUpdate()
+    {
+        if (selectedDetail is null || selectedDetail.Character.IsDeleted || isOperationBusy || string.IsNullOrWhiteSpace(characterItemReason))
+        {
+            return false;
+        }
+
+        var item = FindSelectedCharacterItem();
+        if (item is null || characterItemDura < 0 || characterItemDura > ushort.MaxValue || characterItemDuraMax < 0 || characterItemDuraMax > ushort.MaxValue)
+        {
+            return false;
+        }
+
+        if (characterItemValues.Any(static value => value < 0 || value > byte.MaxValue))
+        {
+            return false;
+        }
+
+        return characterItemDura != item.Dura
+            || characterItemDuraMax != item.DuraMax
+            || !NormalizeItemValuesForCompare(item.Values).SequenceEqual(characterItemValues);
+    }
+
+    private bool CanPrepareBasic()
+    {
+        if (selectedDetail is null
+            || selectedDetail.Character.IsDeleted
+            || isOperationBusy
+            || string.IsNullOrWhiteSpace(basicReason)
+            || basicLevel is < 0 or > 1000
+            || basicReLevel is < 0 or > 100
+            || basicSex is not (0 or 1)
+            || basicJob is < 0 or > 3
+            || basicPkPoint is < 0 or > 2_000_000
+            || basicHair is < 0 or > 255
+            || basicDirection is < 0 or > 7)
+        {
+            return false;
+        }
+
+        return selectedDetail.Character.Level != basicLevel
+            || selectedDetail.Character.ReLevel != basicReLevel
+            || selectedDetail.Character.Sex != basicSex
+            || selectedDetail.Character.Job != basicJob
+            || selectedDetail.Character.PkPoint != basicPkPoint
+            || selectedDetail.Hair != basicHair
+            || selectedDetail.Direction != basicDirection;
+    }
+
+    private bool CanPrepareAbility()
+    {
+        if (selectedDetail is null
+            || selectedDetail.Character.IsDeleted
+            || selectedDetail.Ability is null
+            || !selectedDetail.AbilityAvailable
+            || isOperationBusy
+            || string.IsNullOrWhiteSpace(abilityReason)
+            || !IsAbilityPointValid(abilityHp)
+            || !IsAbilityPointValid(abilityMp)
+            || !IsAbilityPointValid(abilityMaxHp)
+            || !IsAbilityPointValid(abilityMaxMp)
+            || !IsAbilityExperienceValid(abilityExp)
+            || !IsAbilityExperienceValid(abilityMaxExp)
+            || !IsAbilityStatValid(abilityAc)
+            || !IsAbilityStatValid(abilityMac)
+            || !IsAbilityStatValid(abilityDc)
+            || !IsAbilityStatValid(abilityMc)
+            || !IsAbilityStatValid(abilitySc)
+            || !IsAbilityPointValid(abilityWeight)
+            || !IsAbilityPointValid(abilityMaxWeight)
+            || !IsAbilityPointValid(abilityWearWeight)
+            || !IsAbilityPointValid(abilityMaxWearWeight)
+            || !IsAbilityPointValid(abilityHandWeight)
+            || !IsAbilityPointValid(abilityMaxHandWeight)
+            || abilityHp > abilityMaxHp
+            || abilityMp > abilityMaxMp
+            || abilityExp > abilityMaxExp
+            || abilityWeight > abilityMaxWeight
+            || abilityWearWeight > abilityMaxWearWeight
+            || abilityHandWeight > abilityMaxHandWeight)
+        {
+            return false;
+        }
+
+        var ability = selectedDetail.Ability;
+        return ability.Hp != abilityHp
+            || ability.Mp != abilityMp
+            || ability.MaxHp != abilityMaxHp
+            || ability.MaxMp != abilityMaxMp
+            || ability.Exp != abilityExp
+            || ability.MaxExp != abilityMaxExp
+            || ability.Ac != abilityAc
+            || ability.Mac != abilityMac
+            || ability.Dc != abilityDc
+            || ability.Mc != abilityMc
+            || ability.Sc != abilitySc
+            || ability.Weight != abilityWeight
+            || ability.MaxWeight != abilityMaxWeight
+            || ability.WearWeight != abilityWearWeight
+            || ability.MaxWearWeight != abilityMaxWearWeight
+            || ability.HandWeight != abilityHandWeight
+            || ability.MaxHandWeight != abilityMaxHandWeight;
+    }
+
+    private bool CanPrepareExtended()
+    {
+        if (selectedDetail is null
+            || selectedDetail.Character.IsDeleted
+            || isOperationBusy
+            || string.IsNullOrWhiteSpace(extendedReason)
+            || extendedAttackMode is < 0 or > 10
+            || !IsExtendedValueValid(extendedFightZoneDieCount)
+            || !IsExtendedValueValid(extendedBodyLuck)
+            || !IsExtendedValueValid(extendedIncHealth)
+            || !IsExtendedValueValid(extendedIncSpell)
+            || !IsExtendedValueValid(extendedIncHealing)
+            || !IsExtendedValueValid(extendedCreditPoint)
+            || !IsExtendedValueValid(extendedBonusPoint)
+            || !IsExtendedValueValid(extendedHungerStatus)
+            || !IsExtendedValueValid(extendedPaymentPoint)
+            || !IsExtendedValueValid(extendedLockLogon)
+            || !IsExtendedValueValid(extendedMarryCount)
+            || !IsExtendedValueValid(extendedGroupRecallTime)
+            || !IsRelationNameValid(extendedMasterName)
+            || !IsRelationNameValid(extendedDearName))
+        {
+            return false;
+        }
+
+        return selectedDetail.AttackMode != extendedAttackMode
+            || selectedDetail.FightZoneDieCount != extendedFightZoneDieCount
+            || selectedDetail.BodyLuck != extendedBodyLuck
+            || selectedDetail.IncHealth != extendedIncHealth
+            || selectedDetail.IncSpell != extendedIncSpell
+            || selectedDetail.IncHealing != extendedIncHealing
+            || selectedDetail.CreditPoint != extendedCreditPoint
+            || selectedDetail.BonusPoint != extendedBonusPoint
+            || selectedDetail.HungerStatus != extendedHungerStatus
+            || selectedDetail.PaymentPoint != extendedPaymentPoint
+            || selectedDetail.LockLogon != extendedLockLogon
+            || selectedDetail.MarryCount != extendedMarryCount
+            || selectedDetail.AllowGroup != extendedAllowGroup
+            || selectedDetail.AllowGroupRecall != extendedAllowGroupRecall
+            || selectedDetail.GroupRecallTime != extendedGroupRecallTime
+            || selectedDetail.AllowGuildRecall != extendedAllowGuildRecall
+            || selectedDetail.IsMaster != extendedIsMaster
+            || !string.Equals(selectedDetail.MasterName, (extendedMasterName ?? string.Empty).Trim(), StringComparison.Ordinal)
+            || !string.Equals(selectedDetail.DearName, (extendedDearName ?? string.Empty).Trim(), StringComparison.Ordinal);
+    }
+
+    private bool CanPrepareStoragePasswordReset()
+    {
+        return selectedDetail is not null
+            && !selectedDetail.Character.IsDeleted
+            && !isOperationBusy
+            && string.Equals(selectedDetail.StoragePasswordStatus, "已设置", StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(storagePasswordReason);
+    }
+
+    private bool CanPrepareItemDelete()
+    {
+        return selectedDetail is not null
+            && !selectedDetail.Character.IsDeleted
+            && !isOperationBusy
+            && !string.IsNullOrWhiteSpace(characterItemReason)
+            && FindSelectedCharacterItem() is not null;
+    }
+
+    private bool CanPrepareItemAdd()
+    {
+        if (selectedDetail is null
+            || selectedDetail.Character.IsDeleted
+            || isOperationBusy
+            || string.IsNullOrWhiteSpace(characterItemAddReason)
+            || characterItemAddPosition is < 0 or > 4096)
+        {
+            return false;
+        }
+
+        var area = FormatCharacterItemAreaKey(characterItemAddArea);
+        return FindSelectedCharacterItemCatalog() is not null
+            && IsCharacterItemAreaAvailable(characterItemAddArea)
+            && !IsCharacterItemPositionOccupied(area, characterItemAddPosition);
+    }
+
+    private bool CanPrepareItemMove()
+    {
+        if (selectedDetail is null || selectedDetail.Character.IsDeleted || isOperationBusy || string.IsNullOrWhiteSpace(characterItemReason))
+        {
+            return false;
+        }
+
+        var item = FindSelectedCharacterItem();
+        if (item is null
+            || characterItemMoveTargetPosition is < 0 or > 4096
+            || !IsCharacterItemAreaAvailable(characterItemMoveTargetArea))
+        {
+            return false;
+        }
+
+        var targetArea = FormatCharacterItemAreaKey(characterItemMoveTargetArea);
+        var sameArea = string.Equals(item.Area, targetArea, StringComparison.Ordinal);
+        return (!sameArea || characterItemMoveTargetPosition != item.Position)
+            && !IsCharacterItemPositionOccupied(targetArea, characterItemMoveTargetPosition);
+    }
+
+    private bool IsCharacterItemAreaAvailable(string areaKey)
+    {
+        if (selectedDetail is null)
+        {
+            return false;
+        }
+
+        return string.Equals(areaKey, "Warehouse", StringComparison.OrdinalIgnoreCase)
+            ? selectedDetail.WarehouseAvailable
+            : selectedDetail.BackpackAvailable;
+    }
+
+    private static bool IsAbilityPointValid(int value)
+    {
+        return value is >= 0 and <= 2_000_000;
+    }
+
+    private static bool IsAbilityStatValid(int value)
+    {
+        return value is >= 0 and <= 200_000;
+    }
+
+    private static bool IsAbilityExperienceValid(long value)
+    {
+        return value is >= 0 and <= 9_000_000_000_000L;
+    }
+
+    private static bool IsExtendedValueValid(int value)
+    {
+        return value is >= 0 and <= 2_000_000;
+    }
+
+    private static bool IsRelationNameValid(string? value)
+    {
+        return (value ?? string.Empty).Trim().Length <= 32
+            && !(value ?? string.Empty).Any(char.IsControl);
+    }
+
+    private bool IsCharacterItemPositionOccupied(string area, int position)
+    {
+        return selectedDetail is not null
+            && EnumerateCharacterItems(selectedDetail)
+                .Any(item => string.Equals(item.Area, area, StringComparison.Ordinal) && item.Position == position);
+    }
+
+    private IEnumerable<AdminCharacterItemDto> EnumerateCharacterItems()
+    {
+        return selectedDetail is null ? Enumerable.Empty<AdminCharacterItemDto>() : EnumerateCharacterItems(selectedDetail);
+    }
+
+    private static IEnumerable<AdminCharacterItemDto> EnumerateCharacterItems(AdminCharacterDetailDto detail)
+    {
+        return detail.BackpackItems.Concat(detail.WarehouseItems);
+    }
+
+    private static int FindFirstFreeCharacterItemPosition(AdminCharacterDetailDto detail, string areaKey)
+    {
+        var area = FormatCharacterItemAreaKey(areaKey);
+        var occupied = EnumerateCharacterItems(detail)
+            .Where(item => string.Equals(item.Area, area, StringComparison.Ordinal))
+            .Select(static item => item.Position)
+            .ToHashSet();
+        for (var position = 0; position <= 4096; position++)
+        {
+            if (!occupied.Contains(position))
+            {
+                return position;
+            }
+        }
+
+        return 0;
+    }
+
+    private static int[] NormalizeItemValuesForCompare(IReadOnlyList<int> values)
+    {
+        var result = new int[14];
+        for (var index = 0; index < values.Count && index < result.Length; index++)
+        {
+            result[index] = values[index];
+        }
+
+        return result;
+    }
+
+    private static string BuildCharacterItemSelectionValue(AdminCharacterItemDto item)
+    {
+        return item.Area
+            + "/"
+            + item.Position.ToString(CultureInfo.InvariantCulture)
+            + "/"
+            + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            + "/"
+            + item.MakeIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatCharacterItemSelection(AdminCharacterItemDto item)
+    {
+        return item.Area
+            + " 位置 " + item.Position.ToString(CultureInfo.InvariantCulture)
+            + " / " + FormatItemName(item)
+            + " / " + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            + "/" + item.MakeIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatCharacterItemCatalog(AdminCharacterItemCatalogItemDto item)
+    {
+        var dura = item.DuraMax > 0
+            ? " / 默认持久 " + item.DuraMax.ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
+        return item.StdIndex.ToString(CultureInfo.InvariantCulture) + " / " + item.ItemName + dura;
+    }
+
+    private static string FormatCharacterItemAreaKey(string areaKey)
+    {
+        return string.Equals(areaKey, "Warehouse", StringComparison.OrdinalIgnoreCase) ? "仓库" : "背包";
+    }
+
+    private static string ParseCharacterItemAreaKey(string area)
+    {
+        return string.Equals(area, "仓库", StringComparison.Ordinal) ? "Warehouse" : "Backpack";
+    }
+
+    private static string BuildCharacterOperationTarget(string operation, long characterId)
+    {
+        return "Character:" + (operation ?? string.Empty).Trim() + ":" + characterId.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static MarkupString RenderCharacterStatus(AdminCharacterListItemDto item)
+    {
+        var css = item.IsDeleted ? "status status-failed" : "status status-ok";
+        var text = item.IsDeleted ? "已删除" : "正常";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static string FormatTime(DateTimeOffset? utc)
+    {
+        return utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatEmpty(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string FormatLevel(AdminCharacterListItemDto item)
+    {
+        return item.ReLevel > 0
+            ? item.ReLevel.ToString(CultureInfo.InvariantCulture) + "转 " + item.Level.ToString(CultureInfo.InvariantCulture)
+            : item.Level.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatPosition(string mapName, int x, int y)
+    {
+        return string.IsNullOrWhiteSpace(mapName) ? FormatCoordinate(x, y) : mapName + " " + FormatCoordinate(x, y);
+    }
+
+    private static string FormatCoordinate(int x, int y)
+    {
+        return x.ToString(CultureInfo.InvariantCulture) + "," + y.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatNumber(long value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatPair(long current, long max)
+    {
+        return current.ToString("N0", CultureInfo.InvariantCulture) + " / " + max.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatItemName(AdminCharacterItemDto item)
+    {
+        return string.IsNullOrWhiteSpace(item.ItemName)
+            ? "物品 #" + item.StdIndex.ToString(CultureInfo.InvariantCulture)
+            : item.ItemName;
+    }
+
+    private static string FormatValues(IReadOnlyList<int> values)
+    {
+        var parts = values
+            .Select((value, index) => new { value, index })
+            .Where(static item => item.value != 0)
+            .Take(8)
+            .Select(static item => "V" + item.index.ToString(CultureInfo.InvariantCulture) + "=" + item.value.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
+        return parts.Length == 0 ? "-" : string.Join(", ", parts);
+    }
+
+    private static string FormatItemCount(int value)
+    {
+        return value <= 0 ? "无记录" : value.ToString(CultureInfo.InvariantCulture) + " 条";
+    }
+
+    private static string FormatBackupCount(int value)
+    {
+        return value <= 0 ? "无需恢复包" : "已生成 " + value.ToString(CultureInfo.InvariantCulture) + " 个恢复包";
+    }
+
+    private static string FormatCharacterRecoveryPackage(AdminCharacterRecoveryPackageDto package)
+    {
+        var createdAt = package.CreatedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? "未知时间";
+        return createdAt
+            + " / " + FormatEmpty(package.CharacterName)
+            + " / SQL " + package.StatementCount.ToString(CultureInfo.InvariantCulture)
+            + " / " + FormatBytes(package.SizeBytes);
+    }
+
+    private static string FormatCharacterRecoveryPreviewState(AdminCharacterRecoveryPreviewDto preview)
+    {
+        return preview.CanRestore ? "可执行角色数据回滚" : FormatEmpty(preview.BlockReason);
+    }
+
+    private static string FormatCharacterRecoveryPreviewSql(AdminCharacterRecoveryPreviewDto preview)
+    {
+        return preview.SqlStatements.Count == 0
+            ? string.Empty
+            : string.Join(Environment.NewLine, preview.SqlStatements);
+    }
+
+    private static string FormatBytes(long value)
+    {
+        if (value < 1024)
+        {
+            return value.ToString(CultureInfo.InvariantCulture) + " B";
+        }
+
+        if (value < 1024 * 1024)
+        {
+            return (value / 1024d).ToString("N1", CultureInfo.InvariantCulture) + " KB";
+        }
+
+        return (value / 1024d / 1024d).ToString("N1", CultureInfo.InvariantCulture) + " MB";
+    }
+
+    private static string FormatHash(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) || value.Length <= 12
+            ? value
+            : value[..12] + "...";
+    }
+
+    private static string NormalizeUiReason(string? value, string displayName)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException(displayName + "不能为空。");
+        }
+
+        if (normalized.Length > 300 || normalized.Any(char.IsControl))
+        {
+            throw new InvalidOperationException(displayName + "长度或字符不符合要求。");
+        }
+
+        return normalized;
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private sealed class PendingCharacterOperation
+    {
+        public long CharacterId { get; init; }
+
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+    }
+}

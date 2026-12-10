@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段固化 FState.dfm 中 DBChat/DEdChat/DBChatWin/DMBChat/DBChatPrev/DBChatNext/DBDBChatScroll 的旧控件树、父子顺序、初始可见性和 DFM 坐标，并把 DEdChat、DBChatStatus、DBChatRange 的当前阶段屏幕矩形统一收口到 Core 规则层。",
+  "status": "main_game_chat_panel_control_tree_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天输入框：IME、选区、光标、右键菜单、历史、私聊回复、密码遮罩、频道前缀、展开聊天窗口和滚动条联动。",
+      "把 DWinCtl.pas 的控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架，减少 Main.cs 临时自绘。"
+    ],
+    "checked": false,
+    "reason": "本轮只把聊天面板控件树元数据和阶段屏幕矩形固化到 Core；真实 TDControl/TDButton/TDMoveButton/TDEdit 实例化、父子消息分发、透明命中、冒泡、IME 和 DirectPaint 替换仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBChat/DEdChat/DBChatStatus/DBChatWin/DBChatRange/DBHideChat/DMBChat/DBChatPrev/DBChatNext/DBDBChatScroll",
+      "summary": "DBChat、DEdChat、DBChatPrev/Next/Scroll 均挂在 DBottom 下；DBChatStatus、DBChatWin、DBChatRange 挂在 DBChat 下；DBHideChat 和 DMBChat 挂在 DBChatWin 下。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBChat.Visible=False; DEdChat.Visible=False; DBChatWin.Visible=False; DBHideChat.Visible=True; DMBChat.Visible=True",
+      "summary": "聊天面板、输入框和展开窗口初始隐藏；DBHideChat 虽在 DFM 里 Visible=True，但 Initialize 会改成 False；DMBChat 依赖父控件 DBChatWin 的隐藏状态。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1545-1556",
+      "summary": "Initialize 会把 DEdChat 改写到运行时 Left=210、Top=233+2、Height=12、Width=(SCREENWIDTH div 2 - 207) * 2，并启用右键菜单、9 号字体和输入提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2447; 3747-3765",
+      "summary": "DBHideChat.Initialize 后 Visible=False；DBChatPrev/DBChatNext/DBDBChatScroll 在运行时写入 g_opui[21/24/27] 和 SCREENWIDTH-207 / 251-135 / 251-28 / 251-126 等坐标。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "879-904; 962-980; 1372-1416; 2434-2449",
+      "summary": "Loaded 按 DParent 建立 DControls；DirectPaint 先画父后按 DControls 0..Count-1 画子；TDWinManager 再按 DWinList 顺序画顶层窗口。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatPanelControlTreeRules.cs",
+      "summary": "新增聊天面板控件树规则，记录控件类型、父子关系、DFM 几何、初始可见性、EnableFocus/RightClick、FaceIndex 和点击音，并提供 DEdChat/DBChatStatus/DBChatRange 阶段屏幕矩形计算。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天状态/大小按钮矩形改为走 LegacyChatPanelControlTreeRules，避免 Main.cs 继续散落 DFM 偏移常量。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyChatPanelControlTreeRulesFollowOldDfm，覆盖 DFM 父子顺序、初始显示状态、DEdChat 运行时矩形和聊天按钮屏幕矩形。"
+    }
+  ],
+  "coveredState": [
+    "DBChat 和 DEdChat 继续保持旧 DFM 的隐藏初始化边界。",
+    "DBChatStatus/DBChatWin/DBChatRange 的旧 DControls 顺序已固化为 DBChat 子控件顺序。",
+    "DBHideChat/DMBChat 的旧 DControls 顺序已固化为 DBChatWin 子控件顺序。",
+    "DEdChat 的旧运行时屏幕矩形与 DBChatStatus/DBChatRange 的阶段屏幕矩形共用 Core 规则入口。",
+    "DBChatPrev/DBChatNext/DBDBChatScroll 的旧 FaceIndex 与 csNone 无声边界仍保留在规则层。"
+  ],
+  "notCompleted": [
+    "旧 DBChat/DEdChat/DBChatWin/DMBChat/DBChatPrev/DBChatNext/DBDBChatScroll 真实控件实例仍未通过 MirLegacyUiManager/TDControl 树接管。",
+    "聊天状态/范围按钮虽然已有阶段矩形和点击时序，但仍未变成真实 TDButton 子控件实例。",
+    "DEdChat 的 IME、ANSI 光标索引、选区、右键菜单、复制粘贴和焦点链仍是阶段接入，未切回真实旧控件树分发。",
+    "展开聊天窗口、滚动条和底栏聊天面板的透明命中、遮挡冒泡、父子消息路由和 DirectPaint 顺序仍主要在 Main.cs 临时自绘。"
+  ]
+}

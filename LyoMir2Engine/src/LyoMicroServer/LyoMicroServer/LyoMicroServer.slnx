@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LyoMicroServer.Shared/LyoMicroServer.Shared.csproj" />
+  <Project Path="MiniClientTool/MiniClientTool.csproj" Id="d6054833-4a07-49d4-a24b-163ed8bc33d6" />
+  <Project Path="MiniResSrv/MiniResSrv.csproj" />
+</Solution>

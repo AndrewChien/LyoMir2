@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏龙影剑气（vigour/square hit）HUD：opUI[64/65] 资源、绘制坐标、顶部裁剪、DBVigour 提示热区和提示文本。",
+  "status": "main_game_bottom_vigour_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖龙影剑气底栏条和提示热区子集；主 HUD 头像、PK/安全区、其它状态图标、完整提示热区和遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2995-2998",
+      "summary": "DBVigour.Left=62、Top=91、Width=45、Height=90，是旧端鼠标提示命中的控件范围。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8886-8903",
+      "summary": "g_nMaxSquHitPoint>0 时绘制 g_opui[g_sVigourbar1] 到 38+40、btop+90，右侧裁掉 2 像素；g_nSquHitPoint>0 时使用 g_opui[g_sVigourbar2]，按 Round(height/max*(max-current)) 从顶部裁剪并绘制到 y+rc.Top。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16342-16344",
+      "summary": "DBotMouseMove 在 Sender=DBVigour 且 current/max 均为正时显示“龙影剑气 current/max”。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "923-924",
+      "summary": "g_sVigourbar1=64，g_sVigourbar2=65。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9461-9468",
+      "summary": "SM_SQUAREPOWERUP 将 msg.param 写入 g_nSquHitPoint，将 msg.Recog 写入 g_nMaxSquHitPoint，并把当前值夹到最大值以内。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomVigourHudRules.cs",
+      "summary": "新增龙影剑气底栏资源、坐标、裁剪、可见性和提示热区规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主底栏在 MyMaxSquHitPoint>0 时绘制 opUI[64] 背景，在 MySquHitPoint>0 时绘制 opUI[65] 裁剪填充，并接入 DBVigour 旧提示文本。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomVigourHudRules 行为测试，覆盖资源索引、坐标、裁剪公式、提示范围和提示文本。"
+    }
+  ],
+  "coveredState": [
+    "龙影剑气底栏背景和填充使用 opUI[64/65]，不再缺失该主 HUD 状态条。",
+    "底栏绘制位置按旧 btop=SCREENHEIGHT-251 后的 78、btop+90 固化。",
+    "背景和填充均保留旧 rc.Right := Width - 2 的右侧裁剪。",
+    "填充高度按旧 Round(height / max * (max - current)) 从顶部裁剪。",
+    "DBVigour 提示热区按 62、btop+91、45、90 固化，提示文本为“龙影剑气 current/max”。"
+  ],
+  "notCompleted": [
+    "龙影剑法开关命令 SQU/USQU 的完整战斗状态机仍属于移动/战斗待办，本轮只接入已有 MySquHitPoint/MyMaxSquHitPoint 状态的 HUD 显示。",
+    "主 HUD 头像、PK/安全区、其它状态图标、完整遮挡顺序和所有按钮透明命中仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

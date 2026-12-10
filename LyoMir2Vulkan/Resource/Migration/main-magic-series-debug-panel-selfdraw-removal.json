@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 中新端独立技能列表和经络/连击调试面板的 _whiteTexture 自绘 fallback 与热键入口；旧端对应逻辑应归入 DStateWin/DHStateWin 技能页、经络页和连击列表。",
+  "status": "main_magic_series_debug_panel_selfdraw_disabled_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现角色状态窗口：装备槽位、属性页、技能页、称号/内功/英雄页、装备拖拽、技能快捷键设置弹框。"
+    ],
+    "checked": false,
+    "reason": "当前只停用新端独立技能列表和经络/连击调试面板 fallback；旧 DStateWin/DHStateWin 的技能页、经络页、连击列表、快捷键设置弹框和协议事件顺序仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawMagicWindowUi 与 TryDrawSeriesSkillUi 直接返回未绘制；K 与 Ctrl+V 不再打开独立调试面板，只关闭可能残留的可见状态并写日志；移除独立技能面板分页/英雄视图字段。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮只停用独立调试面板 fallback，保持角色状态、技能、经络和连击相关待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充独立技能/连击调试面板停用记录，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充独立技能/连击调试面板停用记录，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2037-2078",
+      "rules": [
+        "DStateWin、DBState、DCloseState 和 DStMag0..6 均在旧状态窗控件树内初始化。",
+        "旧端技能页入口依赖 DStateWin 页签和状态窗子控件，不存在独立技能列表调试窗口。"
+      ]
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4948-5054, 12775-12835, 24737-24776",
+      "rules": [
+        "DListBoxSSkill / DHListBoxSSkill 负责旧连击技能列表绘制、选择和鼠标移动。",
+        "连击槽位选择使用 g_TempSeriesSkillArr 过滤并回写临时连击技能数组。"
+      ]
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17503-17609, 27842-27865",
+      "rules": [
+        "DBV1..4、DBP* 和 DBPH* 负责经络页按钮、点位和提示。",
+        "经络训练和断穴通过旧状态窗控件发送 CM_TRAINVENATION / CM_BREAKPOINT。"
+      ]
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "1310-1312",
+      "rules": [
+        "g_TempSeriesSkillArr 与 g_SeriesSkillArr 保存旧端连击技能状态。"
+      ]
+    }
+  ],
+  "stoppedSelfDrawPaths": [
+    "TryDrawMagicWindowUi 不再绘制 _whiteTexture 深色面板、标题条、技能列表和滚动帮助文本。",
+    "K 键不再打开新端独立技能列表；可能残留的 _magicWindowVisible 状态会被关闭。",
+    "TryDrawSeriesSkillUi 不再绘制 _whiteTexture 深色面板、经络/连击数组和调试操作说明。",
+    "Ctrl+V 不再切换经络/连击调试面板；可能残留的 _seriesSkillSystem.Visible 状态会被关闭。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DStateWin 技能页 DStMag0..6、技能图标、技能名称、等级、熟练度、快捷键显示、WMain[398/396] 翻页按钮和技能页底图仍未完整迁移。",
+    "技能快捷键设置弹框、按键范围、清除快捷键、服务端协议发送和旧控件事件顺序仍未完整迁移。",
+    "经络页 DBState2、DBV1..4、DBP1..5、DBPH1..5、g_VaInfos 点位、WMain[812/850] 等资源和旧提示仍未完整迁移。",
+    "CM_TRAINVENATION、CM_BREAKPOINT、CM_SETSERIESSKILL 的完整触发条件、参数、冷却和自己/英雄分支仍未完整迁移。",
+    "DListBoxSSkill / DHListBoxSSkill 的旧列表资源、过滤规则、hover/选择、滚动、点击音和临时数组写回仍未完整迁移。",
+    "英雄状态窗口 DHStateWin 的技能页、经络页和连击列表仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移旧端技能页、经络页、连击列表和快捷键弹框。",
+    "本轮没有完成 DStateWin/DHStateWin 子控件接入 legacy UI 控件树。",
+    "Main.cs 仍有大量窗口背景、按钮、槽位、页签、滚动条和提示框临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "snapshot": {
+    "tick": 100,
+    "entities": [
+      {
+        "id": 1,
+        "mapId": 3,
+        "x": 100,
+        "y": 100,
+        "health": 1000,
+        "mana": 200,
+        "flags": 0
+      },
+      {
+        "id": 2,
+        "mapId": 3,
+        "x": 104,
+        "y": 100,
+        "health": 850,
+        "mana": 120,
+        "flags": 0
+      },
+      {
+        "id": 3,
+        "mapId": 7,
+        "x": 20,
+        "y": 30,
+        "health": 500,
+        "mana": 80,
+        "flags": 0
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "tick": 101,
+      "sequence": 0,
+      "command": "move",
+      "entityId": 1,
+      "valueA": 1,
+      "valueB": 0,
+      "valueC": 0
+    },
+    {
+      "tick": 101,
+      "sequence": 1,
+      "command": "damage",
+      "entityId": 2,
+      "valueA": 125,
+      "valueB": 0,
+      "valueC": 0
+    },
+    {
+      "tick": 102,
+      "sequence": 0,
+      "command": "heal",
+      "entityId": 2,
+      "valueA": 40,
+      "valueB": 1000,
+      "valueC": 0
+    },
+    {
+      "tick": 103,
+      "sequence": 0,
+      "command": "transfer",
+      "entityId": 3,
+      "valueA": 8,
+      "valueB": 50,
+      "valueC": 60
+    },
+    {
+      "tick": 104,
+      "sequence": 0,
+      "command": "damage",
+      "entityId": 1,
+      "valueA": 1001,
+      "valueB": 0,
+      "valueC": 0
+    }
+  ],
+  "expectedStateHash": "6E0B3BE7A70555DC"
+}

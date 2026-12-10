@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段聚合游戏主底栏特殊 HUD 偏移：英雄能量填充、英雄荣耀按钮/文本、连击准备图标、龙影剑气条和龙化覆盖入口。",
+  "status": "main_game_bottom_special_hud_layout_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标补齐旧偏移。"
+    ],
+    "checked": false,
+    "reason": "本轮只把已迁移的特殊 HUD 偏移收拢到 LegacyBottomSpecialHudRules 并让 Main 消费聚合入口；英雄能量/荣耀按钮完整 Legacy 控件树、提示/点击业务、龙魂相关战斗状态机和其它特殊状态图标仍未完整迁移，因此根计划项不打勾。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2552-2557,8936-8966",
+      "summary": "DBHeroEnergy 使用 WMain[1127..1129]，背景位于 SCREENWIDTH-197,SCREENHEIGHT-165，填充位于 SCREENWIDTH-195,SCREENHEIGHT-131+rc.Top，并按英雄能量类型闪烁。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8999-9005",
+      "summary": "英雄荣耀按钮使用 opUI[g_sGloryButton=62]，坐标 SCREENWIDTH-79,SCREENHEIGHT-99；荣耀点数 TextOut 位于 SCREENWIDTH-39,SCREENHEIGHT-95，0 值也绘制。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9008-9023",
+      "summary": "连击准备 HUD 在 g_MagicList2.Count>0 时绘制 WMain[1120/1121..1126] 到 SCREENWIDTH-195,SCREENHEIGHT-150，并按 350ms 闪烁。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8886-8903",
+      "summary": "龙影剑气使用 opUI[64/65]，绘制到 78,DBottom.Top+90，源矩形右侧裁掉 2 像素，填充从顶部裁剪。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8848-8858",
+      "summary": "变身/龙化覆盖使用 Magic10[240+i]、[260+i]、[280+i] 三层 Blend，坐标为 37,btop+90、32,btop+90、-64,btop-10。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomSpecialHudRules.cs",
+      "summary": "新增特殊 HUD 聚合规则，集中输出英雄能量填充裁剪、荣耀按钮/文本、连击图标、龙影剑气背景/填充裁剪和龙化覆盖入口。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "英雄能量、荣耀、连击准备、龙影剑气和龙化帧推进改为消费 LegacyBottomSpecialHudRules，减少特殊 HUD 偏移继续散落在 Main。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增特殊 HUD 聚合测试，覆盖英雄能量填充 crop、荣耀 0 值文本、连击图标门槛、龙影剑气 crop、Magic10 龙化覆盖坐标和 120ms 严格帧门控。"
+    }
+  ],
+  "coveredState": [
+    "英雄能量填充的 WMain[1128/1129]、源矩形、目的坐标和 0 值不绘制门槛由聚合规则统一输出。",
+    "英雄荣耀按钮和荣耀点数文本偏移由聚合规则统一输出，荣耀点 0 保持旧端绘制。",
+    "连击准备 HUD 的可见性和图标偏移由聚合规则统一输出。",
+    "龙影剑气背景/填充裁剪由聚合规则统一输出，避免 Main 手写源矩形。",
+    "龙化/变身 Magic10 覆盖和严格大于 120ms 的帧推进通过聚合入口暴露。"
+  ],
+  "notCompleted": [
+    "英雄能量 DBHeroEnergy、英雄荣耀 DBHeroGlory 的完整 Legacy 控件树、透明命中、提示、点击业务和遮挡冒泡仍未完整迁移。",
+    "龙魂相关战斗状态机、服务端来源、完整 actor 特效生命周期和其它特殊状态图标仍未完整迁移。",
+    "本轮只是特殊 HUD 偏移聚合与 Main 接入，根计划项保持未勾选。"
+  ]
+}

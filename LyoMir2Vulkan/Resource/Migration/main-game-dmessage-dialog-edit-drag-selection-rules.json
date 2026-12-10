@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 的 DxDlgEdit 单行输入框 MouseMove 拖拽选区修饰键门控。",
+  "status": "main_game_dmessage_edit_drag_selection_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 LegacyDMessageClassic1 单行输入框拖拽选区 MouseMove 的旧 Shift=[ssLeft] 修饰键门控；完整 TDxCustomEdit 事件顺序、IME、FSecondChineseChar、MiniCaret、密码/非透明输入框、完整 TDHint 和 ShowModal 焦点链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "4024-4036",
+      "summary": "TDxCustomEdit.MouseMove 只有 Shift=[ssLeft]、控件启用、非热键、捕获控件为自身且 Caption 非空时，才设置 FClick 和 FSelClickEnd 更新拖拽选区端点。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "4071-4084",
+      "summary": "MouseUp 左键释放仍设置 FSelClickEnd，不依赖 MouseMove 修饰键分支。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3730-3778",
+      "summary": "DirectPaint 按 FClickX 计算 FCurPos，再把 FSelClickStart/FSelClickEnd 写入 FSelStart/FSelEnd。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 ShouldUpdateEditSelectionOnMouseMove，表达旧 Shift=[ssLeft] 精确条件。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "LegacyDMessageClassic1 拖拽选择 MouseMove 带 Ctrl/Shift/Alt 时只消费事件、不更新选区端点。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 DMessage 输入框测试，覆盖左键、无左键、Ctrl/Shift/Alt 修饰键组合。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DxDlgEdit/ViewDlgEdit 迁移项继续保持未勾选。"
+    }
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 368
+  },
+  "notCompleted": [
+    "MouseDown/MouseUp 端点和 GBK 点击命中已有阶段记录，本轮不宣称完整拖拽选择迁移完成。",
+    "IME 组合输入、候选框、旧 FSecondChineseChar 双字节键流和半字符临时态仍未迁移。",
+    "MiniCaret、密码/非透明输入框、输入提示和完整右键 TDHint 控件树仍未完整迁移。",
+    "真实 FontManager.Default 栅格、DrawInRect 裁剪像素和全部 DxDlgEdit 调用点仍未完成。"
+  ]
+}

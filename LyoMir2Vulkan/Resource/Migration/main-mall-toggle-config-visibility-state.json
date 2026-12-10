@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城入口 DButtonShop 的服务端 Button_Shop 可见配置消费，保留当前 C# 短 TClientConf 兼容。",
+  "status": "main_mall_toggle_config_visibility_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只完成客户端对可选 Button_Shop 扩展位的消费；当前 C# 服务端短包仍不发送该字段。后续虽已补旧 Delphi TClientConf 布局和按钮集合客户端解析，但服务端写包、旧 boForbidDoubleHit/Spell/Run 行为和商城完整事件链仍未完成，因此商城入口可见性不能标记完整完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "2978-3006",
+      "summary": "旧 TClientConf 在 boAutoPuckUpItem 后包含 Button_DetectBox/Button_Mission/Button_Shop 等按钮开关集合。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "2067-2073",
+      "summary": "g_Button_Shop 默认 False，属于底栏按钮开关集合。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "15002-15031",
+      "summary": "SM_SERVERCONFIG 解码后把 ClientConf.Button_Shop 写入 g_Button_Shop，并控制 FrmDlg.DButtonShop.Visible。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2528-2530",
+      "summary": "DButtonShop 可见时使用 WMain3[297]，坐标为 SCREENWIDTH-47,203。"
+    },
+    {
+      "source": "GameSvr/Packets/TClientConf.cs",
+      "lines": "5-56",
+      "summary": "当前 C# 服务端只写到 boAutoPuckUpItem，尚未写出按钮开关集合。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyServerConfig 先解码原始字节，保留短 ClientConf 解码，并在短结构后识别可选 Button_Shop 扩展位。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增 ShouldShowToggleButton，短包未携带扩展位时保持兼容显示，显式 Button_Shop=false 才隐藏。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "绘制商城入口前检查可见规则；隐藏时不绘制 WMain3[297]、不建立热区，并清理入口捕获状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加短包和可选 Button_Shop 扩展位解析测试，并覆盖入口可见性规则。"
+    }
+  ],
+  "coveredState": [
+    "短 SM_SERVERCONFIG 仍能正常解码，不会因为缺少按钮扩展字段失败。",
+    "短包未携带 Button_Shop 时暂时保持商城入口可见，兼容当前 C# 服务端。",
+    "扩展包显式 Button_Shop=false 时，商城入口不绘制、不响应点击、不显示底栏提示。",
+    "扩展包显式 Button_Shop=true 时，商城入口按前序迁移的 WMain3[297] 和旧 TDButton 点击时序继续工作。",
+    "服务端配置切换为隐藏后会清理入口捕获/按下/节流状态。"
+  ],
+  "notCompleted": [
+    "当前 C# 服务端仍未发送 Button_DetectBox/Button_Mission/Button_Shop，端到端可见配置还未真正完成。",
+    "旧 Delphi TClientConf 布局和按钮集合客户端解析已由后续阶段补充；boForbidDoubleHit/Spell/Run 行为仍未接入动作限制逻辑。",
+    "未收到 SM_SERVERCONFIG 或只收到短包时的旧端初始不可见状态尚未端到端还原，本轮为联调兼容保留可见。",
+    "入口按钮 Downed 叠绘、完整点击音、商城分类 Tag=1 可视状态、页码文字和入口透明像素命中已由后续阶段接入；底栏统一控件树仍未完整迁移。",
+    "服务端失败弹框、商品提示和完整 TDGrid 事件仍未完整迁移。"
+  ]
+}

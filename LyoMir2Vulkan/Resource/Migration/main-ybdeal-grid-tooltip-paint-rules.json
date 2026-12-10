@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝寄售发起窗 DWYBDealDlg 的 DGridYBDeal 金刚石绘制坐标、物品提示锚点和移动中提示屏蔽规则。",
+  "status": "main_ybdeal_grid_tooltip_paint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "所有网格、列表和滚动控件补齐 hover、选中、拖拽、分页、双击、右键、滚轮、数据绑定和逐窗口绘制。",
+      "对齐物品和技能提示文本：固定宽度、背景图、首行粗体、COLOR=、片段颜色、分隔线、图片段、装备对比、多框展开、向上/向左展开和屏幕边界夹取。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DGridYBDeal 金刚石绘制坐标、基础 tooltip 锚点和移动物品时屏蔽提示；完整 GetMouseItemInfoHint、旧提示框、右键/双击/滚轮和真实控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25952-25979",
+      "summary": "DGridYBDealGridMouseMove 在 g_MovingItem.item.s.Name 为空时调用 GetMouseItemInfoHint，并在 Left+ACol*36、Top+(ARow+1)*34 显示提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25984-26010",
+      "summary": "DGridYBDealGridPaint 在 idx=9 时绘制金刚石数量和名称，坐标为 Left+36*4, Top+35 与 Top+48。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "2027-2041",
+      "summary": "TDGrid.MouseMove 命中控件并取得格坐标后直接触发 FOnGridMouseMove。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealPostWindowRules.cs",
+      "summary": "新增金刚石名称、绘制坐标、GridTooltipRowStride、GetGridTooltipAnchor、ShouldShowGridItemTooltip 和 ShouldShowDiamondTooltip。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "金刚石槽改为旧坐标绘制数量和名称；DGridYBDeal tooltip 改用旧锚点，并在移动物品存在时屏蔽。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 YbDealPostGridRulesFollowLegacyTDGrid，覆盖金刚石绘制坐标、tooltip 锚点和移动中提示屏蔽。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整元宝寄售窗口和完整控件树继续保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "追加 DGridYBDeal 提示和金刚石绘制阶段审查记录。"
+    }
+  ],
+  "coveredState": [
+    "金刚石槽数量和名称按旧坐标绘制。",
+    "物品 tooltip 锚点按旧 Left+ACol*36、Top+(ARow+1)*34 计算。",
+    "移动物品存在时不显示寄售格 tooltip。",
+    "金刚石 tooltip 不再显示新端临时 xN 文本。"
+  ],
+  "notCompleted": [
+    "GetMouseItemInfoHint 的完整属性、套装、颜色片段、分隔线、三列展开和装备对比仍未完整迁移。",
+    "g_MouseItem、g_ShowSuite/g_SuiteIdx 与提示系统的临时状态链仍未完整迁移。",
+    "旧提示框真实背景资源、字体度量、屏幕边界、向上/向左展开和多框布局仍未完整迁移。",
+    "DGridYBDeal 的右键、双击、透明真实命中、hover/选中态、滚轮和完整事件冒泡仍未完整迁移。"
+  ]
+}

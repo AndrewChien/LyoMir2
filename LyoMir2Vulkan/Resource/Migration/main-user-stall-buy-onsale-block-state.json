@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐旧 DBUserStallBuyClick 在自己开摊营业时直接早退、不弹购买确认也不发送购买请求的规则。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖他人摊位购买入口的自己开摊早退条件；完整购买成功链路、阻塞式确认弹框和旧控件完整状态仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增 SM_USERSTALL 与 SM_OPENSTALL 组合下的购买入口子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "FState.pas:27871-27881",
+      "rule": "DBUserStallBuyClick 先判断 g_Myself.m_StallMgr.OnSale；自己已开摊营业时直接 Exit。"
+    },
+    {
+      "source": "FState.pas:27883-27903",
+      "rule": "只有未早退时才按 NeedIdentify=4/5 弹出购买确认，并在 mrOk 后发送 SendBuyItem。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增 CanBuySelectedItem，并在 TryBuyAsync 中阻断自己开摊中购买他人摊位。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "购买按钮在弹出确认框前先调用 CanBuySelectedItem，避免自己开摊中出现确认框。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicUserStallBuyBlockedWhileOwnStallOpen。"
+    }
+  ],
+  "covered": [
+    "自己未开摊、远端摊位 actor 有效且有选中物时允许进入购买。",
+    "自己 SM_OPENSTALL Open=True 后，他人摊位购买入口按旧 OnSale 分支早退。",
+    "早退发生在购买确认弹框之前。"
+  ],
+  "newTests": [
+    "ClassicUserStallBuyBlockedWhileOwnStallOpen"
+  ],
+  "notCompleted": [
+    "DBUserStallBuyClick 的旧阻塞式 DMessageDlg 确认循环、HideAllControls/RestoreHideControls 和按钮完整状态仍未完整迁移。",
+    "SM_BUYSTALLITEM 购买成功后的背包落点、金币/元宝刷新和选中态清理仍未完整迁移。",
+    "DGridUserStall 的完整 TDGrid 右键、双击、滚轮、真实透明命中和完整提示系统仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 301,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

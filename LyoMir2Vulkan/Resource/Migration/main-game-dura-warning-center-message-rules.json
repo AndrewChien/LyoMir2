@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 g_gcGeneral[1] 持久警告的低耐久中心消息文本、颜色、时长、阈值和装备遍历顺序。",
+  "status": "main_game_dura_warning_center_message_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DuraWarning 低耐久中心提示；自动修复、修复神水耗尽提示、中心消息真实字体栅格和完整 HUD 文字仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5787-5790",
+      "summary": "MouseTimerTimer 在 g_gcGeneral[1] 或 g_gcGeneral[9] 开启且距离 m_dwDuraWarningTick 严格超过 60 秒时进入耐久检查。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5791-5804",
+      "summary": "玩家活着时倒序扫描 g_UseItems；名称非空、StdMode 非 7/25 且 Dura < 1500 时，g_gcGeneral[1] 调用 AddSysMsgCenter 显示 你的[物品名]持久已到底限，请及时修理！"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5840-5847",
+      "summary": "英雄存在且未死亡时倒序扫描 g_HeroUseItems；低耐久中心提示带 (英雄) 前缀，颜色 clLime/clBlack，时长 10 秒。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "5804-5833,5847-5874",
+      "summary": "g_gcGeneral[9] 自动修复查找修复神水并调用 EatItem/HeroEatItem；找不到时显示修复神水耗尽中心消息，本轮未迁移。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "3557,3570",
+      "summary": "Basic/DuraWarning 与 Basic/AutoFixItem 分别读入 g_gcGeneral[1] 和 g_gcGeneral[9]。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDuraWarningRules.cs",
+      "summary": "新增耐久告警规则，保存 60 秒间隔、1500 阈值、StdMode 7/25 跳过、槽位降序、玩家/英雄文本、颜色和时长。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TickDuraWarning 按规则投递中心消息，不再写入聊天板；玩家/英雄死亡分支独立跳过。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 AddLegacyCenterMessage，直接使用旧 TColor 前景/背景色，避免服务端 palette 参数路径误解 clLime/clBlack。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增耐久告警规则测试，覆盖门控、阈值、跳过类型、空名、降序、文本、颜色和秒数。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD/文字大项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "耐久告警从聊天板临时 [耐久] 文本改为旧中心系统消息。",
+    "低耐久判定为 Dura < 1500；Dura=0 触发，Dura=1500 不触发。",
+    "装备遍历按槽位 key 降序，映射旧 High downto Low。",
+    "StdMode 7 和 25 被跳过。",
+    "玩家文本为 你的[物品名]持久已到底限，请及时修理！",
+    "英雄文本为 (英雄) 你的[物品名]持久已到底限，请及时修理！",
+    "中心消息颜色为 clLime/clBlack，时长 10 秒。"
+  ],
+  "notCompleted": [
+    "g_gcGeneral[9] 自动修复、EatItem/HeroEatItem 和修复神水耗尽提示仍未迁移。",
+    "AutoFixItem 设置页状态和 DuraWarning/AutoFixItem 组合触发语义仍未完整接入。",
+    "中心消息真实字体栅格、旧 BoldText 描边、PXL/GDI 度量和像素级显示仍未完整等价。",
+    "主 HUD、状态图标、快捷栏、PK/安全区文字、聊天输入和完整 THintMgr 仍未完成。"
+  ]
+}

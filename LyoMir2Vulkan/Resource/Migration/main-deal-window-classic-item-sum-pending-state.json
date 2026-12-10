@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口本方交易物拖回主背包同名可叠加目标格时，CM_DEALDELITEM 与 CM_ITEMSUMCOUNT pending 的失败回包、本地发送失败和成功数量回包先后保护。",
+  "status": "main_deal_window_classic_item_sum_pending_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖交易物拖回同名可叠加目标格时，SM_ITEMSUMCOUNT_FAIL、CM_ITEMSUMCOUNT 本地发送失败或 SM_COUNTERITEMCHANGE 成功数量回包与 SM_DEALDELITEM_OK/FAIL/SM_DEALCANCEL 的阶段性先后保护；继续拿目标格物品模型、NeedIdentify=5 后续状态、无空格旧换位、CancelItemMoving 全来源和旧控件树仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/ItemSumCountSystem.cs",
+      "summary": "已拿起交易物版本的 TryItemSumCountWithMovingItemAsync 标记 item-sum pending 需要等待交易 del OK；本地发送失败时也转为延迟恢复。"
+    },
+    {
+      "file": "MirClient.Core/Systems/InventoryPendingSystem.cs",
+      "summary": "为 item-sum pending 增加 deal-del gate、失败/发送失败延迟恢复、成功数量回包完成标记、del OK 释放、del FAIL/取消按 MakeIndex 清理，以及等待 del OK 超时只清理 pending 的保护。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "SM_COUNTERITEMCHANGE/SM_HEROCOUNTERITEMCHANGE 命中 item-sum pending 时调用完成回调；等待交易 del OK 的 pending 不再被提前清除。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "SM_ITEMSUMCOUNT_FAIL 在等待交易 del OK 时先延迟恢复；普通背包叠加失败保持原恢复路径。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "SM_DEALDELITEM_OK 释放 item-sum gate；SM_DEALDELITEM_FAIL 和 SM_DEALCANCEL 恢复交易 pending 后清理同一物品的 item-sum pending。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "注册 item-sum 延迟恢复、del OK gate 释放和 del 回滚清理回调。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮阶段迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口 item-sum pending 阶段边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11508-11518",
+      "rules": [
+        "同名可叠加目标格发送 SendItemSumCount。",
+        "发送后设置 g_WaitingUseItem := g_MovingItem。",
+        "随后清空 g_MovingItem.item.s.Name 并停止移动。"
+      ],
+      "newImplementation": "ItemSumCountSystem.TryItemSumCountWithMovingItemAsync 使用已拿起交易物建立 item-sum pending，并标记等待交易 del OK；CM_ITEMSUMCOUNT 本地发送失败时也记录为等待 del OK 后恢复。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11121-11155",
+      "rules": [
+        "SM_ITEMSUMCOUNT_FAIL 在 g_WaitingUseItem 有物品时恢复到主/英雄背包。",
+        "msg.Recog=0 时显示最大叠加数提示。",
+        "msg.Recog 非 0 时先把 g_WaitingUseItem.Item.Dura 改为 msg.Param 再恢复。"
+      ],
+      "newImplementation": "MirMerchantMessageHandlers 保留普通恢复逻辑；交易 del 未 OK 时先延迟恢复，del OK 后由 InventoryPendingSystem.RestoreItemSumCountToBag 执行；等待 del OK 超时则只清理 pending，不提前入包。"
+    },
+    {
+      "file": "MirClient/ClMain.pas; MirClient/ClFunc.pas",
+      "lines": "ClMain.pas:10651-10661; ClFunc.pas:1918-1954",
+      "rules": [
+        "SM_COUNTERITEMCHANGE 调用 ChangeItemCount。",
+        "ChangeItemCount 会更新 g_WaitingUseItem 或背包同名可重叠物数量。",
+        "ChangeItemCount 随后清空 g_WaitingUseItem.item.s.Name。"
+      ],
+      "newImplementation": "MirInventoryMessageHandlers 在数量回包命中 item-sum pending 时调用 CompleteItemSumCountCounterChange；若 pending 仍等待交易 del OK，则只标记成功已完成并保留 gate，del OK 后清理 pending，不恢复移动交易物。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11394-11410",
+      "rules": [
+        "SM_DEALDELITEM_OK/FAIL 后释放交易动作阻塞。",
+        "SM_DEALDELITEM_FAIL 对 g_DealDlgItem 调用 AddDealItem，并调用 CancelItemMoving。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 在 del OK 后释放 item-sum gate，在 del FAIL 恢复交易格后清理同 MakeIndex 的 item-sum pending。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11358-11371",
+      "rules": [
+        "交易取消退回本方交易物和金币。",
+        "随后关闭交易窗口。"
+      ],
+      "newImplementation": "SM_DEALCANCEL 恢复 pending 交易物后清理同 MakeIndex 的 item-sum pending。"
+    }
+  ],
+  "implementedStates": [
+    "交易物拖回同名可叠加主背包目标格时，item-sum pending 会标记为等待 SM_DEALDELITEM_OK。",
+    "SM_ITEMSUMCOUNT_FAIL 先到时，失败结果先保存在 pending 中，直到 SM_DEALDELITEM_OK 后再恢复到背包。",
+    "CM_ITEMSUMCOUNT 本地发送失败时，也不立即把交易物放进背包，而是等待已发出的 CM_DEALDELITEM 返回 OK 后再恢复。",
+    "SM_DEALDELITEM_OK 先到时，只释放 gate；后续 SM_ITEMSUMCOUNT_FAIL 仍走普通旧失败恢复。",
+    "SM_COUNTERITEMCHANGE 成功数量回包先到时，会更新目标背包格数量并把 pending 标记为已完成；后续 SM_DEALDELITEM_OK 只清理 pending，不把移动交易物恢复进背包。",
+    "SM_DEALDELITEM_OK 先到时，pending 保留到后续成功数量回包；数量回包到达后清理 pending。",
+    "成功数量回包已完成后若又收到迟到 SM_ITEMSUMCOUNT_FAIL，不会再恢复移动交易物。",
+    "SM_DEALDELITEM_FAIL 或 SM_DEALCANCEL 先到时，交易物恢复交易格，并清理同一 MakeIndex 的 item-sum pending，避免后续失败回包重复入包。",
+    "失败/发送失败或成功数量回包已经记录但 SM_DEALDELITEM_OK 长时间不到时，只清理 item-sum pending，不提前入包，避免后续重复恢复。",
+    "普通主/英雄背包 item-sum 失败恢复路径不受本轮改动影响。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮只阶段覆盖同名叠加成功数量回包与 SM_DEALDELITEM_OK 的 pending gate；成功后继续拿目标格物品、交易取消/失败极端组合、协议驱动测试和完整本地 UI 状态仍需继续审查。",
+    "本轮没有完整迁移继续拿目标格物品的旧移动模型。",
+    "NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错、无空格旧换位、CancelItemMoving 全来源和旧 TDGrid/TDButton 控件树仍未完整迁移。"
+  ]
+}

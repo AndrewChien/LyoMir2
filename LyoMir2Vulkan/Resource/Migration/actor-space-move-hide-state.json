@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 SM_SPACEMOVE_HIDE/SM_SPACEMOVE_HIDE2 非主角不立即删除 actor、主角分支忽略的离场特效分支，以及 SM_POSTIONMOVE 对旧 m_fHideMode、75/mtExploBujauk 飞行特效、Wav\\cyclone.wav 和 300ms 延迟 SM_TURN 恢复显示的子集。",
+  "status": "actor_space_move_hide_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖空间移动隐藏和 PositionMove 隐藏态；普通隐藏/消失/幽灵删除、完整尸体生命周期、TScrollHideEffect 全局目标副作用、英雄/召唤物特殊删除规则和完整 MagicEff 运行时仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas:9835-9839",
+      "rule": "SM_SPACEMOVE_HIDE/SM_SPACEMOVE_HIDE2 对非主角调用 g_PlayScene.SendMsg，没有直接 DeleteActor。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2065-2074",
+      "rule": "actor 处理 SM_SPACEMOVE_HIDE/2 时创建 TScrollHideEffect(250/1590,10,currX,currY,Self)，并播放 s_spacemove_out。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:16207-16231",
+      "rule": "ClientGetPositionMove 设置 m_fHideMode，创建 NewMagic Magnumb=75 mtExploBujauk，播放 Wav\\cyclone.wav，并 300ms 后发送 SM_TURN 到新坐标。"
+    },
+    {
+      "source": "MirClient/Actor.pas:1800-1809; HumanActor.pas:286-294",
+      "rule": "SM_TURN 动作处理会清除 m_fHideMode。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2513; HumanActor.pas:1862",
+      "rule": "DrawEff 遇到 m_fHideMode 直接退出绘制。"
+    }
+  ],
+  "implemented": [
+    "ActorMarker 新增 HideMode 和 HideModeUntilMs。",
+    "SM_POSTIONMOVE 设置 300ms HideMode，并写入 PositionMoveMessage 中的 feature/status/hp/maxHp。",
+    "SM_POSTIONMOVE 创建单个 EffectNumber=75、EffectType=mtExploBujauk、From=旧格、To=新格的 MagicEff，并保留 OwnerActorId。",
+    "SM_POSTIONMOVE 的 Wav\\cyclone.wav 从仅主角播放改为所有 actor 播放。",
+    "MirWorldState.Tick 到达 HideModeUntilMs 时清除隐藏态；SM_TURN/SM_SPACEMOVE_SHOW/SM_SPACEMOVE_SHOW2 也会清除隐藏态。",
+    "SM_SPACEMOVE_HIDE/SM_SPACEMOVE_HIDE2 不再调用 ApplyActorHide；主角分支忽略，非主角由 Main 播放 250/1590 离场特效和 109 音效后返回。",
+    "actor 渲染列表、目标选择和小地图局部 actor 点跳过隐藏态 actor。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyActorPositionMoveHideModeFollowsOldDelayedTurn",
+      "LegacySpaceMoveHideMessageDoesNotDeleteActorImmediately"
+    ],
+    "expectedPassedChecks": 276
+  },
+  "notCompleted": [
+    "普通 SM_HIDE/SM_DISAPPEAR/SM_GHOST 与死亡尸体保留/清理仍未完整按旧端迁移。",
+    "TScrollHideEffect.Run 中对 g_TargetCret 的历史副作用尚未复刻。",
+    "TExploBujaukEffect 的第 1 帧 Wav\\M39-2.wav 双播已由 magic-eff-75-explo-bujauk-frame-sound-state 阶段覆盖；完整帧表、光照、爆炸段和 anitime=60 运行时差异仍未声明完整等价。",
+    "英雄、召唤物、商人窗口关闭和目标/焦点清理的所有删除特例仍待继续补齐。"
+  ]
+}

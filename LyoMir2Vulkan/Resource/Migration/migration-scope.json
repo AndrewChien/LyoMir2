@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-05-19",
+  "confirmedAt": "2026-05-19",
+  "legacySourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "legacyReadOnlyPolicy": "旧客户端源码目录只作为行为、资源、布局、声音和事件顺序参考，迁移过程中不得修改其中任何文件。",
+  "legacyServerSourceRoot": "G:\\DotnetGames\\LyoMir2\\LyoMir2",
+  "legacyServerReadOnlyPolicy": "旧服务端源码目录只作为协议、服务端状态机、业务规则和客户端交互响应参考，迁移过程中不得修改其中任何文件。",
+  "newClientWorkspaceRoot": "G:\\DotnetGames\\LyoMir2\\LyoMir2Vulkan",
+  "newClientMigrationScope": [
+    "MirClient",
+    "MirClient.Core",
+    "MirClient.Assets",
+    "MirClient.Audio",
+    "MirClient.Rendering.Vulkan",
+    "Resource"
+  ],
+  "scopePolicy": "后续改动必须服务于旧客户端一致性复原目标；除构建产物外，不在迁移范围外新增或修改项目文件。",
+  "encodingPolicy": "迁移资料、中文文档、配置、脚本和代码统一按 UTF-8 写入；旧 Pascal 源码读取时按原编码处理，不回写。"
+}

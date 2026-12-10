@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin/DHStateWin 的 U_HELMETEX 斗笠槽位、StdMode=16 穿戴解析、纸娃娃压制普通头盔和装备移动物索引。",
+  "status": "main_state_window_helmetex_paper_doll_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 DStateWin/DHStateWin 可表达的 U_HELMETEX 斗笠槽位、纸娃娃 Source=0 压制普通头盔、StdMode=16 穿戴解析和 -14/-5014 装备移动物索引；时装、内力状态图、他人状态窗、双 tooltip、完整 TDWindow/TDButton 控件树、透明命中、完整点击音和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Protocol/Grobal2.cs",
+      "summary": "增加 U_HELMETEX=13。"
+    },
+    {
+      "file": "MirClient.Core/World/EquipSlotResolver.cs",
+      "summary": "StdMode=16 解析并校验到 U_HELMETEX。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "装备槽移除与恢复接受 U_HELMETEX。"
+    },
+    {
+      "file": "MirClient.Core/Systems/EquipSystem.cs",
+      "summary": "穿脱装备 pending 允许 U_HELMETEX。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "旧装备移动物负数索引接受 U_HELMETEX。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyStatePaperDollRules.cs",
+      "summary": "增加 Source=0 压制普通头盔规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DStateWin/DHStateWin 纸娃娃先绘制斗笠并按 Source 压制普通头盔；头盔热区在斗笠存在时优先返回 U_HELMETEX。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展斗笠压制、StdMode=16 槽位解析和 -14/-5014 移动物索引断言。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "172",
+      "rules": [
+        "U_HELMETEX = 13"
+      ],
+      "newImplementation": "MirClient.Protocol.Grobal2.U_HELMETEX。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1843-1851",
+      "rules": [
+        "GetTakeOnPosition: StdMode=16 maps to U_HELMETEX."
+      ],
+      "newImplementation": "EquipSlotResolver.TryResolveTakeOnSlot/IsValidTakeOnSlotForStdMode。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5747-5801,19687-19740",
+      "rules": [
+        "DStateWin/DHStateWin paper doll draws U_HELMETEX before U_HELMET.",
+        "U_HELMETEX Source=0 suppresses the regular helmet base image.",
+        "Regular helmet reserve effects continue to draw after the suppression decision."
+      ],
+      "newImplementation": "Main.TryDrawStatePaperDoll.TryDrawHelmetOverlay and TryDrawHeroStatePaperDoll.TryDrawHeroPaperDollHelmet。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "8044,8135-8159,20563,20661-20684",
+      "rules": [
+        "Helmet button accepts both U_HELMET and U_HELMETEX.",
+        "When U_HELMETEX exists, click/drag picks it before U_HELMET.",
+        "Moving index is -(sel+1) for player and -(sel+1+HERO_MIIDX_OFFSET) for hero."
+      ],
+      "newImplementation": "Main.ResolveLegacyHelmetHitSlot, LegacyStateWindowRules.GetUseMovingIndex, MirWorldState use item slot model and EquipSystem。"
+    }
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passed": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "warningNote": "本次完整 Release 编译无 warning；NETSDK1057 预览 SDK 为 message 输出。"
+    }
+  },
+  "notCompleted": [
+    "他人状态窗 UserState1 的斗笠纸娃娃和 tooltip 仍未迁移。",
+    "旧端头盔热区可同时显示普通头盔与斗笠两个 tooltip；新端本轮只实现命中优先斗笠，未补双 tooltip 并列显示。",
+    "时装 U_FASHION、内力状态图、人物属性字样和其它特殊纸娃娃分支仍未完整迁移。",
+    "当前仍是阶段自绘路径，不是旧 TDWindow/TDButton 控件树；透明命中、hover/down/disabled、完整点击音和截图级像素对照未完成。"
+  ]
+}

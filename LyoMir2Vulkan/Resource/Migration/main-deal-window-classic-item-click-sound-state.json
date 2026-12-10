@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SoundUtil.pas 的 ItemClickSound 物品点击音分类，并修正当前 BagUseSystem 使用路径的 ItemUseSound 分类；本轮补入自己的摆摊定价成功上架入口。",
+  "status": "main_deal_window_classic_item_click_sound_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖已迁移的交易/背包/摊位拖拽入口和当前 BagUseSystem 使用路径的旧物品音效分类；旧 TDButton 点击音类别、所有物品格、右键、双击、快捷栏、装备槽、仓库、寄售、商人、状态窗、完整物品使用分支以及 TSoundMgr 混音/节流/距离衰减/停止语义仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增旧物品点击/使用音效 ID 常量与解析 helper；已迁移交易/背包/摊位拖拽入口和自己的摆摊定价成功上架入口改用 ItemClickSound 分类，当前 BagUseSystem 使用路径改用 ItemUseSound 分类。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "非营业本地 AddStallItem 成功和营业中 SM_UPDATESTALLITEM add 成功时发出旧物品点击音请求。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮物品点击音阶段迁移范围，保持相关大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易、背包和摊位审查中的音效阶段覆盖与未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步机器可读审查记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/SoundUtil.pas",
+      "lines": "97-113",
+      "rules": [
+        "s_eat_drug=107",
+        "s_click_drug=108",
+        "s_click_weapon=111",
+        "s_click_armor=112",
+        "s_click_ring=113",
+        "s_click_armring=114",
+        "s_click_necklace=115",
+        "s_click_helmet=116",
+        "s_click_grobes=117",
+        "s_itmclick=118"
+      ],
+      "newImplementation": "Main.cs 保留旧 ID 常量并通过 TryPlayUiSfx 按 ID 播放。"
+    },
+    {
+      "file": "MirClient/SoundUtil.pas",
+      "lines": "1357-1375",
+      "rules": [
+        "StdMode=0 播放 s_click_drug。",
+        "StdMode=31 且 AniCount in 1..3 播放 s_click_drug，否则 s_itmclick。",
+        "StdMode=5/6 播放 s_click_weapon。",
+        "StdMode=10..13 播放 s_click_armor。",
+        "StdMode=22/23 播放 s_click_ring。",
+        "StdMode=24/26 且名称包含手镯或手套播放 s_click_grobes，否则 s_click_armring。",
+        "StdMode=19/20/21 播放 s_click_necklace。",
+        "StdMode=15/16 播放 s_click_helmet。",
+        "其它播放 s_itmclick。"
+      ],
+      "newImplementation": "Main.ResolveLegacyItemClickSoundId 按同一规则返回旧音效 ID。"
+    },
+    {
+      "file": "MirClient/SoundUtil.pas",
+      "lines": "1378-1385",
+      "rules": [
+        "ItemUseSound: StdMode=0 播放 s_click_drug。",
+        "ItemUseSound: StdMode=1/2 播放 s_eat_drug。",
+        "ItemUseSound: 其它播放 s_itmclick。"
+      ],
+      "newImplementation": "Main.ResolveLegacyItemUseSoundId 修正当前 BagUseSystem 使用音效。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11430,11476,11498,11524,11530,11555,13485,13490,17204",
+      "rules": [
+        "主背包、交易格和摊位物品点击/拿起路径调用 g_SndMgr.ItemClickSound。"
+      ],
+      "newImplementation": "Main.TryPlayLegacyItemClickSound 已接入当前已迁移的交易/背包/摊位拖拽入口。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:27399-27406; ClMain.pas:8597-8604",
+      "rules": [
+        "DBStoreItemPriceOkClick 非营业 AddStallItem 成功后播放 ItemClickSound。",
+        "SM_UPDATESTALLITEM add 成功后 AddStallItem、UpdateBagStallItem(...,5) 并播放 ItemClickSound。"
+      ],
+      "newImplementation": "StallSystem.ItemClickSoundRequested 在非营业本地上架成功和营业中 add 成功回包后请求 Main 按旧物品分类播放。"
+    }
+  ],
+  "implementedStates": [
+    "主背包物品放入交易格时按旧 ItemClickSound 播放。",
+    "本方交易物拿起、放回交易格或拖回主背包格时按旧 ItemClickSound 播放。",
+    "通用主/英雄背包拖拽入口按旧 ItemClickSound 播放。",
+    "摊位槽物品拿起入口按旧 ItemClickSound 播放。",
+    "自己的摆摊定价窗口确认上架成功后按旧 ItemClickSound 请求播放。",
+    "当前 BagUseSystem 使用路径按旧 ItemUseSound 播放。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口、背包窗口或摆摊窗口。",
+    "本轮没有完整迁移旧 TDButton 的 UI 点击音类别和全部按钮状态。",
+    "本轮没有覆盖所有物品格、右键、双击、快捷栏、装备槽、仓库、寄售、商人和状态窗入口。",
+    "本轮没有完整迁移旧 ItemUseSound 的所有使用分支。",
+    "本轮没有完整迁移 TSoundMgr 的混音数量、重复播放、距离衰减、循环和停止语义。"
+  ]
+}

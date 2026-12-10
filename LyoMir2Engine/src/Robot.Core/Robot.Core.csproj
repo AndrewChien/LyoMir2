@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>false</UseWindowsForms>
+    <UseWPF>false</UseWPF>
+  </PropertyGroup>
+  <Target Name="EnforceHostIndependentRobotCore" BeforeTargets="CoreCompile">
+    <Error Condition="'@(ProjectReference)' != ''" Text="Robot.Core must not reference host projects." />
+    <Error Condition="'@(PackageReference)' != ''" Text="Robot.Core must not acquire host or transport packages." />
+    <Error Condition="'$(UseWindowsForms)' == 'true' Or '$(UseWPF)' == 'true'" Text="Robot.Core must remain headless and UI independent." />
+  </Target>
+</Project>

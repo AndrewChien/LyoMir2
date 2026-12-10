@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏底栏 DBAttackMode 攻击模式按钮文字、旧 Caption、坐标、颜色、点击命令、MouseDown 捕获、MouseUp 同按钮释放触发、ClickInv、点击音和 Downed 文字偏移。",
+  "status": "main_game_attack_mode_hud_text_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "本轮继续覆盖 DBAttackMode 攻击模式按钮的旧 TDButton 点击时序、ClickInv、点击音和 Downed 文字状态；安全区、PK 值、状态图标文字、透明像素命中和主 HUD 控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1819-1825",
+      "summary": "定义 g_sAttackMode 和七个攻击模式完整 Caption。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2532-2534",
+      "summary": "DBAttackMode.AdjustPos(SCREENWIDTH - 162, 126, 79, 14)，并设置 Visible=True。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9638-9668",
+      "summary": "根据 g_boHero 将 DBAttackMode.Top 切换为 126 或 113。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10457-10494",
+      "summary": "SM_ATTACKMODE 只处理 HAM_ALL..HAM_PKATTACK，设置 g_sAttackMode 与 DBAttackMode.Caption。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4576-4579",
+      "summary": "DBAttackModeClick 在 g_Myself 不为空时发送 @AttackMode。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4582-4596",
+      "summary": "DBAttackModeDirectPaint 按 Downed/Arrived/Normal 分别用 GetRGB(161)、clWhite、GetRGB(246) 调 BoldTextOut，Downed 使用 Left+1/Top+1，背景 clBlack。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBAttackMode 控件属性",
+      "summary": "DBAttackMode ClickCount=csNorm，OnClickSound=DLoginNewClickSound，DisableTransparent 未启用，父控件为 DBottom。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1567",
+      "summary": "TDButton.MouseDown 设置 Downed 和捕获，MouseMove 更新 Downed/Arrived，MouseUp 释放且仍在 InRange 内才播放点击音、更新 ClickInv 并调用 OnClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9028",
+      "summary": "DBottomDirectPaint 内 g_sAttackMode 直接绘制行是注释代码。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyAttackModeHudTextRules.cs",
+      "summary": "新增攻击模式旧 Caption、按钮热区、英雄/非英雄 Top、DirectPaint 前景色来源、Downed Left+1/Top+1 偏移和描边规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制阶段生成攻击模式文字，悬停使用 Arrived 白字，按下使用 Downed 状态；鼠标从 MouseDown 捕获改为 MouseUp 同按钮释放后发送 @AttackMode，并沿用 csNorm 普通点击音和 150ms ClickInv。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加攻击模式 HUD 文字规则测试。"
+    }
+  ],
+  "coveredState": [
+    "七个攻击模式旧中文 Caption 已集中到规则类。",
+    "攻击模式按钮文字坐标按旧 SCREENWIDTH - 162 与英雄/非英雄 Top 差异生成。",
+    "正常、悬停和按下文字进入旧 BoldOutline pass，并使用旧 GetRGB(246)、clWhite、GetRGB(161) 与 clBlack；按下态使用 Left+1/Top+1 偏移。",
+    "鼠标点击攻击模式热区改为 MouseDown 捕获、MouseMove 离开/移回更新按下态、MouseUp 同按钮释放才发送旧 @AttackMode 命令。",
+    "攻击模式按钮接入 150ms ClickInv 与 csNorm 普通点击音；无角色自身时不发送 @AttackMode。"
+  ],
+  "notCompleted": [
+    "GetRGB(246/161) 仍通过当前统一调色板表转换，不是真实旧 8 位调色板像素截图对照。",
+    "SM_INSAFEZONEFLAG 安全区、PK 值、状态图标文字和其它 HUD 控件文字仍未完整迁移。",
+    "主 HUD 旧控件树、按钮透明像素命中、hover/disabled 全状态、DBottom 事件冒泡和遮挡顺序仍属于后续待办。"
+  ]
+}

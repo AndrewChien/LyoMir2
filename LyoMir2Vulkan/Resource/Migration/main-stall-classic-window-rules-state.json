@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性固化 DWHeroStore、DWUserStall、DWStoreItemPrice 的旧资源索引、坐标、DGridStore/DGridUserStall 命中/图标/提示规则，以及 DBStoreBuyClick 开摊朝向归一规则；后续摆摊按钮基础状态另见 main-stall-classic-button-state，摊位名基础输入另见 main-stall-name-edit-state，摆摊格 MouseDown 捕获与 MouseUp 同格触发另见 main-stall-grid-capture-state。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只集中并接入摆摊窗口旧布局和命中规则；后续已阶段补入摆摊按钮 down/ClickInv/点击音/真实像素命中和摆摊格 MouseDown 捕获/MouseUp 同格触发，但旧 TDButton/TDEdit/TDGrid 完整控件树、旧提示系统和大量其它窗口仍未完整迁移。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖窗口布局、基础命中、图标/提示偏移和开摊朝向归一；后续已阶段补入摆摊按钮基础状态、摊位名基础输入和 TDGrid 捕获/释放同格语义，但完整 TDEdit、格内异常回滚/完整旧事件链、旧提示确认弹框和服务端回包完整状态机仍未完成，旧源码中摊位移动物放回不按释放格指定落点。"
+    },
+    {
+      "item": "增加 UI 命中测试：按钮真实区域、透明区域穿透、拖动边界、焦点切换、滚轮滚动；断言依据旧 DWinCtl.pas 源码规则。",
+      "checked": false,
+      "reason": "本轮新增并扩展摆摊窗口规则测试，后续又新增摆摊按钮资源/ClickInv、摊位名默认规则、摆摊格 MouseUp 同格触发和他人摊位选中切换测试；仍未覆盖完整窗口控件树、滚轮和焦点等真实窗口交互。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:934-937",
+      "rule": "g_WStall=80，g_WStallPrice=81，g_PStallPrice0=82，g_PStallPrice1=83。"
+    },
+    {
+      "source": "MirClient/FState.pas:3631-3711",
+      "rule": "DWHeroStore Left=100 Top=160；DWUserStall Left=100 Top=280；DxEditStoreName 30,36,MaxLength=28；DGridStore/DGridUserStall 28,55,38*5+2,35*2+2；按钮与价格窗坐标按旧 DFM/初始化代码。"
+    },
+    {
+      "source": "MirClient/FState.pas:9148-9161",
+      "rule": "DBotStoreClick 打开自己的摊位窗口时，非营业使用 Format('[%s]的摊位') 默认名，营业显示当前摊位名。"
+    },
+    {
+      "source": "MirClient/FState.pas:16987-17234",
+      "rule": "DGridStore/DGridUserStall 的图标绘制、MouseMove 提示锚点和 GridSelect 均使用旧格子尺寸与控件矩形。"
+    },
+    {
+      "source": "MirClient/FState.pas:17185-17234",
+      "rule": "DGridStoreGridSelect 只处理左键和 0..9 可见格；空格不拿起，移动物来自背包时进入定价，来自摊位时恢复。"
+    },
+    {
+      "source": "MirClient/FState.pas:17454-17477",
+      "rule": "DGridUserStallGridSelect 只处理左键非空物品；再次点击已选同格清空选择。"
+    },
+    {
+      "source": "MirClient/FState.pas:27302-27340",
+      "rule": "DBStoreBuyClick 开摊前把角色方向归一为 1、3、5、7。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStallWindowRules.cs",
+      "summary": "新增经典摆摊窗口资源索引、坐标、格子命中、同一可见格判断、图标偏移、提示锚点、价格窗按钮坐标、摊位名 28 字节/默认名和开摊朝向归一规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "自己的/他人的摆摊窗口绘制、定价窗口绘制和摊位格命中测试改用 LegacyStallWindowRules，保留旧 TDGrid 控件矩形与可见槽位边界，并阶段接入 MouseDown 捕获和 MouseUp 同格触发。"
+    },
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "SelectSlot 改为非空才选中、同格再次点击清空、空物品不改变当前选择。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "TrySendOpenAsync 在发送开摊请求前按旧端规则归一本地角色 Dir。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展 classic stall window rules follow legacy layout、classic stall grid hit test keeps control bounds、classic stall grid mouse-up requires same visible cell、classic user stall grid select toggles non-empty item、classic stall open direction follows legacy odd facing 等检查。"
+    }
+  ],
+  "covered": [
+    "DWHeroStore/DWUserStall 旧 opUI[80]、Left/Top、名称区、按钮资源和按钮相对坐标。",
+    "DxEditStoreName 28 GBK 字节限制和非营业默认名 [角色名]的摊位。",
+    "DWStoreItemPrice 旧 opUI[81/82/83/46]、WMain2[277]、窗口居中公式、页签/输入/按钮相对坐标。",
+    "DGridStore/DGridUserStall 38x35 槽、5x2 可见槽、右侧/底部额外 2 像素控件消费区。",
+    "DGridStore/DGridUserStall MouseDown 命中控件矩形即捕获，MouseUp 必须释放在同一可见格才触发业务；其他格、空格、额外控件区和右键只消费。",
+    "DGridUserStall 非空格选中、再次点击同格清空、空格不改变选择。",
+    "摆摊物品图标旧偏移和提示锚点。",
+    "DBStoreBuyClick 开摊方向 0/1=>1、2/3=>3、4/5=>5、6/7=>7。"
+  ],
+  "newTests": [
+    "ClassicStallWindowRulesFollowLegacyLayout",
+    "ClassicStallNameRulesFollowLegacyDefaults",
+    "ClassicStallButtonsUseLegacyDownImagesAndClickInv",
+    "ClassicStallGridMouseUpRequiresSameVisibleCell",
+    "ClassicUserStallGridSelectTogglesNonEmptyItem",
+    "ClassicStallGridHitTestKeepsControlBounds",
+    "ClassicStallOpenDirectionFollowsLegacyOddFacing"
+  ],
+  "notCompleted": [
+    "DxEditStoreName 已阶段接入基础窗口内输入，但旧 TDEdit DirectPaint、选区、IME、右键菜单、鼠标定位和完整焦点恢复仍未迁移。",
+    "旧 TDButton down、ClickInv、点击音和真实像素命中已由 main-stall-classic-button-state 阶段补入；hover、disabled、完整控件树和冒泡遮挡仍未完整迁移。",
+    "旧 TDGrid 异常回滚、完整事件链、完整右键业务、双击、完整 GridSelect 回包状态和旧提示系统仍未迁移；旧源码中摊位移动物放回不按释放格指定落点。",
+    "开摊/收摊/购买/定价的完整服务端回包、阻塞式确认弹框和异常回滚仍未完整迁移。",
+    "整个摆摊系统仍未完成，不应勾选根计划中的摆摊完成项。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 298,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release",
+    "buildResult": "passed",
+    "warnings": 0,
+    "errors": 0
+  }
+}

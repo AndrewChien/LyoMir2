@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 AxeMon.pas 特殊怪物 CalcActorFrame/LoadSurface/DrawEff 中可直接由 race/action/dir/frame 推导的旧特殊 appearance 视觉子集。",
+  "status": "actor_monster_special_appearance_visual_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "AxeMon.pas race 27/28 SM_LIGHTING：补 lightning effect 帧源、m_nEffectEnd 调整和 body/effect 绘制顺序。",
+      "race 118/119 走跑攻击死亡：补 m_boUseEffect、跑动音 3451/3461、攻击音 3452/3462 和 effect end 帧。",
+      "AxeMon.pas race 70/71/72/78/81/111 SM_LIGHTING：逐项补旧 frame=1 声音和坐标化播放。",
+      "AxeMon.pas race 113/114/115 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2：补旧 effect 帧、声音 3406/3416/3417/3428 和 m_nMagicFireSound。",
+      "TBanyaGuardMon race 117 SM_LIGHTING_1：补 frame=1 隐藏 body surface、绘制旧 WMon21 特效帧和播放 3462 的同帧联动。",
+      "TAngel 绘制和动作：补旧 body shift、DrawEffSurface 偏移、lighting 帧序和死亡 fallback。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "当前已补 TBanyaGuardMon race 27/28 SM_LIGHTING 的 Mon26 m_DrawEffect 帧源、方向偏移和 race 28 的 m_nEffectEnd = m_nEndFrame - 4 截断边界，race 70/71/72/78 SM_HIT 的 Mon21/Mon22 方向命中特效帧源，race 113/114 SM_LIGHTING/SM_LIGHTING_1 的 ActAttack 主体帧源，race 115 SM_LIGHTING_2 主体帧 420 + dir * 10 的 10 帧子集，race 117..119 hit/lighting 无方向主体帧，race 118/119 lighting overlay 无方向索引，以及 race 118/119 站立/转向/走路/后退/受击/lighting 的 Mon33 live m_boUseEffect 和 SM_NOWDEATH AttackEffectSurface 子集；此前已补入 TAngel race 56/81 的 ActAttack spell/lighting/hit/flyaxe 帧源、appearance 330/336/default 的 body/effect 图集索引、digup 特殊帧和前后景绘制顺序子集；race 117 根计划描述与旧端源码不一致，race 118/119 的 SM_RUN 类路径、普通尸体保留边界、race 113/114/115 的完整声音、m_nMagicFireSound 发射音、TAngel 完整 m_boUseEffect/魔法叠绘/受击/像素级 DrawEffSurface 和其它特殊怪视觉/DrawEff 顺序仍未系统迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/AxeMon.pas:1680-1705",
+      "rule": "TBanyaGuardMon.CalcActorFrame 在 race 27/28 的 SM_LIGHTING 分支设置 m_boUseEffect=True，effect 帧源从 m_nStartFrame 开始；race 28 额外令 m_nEffectEnd := m_nEndFrame - 4。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1823-1826",
+      "rule": "LoadSurface 在 m_boUseEffect 且 SM_LIGHTING 时，race 27 读取 g_WMon26Img[420 + dir * 10 + effectFrame]，race 28 读取 g_WMon26Img[930 + dir * 10 + effectFrame]。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1773-1777",
+      "rule": "DrawEff 先调用 inherited，再以 DrawBlend(dx + ax + shiftX, dy + ay + shiftY, m_DrawEffect, 1) 绘制旧 m_DrawEffect。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1745-1760",
+      "rule": "TBanyaGuardMon.CalcActorFrame 在 race 115 的 SM_LIGHTING_2 分支把主体帧固定为 420 + dir * 10，持续 10 帧，并使用 pm.ActCritical.ftime；同时启用 Mon2[0..10] 的 m_DrawEffect 和起手音 3428。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1659-1686,1719-1742",
+      "rule": "TBanyaGuardMon.CalcActorFrame 对 race 117..119 的 SM_HIT 和 SM_LIGHTING/SM_LIGHTING_1 使用无方向 ActAttack/ActCritical 起始帧；race 118/119 的 lighting 分支启用 m_boUseEffect 并把 m_neffectframe 固定为 2750/2860。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1650-1679,1808-1821",
+      "rule": "TBanyaGuardMon.CalcActorFrame/LoadSurface 在 SM_HIT 且启用 m_boUseEffect 时，race 70/71/72 分别读取 g_WMon21Img[2230/2780/3490 + dir * 10 + effectFrame]，race 78 读取 g_WMon22Img[3440 + dir * 10 + effectFrame]。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1680-1717",
+      "rule": "TBanyaGuardMon.CalcActorFrame 在 race 113/114 的 SM_LIGHTING/SM_LIGHTING_1 分支使用 pm.ActAttack.start + dir * (ActAttack.frame + ActAttack.skip) 作为主体帧源，而不是通用 ActCritical。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1719-1728,1831-1832; MirClient/AxeMon.pas:1874-1881",
+      "rule": "旧端 race 117 的 SM_LIGHTING_1 分支读取 g_WMon33Img[2665 + effectProgress] 并起手播放 1900；3462 出现在 race 117 的 SM_LIGHTING frame=1 运行分支，不是 SM_LIGHTING_1 的 WMon21 同帧联动。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1833-1845",
+      "rule": "TBanyaGuardMon.LoadSurface 在 race 118/119 的非死亡 m_boUseEffect 分支读取 g_WMon33Img[2730 + m_nCurrentFrame] / g_WMon33Img[2840 + m_nCurrentFrame]，不额外叠加方向偏移。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:547-581,718-727",
+      "rule": "TSkeletonOma.CalcActorFrame/GetDefaultFrame 对 race 118/119 的转向、走路、后退和默认站立启用 m_boUseEffect，并让 live overlay 使用 2730/2840 + m_nCurrentFrame。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2176-2197,1789-1805",
+      "rule": "TSkeletonArcherMon 在 SM_NOWDEATH 标记 m_boNowDeath；TBanyaGuardMon.LoadSurface 为 race 118/119 的 nowdeath 读取 WMon33[2770/2880 + m_nCurrentFrame - m_nStartFrame]，DrawEff 以 AttackEffectSurface 叠绘。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3317,3342",
+      "rule": "旧端将 race 56 和 race 81 都创建为 TAngel，而不是 TBanyaGuardMon；因此 race 81 不能纳入半兽守卫逐帧声音或 lighting overlay 分支。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4445-4544",
+      "rule": "TAngel.CalcActorFrame 中 SM_SPELL/SM_HIT/SM_FLYAXE/SM_LIGHTING 使用 pm.ActAttack 帧序；appearance 330/336 的 SM_DIGUP 固定使用 m_nStartFrame=4、6 帧、120ms；其它 SM_DIGUP 使用 pm.ActDeath；SM_DEATH 锁定 ActDie 最后一帧，SM_NOWDEATH 使用 ActDie。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4569-4637",
+      "rule": "TAngel.LoadSurface 中 appearance 330 使用 g_WMon34Img[20+frame] body 与 [360+frame] effect，SM_DIGUP 改用 [frame] body 与 [10+frame] effect；appearance 336 使用 body base 1840、effect base 2180，SM_DIGUP effect base 1830；其它 TAngel 使用 g_WMon18Img[1280+frame] body 与 [920+frame] effect，SM_DIGUP 隐藏 body。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4639-4677",
+      "rule": "TAngel.DrawChr 对 appearance 330/336 在 dir 0..2/6/7 时 effect 绘制在 body 前景，否则 effect 在 body 背后；其它 appearance 始终先绘制 effect 再绘制 body。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "class": "TBanyaGuardMon",
+      "race": 27,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "archive": "Mon26",
+      "startIndex": 420,
+      "directionOffset": "dir * 10",
+      "effectFrames": "ActCritical.Frames",
+      "draw": "Additive overlay after actor body, matching the existing special appearance m_DrawEffect path."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 28,
+      "action": "SM_LIGHTING",
+      "frameSource": "ActCritical",
+      "archive": "Mon26",
+      "startIndex": 930,
+      "directionOffset": "dir * 10",
+      "effectFrames": "ActCritical.Frames - 4",
+      "draw": "Additive overlay after actor body, matching the existing special appearance m_DrawEffect path."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "races": [70, 71, 72],
+      "action": "SM_HIT",
+      "frameSource": "ActAttack",
+      "archive": "Mon21",
+      "startIndex": "2230/2780/3490",
+      "directionOffset": "dir * 10",
+      "effectFrames": "ActAttack.Frames",
+      "draw": "Additive overlay after actor body, matching the existing special appearance m_DrawEffect path."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 78,
+      "action": "SM_HIT",
+      "frameSource": "ActAttack",
+      "archive": "Mon22",
+      "startIndex": 3440,
+      "directionOffset": "dir * 10",
+      "effectFrames": "ActAttack.Frames",
+      "draw": "Additive overlay after actor body, matching the existing special appearance m_DrawEffect path."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "races": [113, 114],
+      "actions": ["SM_LIGHTING", "SM_LIGHTING_1"],
+      "bodyFrameSource": "ActAttack with direction stride",
+      "effectFrameSource": "ActAttack for m_DrawEffect frame timing",
+      "note": "Matches old CalcActorFrame branches that switch these two fox lighting actions away from generic ActCritical."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "race": 115,
+      "action": "SM_LIGHTING_2",
+      "bodyFrameSource": "Fixed old CalcActorFrame body base",
+      "startIndex": 420,
+      "directionOffset": "dir * 10",
+      "bodyFrames": 10,
+      "frameTime": "ActCritical.FrameTimeMs",
+      "effectArchive": "Mon2",
+      "effectStartIndex": 0,
+      "effectFrames": 11,
+      "draw": "Body uses fixed 420 + dir * 10 frame source while the existing special appearance m_DrawEffect path keeps Mon2[0..10]."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "races": [117, 118, 119],
+      "actions": ["SM_HIT", "SM_LIGHTING", "SM_LIGHTING_1"],
+      "bodyFrameSource": "ActAttack or ActCritical without direction stride",
+      "directionOffset": "none for these body actions",
+      "note": "Matches old TBanyaGuardMon.CalcActorFrame branches that use pm.ActAttack.start / pm.ActCritical.start for race 117..119."
+    },
+    {
+      "class": "TBanyaGuardMon",
+      "races": [118, 119],
+      "actions": ["SM_LIGHTING", "SM_LIGHTING_1"],
+      "archive": "Mon33",
+      "startIndex": "2730/2840 + ActCritical.Start",
+      "directionOffset": "none",
+      "effectFrames": 10,
+      "draw": "Additive overlay after actor body, matching old g_WMon33Img[2730/2840 + m_nCurrentFrame]."
+    },
+    {
+      "class": "TSkeletonOma/TBanyaGuardMon",
+      "races": [118, 119],
+      "actions": ["SM_TURN", "SM_WALK", "SM_BACKSTEP", "SM_HIT", "SM_LIGHTING", "SM_LIGHTING_1"],
+      "archive": "Mon33",
+      "startIndex": "2730/2840 + current body frame",
+      "directionOffset": "none",
+      "draw": "Additive overlay after actor body, matching old live m_boUseEffect/m_DrawEffect for race 118/119."
+    },
+    {
+      "class": "TSkeletonArcherMon/TBanyaGuardMon",
+      "races": [118, 119],
+      "action": "SM_NOWDEATH",
+      "archive": "Mon33",
+      "startIndex": "2770/2880 + death progress frame",
+      "directionOffset": "none",
+      "draw": "Additive AttackEffectSurface overlay after actor body during the old nowdeath action."
+    },
+    {
+      "class": "TAngel",
+      "races": [56, 81],
+      "actions": ["SM_SPELL", "SM_HIT", "SM_FLYAXE", "SM_LIGHTING"],
+      "bodyFrameSource": "ActAttack with direction stride",
+      "note": "Prevents old race 81 from falling into TBanyaGuardMon or generic ActCritical lighting/spell frame rules."
+    },
+    {
+      "class": "TAngel",
+      "races": [56, 81],
+      "appearances": [330],
+      "archive": "Mon34",
+      "bodyStartIndex": 20,
+      "effectStartIndex": 360,
+      "digupBodyStartIndex": 0,
+      "digupEffectStartIndex": 10,
+      "draw": "Effect behind body except old front directions 0..2/6/7, where effect draws after body."
+    },
+    {
+      "class": "TAngel",
+      "races": [56, 81],
+      "appearances": [336],
+      "archive": "Mon34",
+      "bodyStartIndex": 1840,
+      "effectStartIndex": 2180,
+      "digupBodyStartIndex": 0,
+      "digupEffectStartIndex": 1830,
+      "draw": "Effect behind body except old front directions 0..2/6/7, where effect draws after body."
+    },
+    {
+      "class": "TAngel",
+      "races": [56, 81],
+      "appearances": "default",
+      "archive": "Mon18",
+      "bodyStartIndex": 1280,
+      "effectStartIndex": 920,
+      "digup": "Uses ActDeath frame source, hides body and draws Mon18[920 + currentFrame] effect.",
+      "draw": "Effect is drawn before body for non-330/336 appearances."
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterSpecialAppearanceVisualRules.cs",
+      "summary": "TryResolveBanyaGuardLightingEffectInfo 新增 race 27/28 的 Mon26 图集规则，并按传入 ActCritical.Frames 复刻 race 28 的 m_nEffectEnd - 4 截断；新增 race 70/71/72/78 SM_HIT 的 Mon21/Mon22 方向命中特效帧源；TryResolveBanyaGuardBodyFrameIndex 新增 race 115 SM_LIGHTING_2 的固定主体帧源；UsesBanyaGuardAttackBodyFrames 新增 race 113/114 lighting ActAttack 主体帧判定；UsesBanyaGuardNoDirectionBodyFrames 与 race 118/119 overlay 规则补齐旧无方向帧源；TryResolveBanyaGuard118119UseEffectInfo 接入 race 118/119 live m_boUseEffect 和 SM_NOWDEATH AttackEffectSurface 帧源；新增 TAngel race 56/81 的 ActAttack spell/lighting/hit/flyaxe、特殊 digup、body/effect 图集和前后景绘制规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "特殊 appearance m_DrawEffect 叠绘入口按动作选择 ActAttack 或 ActCritical 的 FrameTime/Frames/Start，使 race 70/71/72/78 SM_HIT 和 race 113/114 lighting 使用旧 ActAttack 帧源，其它 lighting 保持旧 ActCritical 帧源；怪物主体帧计算优先应用 race 113/114 lighting ActAttack、race 115 SM_LIGHTING_2 固定帧源，并让 race 117..119 的 hit/lighting 主体帧走旧无方向帧源；怪物绘制阶段接入 race 118/119 的 Mon33 live/nowdeath use-effect 叠绘；TAngel 在怪物主体帧计算中接入旧 spell/lighting/hit/flyaxe ActAttack 与 digup 帧源，并在绘制阶段使用旧 Mon18/Mon34 body/effect 双层顺序。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyMonsterSpecialAppearanceLightingEffectsFollowOldBanyaGuardBranches，覆盖 race 27/28 Mon26 帧源、方向偏移、race 28 截断边界、race 70/71/72/78 SM_HIT 方向命中特效、race 113/114 lighting ActAttack 主体帧判定、race 115 SM_LIGHTING_2 的固定主体帧源和越界边界，以及 race 117..119 无方向主体帧、race 118/119 lighting overlay 无方向索引、live use-effect 和 nowdeath AttackEffectSurface 边界；新增 LegacyAngelMonsterBodyEffectFramesFollowOldLoadSurface，覆盖 TAngel race 56/81 判定、ActAttack spell/lighting/hit/flyaxe、Mon18/Mon34 body/effect、digup、前景方向和 race 81 不进入 BanyaGuard 分支。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "extended": [
+      "LegacyAngelMonsterBodyEffectFramesFollowOldLoadSurface",
+      "LegacyMonsterSpecialAppearanceLightingEffectsFollowOldBanyaGuardBranches"
+    ]
+  },
+  "notCompleted": [
+    "AxeMon.pas race 70/71/72/78 已补 SM_HIT 方向命中特效子集；race 70/71/72/78/111/113/114/115 的其它 lighting/hit/death 附加视觉仍需按旧 CalcActorFrame/LoadSurface/DrawEff 分支逐项复核。",
+    "race 118/119 已补站立、转向、走路、后退、受击、lighting live m_boUseEffect 和 SM_NOWDEATH AttackEffectSurface 子集；SM_RUN 类路径、普通尸体保留边界和真实资源 draw order 仍需继续按旧端逐项校验。",
+    "AxeMon.pas race 113/114 已补 lighting 主体 ActAttack 帧源和 race 113 SM_LIGHTING 的 Mon33[350 + dir * 10 + frame] 特效子集；race 113/114/115 的完整 lighting 声音、m_nMagicFireSound 发射音与旧 NewMagic 播放顺序仍需继续核对。",
+    "根计划中 race 117 SM_LIGHTING_1 的 WMon21/3462 同帧联动描述与旧 AxeMon.pas 不一致：旧端 SM_LIGHTING_1 使用 WMon33[2665..2668] 和起手音 1900，3462 出现在 SM_LIGHTING frame=1；该项不能按当前文字打勾，需后续按旧源码重新拆分确认。",
+    "TAngel 已补 spell/lighting/hit/flyaxe 主体帧、digup 帧源和 body/effect 双层绘制子集；完整 m_boUseEffect/m_nEffectFrame 生命周期、SM_SPELL 魔法叠绘、body shift 细节、DrawEffSurface 像素级混合、受击特效和死亡后资源保留仍需继续迁移。",
+    "TFireDragon、TGhostShipMonster、HerbActor.pas 和其它特殊 Actor 类的完整 m_DrawEffect/AttackEffectSurface/DrawEff 叠绘顺序仍未完整迁移。",
+    "旧 DrawBlend 与新端 Additive/AlphaBlend 的像素级混合差异尚未以真实资源截图逐项校验。",
+    "完整技能/受击/循环/屏幕/地图魔法特效的帧源、播放顺序、叠加方式和销毁时机仍未完成。"
+  ]
+}

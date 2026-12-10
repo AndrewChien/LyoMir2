@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 DBotGroup/DGroupDlg 组队窗口入口、旧资源坐标、成员列表显示、组队开关、创建/添加/删除输入、服务端失败提示和回包冷却释放。",
+  "status": "main_group_window_classic_resource_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。"
+    ],
+    "checked": false,
+    "reason": "当前只阶段接入 DBotGroup 底栏入口、DGroupDlg 旧资源绘制、成员列表、组队开关、创建/添加/删除输入和服务端失败提示；完整 TDWindow/TDButton 控件树、透明真实命中、hover/down/disabled、MouseUp 释放触发、阻塞式 DMessage 和完整服务端同步仍未迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "2090",
+      "rules": [
+        "DBotGroup 使用 WMain[128/129]",
+        "Left=209+30*3，Top=104"
+      ],
+      "newImplementation": "LegacyGroupWindowRules.GetBottomButtonRect and Main.TryHandleInGameBottomUiMouseDown"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2768-2786,13195-13320,26363-26369",
+      "rules": [
+        "DGroupDlg 使用 WMain[120] 并按 276x242 居中",
+        "Close/Allow/Create/Add/Del 使用 WMain[64/121/122/123/124/125] 和旧坐标",
+        "成员文字按第一行 28,80 与后续两列绘制",
+        "底栏左键切换窗口，右键切换组队开关",
+        "组队开关 2000ms 冷却，创建/添加/删除 5000ms 冷却",
+        "创建要求当前无成员，添加/删除要求已有成员"
+      ],
+      "newImplementation": "LegacyGroupWindowRules and Main.TryDrawGroupWindowUi/TryHandleGroupWindowMouseDownAsync"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7444-7555,11190-11335,13651-13662",
+      "rules": [
+        "CM_GROUPMODE/CM_CREATEGROUP/CM_ADDGROUPMEMBER/CM_DELGROUPMEMBER 发包",
+        "SM_GROUPMODECHANGED 更新组队开关并显示旧聊天板文本",
+        "SM_CREATEGROUP_OK 设置允许组队",
+        "创建/添加/删除失败码显示旧 DMessageDlg 文本",
+        "SM_GROUPMEMBERS 用 / 分隔解析成员列表"
+      ],
+      "newImplementation": "GroupSystem.TrySetGroupMode, MirGroupGuildMessageHandlers and MirWorldState.ApplyGroupMembers"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyGroupWindowRules.cs",
+      "summary": "新增组队窗口旧资源、坐标、成员列表、动作门控、冷却和服务端提示纯规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/GroupSystem.cs",
+      "summary": "新增 TrySetGroupMode，供旧组队窗口按本地目标状态发送 CM_GROUPMODE。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirGroupGuildMessageHandlers.cs",
+      "summary": "组队回包接入旧失败弹框文本、组队模式聊天提示、SM_CREATEGROUP_OK 本地开关和回包释放冷却。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "接入 DBotGroup 左键开窗/右键开关、DGroupDlg 阶段窗口、成员列表和创建/添加/删除输入发包。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyGroupWindowRulesFollowOldGroupDialog，覆盖资源索引、坐标、成员文字、按钮门控/冷却、服务端提示和回包释放。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+        "result": "passed",
+        "passedChecks": 371
+      },
+      {
+        "command": "dotnet build LyoMir2Client.sln -c Release",
+        "result": "passed",
+        "errors": 0,
+        "warnings": 0
+      }
+    ]
+  },
+  "notCompleted": [
+    "DGroupDlg/DBotGroup 尚未真正迁入 MirLegacyUiControl 控件树。",
+    "按钮没有完整透明真实像素命中、hover/down/disabled、MouseDown 捕获、MouseMove 离开/移回、MouseUp 同控件释放触发和旧 ClickInv。",
+    "输入框复用阶段性 LegacyDMessageClassic1，旧阻塞式 DMessageDlg、HideAllControls/RestoreHideControls、DxDlgEdit DirectPaint/IME/选区仍未迁移。",
+    "底栏组队按钮在 LegacyBottomHudButtonHintRules 中仍存在 309 与旧 MShare.pas 299 的历史坐标差异，需后续统一底栏资源审计后再改。",
+    "组队成员在线状态、队友地图/小地图标记、完整同步、完整点击音类别、窗口拖动、遮挡冒泡、z-order 和 Esc/Enter 键盘链仍未完整迁移。"
+  ]
+}

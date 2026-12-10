@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 DEdChat/TDxCustomEdit.DirectPaint 的可见文字、输入提示和 mini caret 基础显示语义。",
+  "status": "main_game_chat_input_visual_directpaint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖聊天输入可见文字、提示和 caret 基础显示语义；旧 TDEdit.DirectPaint 选区、ANSI 光标/选区、IME 组合窗口、TDHint 自绘和 DBChat/DBChatWin/DMBChat 控件树仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "1545-1558",
+      "rules": [
+        "DEdChat.Font.Size=9",
+        "DEdChat.FCaretColor=clBlack",
+        "DEdChat.FMiniCaret=2",
+        "DEdChat.FontSelColor=clWhite",
+        "DEdChat.m_InputHint='Ctrl+↑↓浏览历史记录'"
+      ],
+      "newImplementation": "LegacyChatInputEditRules constants and Main.ConfigureChatImeTextBox"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3699-4017",
+      "rules": [
+        "DirectPaint uses FontManager.GetFont('宋体',9,[])",
+        "FShowCaret toggles every 400ms",
+        "FMiniCaret shifts text, selection, caret and hint upward by 2px for DEdChat",
+        "m_InputHint draws at nl + Width - TextWidth(hint) - 4 with clGray"
+      ],
+      "newImplementation": "LegacyChatInputEditRules.GetTextTop/GetHintLeft/IsCaretVisible/GetCaretSpan and Main overlay fallback"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatInputEditRules.cs",
+      "summary": "补充字体、文本/提示/光标颜色、hint 右对齐、mini caret、400ms 闪烁、文本 top 与 caret span helper。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天 IME TextBox 接入旧宋体 9 号、黑色文本、旧输入提示和 12px 高度；overlay fallback 使用旧 caret 节奏、mini caret y 偏移和 hint/caret 颜色。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyChatInputVisualDirectPaintRulesFollowOldDEdChat，覆盖旧 DEdChat 可见文本与 caret/hint 规则。"
+    },
+    {
+      "file": "Resource/Migration/main-game-chat-input-visual-directpaint-rules.md",
+      "summary": "记录本阶段迁移范围、源码依据和未完成边界。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加聊天输入可见文本与光标阶段记录，并保持根计划未完成项不打勾。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+        "result": "passed",
+        "passedChecks": 393
+      },
+      {
+        "command": "dotnet build LyoMir2Client.sln -c Release",
+        "result": "passed",
+        "warnings": 47,
+        "errors": 0,
+        "warningNote": "现有 Vulkan nullability/obsolete API 与 .NET preview SDK 警告。"
+      }
+    ]
+  },
+  "notCompleted": [
+    "真实输入期间仍由 WinForms TextBox 负责 IME、光标、选区、剪贴板和系统菜单交互，不是完整旧 TDxCustomEdit 控件。",
+    "旧蓝色选区底、选中文字裁剪、ANSI 字节级光标/选区和 FStartTextX 全链路未接入聊天输入运行时。",
+    "TDHint 自绘右键菜单、透明命中、遮挡冒泡、点击音和完整焦点链仍未迁移。",
+    "完整频道页、私聊、聊天记录、滚轮/滚动条联动和 DBChat/DBChatWin/DMBChat 控件树仍待继续迁移。"
+  ]
+}

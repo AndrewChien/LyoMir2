@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移英雄独立 DHStateWin 的 DBHState2 基础/内功切换，以及 m_nHeroIPStatePage=0..3 内功状态、技能、经络和连击页基础绘制与点击入口。",
+  "status": "main_hero_state_window_inner_power_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 DHStateWin 内功态的阶段绘制、页签切换、技能翻页、经络训练/打穴入口、连击槽设置/随机组合和快捷设置入口；完整 TDWindow/TDButton/TDListBox 控件树、透明像素命中、hover/down/disabled、完整点击音、完整 tooltip、英雄纸娃娃全 Blend 特效、他人状态窗和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 DHStateWin 内功态状态、技能分页、经络点击点、连击点击点和下拉状态；TryDrawHeroStateWindowUi 阶段绘制英雄内功基础/技能/经络/连击页，鼠标点击接入页签、翻页、经络训练/打穴、连击槽选择、随机组合和快捷设置。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog，验证 DHStateWin 内功态复用旧四页签、英雄升级经验公式、经络训练按钮和连击随机按钮坐标。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DHStateWin 英雄内功态阶段记录，保持角色状态窗口大项未完成。"
+    },
+    {
+      "file": "Resource/Migration/main-hero-state-window-inner-power-state.md",
+      "summary": "新增本轮人类可读迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "扩展 DHStateWin 内功态资源选择审计记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "扩展 DHStateWin 内功态机器可读资源选择审计记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.md",
+      "summary": "记录 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 的内功态扩展覆盖。"
+    },
+    {
+      "file": "Resource/Migration/legacy-ui-behavior-tests.json",
+      "summary": "记录 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 的内功态扩展覆盖。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2102-2110",
+      "rules": [
+        "DHStateWin 初始化 DBHState 和 DBHState2。",
+        "UI_0508 下 DBHState 使用 WMain[802]，DBHState2 使用 WMain2[746]。"
+      ],
+      "newImplementation": "TryDrawHeroStateWindowUi 在英雄有内功等级时绘制 WMain2[746/747] 基础/内功切换，并继续使用 WMain[802..805] 页签。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21156-21188",
+      "rules": [
+        "DBHState2MouseUp 通过局部 X=27..82 切回基础态。",
+        "DBHState2MouseUp 通过局部 X=94..148 切入内功态。"
+      ],
+      "newImplementation": "鼠标点击 _heroStateInnerPowerToggleRect 时复用 LegacyStateWindowRules.TryGetInnerPowerStateFromToggleLocalPoint 切换 _heroStateInnerPowerMode。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21197-21316,21342-21416",
+      "rules": [
+        "DBHStateDirectPaint 基础态使用 g_DBStateStrArr，内功态使用 g_DBStateStrArr2。",
+        "内功态页签仍按 m_nHeroIPStatePage 绘制状态/技能/经络/连击。",
+        "DBHStateMouseUp 在内功态写 m_nHeroIPStatePage=0..3。"
+      ],
+      "newImplementation": "基础态保留原装备/能力/属性/技能页；内功态使用 BuildInnerPowerTabTextLines 绘制四页签，点击页签写 _heroStateInnerPowerPage。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "7842-7888,22359-22481",
+      "rules": [
+        "英雄内功技能页显示 DHStMag1..6 和翻页按钮。",
+        "英雄经络页显示 DBHTrainVenation、DBHV1..4 和 DBHP*。",
+        "英雄连击页显示 DHStMag3..6、DHSeMag1..4 和 DBHConRandom。"
+      ],
+      "newImplementation": "TryDrawHeroStateWindowUi 复用 LegacyStateWindowRules 内功技能、经络和连击页资源坐标，绑定 _world.HeroIpMagics、_world.HeroVenationInfos、_world.HeroTempSeriesSkillArr 和英雄职业数据。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21424-21532",
+      "rules": [
+        "英雄经络训练和打穴发送 CM_TRAINVENATION / CM_BREAKPOINT。",
+        "发送时最后一个参数为 1 表示英雄。"
+      ],
+      "newImplementation": "英雄经络页点击训练/穴位时调用 HandleStateVenationTrainClickAsync(hero: true, ...) 和 HandleStateVenationPointClickAsync(hero: true, ...)。"
+    }
+  ],
+  "newTests": [
+    "LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 扩展 DHStateWin 内功页签、英雄内功升级经验、经络训练按钮和连击随机按钮断言"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "notCompleted": [
+    "当前仍是 Main.cs 阶段自绘路径，不是旧 TDWindow/TDButton/TDListBox 控件树；透明像素 hit mask、控件捕获、hover/down/disabled、遮挡冒泡和完整点击音未完成。",
+    "内功技能页已阶段绘制英雄 _world.HeroIpMagics，但旧 g_IPMagicList 协议 class 解码、技能 tooltip、快捷键设置和熟练度边界仍需继续复查。",
+    "经络页只接入基础绘制、选择、训练/打穴确认后的协议入口；旧 DScreen.ShowHint 富文本提示、失败弹框全量对照和服务端异常回滚仍未完成。",
+    "连击页只接入槽位、下拉、空/随机/技能选择、随机组合和快捷设置入口；完整 TDListBox 高亮/键鼠行为、快捷键编辑控件、系统级热键注册/冲突仍未完整迁移。",
+    "英雄纸娃娃全 Blend 特效、他人状态窗、完整截图级像素对照仍未完成。"
+  ]
+}

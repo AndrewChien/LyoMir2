@@ -1,0 +1,252 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "sourceFile": "MirClient/ClMain.pas",
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "输入事件链：FormKeyDown、FormKeyPress、FormMouseMove、FormMouseDown、FormMouseUp、FormMouseWheel、FormDblClick、_DXDrawMouseDown。",
+  "globalOrder": [
+    "键盘：系统级快捷键和聊天历史先处理，然后 g_DWinMan.KeyDown/KeyPress，最后游戏场景快捷键和聊天动作。",
+    "鼠标：WinForms 客户区坐标先按 SCREENWIDTH/ClientWidth 与 SCREENHEIGHT/ClientHeight 换算为旧逻辑坐标，然后优先交给 g_DWinMan。",
+    "鼠标点击：FormMouseDown 做 Intro 首次点击和 120ms 节流，然后调用 _DXDrawMouseDown；FormMouseMove 在按键持续 300ms 后也会调用 _DXDrawMouseDown 形成持续行为。",
+    "鼠标释放：只在 m_boMouseUpEnAble 为 true 时进入 g_DWinMan.MouseUp，未消费则清理 g_nTargetX。",
+    "滚轮：直接滚动 DScreen.ChatBoardTop，不先交给 DWinCtl。"
+  ],
+  "procedures": [
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormKeyDown",
+      "lineStart": 2422,
+      "lineEnd": 3029,
+      "resourceLibrary": [
+        "Config\\{server}.{char}.Set for several toggle persistence paths"
+      ],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "VK_PAUSE sets FPrintScreenNow=True and consumes key",
+        "Alt+Enter waits for image initialization thread when needed and toggles FullScreen(not g_boFullScreen) when dialog initialization is not active",
+        "Ctrl+Up/Ctrl+Down while DEDChat visible navigates g_SendSayList history and moves caret to end",
+        "g_DWinMan.KeyDown(Key, Shift) gets first UI-level chance after global Alt+Enter/history handling",
+        "if g_MySelf=nil or current scene is not g_PlayScene, game shortcuts stop after DWinCtl dispatch",
+        "custom hotkeys are active through g_gcHotkey[0] and compare modifier mask from Ctrl/Alt/Shift against configured FrmDlg hotkey fields",
+        "F1-F8 set ActionKey for magic hotbar when spell delay allows; Ctrl shifts key by -100",
+        "F9 opens bag, F10 opens status, F11 opens status page 3 or 5, F12 opens options",
+        "Esc toggles dropped item name display g_gcGeneral[4] and emits chat feedback",
+        "letter shortcuts handle bag query, hero bag, hero state, attack mode, rest, series skill, group/block/whisper, auto play, logout/exit, durable warning, auto attack, hide death body, trade, belt, mission, guild and group windows",
+        "Up/Down/PageUp/PageDown/Home/End without chat-history mode scroll DScreen.ChatBoardTop"
+      ],
+      "triggerCondition": "WinForms/VCL key down event; runs before FormKeyPress for non-character and character keys. Game shortcut branch requires g_MySelf != nil and DScreen.CurrentScene = g_PlayScene。",
+      "sound": null,
+      "notes": "KeyDown 的 UI 优先级是全局特殊键 -> DWinCtl -> 游戏快捷键。新客户端不能把 F9/F10/F12 等游戏快捷键放到登陆或选角阶段执行。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormKeyPress",
+      "lineStart": 3031,
+      "lineEnd": 3112,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "first key press wakes IntroScene by setting m_boOnClick=True and m_dwStartTime=GetTickCount+100",
+        "g_DWinMan.KeyPress(Key) gets first UI-level chance and can consume the character",
+        "in play scene, if DEDChat is visible and not MouseCaptureControl, current text is sent with SendSay, chat text is cleared, edit hidden and DBChat may be hidden",
+        "backquote triggers SendPickup when chat is not visible and next action/server accept gates allow it",
+        "number keys 1..6 use EatItem(slot)",
+        "space or Enter opens chat edit and focuses it; guild chat pre-fills !~",
+        "@, ! and / open chat edit; / uses WhisperName when available",
+        "after play-scene processing, Key is set to #0"
+      ],
+      "triggerCondition": "character input event after KeyDown. Play-scene branch only when DScreen.CurrentScene = g_PlayScene。",
+      "sound": null,
+      "notes": "Enter 在 KeyPress 中是聊天打开/发送入口，而 Alt+Enter 在 KeyDown 中是全屏切换入口；迁移时必须区分。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormMouseMove",
+      "lineStart": 4648,
+      "lineEnd": 4735,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "client to logical mouse",
+          "expression": "X = Round(SCREENWIDTH / ClientWidth * X); Y = Round(SCREENHEIGHT / ClientHeight * Y)",
+          "lines": "4657-4659"
+        },
+        {
+          "name": "small minimap hover rect",
+          "expression": "Left=SCREENWIDTH-120; Top=0; Right=SCREENWIDTH; Bottom=g_MiniMapRC.Bottom-g_MiniMapRC.Top",
+          "lines": "4705-4715"
+        },
+        {
+          "name": "full minimap hover rect",
+          "expression": "Rect(g_MiniMapRC.Left, g_MiniMapRC.Top, g_MiniMapRC.Right, g_MiniMapRC.Bottom)",
+          "lines": "4716-4719"
+        }
+      ],
+      "sizes": [],
+      "states": [
+        "g_nMouseX/g_nMouseY updated immediately after coordinate conversion",
+        "g_DWinMan.MouseMove(Shift, X, Y) can consume the event before gameplay hover logic",
+        "if not in play scene or g_MySelf=nil, gameplay hover exits",
+        "updates g_boSelectMyself through g_PlayScene.IsSelectMyself",
+        "updates g_FocusCret through GetAttackFocusCharacter and queries username at most every 10 seconds when missing",
+        "updates g_FocusItem and shows item hint through DScreen.ShowHint, otherwise clears hint",
+        "updates g_nMouseCurrX/g_nMouseCurrY through CXYfromMouseXY",
+        "clears transient mouse item state names",
+        "updates g_ShowMiniMapXY when mouse is inside active minimap rect",
+        "when left or right button remains pressed for >=300ms, sets m_boMouseUpEnAble=True and calls _DXDrawMouseDown with boClick=False"
+      ],
+      "triggerCondition": "mouse move event. Gameplay hover branch requires g_MySelf != nil and current scene g_PlayScene。",
+      "sound": null,
+      "notes": "旧客户端拖按行为不是只靠 MouseDown，MouseMove 会在按住 300ms 后重复进入 _DXDrawMouseDown。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormMouseDown",
+      "lineStart": 4737,
+      "lineEnd": 4755,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "client to logical mouse",
+          "expression": "X = Round(SCREENWIDTH / ClientWidth * X); Y = Round(SCREENHEIGHT / ClientHeight * Y)",
+          "lines": "4740-4742"
+        }
+      ],
+      "sizes": [],
+      "states": [
+        "g_nRunReadyCount reset to 0 before coordinate conversion",
+        "first click on intro sets IntroScene.m_boOnClick=True and m_dwStartTime=GetTickCount+100 then exits",
+        "clicks are throttled by m_dwMouseDownTime; only if elapsed >120ms does it update m_dwMouseDownTime, set m_boMouseUpEnAble=True and call _DXDrawMouseDown(..., boClick=True)"
+      ],
+      "triggerCondition": "mouse button down event. The actual UI/game dispatch is delegated to _DXDrawMouseDown after intro and throttle gates。",
+      "sound": null,
+      "notes": "120ms click throttle is part of old interaction timing and should not be lost in direct mouse event rewrites。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormMouseUp",
+      "lineStart": 4757,
+      "lineEnd": 4771,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "client to logical mouse",
+          "expression": "X = Round(SCREENWIDTH / ClientWidth * X); Y = Round(SCREENHEIGHT / ClientHeight * Y)",
+          "lines": "4762-4763"
+        }
+      ],
+      "sizes": [],
+      "states": [
+        "only runs release handling if m_boMouseUpEnAble=True",
+        "sets m_boMouseUpEnAble=False before dispatch",
+        "g_DWinMan.MouseUp(Button, Shift, X, Y) gets first chance and can consume the release",
+        "if DWinCtl does not consume, g_nTargetX is reset to -1"
+      ],
+      "triggerCondition": "mouse button up event after a prior enabled mouse down/move path。",
+      "sound": null,
+      "notes": "Button click behavior in TDButton depends on MouseDown/MouseUp pairing; m_boMouseUpEnAble is part of that pairing。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormDblClick",
+      "lineStart": 4773,
+      "lineEnd": 4783,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "cursor screen to logical mouse",
+          "expression": "GetCursorPos -> ScreenToClient -> Round(SCREENWIDTH/ClientWidth), Round(SCREENHEIGHT/ClientHeight)",
+          "lines": "4777-4780"
+        }
+      ],
+      "sizes": [],
+      "states": [
+        "double-click is dispatched only to g_DWinMan.DblClick(pt.X, pt.Y)",
+        "no direct gameplay double-click branch exists in this procedure"
+      ],
+      "triggerCondition": "form double click event。",
+      "sound": null,
+      "notes": "角色双击进入/窗口双击等若存在，应在 DWinCtl 控件或其他 scene-specific code 中继续抽取；ClMain 本过程只做 DWinCtl 分发。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormMouseWheel",
+      "lineStart": 15388,
+      "lineEnd": 15440,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [],
+      "sizes": [],
+      "states": [
+        "WheelDelta>0 scrolls up; WheelDelta<0 scrolls down",
+        "Ctrl+wheel scrolls by VIEWCHATLINE page size",
+        "without Ctrl and DBChat not visible, scrolls one chat line",
+        "without Ctrl and DBChat visible, scrolls up/down by 3 lines bounded by chat list",
+        "does not call g_DWinMan.MouseWheel in this code path",
+        "Handled is not explicitly set"
+      ],
+      "triggerCondition": "mouse wheel event。",
+      "sound": null,
+      "notes": "滚轮行为目前只锚定聊天滚动；各列表/网格控件自己的滚轮若存在，需要在 DWinCtl/FState 抽取阶段继续确认。"
+    },
+    {
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain._DXDrawMouseDown",
+      "lineStart": 5227,
+      "lineEnd": 5727,
+      "resourceLibrary": [],
+      "imageIndex": null,
+      "coordinates": [
+        {
+          "name": "small minimap rect",
+          "expression": "Left=SCREENWIDTH-120; Top=0; Right=SCREENWIDTH; Bottom=g_MiniMapRC.Bottom-g_MiniMapRC.Top",
+          "lines": "5277-5283, 5355-5361, 5478-5484"
+        },
+        {
+          "name": "small minimap auto-move target",
+          "expression": "rx = selfX + (mouseX - (SCREENWIDTH - miniW) - miniW/2) * 2 / 3; ry = selfY + (mouseY - miniH/2)",
+          "lines": "5291-5296"
+        },
+        {
+          "name": "full minimap auto-move target",
+          "expression": "rx = (mouseX - g_MiniMapRC.Left) * (MapWidth / MINIMAPSIZE); ry = mouseY * (MapHeight / MINIMAPSIZE)",
+          "lines": "5298-5302"
+        },
+        {
+          "name": "play scene map coordinate",
+          "expression": "g_PlayScene.CXYfromMouseXY(X, Y, g_nMouseCurrX, g_nMouseCurrY)",
+          "lines": "5443, 5529"
+        }
+      ],
+      "sizes": [],
+      "states": [
+        "ActionKey reset to 0 and g_nMouseX/g_nMouseY updated at entry",
+        "when boClick=True, right-click rare-box item returns item to bag and hides box; right-click while moving item cancels item moving",
+        "when boClick=True, g_DWinMan.MouseDown(Button, Shift, X, Y) gets first chance and can consume the click",
+        "exits if g_MySelf=nil or scene is not g_PlayScene",
+        "middle button on minimap computes target, pathfinds through Map.FindPath, starts TimerAutoMove or reports unreachable",
+        "right button clears magic target and auto dig/sit flags, toggles minimap blend if clicking minimap, stops auto move if active, handles duplicate selection, Ctrl target state query, Alt whisper target name, Alt item-name chat output",
+        "right button on nearby target turns character; right button on distant map cell sets g_ChrAction=caRun and target coordinates",
+        "left button clears magic target and auto dig/sit flags, changes minimap view level when clicking minimap, stops auto move if active, resolves attack focus target and map cell",
+        "left button with special weapon shape 19 can send CM_HEAVYHIT and set g_boAutoDig",
+        "left+Alt sends butch action and sitdown for animal/mining target, setting g_boAutoSit",
+        "left click on stall player or merchant sends CM_CLICKNPC",
+        "left click on valid target sets g_TargetCret and may AttackTarget based on race, auto attack setting or Shift",
+        "left click with no target but Shift or target context sends directional hit messages using skill-ready flags before falling back to CM_HIT + Random(3)",
+        "left click on self cell can SendPickup",
+        "left click empty cell after 900ms since last attack sets caRun with Ctrl, otherwise caWalk, and writes g_nTargetX/g_nTargetY"
+      ],
+      "triggerCondition": "called by FormMouseDown with boClick=True after 120ms click throttle, and by FormMouseMove with boClick=False after held button reaches 300ms。",
+      "sound": null,
+      "notes": "这是鼠标游戏动作的核心分发点。DWinCtl 优先级只在 boClick=True 时生效；按住移动触发 boClick=False 时会绕过 g_DWinMan.MouseDown，直接执行游戏持续动作。"
+    }
+  ]
+}

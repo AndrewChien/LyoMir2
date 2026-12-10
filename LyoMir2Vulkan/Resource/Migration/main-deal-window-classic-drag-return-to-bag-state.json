@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口我方交易物从 DDGrid 拿起后拖回主背包格的旧 DealItemReturnBag/CM_DEALDELITEM 协议入口、可重叠交易物发送 del 后提前退出不继续本地落格的分支、非重叠交易物拖回空主背包格的即时本地落格、已有普通目标格时继续持有目标物的基础换手语义、目标格 NeedIdentify=5 时发包后保留交易移动物且 del OK 不本地兜底落包的旧顺序、同名可叠加目标格先 del 后 CM_ITEMSUMCOUNT 的阶段协议入口，以及 SM_ITEMSUMCOUNT_FAIL/CM_ITEMSUMCOUNT 发送失败与 del OK/FAIL/取消的阶段 gate。",
+  "status": "main_deal_window_classic_drag_return_to_bag_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖本方交易物 -20..-29 已拿起后，点击或拖放到主背包格时必须发送 CM_DEALDELITEM 的协议入口、可重叠交易物发送 del 后不继续本地落格的旧提前退出分支、非重叠交易物拖回空主背包格的即时本地落格、已有普通目标格时继续持有目标物的基础换手语义、目标格 NeedIdentify=5 时发包后保留交易移动物且 OK 后不本地兜底落包、同名可叠加目标格先 del 后 CM_ITEMSUMCOUNT 的阶段协议入口，以及同名叠加失败/发送失败/成功数量回包与 del OK/FAIL/取消的阶段 gate；同名叠加成功后的完整移动/取消/失败极端组合、继续持有目标物后的全部服务端交错、NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错、CancelItemMoving 其它来源和完整 TDGrid/TDButton 控件树仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ReturnClassicDealDragToBagAsync；通用点击和鼠标释放路径中 ItemDragSource.Deal 命中主背包格时发送 CM_DEALDELITEM，不再直接恢复交易槽，并把命中的主背包目标格传入 del pending；目标格已有普通物品时，发送成功后继续以主背包移动物状态持有该目标物；目标格 NeedIdentify=5 时标记 OK 后不本地回包并阶段性保留交易移动物，del FAIL/取消时清理仍持有的保留拖拽；同名可叠加目标格阶段性在 del 发包成功后继续发送 CM_ITEMSUMCOUNT。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ItemSumCountSystem.cs",
+      "summary": "新增已拿起移动物版本的 CM_ITEMSUMCOUNT 阶段入口，用于交易物拖回同名可叠加目标格时在 del 发包成功后继续发送叠加协议，而不再从背包移除来源物。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "可重叠交易物 del OK 且本方交易数组已预清时，不再兜底本地 AddItemBag；非重叠交易物拖回主背包格时新增预落格、已有目标物继续作为移动物的换手和失败撤回逻辑；支持 del OK 抑制本地回包。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "del pending 增加目标背包格、被移出的目标物、该目标物是否继续处于移动状态、是否保留交易移动物和是否抑制 OK 本地回包记录，用于 OK/FAIL 回包保持旧端即时落格方向。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "del pending 暴露 PreserveMovingDealItem；del OK 使用 pending 目标格避免重复加包，并尊重抑制本地回包标记；del FAIL 和交易取消先撤销预落格、恢复继续持有的目标物，再恢复交易格。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "新增按物品名与 MakeIndex 移除本地未营业摊位槽的阶段入口，用于 NeedIdentify=4 目标物预落成功后的旧 DelStallItem 方向。"
+    },
+    {
+      "file": "MirClient.Core/Systems/InventoryPendingSystem.cs",
+      "summary": "为 item-sum pending 增加 deal-del gate，支持 SM_ITEMSUMCOUNT_FAIL 或 CM_ITEMSUMCOUNT 发送失败延迟到 del OK 后恢复、SM_COUNTERITEMCHANGE 成功数量回包早到时等待 del OK 后只清 pending，以及 del FAIL/取消按 MakeIndex 清理。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "SM_COUNTERITEMCHANGE/SM_HEROCOUNTERITEMCHANGE 命中 item-sum pending 时调用完成回调，等待 del OK 的 pending 不提前清除。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "SM_ITEMSUMCOUNT_FAIL 在等待交易 del OK 时先延迟恢复，普通背包叠加失败保持原路径。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-item-sum-pending-state.md",
+      "summary": "记录交易物拖回同名可叠加目标格时 item-sum pending 与 del pending 的失败/成功回包阶段 gate。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮阶段迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-moving-slot-data-state.md",
+      "summary": "同步数据级清槽后的通用拖回背包路径已接回 del 协议。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口审查记录和未完成边界。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增交易物拖回已有背包格后继续持有目标物、del FAIL/交易取消回滚目标格与交易格的 core 状态测试；补充 NeedIdentify=5 营业摊位目标格 OK 不本地回包且不移动营业格物品的断言。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11480-11556",
+      "rules": [
+        "DItemGridGridSelect 对 g_MovingItem.Index=-20..-29 调用 DealItemReturnBag(g_MovingItem.item)。",
+        "若移动交易物 s.Overlap > 0，旧端立即清空 g_MovingItem.item.s.Name、g_boItemMoving=False 并 Exit，不继续背包格本地放置/换位。",
+        "非重叠移动交易物继续执行背包目标格逻辑，目标格为空时直接写入 g_ItemArr[idx] 并清空移动物。",
+        "目标格已有普通物品时进入换位并继续持有目标物；NeedIdentify=4 先清标记并 DelStallItem；NeedIdentify=5 直接 Exit。",
+        "目标格已有同名可叠加物时发送 SendItemSumCount(g_ItemArr[idx].MakeIndex, g_MovingItem.item.MakeIndex, 0, ...)。"
+      ],
+      "newImplementation": "Main.TryHandleItemDragClickAsync 与 TryHandleItemDragReleaseAsync 中的 ItemDragSource.Deal 命中主背包格时调用 ReturnClassicDealDragToBagAsync；MirWorldState.TryCompleteDealMyDelItem 对可重叠 del OK 兜底不再本地 AddItemBag；非重叠物拖回空主背包格时先预落目标格，拖回已有普通目标物时预落到目标格并把原目标物转为新的背包移动物，失败/取消可撤回并清理仍在持有的目标物拖拽；目标格 NeedIdentify=5 时发包成功后保留交易移动物，del OK 不做本地回包，del FAIL/取消清理仍持有的保留拖拽；同名可叠加目标格阶段性先发 del，再用目标格 MakeIndex 和移动物 MakeIndex 发送 CM_ITEMSUMCOUNT。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "6948-6955",
+      "rules": [
+        "SendItemSumCount 使用目标物 MakeIndex 作为 Recog。",
+        "移动物 MakeIndex 拆到 Param/Tag，Series=boHero，包体为 OrgName/ExName。"
+      ],
+      "newImplementation": "ItemSumCountSystem.TryItemSumCountWithMovingItemAsync 沿用该协议形状，直接用已拿起的 moving item 发送叠加请求。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13449-13455",
+      "rules": [
+        "DealItemReturnBag 在未确认交易结束时设置 g_DealDlgItem。",
+        "DealItemReturnBag 调用 frmMain.SendDelDealItem。",
+        "DealItemReturnBag 设置 g_dwDealActionTick=GetTickCount+4000。"
+      ],
+      "newImplementation": "ReturnClassicDealDragToBagAsync 复用 TrySendClassicDealDelItemAsync 和 BlockLegacyDealAction。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7510-7515",
+      "rules": [
+        "SendDelDealItem 使用 CM_DEALDELITEM。",
+        "Recog=ci.MakeIndex，Param=0，Tag=0，Series=ci.Dura，并附带物品名。"
+      ],
+      "newImplementation": "DealSystem.TrySendDelItemAsync 调用 SendClientStringAsync(Grobal2.CM_DEALDELITEM, item.MakeIndex, 0, 0, item.Dura, item.NameString, token)。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11394-11409",
+      "rules": [
+        "SM_DEALDELITEM_OK/FAIL 后把 g_dwDealActionTick 设为当前 tick。",
+        "SM_DEALDELITEM_FAIL 对 g_DealDlgItem 调用 AddDealItem。"
+      ],
+      "newImplementation": "既有 MirDealMessageHandlers pending del OK/FAIL 路径继续释放动作阻塞并在失败时恢复交易格。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11121-11155",
+      "rules": [
+        "SM_ITEMSUMCOUNT_FAIL 在 g_WaitingUseItem 有物品时恢复到主/英雄背包。",
+        "msg.Recog=0 时显示最大叠加数提示。",
+        "msg.Recog 非 0 时先把 g_WaitingUseItem.Item.Dura 改为 msg.Param 再恢复。"
+      ],
+      "newImplementation": "MirMerchantMessageHandlers 在交易 del 未 OK 时先延迟失败恢复，del OK 后由 InventoryPendingSystem 恢复到背包；MirInventoryMessageHandlers 在成功数量回包命中 item-sum pending 时标记完成，等待 del OK 后只清 pending；del FAIL 或交易取消先到时清理同 MakeIndex 的 item-sum pending。"
+    }
+  ],
+  "implementedStates": [
+    "本方交易物从 DDGrid 拿起后，点击主背包格会发送 CM_DEALDELITEM。",
+    "本方交易物从 DDGrid 拖动后鼠标释放到主背包格，也会发送 CM_DEALDELITEM。",
+    "发送成功后不立即恢复交易槽，等待 SM_DEALDELITEM_OK/FAIL 的既有 pending 流程。",
+    "可重叠交易物拖回主背包发送 del 后，OK 回包兜底不再本地 AddItemBag，对齐旧端发送 del 后提前清空移动物并退出的分支。",
+    "非重叠交易物拖回 DItemGrid 主包范围内的空格时，发包前即时放入该目标格；OK 回包不再另找空格，FAIL/交易取消会先撤销该预落格。",
+    "非重叠交易物拖回已有普通物品的主背包格时，发包前会把交易物预落到目标格，并把原目标物转为新的主背包移动物；OK 不重复加包，FAIL/交易取消撤回预落、还原目标物并清理仍在持有的目标物拖拽。",
+    "目标物 NeedIdentify=4 时，预落成功后会按旧 DelStallItem 方向移除本地未营业摊位槽，并把被移出的目标物标记降为 0。",
+    "目标格已有 NeedIdentify=5 营业中摊位物品时，仍先发送 CM_DEALDELITEM；发包成功后阶段性保留当前交易移动物，del OK 不再兜底 AddItemBag 到其它空格，避免偏离旧端直接 Exit 的本地数组时序。",
+    "目标格已有 NeedIdentify=5 营业中摊位物品时，del FAIL 或交易取消若仍持有同一交易移动物，会先清理该保留拖拽，再恢复交易格，避免重复恢复。",
+    "非重叠交易物拖回已有同名可叠加主背包目标格时，阶段性先发送 CM_DEALDELITEM，再按目标格 MakeIndex 和移动物 MakeIndex 发送 CM_ITEMSUMCOUNT；若目标物为 NeedIdentify=4，发 item-sum 前先撤掉本地未营业摊位标记。",
+    "同名可叠加回包阶段已接入 del gate：SM_ITEMSUMCOUNT_FAIL 或 CM_ITEMSUMCOUNT 发送失败早于 SM_DEALDELITEM_OK 时延迟恢复到背包，SM_COUNTERITEMCHANGE 成功数量回包早于 del OK 时先标记完成并等待 del OK 后只清 pending，del FAIL 或交易取消先到时清理同物品 item-sum pending。",
+    "发送失败、冷却未到或交易已确认时，移动物按旧取消移动方向恢复回本方交易数组。",
+    "该路径复用既有 4000ms 旧交易动作阻塞与 pending 保护。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧端非重叠交易物拖回背包且目标格已有物品时，基础换手继续持有目标物模型已阶段覆盖；但继续持有目标物后的所有后续放置/取消/服务端全量背包回包交错、同名叠加成功后的完整移动/取消/失败极端组合、NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错仍需继续审查和迁移。",
+    "旧端可重叠交易物拖回背包的提前退出分支已阶段覆盖到 OK 后不本地加包；服务端背包数量更新、失败后双边时序和完整数组细节仍需继续审查。",
+    "CancelItemMoving 的装备、英雄装备、检测、摊位、背包、元宝交易等其它来源仍未完整迁移。",
+    "旧 TDGrid/TDButton 完整控件树、透明真实命中、按钮点击音、旧 GetMouseItemInfoHint 全量文本和套装提示仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移交易物拖回背包后的所有本地数组时序，同名叠加成功后的完整移动/取消/失败极端组合、继续持有目标物后的全部服务端交错和 NeedIdentify=5 OK 后继续持有移动物的后续放置/确认/服务端全量背包回包交错仍未覆盖。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。",
+    "本轮没有完整迁移旧 TDGrid/TDButton 控件树。"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝交易明细窗 DWYbDealItemsMouseMove 的 m_YbItemIndex 命中区间、交易状态文本和 MakeIndex=1 条目的提示屏蔽规则。",
+  "status": "main_ybdeal_items_hover_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。",
+      "完成 TDWindow、TDButton、TDGrid、TDMoveButton、TDEdit、TDHint、列表框、组合框、复选框的旧状态、透明命中、节流、声音和父子冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DWYbDealItemsMouseMove 的本地坐标命中区间、m_YbItemIndex 鼠标离开清空语义在绘制路径中的等价结果、MakeIndex=1 条目不显示普通物品提示，以及 nCode>9999 的过期/正常状态文本；旧 GetMouseItemInfoHint 全量内容、g_ShowSuite/g_SuiteIdx 套装提示变量、TDWindow 真实事件分发和完整控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26140-26216",
+      "summary": "ServerSendYBSell 和 ServerSendYBDeal 在 nCode>9999 时设置 sPostState='过期'，否则设置 '正常'；窗口打开前 m_YbItemIndex := -1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26257-26313",
+      "summary": "DWYbDealItemsDirectPaint 只绘制非空 aPostItems；m_YbItemIndex 命中时文本变红；MakeIndex=1 条目显示 Name+Dura 且不进入 GetMouseItemInfoHint。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26329-26345",
+      "summary": "DWYbDealItemsMouseMove 每次先把 m_YbItemIndex 清为 -1，再用本地坐标 x=180..280、y>=32、idx=(y-32) div 20、idx<10 重新命中。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealWindowRules.cs",
+      "summary": "新增 TryGetItemHoverIndex、ShouldShowItemTooltip 和 GetPostStateText，固化 DWYbDealItemsMouseMove 命中带、MakeIndex=1 提示屏蔽和 nCode 状态文本规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/YbDealSystem.cs",
+      "summary": "新增 PostState，在 ShowDialog 时按旧 nCode>9999 规则生成，Close 时清空。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawYbDealUi 使用旧本地坐标命中区间更新 _ybDealItemHoverIndex；物品文本高亮改由该索引决定；MakeIndex=1 或空名不再弹普通物品提示；交易状态文本改用 YbDealSystem.PostState。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealItemsHoverRulesFollowLegacyMouseMove，覆盖本地坐标边界、提示屏蔽和过期/正常状态文本。"
+    }
+  ],
+  "coveredState": [
+    "本地 x=180..280、y=32..231 才命中 0..9 的物品行，离开该区域等价清空 m_YbItemIndex。",
+    "物品行高亮不再使用新端临时 itemRect.Right/itemRect.Top 近似，而是使用旧 idx=(ly-32) div 20。",
+    "MakeIndex=1 的元宝交易条目继续显示名称加 Dura，但不弹普通物品 tooltip。",
+    "交易状态文本由 PostPrice/nCode 大于 9999 判定为过期，否则为正常。"
+  ],
+  "notCompleted": [
+    "旧 GetMouseItemInfoHint 的全量文本、颜色片段、耐久颜色和特殊属性描述仍未完整迁移。",
+    "GetItemWhere 后设置 g_ShowSuite=1、g_SuiteIdx=itemidx 的套装提示变量仍未完整迁移。",
+    "DWYbDealItems 仍未落到完整 TDWindow/TDHint 控件树，真实 MouseMove 事件冒泡、遮挡顺序和 DScreen.ClearHint 细节仍是阶段性等价。",
+    "根计划的元宝寄售窗口整体仍未完成，因此不勾选。"
+  ]
+}

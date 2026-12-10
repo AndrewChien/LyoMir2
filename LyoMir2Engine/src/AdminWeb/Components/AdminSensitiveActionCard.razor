@@ -1,0 +1,66 @@
+@code {
+    [Parameter]
+    public AdminSensitiveActionChallengeDto? Challenge { get; set; }
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = "操作确认";
+
+    [Parameter]
+    public string StatusText { get; set; } = "敏感操作";
+
+    [Parameter]
+    public string ConfirmText { get; set; } = "确认执行";
+
+    [Parameter]
+    public string CancelText { get; set; } = "取消";
+
+    [Parameter]
+    public string ConfirmButtonClass { get; set; } = "action-button";
+
+    [Parameter]
+    public string CancelButtonClass { get; set; } = "secondary-button";
+
+    [Parameter]
+    public bool Narrow { get; set; }
+
+    [Parameter]
+    public RenderFragment? AdditionalContent { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private string? autoSubmittedChallengeKey;
+
+    private bool isAutoSubmitting;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Challenge is null || Busy || isAutoSubmitting)
+        {
+            return;
+        }
+
+        var challengeKey = Challenge.ChallengeId + "|" + Challenge.ActionName + "|" + Challenge.Target;
+        if (string.Equals(autoSubmittedChallengeKey, challengeKey, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        autoSubmittedChallengeKey = challengeKey;
+        isAutoSubmitting = true;
+        try
+        {
+            await OnConfirm.InvokeAsync();
+        }
+        finally
+        {
+            isAutoSubmitting = false;
+        }
+    }
+}

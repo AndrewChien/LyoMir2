@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDealOkClick 的确认锁定状态：CM_DEALEND 成功发送后设置锁定、4000ms 动作阻塞，并在确认时恢复正在拖拽的本方交易物品；后续数量回包记录已补 SM_COUNTERITEMCHANGE 的 g_boDealEnd 分支。",
+  "status": "main_deal_window_classic_end_lock_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DDealOkClick 确认成功后的锁定标记、4000ms 动作阻塞和正在移动的本方交易物品回填；旧 g_boDealEnd 的格子内容修改屏蔽状态、完整 TDButton/TDGrid 控件树、pending rollback 核心数据已阶段覆盖，旧 g_MovingItem.Index 精确来源和 CancelItemMoving 全分支仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TrySendClassicDealEndAsync 和 RestoreClassicDealDragBeforeEnd，确认发送成功后统一设置锁定、阻塞并恢复拖拽中的交易物；旧 fallback 交易按钮路径也复用同一 helper。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryRestoreDealMyItem，按旧 AddDealItem 前 10 格和可重叠物按名称叠加语义恢复我方交易物。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易确认锁定状态阶段性迁移范围，保持交易窗口大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13389-13407",
+      "rules": [
+        "DDealOkClick 在动作冷却可用时发送 SendDealEnd。",
+        "设置 g_dwDealActionTick := GetTickCount + 4000。",
+        "设置 g_boDealEnd := True。"
+      ],
+      "newImplementation": "TrySendClassicDealEndAsync 在 CM_DEALEND 发送成功后设置 _legacyDealEndSent 并调用 BlockLegacyDealAction(nowMs)。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13396-13405",
+      "rules": [
+        "确认时若正在移动 -20..-29 的交易物品，调用 AddDealItem(g_MovingItem.item)。",
+        "随后清空 g_boItemMoving 和 g_MovingItem.item.s.Name。"
+      ],
+      "newImplementation": "RestoreClassicDealDragBeforeEnd 在 ItemDragSource.Deal 活跃时调用 world.TryRestoreDealMyItem(_itemDragItem)，随后 ClearItemDrag(false)。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "636-649",
+      "rules": [
+        "AddDealItem 只使用前 10 格。",
+        "可重叠物按名称累加 Dura。"
+      ],
+      "newImplementation": "MirWorldState.TryRestoreDealMyItem 使用前 10 格容量、可重叠按名称叠加和非重叠 MakeIndex 去重。"
+    }
+  ],
+  "implementedStates": [
+    "确认交易发送成功后统一设置 _legacyDealEndSent 作为交易内容修改锁定。",
+    "确认交易发送成功后统一进入旧 4000ms 动作阻塞。",
+    "确认交易时若正在拖拽本方交易物，会恢复到我方交易列表并清除拖拽覆盖。",
+    "可重叠交易物恢复时按物品名叠加 Dura，非重叠交易物按 MakeIndex 去重。",
+    "经典按钮 MouseUp 路径和旧 fallback 命中路径都复用同一确认 helper。",
+    "后续数量回包记录已让 SM_COUNTERITEMCHANGE 在确认前可更新交易数组并释放动作阻塞，确认后不再改交易数组也不释放交易动作阻塞。",
+    "后续按钮动作记录已拆分确认/取消按钮判断与内容修改判断，_legacyDealEndSent 不再阻止冷却结束后的确认或取消按钮发送。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 g_boDealEnd 的格子内容修改屏蔽状态、hover/down 禁用状态和透明真实命中仍未完整迁移。",
+    "pending rollback 已阶段接入发包前预清和失败恢复；旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支仍未完整迁移。",
+    "后续记录已覆盖 SM_COUNTERITEMCHANGE 的确认后交易数组屏蔽分支；英雄数量回包和完整交易结束服务端时序仍需继续审查。",
+    "旧交易结束后的完整状态复位、成功提示、音效和服务端时序仍需继续审查。",
+    "远端交易物品、远端金币和完整 TDGrid/TDButton 控件树未在本轮改变。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移 g_boDealEnd 完整禁用视觉和命中。",
+    "本轮没有完整迁移完整 g_DealDlgItem 待确认状态。",
+    "本轮没有完整迁移旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支。"
+  ]
+}

@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <DefineConstants Condition="'$(LyoMir2RuntimeModeComparison)' == 'true'">$(DefineConstants);LYOMIR2_RUNTIME_MODE_COMPARISON</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishAot)' == 'true' and '$(LyoMir2RuntimeModeComparison)' != 'true'">
+    <TrimmerRootAssembly Include="Arch" />
+    <TrimmerRootAssembly Include="DefaultEcs" />
+    <TrimmerRootAssembly Include="Collections.Pooled" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LyoMir2RuntimeModeComparison)' != 'true'">
+    <PackageReference Include="Arch" Version="2.1.0" />
+    <PackageReference Include="DefaultEcs" Version="0.17.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LyoMir2RuntimeModeComparison)' == 'true'">
+    <Compile Remove="ArchEcsCandidate.cs" />
+    <Compile Remove="DefaultEcsCandidate.cs" />
+  </ItemGroup>
+</Project>

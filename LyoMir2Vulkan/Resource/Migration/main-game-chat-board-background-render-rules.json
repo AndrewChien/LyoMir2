@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入 Play 场景聊天板逐行 FillRect 背景和 TextOut 前景色规则。",
+  "status": "main_game_chat_board_background_render_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 Play 场景底栏聊天板逐行背景和前景色绘制；完整聊天窗口、输入框、滚动条、真实字体度量和 GBK 字节级换行仍未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "694-747",
+      "rules": [
+        "AddChatBoardString 按 FontManager.Default.TextWidth(temp) 与 BOXWIDTH 换行。",
+        "每段保存 fcolor 到 ChatStrs.Objects，保存 bcolor 到 ChatBks。",
+        "最多保留 200 行。"
+      ],
+      "newImplementation": "Main.AddChatLine 保存 ChatLine.Color 和 ChatLine.BackgroundColor；LegacyChatBoardVisualRules 保持 200 行和宽度换行入口。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "9037-9046",
+      "rules": [
+        "DBottomDirectPaint 每行先按文本宽度和 12px 高度 FillRect 背景。",
+        "随后使用 TextOut 按原 fcolor 绘制正文。"
+      ],
+      "newImplementation": "Main.TryDrawBottomBarUi.DrawChatBoardLineBackgrounds 逐行绘制背景；AppendChatOverlay 使用 ChatLine.Color 普通绘制正文。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏聊天板背景改为逐行按文本宽度和背景色绘制，正文保留前景色普通绘制。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "记录本轮聊天板逐行背景阶段入口，保持未完成项未勾选。"
+    }
+  ],
+  "coveredState": [
+    "Play 场景聊天板不再绘制整块白色背景。",
+    "每条可见聊天行按 BackgroundWidth 和 12px 行高绘制背景。",
+    "每条可见聊天行使用保存的前景色绘制正文。",
+    "已有聊天板选择高亮保留并叠加在逐行背景之后。"
+  ],
+  "notCompleted": [
+    "真实旧 FontManager.Default.TextWidth 度量尚未完整复刻。",
+    "AddChatBoardString 的 GBK 字节级切分和递归换行仍未完整等价。",
+    "聊天窗口控件树、频道页、滚动条、复制/私聊、输入框 IME 和完整鼠标交互仍未迁移完成。",
+    "背景 FillRect 仍以 _whiteTexture 着色阶段承载，未完成 Vulkan 旧 TCustomCanvas.FillRect 像素级验证。"
+  ]
+}

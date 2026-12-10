@@ -1,0 +1,246 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 2 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1/" /p:OutDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:OutputPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:PublishDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\publish/" in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1
+// command took 5.4 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1/" /p:OutDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:OutputPath="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" /p:PublishDir="G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\publish/" --output "G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0/" in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1
+// command took 7.19 sec and exited with 0
+// ***** Done, took 00:00:12 (12.77 sec)   *****
+// Found 2 benchmarks:
+//   ProtocolSpanBenchmarks.LegacySliceDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+//   ProtocolSpanBenchmarks.SpanDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: 高性能)
+// **************************
+// Benchmark: ProtocolSpanBenchmarks.LegacySliceDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Performance.Benchmarks-ShortRun-1.dll --anonymousPipes 2752 3912 --benchmarkName Performance.Benchmarks.ProtocolSpanBenchmarks.LegacySliceDecodePacket --job ShortRun --benchmarkId 0 in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 119500.00 ns, 119.5000 us/op
+WorkloadJitting  1: 1 op, 1727100.00 ns, 1.7271 ms/op
+
+OverheadJitting  2: 16 op, 276900.00 ns, 17.3063 us/op
+WorkloadJitting  2: 16 op, 8798000.00 ns, 549.8750 us/op
+
+WorkloadPilot    1: 16 op, 6442200.00 ns, 402.6375 us/op
+WorkloadPilot    2: 32 op, 11436800.00 ns, 357.4000 us/op
+WorkloadPilot    3: 64 op, 22907000.00 ns, 357.9219 us/op
+WorkloadPilot    4: 128 op, 53008100.00 ns, 414.1258 us/op
+WorkloadPilot    5: 256 op, 109997400.00 ns, 429.6773 us/op
+WorkloadPilot    6: 512 op, 205019300.00 ns, 400.4283 us/op
+WorkloadPilot    7: 1024 op, 197359400.00 ns, 192.7338 us/op
+WorkloadPilot    8: 2048 op, 293846100.00 ns, 143.4795 us/op
+WorkloadPilot    9: 4096 op, 586701400.00 ns, 143.2376 us/op
+
+OverheadWarmup   1: 4096 op, 8500.00 ns, 2.0752 ns/op
+OverheadWarmup   2: 4096 op, 7700.00 ns, 1.8799 ns/op
+OverheadWarmup   3: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadWarmup   4: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadWarmup   5: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadWarmup   6: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadWarmup   7: 4096 op, 7600.00 ns, 1.8555 ns/op
+
+OverheadActual   1: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual   2: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual   3: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual   4: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual   5: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual   6: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual   7: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual   8: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual   9: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual  10: 4096 op, 8000.00 ns, 1.9531 ns/op
+OverheadActual  11: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual  12: 4096 op, 7600.00 ns, 1.8555 ns/op
+OverheadActual  13: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual  14: 4096 op, 7500.00 ns, 1.8311 ns/op
+OverheadActual  15: 4096 op, 7600.00 ns, 1.8555 ns/op
+
+WorkloadWarmup   1: 4096 op, 578322900.00 ns, 141.1921 us/op
+WorkloadWarmup   2: 4096 op, 583005800.00 ns, 142.3354 us/op
+WorkloadWarmup   3: 4096 op, 600098200.00 ns, 146.5083 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 4096 op, 592117300.00 ns, 144.5599 us/op
+WorkloadActual   2: 4096 op, 596593400.00 ns, 145.6527 us/op
+WorkloadActual   3: 4096 op, 606197100.00 ns, 147.9973 us/op
+
+// AfterActualRun
+WorkloadResult   1: 4096 op, 592109700.00 ns, 144.5580 us/op
+WorkloadResult   2: 4096 op, 596585800.00 ns, 145.6508 us/op
+WorkloadResult   3: 4096 op, 606189500.00 ns, 147.9955 us/op
+// GC:  236 0 0 1979760784 4096
+// Threading:  0 0 4096
+
+// AfterAll
+// Benchmark Process 43356 has exited with code 0.
+
+Mean = 146.068 μs, StdErr = 1.014 μs (0.69%), N = 3, StdDev = 1.756 μs
+Min = 144.558 μs, Q1 = 145.104 μs, Median = 145.651 μs, Q3 = 146.823 μs, Max = 147.995 μs
+IQR = 1.719 μs, LowerFence = 142.526 μs, UpperFence = 149.401 μs
+ConfidenceInterval = [114.027 μs; 178.110 μs] (CI 99.9%), Margin = 32.042 μs (21.94% of Mean)
+Skewness = 0.22, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 1 (50.0%) benchmark(s) to run. Estimated finish 2026-07-14 13:20 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: 高性能)
+// **************************
+// Benchmark: ProtocolSpanBenchmarks.SpanDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Performance.Benchmarks-ShortRun-1.dll --anonymousPipes 3700 2756 --benchmarkName Performance.Benchmarks.ProtocolSpanBenchmarks.SpanDecodePacket --job ShortRun --benchmarkId 1 in G:\DotnetGames\LyoMir2\LyoMir2\Performance\Benchmarks\bin\Release\net8.0\Performance.Benchmarks-ShortRun-1\bin\Release\net8.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 121100.00 ns, 121.1000 us/op
+WorkloadJitting  1: 1 op, 958500.00 ns, 958.5000 us/op
+
+OverheadJitting  2: 16 op, 288000.00 ns, 18.0000 us/op
+WorkloadJitting  2: 16 op, 3660500.00 ns, 228.7813 us/op
+
+WorkloadPilot    1: 16 op, 2898500.00 ns, 181.1563 us/op
+WorkloadPilot    2: 32 op, 5261600.00 ns, 164.4250 us/op
+WorkloadPilot    3: 64 op, 10671700.00 ns, 166.7453 us/op
+WorkloadPilot    4: 128 op, 19481900.00 ns, 152.2023 us/op
+WorkloadPilot    5: 256 op, 36988700.00 ns, 144.4871 us/op
+WorkloadPilot    6: 512 op, 57947000.00 ns, 113.1777 us/op
+WorkloadPilot    7: 1024 op, 42382100.00 ns, 41.3888 us/op
+WorkloadPilot    8: 2048 op, 80891600.00 ns, 39.4979 us/op
+WorkloadPilot    9: 4096 op, 162301600.00 ns, 39.6244 us/op
+WorkloadPilot   10: 8192 op, 325548300.00 ns, 39.7398 us/op
+WorkloadPilot   11: 16384 op, 658847700.00 ns, 40.2129 us/op
+
+OverheadWarmup   1: 16384 op, 30700.00 ns, 1.8738 ns/op
+OverheadWarmup   2: 16384 op, 30000.00 ns, 1.8311 ns/op
+OverheadWarmup   3: 16384 op, 34200.00 ns, 2.0874 ns/op
+OverheadWarmup   4: 16384 op, 30100.00 ns, 1.8372 ns/op
+OverheadWarmup   5: 16384 op, 30500.00 ns, 1.8616 ns/op
+OverheadWarmup   6: 16384 op, 43700.00 ns, 2.6672 ns/op
+OverheadWarmup   7: 16384 op, 30000.00 ns, 1.8311 ns/op
+
+OverheadActual   1: 16384 op, 30300.00 ns, 1.8494 ns/op
+OverheadActual   2: 16384 op, 30600.00 ns, 1.8677 ns/op
+OverheadActual   3: 16384 op, 38000.00 ns, 2.3193 ns/op
+OverheadActual   4: 16384 op, 30200.00 ns, 1.8433 ns/op
+OverheadActual   5: 16384 op, 30100.00 ns, 1.8372 ns/op
+OverheadActual   6: 16384 op, 43100.00 ns, 2.6306 ns/op
+OverheadActual   7: 16384 op, 30100.00 ns, 1.8372 ns/op
+OverheadActual   8: 16384 op, 43700.00 ns, 2.6672 ns/op
+OverheadActual   9: 16384 op, 30000.00 ns, 1.8311 ns/op
+OverheadActual  10: 16384 op, 30600.00 ns, 1.8677 ns/op
+OverheadActual  11: 16384 op, 30000.00 ns, 1.8311 ns/op
+OverheadActual  12: 16384 op, 30100.00 ns, 1.8372 ns/op
+OverheadActual  13: 16384 op, 39900.00 ns, 2.4353 ns/op
+OverheadActual  14: 16384 op, 30700.00 ns, 1.8738 ns/op
+OverheadActual  15: 16384 op, 30000.00 ns, 1.8311 ns/op
+OverheadActual  16: 16384 op, 30000.00 ns, 1.8311 ns/op
+OverheadActual  17: 16384 op, 30000.00 ns, 1.8311 ns/op
+
+WorkloadWarmup   1: 16384 op, 671394100.00 ns, 40.9786 us/op
+WorkloadWarmup   2: 16384 op, 655125700.00 ns, 39.9857 us/op
+WorkloadWarmup   3: 16384 op, 716502000.00 ns, 43.7318 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 16384 op, 643777000.00 ns, 39.2930 us/op
+WorkloadActual   2: 16384 op, 702091800.00 ns, 42.8523 us/op
+WorkloadActual   3: 16384 op, 671848100.00 ns, 41.0064 us/op
+
+// AfterActualRun
+WorkloadResult   1: 16384 op, 643746800.00 ns, 39.2912 us/op
+WorkloadResult   2: 16384 op, 702061600.00 ns, 42.8504 us/op
+WorkloadResult   3: 16384 op, 671817900.00 ns, 41.0045 us/op
+// GC:  224 0 0 1879048192 16384
+// Threading:  0 0 16384
+
+// AfterAll
+// Benchmark Process 19368 has exited with code 0.
+
+Mean = 41.049 μs, StdErr = 1.028 μs (2.50%), N = 3, StdDev = 1.780 μs
+Min = 39.291 μs, Q1 = 40.148 μs, Median = 41.005 μs, Q3 = 41.927 μs, Max = 42.850 μs
+IQR = 1.780 μs, LowerFence = 37.478 μs, UpperFence = 44.597 μs
+ConfidenceInterval = [8.574 μs; 73.523 μs] (CI 99.9%), Margin = 32.475 μs (79.11% of Mean)
+Skewness = 0.02, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-07-14 13:20 (0h 0m from now) **
+Successfully reverted power plan (GUID: 381b4222-f694-41f0-9685-ff5bb260df2e FriendlyName: 平衡)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ProtocolSpanBenchmarks-report.csv
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ProtocolSpanBenchmarks-report-github.md
+  BenchmarkDotNet.Artifacts\results\Performance.Benchmarks.ProtocolSpanBenchmarks-report.html
+
+// * Detailed results *
+ProtocolSpanBenchmarks.SpanDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 41.049 μs, StdErr = 1.028 μs (2.50%), N = 3, StdDev = 1.780 μs
+Min = 39.291 μs, Q1 = 40.148 μs, Median = 41.005 μs, Q3 = 41.927 μs, Max = 42.850 μs
+IQR = 1.780 μs, LowerFence = 37.478 μs, UpperFence = 44.597 μs
+ConfidenceInterval = [8.574 μs; 73.523 μs] (CI 99.9%), Margin = 32.475 μs (79.11% of Mean)
+Skewness = 0.02, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[38.528 μs ; 41.768 μs) | @@
+[41.768 μs ; 44.470 μs) | @
+---------------------------------------------------
+
+ProtocolSpanBenchmarks.LegacySliceDecodePacket: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 146.068 μs, StdErr = 1.014 μs (0.69%), N = 3, StdDev = 1.756 μs
+Min = 144.558 μs, Q1 = 145.104 μs, Median = 145.651 μs, Q3 = 146.823 μs, Max = 147.995 μs
+IQR = 1.719 μs, LowerFence = 142.526 μs, UpperFence = 149.401 μs
+ConfidenceInterval = [114.027 μs; 178.110 μs] (CI 99.9%), Margin = 32.042 μs (21.94% of Mean)
+Skewness = 0.22, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[143.506 μs ; 149.594 μs) | @@@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
+Intel Core i9-9900 CPU 3.10GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.100-preview.5.26302.115
+  [Host]   : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+
+Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+
+| Method                  | Mean      | Error    | StdDev   | Ratio | Gen0    | Allocated | Alloc Ratio |
+|------------------------ |----------:|---------:|---------:|------:|--------:|----------:|------------:|
+| SpanDecodePacket        |  41.05 μs | 32.47 μs | 1.780 μs |  0.28 | 13.6719 |    112 KB |        0.24 |
+| LegacySliceDecodePacket | 146.07 μs | 32.04 μs | 1.756 μs |  1.00 | 57.6172 | 472.01 KB |        1.00 |
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 μs        : 1 Microsecond (0.000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:13 (13.66 sec), executed benchmarks: 2
+
+Global total time: 00:00:27 (27.24 sec), executed benchmarks: 2
+// * Artifacts cleanup *
+Artifacts cleanup is finished

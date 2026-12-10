@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移底栏快捷栏 DBelt1DblClick 与键盘 1..6 调用 EatItem 的物品使用门控、吃药/拆分/开宝箱/穿戴动作分流；续补 DBelt1Click 主包 0..5 槽拿起、StdMode<=3 移动物放入/交换、来源阻挡规则、detached 英雄包移动物转主包发包路径，F1-F8/Ctrl+F1-F8 技能快捷键按旧绑定键施法，以及 DKeySelDlg 快捷键设置弹框的阶段性 modal 输入吞掉、HideAllControls 文本输入框隐藏恢复和 DKs* 按钮释放触发；本阶段继续把 DBelt1..6 从 MouseDown 立即执行收口到旧 TDButton 的按下捕获、MouseMove pressed 更新、MouseUp 同槽释放触发、150ms ClickInv 与同槽 450ms 双击窗口。",
+  "status": "main_game_bottom_belt_use_rules_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成快捷栏：物品单击/双击、拖拽放入/交换、英雄包转主包、可使用物品判断、技能键位、提示文本全量和按钮完整事件。",
+      "背包与英雄背包：旧窗口资源、分页、金币/扩展货币、重量、物品光效、数量文字、拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步和 CancelItemMoving 全来源。"
+    ],
+    "checked": false,
+    "reason": "当前覆盖底栏鼠标双击、键盘 1..6 的 EatItem 入口分流，续补 DBelt1Click 主包拿起/放入/交换及 detached 英雄包转主包子集，补回 F1-F8/Ctrl+F1-F8 只按旧绑定键施法，并让 DKeySelDlg 打开时阻断外部鼠标/键盘输入、隐藏可见聊天 IME TextBox、DKs* 按钮按旧 TDButton 在同按钮释放时触发；本阶段继续让 DBelt1..6 槽位点击按旧 TDButton 捕获/释放/节流执行，并另行固化 DBotBelt/DBeltWindow 的 DFM、配置、拖动边界和 R 热键空转事实。完整旧控件树、浮动 DBeltWindow 可视运行期、其它文本框 HideAllControls/RestoreHideControls 和 CancelItemMoving 全来源仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9364-9408",
+      "summary": "DBelt1Click 在未持有移动物时拿起 g_ItemArr[0..5] 并清空来源；持有移动物时按来源限制、英雄包转主包和 StdMode<=3 的交换/放入分支处理。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9410-9422",
+      "summary": "DBelt1DblClick 只在当前格有物品且 StdMode<=4 或 StdMode=31 时调用 frmMain.EatItem(idx)；移动物来源同格时调用 EatItem(-1)。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3061,4000-4267",
+      "summary": "键盘 1..6 直接调用 EatItem(slot)；EatItem 对 NeedIdentify>=4 跳过，对 StdMode<=3/31 发送吃药，对非吃药叠加且 Dura>1 发送拆分，对 StdMode=46 Shape 2..6 打开宝箱，否则按 GetTakeOnPosition 尝试穿戴。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "1963-1978,2599-2623,3114-3128",
+      "summary": "F1-F8 设置 ActionKey 后由 ProcessKeyMessages 调用 GetMagicByKey('1'..'8')；Ctrl+F1-F8 使用 ActionKey 12..19 调用 GetMagicByKey('E'..'L')；GetMagicByKey 只按 pm.Key 扫描 g_MagicList，没有按列表序号 fallback。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12899-13029",
+      "summary": "SetMagicKeyDlg 居中 DKeySelDlg 后 HideAllControls 并 ShowModal；HideAllControls 隐藏 frmMain 上可见 TEdit，确认按钮关闭弹框，键位按钮只更新 MagKeyCurKey，弹框可见期间持续 ProcOnIdle。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "984-1035,1499-1567",
+      "summary": "TDControl.InRange 默认按 FaceIndex 透明像素命中；TDButton.MouseDown 只设置 Downed/捕获，MouseUp 同按钮释放才执行 OnClickSound/OnClick，并用 ClickInv 做 150ms 节流。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2490-2520,9199-9422",
+      "summary": "DBelt1..6 初始化只设置矩形 Left/Top/Width/Height，实际图标由 DBelt1DirectPaint 绘制，未配置独立 FaceIndex；因此槽位点击按旧 TDButton 矩形命中，点击动作仍由 MouseUp 同按钮释放后进入 DBelt1Click/DBelt1DblClick。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DKsF1..DKsOk 控件属性",
+      "summary": "DKsF1..DKsNone 与 DKsOk 配置 ClickCount=csStone、OnClickSound=DLoginNewClickSound。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas",
+      "lines": "1843-1884",
+      "summary": "GetTakeOnPosition 将 5/6、10/11、15/16、19..30、2..4/25、41..50 非 9..45 等映射到旧装备槽位。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBeltUseRules.cs",
+      "summary": "新增并扩展底栏快捷栏使用/单击规则，区分 MouseDoubleClick、KeyboardShortcut 与主包移动物 EatItem(-1)，集中 NeedIdentify、StdMode<=4/31 鼠标双击门控、Eat/DismantleOne/OpenBox/TakeOn 分流，以及 DBelt1Click 的 PickUp/PlaceOrSwapMainBag/SendHeroBagToMasterBag 决策；本阶段补充 DBelt1..6 的 150ms ClickInv、按下捕获 pressed 判定、MouseUp 同槽触发和 450ms 同槽双击窗口规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMagicHotkeyRules.cs",
+      "summary": "新增 F1-F8 到 '1'..'8'、Ctrl+F1-F8 到 'E'..'L' 的旧技能快捷键映射，并按 ClientMagic.Key 扫描技能列表，显式禁止未绑定时按列表序号 fallback。"
+    },
+    {
+      "file": "MirClient.Core/Systems/SpellCastSystem.cs",
+      "summary": "新增 TryCastHotkeyMagic，先按 LegacyMagicHotkeyRules 查找绑定技能，再进入现有 CM_SPELL 发送路径。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏鼠标双击与键盘 1..6 改用 LegacyBottomBeltUseRules；吃药调用 BagUseSystem，非吃药叠加调用拆分，宝箱调用 BoxSystem，装备调用 EquipSystem；主包移动物同源/底栏双击改按 EatItem(-1) 入口分流，避免 StdMode<=4 且 NeedIdentify>=4 时被普通背包格过滤提前拦截；DBelt1Click 主包 0..5 接入数据级拿起、空格放入和已有格交换，并在英雄存活时把 detached 英雄包移动物交给 HeroBagExchangeSystem 发送 CM_HEROADDITEMTOPLAYER；本阶段将 DBelt1..6 从 MouseDown 立即执行改为 MouseDown 捕获、MouseMove 更新 pressed、MouseUp 同槽释放后才执行单击/双击，并按旧无 FaceIndex 槽位保持矩形命中；键盘和底栏魔法热区改为只按旧绑定键施法，摆摊营业中消费快捷键但不施法；DKeySelDlg 打开时鼠标点外不关闭、不冒泡，键盘只处理关闭、清空、选择和确认，其它键全部消费；打开期间隐藏可见聊天 IME TextBox 并在关闭、切页或关状态窗时恢复；DKs* 按钮按旧 TDButton 在 MouseUp 同按钮释放后触发，使用透明像素命中、150ms ClickInv 和 csStone 点击音。"
+    },
+    {
+      "file": "MirClient.Core/Systems/HeroBagExchangeSystem.cs",
+      "summary": "新增 detached 移动物交换发送入口，复用英雄包交换 pending 和 SM_GETITEMFROMHEROBAG/SM_HEROEXCHGBAGITEM_FAIL 回包恢复路径，避免 DBelt1Click 再次从已清空的英雄包槽删除物品。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 legacy bottom belt use/click rules 与 legacy magic hotkey rules 测试，覆盖药品、StdMode=4、装备、叠加拆分、宝箱、NeedIdentify、槽位边界、主包移动物放入/交换门控、旧来源阻挡、DBelt1..6 TDButton 捕获/释放/节流/双击窗口、F1-F8/Ctrl+F1-F8 映射和未绑定不按列表序号施法。"
+    }
+  ],
+  "coveredState": [
+    "DBelt1DblClick 不再对 StdMode=5 等装备直接发送 CM_EAT。",
+    "键盘 1..6 保持旧端直接 EatItem(slot) 入口，可对装备尝试穿戴。",
+    "StdMode<=3 或 StdMode=31 走 CM_EAT；StdMode=4 仍通过 GetTakeOnPosition 走穿戴分支。",
+    "主包移动物 EatItem(-1) 按旧表达式处理 StdMode<=4 或 StdMode=31 且 NeedIdentify<4，StdMode<=4 且 NeedIdentify>=4 不再被普通格子使用过滤提前拦截。",
+    "主包移动物 EatItem(-1) 的非直接吃药分支按旧顺序先拆分叠加物、再开宝箱、再尝试穿戴，底栏拖拽双击也复用同一分流。",
+    "非吃药叠加物且 Dura>1 先发送拆分 1 个。",
+    "StdMode=46 且 Shape=2..6 走宝箱预打开。",
+    "NeedIdentify>=4 和非 0..5 槽位被拦截。",
+    "DBelt1Click 在无移动物时可从主包 0..5 拿起物品并清空来源槽。",
+    "DBelt1Click 在持有主包 StdMode<=3 移动物时可放入空底栏槽，或与已有底栏槽交换并继续持有被替换物。",
+    "DBelt1Click 对检测、摊位、-97/-98、英雄装备来源和 StdMode>3 移动物保持旧端阻挡。",
+    "DBelt1Click 在持有英雄包 StdMode<=3 移动物且英雄存活时发送 CM_HEROADDITEMTOPLAYER；发送失败恢复拖拽物，服务端成功/失败回包继续复用英雄包交换 pending 恢复。",
+    "DBelt1..6 槽位单击/双击不再在 MouseDown 立即执行；现在按旧 TDButton 先捕获，MouseMove 移出会清 pressed，MouseUp 同槽才执行，并使用 150ms ClickInv。",
+    "DBelt1..6 双击判定移到有效释放后，只在同一槽 450ms 内触发；按下后释放到其它槽或槽外不会执行 DBelt1Click/DBelt1DblClick。",
+    "DBelt1..6 未配置独立旧 FaceIndex，槽位命中保持旧矩形控件语义，不声明透明像素命中已覆盖。",
+    "F1-F8 只查找绑定键 '1'..'8'，Ctrl+F1-F8 只查找绑定键 'E'..'L'；未绑定时不再按技能列表序号施法。",
+    "键盘快捷键和底栏魔法热区共用同一绑定键解析，摆摊营业中按旧端消费输入但不触发 CM_SPELL。",
+    "DKeySelDlg 打开后优先消费鼠标左右键：左键仅在旧键位/确认按钮热区内更新或提交，点窗外和右键都不会关闭弹框或穿透到状态窗、底栏和场景。",
+    "DKeySelDlg 打开后优先消费键盘：Esc 关闭，Back/Delete 清空，1..8/E..L 选择键位，Enter 提交；其它键不再穿透触发 F1 施法、底栏使用或窗口快捷键。",
+    "DKeySelDlg 打开后按旧 HideAllControls 子集隐藏正在显示的聊天 IME TextBox，并在弹框关闭、切换状态页或关闭状态窗时恢复可见性。",
+    "DKeySelDlg 的 DKs* 鼠标输入不再 MouseDown 即执行；必须在同一 FaceIndex 透明命中区域内 MouseUp 才更新键位或提交，并播放旧 csStone 点击音。"
+  ],
+  "notCompleted": [
+    "DBelt1..6 已阶段接入旧 TDButton 捕获、MouseMove pressed、MouseUp 同槽释放和 ClickInv 节流；DBotBelt/DBeltWindow 已另行固化 DFM、配置、提示、关闭保存、换向、拖动边界和 R 热键空转规则；但完整 TDButton/TDWindow 控件树、DWinCtl 统一分发、Arrived/Downed 视觉态、浮动 DBeltWindow 可视运行期和其它窗口来源仍未完整迁移。",
+    "DBelt1DblClick 的移动物同格 EatItem(-1) 已阶段接入主包移动物的吃药、StdMode=4 书籍确认、拆分、宝箱和穿戴子集；BuildAcus 特殊窗口和完整 g_MovingItem.Index 来源模型仍未完整迁移。",
+    "快捷栏技能键位的 F1-F8/Ctrl+F1-F8 施法入口已按旧 GetMagicByKey 收口，DKeySelDlg 也已阶段性吞掉外部输入，补回 HideAllControls 文本输入隐藏恢复、DKs* 释放触发、透明命中、ClickInv 和点击音，但通用 TDButton 控件树、其它文本框 HideAllControls/RestoreHideControls 和服务端确认/失败细节仍未完整迁移。",
+    "EatItem 中书籍学习确认弹框、BuildAcus 特殊窗口、英雄快捷包 HeroEatItem 和跨窗口 CancelItemMoving 全分支仍未完整迁移。"
+  ]
+}

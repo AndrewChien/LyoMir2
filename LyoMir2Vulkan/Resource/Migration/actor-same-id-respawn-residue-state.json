@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移同 ID Actor 再次出现的旧对象残留清理：当 active list 已无该 recogId、后续可创建动作重新创建同 ID Actor 时，清理旧 free actor 快照、删除队列、corpse marker、按 recogId 绑定的旧特效和同帧魔法音事件，并在 Main 侧清理映射到旧对象的运行时目标引用和提示。",
+  "status": "actor_same_id_respawn_residue_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "同 ID Actor 再次出现：按旧端先清旧对象再创建或复用，避免残留 draw-plan、名字板、tooltip 和地图格占位。"
+    ],
+    "checked": false,
+    "reason": "本轮覆盖 MirWorldState 中同 ID 重现时的 free snapshot、DeleteActor side-effect queue、actor-bound legacy/struck/magic effect 以及 owner-bound magic sound event 清理，并补 Main 侧新 active 对象创建时的 corpse marker、选中目标、自动攻击/挂机/挖尸目标和可映射 tooltip 清理；名字板缓存、独立鼠标 hover、地图格占位和完整 UI draw-plan 状态仍未逐路径迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3196-3208",
+      "rule": "FindActor 只搜索 m_ActorList 中的 active Actor；同 recogId 的旧 free object 不应被当作新的 active Actor。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3255-3416",
+      "rule": "NewActor 若 active list 已存在同 recogId 则直接返回旧对象；否则按新 feature/state 创建新 TActor 并加入 m_ActorList。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1157-1166, 1214-1227",
+      "rule": "旧 Actor 被 m_boDelActor 移入 g_FreeActorList 后，同时清理 g_TargetCret、g_FocusCret、g_MagicTarget；新 active Actor 不应继承旧对象的绘制/目标副作用。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState 在 TryApplyActorAction 新建同 ID Actor 成功时调用 ClearRespawnedActorResidue。",
+    "MirWorldState 在 TryApplyActorSimpleAction 新建同 ID Actor 成功时调用 ClearRespawnedActorResidue。",
+    "ClearRespawnedActorResidue 清理同 recogId 的 free actor 快照、延迟删除队列、LegacyHeroCharEffect、StruckEffect、MapMagicEffect owner、MagicEff owner/target 和 MagicSoundEvent owner。",
+    "LegacyActorRuntimeReferenceClearRules 新增 ResolveSameIdRespawn，只有新建 active 对象时才复用 DeleteActor 运行时引用清理规则，避免普通同 ID 动作更新误清当前目标。",
+    "LegacyActorLifecycleRules 新增 ShouldClearCorpseMarkerForAcceptedActorAction，固定只有动作消息真正创建/更新 active actor 后才清同 ID corpse marker。",
+    "Main.HandleActorAction 和 Main.HandleActorSimpleAction 在 previousAction=0 的同 ID 新建 active 对象路径调用 ClearRespawnedActorRuntimeReferences，清 selected target、auto-hit target、auto-play target/HUD、自动挖尸目标和绑定提示。",
+    "Main.HandleActorAction 和 Main.HandleActorSimpleAction 将 RemoveCorpseMarker 延后到预测移动确认或 TryApplyActorAction/TryApplyActorSimpleAction 成功之后，避免旧端会忽略的非创建动作误清同 ID 尸体 marker。",
+    "LegacyRespawnedActorClearsOldIdResidue 覆盖普通删除后同 ID 重现和 stale far 删除队列后同 ID 重现两条路径；LegacyDeleteActorClearsRuntimeTargetReferences 覆盖同 ID respawn runtime cleanup 边界。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyRespawnedActorClearsOldIdResidue"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "同 ID 重现时 Main 侧名字板缓存、独立鼠标 hover、未绑定运行时目标的 tooltip、完整尸体 marker 绘制时序和地图格占位仍需继续逐路径核对。",
+    "旧端对象引用级别的 m_EffectList 绑定无法完全等价为 recogId 绑定；后续特殊怪物/技能迁移仍需补充更细的 effect owner/target 生命周期。",
+    "active list 已存在同 recogId 时旧端 NewActor 直接复用对象，本轮未改变新端已存在 Actor 的更新语义。"
+  ]
+}

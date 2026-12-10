@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝寄售发起窗 DWYBDealDlg 的 DGridYBDeal 普通物品图标绘制偏移和数量叠绘边界。",
+  "status": "main_ybdeal_grid_icon_paint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "所有窗口资源选择必须按旧 WIL/WIS/WZL/PackData/PNG/Light 索引、坐标和状态规则执行；旧源码已有资源时不得用 _whiteTexture 或 C# 临时矩形替代背景、按钮、边框、槽位、页签、滚动条、提示框。",
+      "所有网格、列表和滚动控件补齐 hover、选中、拖拽、分页、双击、右键、滚轮、数据绑定和逐窗口绘制。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DGridYBDeal 普通物品图标位置公式和不叠加堆叠数量；完整资源查找、图片偏移、光效、hover/选中态、透明命中和完整控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25984-26010",
+      "summary": "DGridYBDealGridPaint 对普通寄售物品使用 Rect.Left+(ColWidth-d.Width) div 2-1、Rect.Top+(RowHeight-d.Height) div 2+1 绘制图标。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25993-25996",
+      "summary": "idx=9 金刚石数量和名称由文本分支绘制，不走普通物品图标叠加数量。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26000-26008",
+      "summary": "普通寄售物品绘制段只绘制图标，没有额外 Overlap/Dura 数量文本。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealPostWindowRules.cs",
+      "summary": "新增 GridIconOffsetX/GridIconOffsetY 与 GetGridItemIconPosition。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawYbPostItemIcon 改用旧图标偏移公式，并移除元宝寄售格额外堆叠数量绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 YbDealPostGridRulesFollowLegacyTDGrid，覆盖图标偏移公式。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整元宝寄售窗口和完整控件树继续保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "追加 DGridYBDeal 图标绘制阶段审查记录。"
+    }
+  ],
+  "coveredState": [
+    "普通寄售物品图标按旧 DGridYBDealGridPaint 公式绘制。",
+    "普通寄售物品格不再叠加新端额外堆叠数量。",
+    "图标偏移公式进入 Legacy UI 规则测试。"
+  ],
+  "notCompleted": [
+    "frmMain.GetWBagItemImg 的完整资源查找顺序、图片偏移、透明色和失败分支仍未完整迁移。",
+    "reserve[3] 光效、特殊物品叠加效果、旧调色板像素和完整 Vulkan 绘制模式仍未完整迁移。",
+    "DGridYBDeal 的 hover、选中态、右键、双击、滚轮、透明真实命中和完整事件冒泡仍未完整迁移。",
+    "GetMouseItemInfoHint 的完整提示文本、套装、多框展开和装备对比仍未完整迁移。"
+  ]
+}

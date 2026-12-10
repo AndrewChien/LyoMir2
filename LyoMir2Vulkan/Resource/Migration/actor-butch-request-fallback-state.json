@@ -1,0 +1,50 @@
+{
+  "id": "actor-butch-request-fallback-state",
+  "planItem": "J. 割肉/挖尸请求：按旧尸体选择、距离、m_boItemExplore 和动作锁进入发送。",
+  "scope": "阶段性迁移割肉/挖尸请求解析：按旧 ButchAnimal 的 Actor 列表顺序返回 1 格内第一个死亡对象；没有尸体时使用 g_DetectItemMineID fallback，即使 fallback 为 0 也进入 CM_BUTCH + CM_SITDOWN 和自动 sit 状态。",
+  "status": "actor_butch_request_fallback_partial",
+  "checked": false,
+  "notCheckedReason": "本轮只收口目标解析顺序和空 fallback 发送边界；割肉/挖尸结果、失败恢复、背包容量提示和完整动作互斥仍未完整迁移。",
+  "legacySources": [
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/PlayScn.pas",
+      "lines": "3526-3541",
+      "rule": "TPlayScene.ButchAnimal 遍历 m_ActorList，遇到第一个 m_boDeath 且 abs(currX-X)<=1、abs(currY-Y)<=1 的 Actor 即返回，不按距离排序。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "5551-5574",
+      "rule": "Alt+左键在 CanNextAction 和 ServerAcceptNextAction 通过后，若 ButchAnimal 找不到目标，仍调用 SendButchAnimal(..., g_DetectItemMineID)、发送 CM_SITDOWN 并置 g_boAutoSit=True。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "5963-5980",
+      "rule": "自动 sit tick 每次重新调用 ButchAnimal；找不到尸体时使用当前 g_DetectItemMineID，而不是复用上一次尸体 recog。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "7104-7111",
+      "rule": "SendButchAnimal 使用 MakeDefaultMsg(CM_BUTCH, actorid, X, Y, dir)，actorid 可以来自尸体 recog 或 g_DetectItemMineID。"
+    }
+  ],
+  "implemented": [
+    "LegacyActorTargetRules 新增 ResolveButchTargetRecogId，统一按旧 Actor 列表顺序、1 格 Chebyshev 范围和 detect item fallback 解析割肉/挖尸 recog。",
+    "Main 的 Alt+左键割肉路径改用 ResolveButchTargetRecogId，且只要成功解析点击地图格就进入发送；不再因 recog=0 跳过旧端 fallback 的 CM_BUTCH/CM_SITDOWN/自动 sit。",
+    "Main.ResolveLegacyAutoSitTarget 改为每次基于当前世界 Actor 和当前 DetectItemMineId 重新解析，避免没有尸体时复用上一次尸体 recog。",
+    "自动 sit tick 不再因 targetRecogId=0 跳过 CM_BUTCH，保持旧端空 fallback 也发送请求再坐下的行为。"
+  ],
+  "tests": [
+    {
+      "name": "LegacyButchTargetResolutionFollowsOldListOrderAndFallback",
+      "covers": [
+        "多个尸体候选按 Actor 列表首个 1 格内对象返回，而不是按最近距离返回",
+        "找不到尸体时返回 DetectItemMineId",
+        "DetectItemMineId 为 0 时仍返回 0，以便实际发送路径进入旧 fallback 分支"
+      ]
+    }
+  ],
+  "verification": {
+    "expectedPassedChecks": 653,
+    "fullBuild": "dotnet build LyoMir2Client.sln -c Release"
+  }
+}

@@ -1,0 +1,590 @@
+@page "/modules/events"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@inject IAdminEnvirManagementService EnvirService
+
+<PageTitle>活动</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>活动</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+        <button class="secondary-button" @onclick="ClearFilters" disabled="@isBusy">清空筛选</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    Notice="@notice" />
+
+@if (activityConfiguration is null || mapEventConfiguration is null)
+{
+    <AdminStatePanel Message="正在加载活动列表。" />
+}
+else
+{
+    var activityRows = GetFilteredActivityRows();
+    var mapEventRows = GetFilteredMapEventRows();
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">活动来源</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.SourceFileCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">活动条目</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.EntryCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">事件定义</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.EventDefinitionCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">事件标签</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.EventHandlerCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">任务定义</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.QuestDefinitionCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">定时器 Hook</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.TimerHookCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">玩法来源</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.GameplaySourceCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">地图事件文本</div>
+            <div class="metric-value">@FormatCount(mapEventConfiguration.EntryCount)</div>
+        </div>
+    </div>
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">语法错误</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.SyntaxErrorCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">未解析条目</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.UnparsedEntryCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">地图事件重复</div>
+            <div class="metric-value">@FormatCount(mapEventConfiguration.DuplicateTextCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">地图事件唯一</div>
+            <div class="metric-value">@FormatCount(mapEventConfiguration.UniqueEventTextCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">玩法源存在</div>
+            <div class="metric-value">@FormatCount(activityConfiguration.ExistingGameplaySourceCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">地图事件行数</div>
+            <div class="metric-value">@FormatCount(mapEventConfiguration.TotalLineCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">活动时间</div>
+            <div class="metric-value">@FormatTime(activityConfiguration.GeneratedAtUtc)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">事件时间</div>
+            <div class="metric-value">@FormatTime(mapEventConfiguration.GeneratedAtUtc)</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>活动概览</h2>
+            <span class="muted">@FormatTime(activityConfiguration.GeneratedAtUtc)</span>
+        </div>
+        <div class="surface-body">
+            @if (activityConfiguration.Warnings.Count > 0)
+            {
+                @foreach (var warning in activityConfiguration.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            }
+            else
+            {
+                <div class="notice ok">活动脚本来源解析正常，当前页面可用于运营查看与迁移核对。</div>
+            }
+            <div class="grid-two-columns">
+                <div class="field">
+                    <span>任务脚本</span>
+                    <div class="code-cell">@FormatCount(activityConfiguration.QuestTaskCount)</div>
+                </div>
+                <div class="field">
+                    <span>任务 Hook</span>
+                    <div class="code-cell">@FormatCount(activityConfiguration.QuestHookCount)</div>
+                </div>
+                <div class="field">
+                    <span>NPC 页面</span>
+                    <div class="code-cell">@FormatCount(activityConfiguration.NpcPageCount)</div>
+                </div>
+                <div class="field">
+                    <span>标准函数 Hook</span>
+                    <div class="code-cell">@FormatCount(activityConfiguration.StandardFuncHookCount)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>活动来源</h2>
+            <span class="muted">来源文件、编码、语法与未解析条目。</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>文件</th>
+                        <th>分类</th>
+                        <th>编码</th>
+                        <th>条目</th>
+                        <th>语法错误</th>
+                        <th>未解析</th>
+                        <th>大小</th>
+                        <th>SHA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in activityConfiguration.SourceFiles)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.RelativePath</td>
+                            <td>@item.Category</td>
+                            <td>@FormatValue(item.EncodingName)</td>
+                            <td>@FormatCount(item.EntryCount)</td>
+                            <td>@FormatCount(item.SyntaxErrorCount)</td>
+                            <td>@FormatCount(item.UnparsedEntryCount)</td>
+                            <td>@FormatBytes(item.SizeBytes)</td>
+                            <td class="code-cell">@ShortHash(item.Sha256)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>活动条目</h2>
+            <span class="muted">@FormatCount(activityRows.Count) / @FormatCount(activityConfiguration.EntryCount)</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="activityKeyword" @bind:event="oninput" placeholder="名称 / 标签 / 摘要 / 文件 / 表达式" />
+                </label>
+                <label>
+                    <span>类型</span>
+                    <select class="cell-input" @bind="activityKindFilter">
+                        <option value="">全部</option>
+                        @foreach (var kind in GetActivityKindOptions())
+                        {
+                            <option value="@kind">@kind</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>显示数量</span>
+                    <input class="cell-input" type="number" min="20" max="500" @bind="activityTake" />
+                </label>
+                <label>
+                    <span>当前选中</span>
+                    <input class="cell-input" value="@FormatActivitySelection()" readonly />
+                </label>
+            </div>
+            @if (activityRows.Count == 0)
+            {
+                <div class="empty">当前条件下没有活动条目。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>名称</th>
+                                <th>标签</th>
+                                <th>来源</th>
+                                <th>行号</th>
+                                <th>摘要</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in activityRows)
+                            {
+                                <tr class="@(selectedActivityEntry?.SourceFile == item.SourceFile && selectedActivityEntry?.LineNumber == item.LineNumber ? "selected-row" : null)" @onclick="() => SelectActivityEntry(item)">
+                                    <td>@item.EntryKind</td>
+                                    <td class="code-cell">@FormatValue(item.Name)</td>
+                                    <td>@FormatValue(item.Label)</td>
+                                    <td class="code-cell">@FormatValue(item.SourceFile)</td>
+                                    <td>@FormatCount(item.LineNumber)</td>
+                                    <td>@FormatShortText(item.Summary, 180)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (selectedActivityEntry is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>活动条目详情</h2>
+                <span class="muted">@FormatValue(selectedActivityEntry.EntryKind)</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label><span>名称</span><input class="cell-input" value="@FormatValue(selectedActivityEntry.Name)" readonly /></label>
+                    <label><span>标签</span><input class="cell-input" value="@FormatValue(selectedActivityEntry.Label)" readonly /></label>
+                    <label><span>来源</span><input class="cell-input" value="@FormatValue(selectedActivityEntry.SourceFile)" readonly /></label>
+                    <label><span>行号</span><input class="cell-input" value="@FormatCount(selectedActivityEntry.LineNumber)" readonly /></label>
+                </div>
+                <div class="surface-subtitle">摘要</div>
+                <pre class="preview-block">@FormatLongText(selectedActivityEntry.Summary)</pre>
+                @if (!string.IsNullOrWhiteSpace(selectedActivityEntry.RawExpression))
+                {
+                    <div class="surface-subtitle">原始表达式</div>
+                    <pre class="preview-block">@FormatLongText(selectedActivityEntry.RawExpression)</pre>
+                }
+                @if (selectedActivityEntry.Lines.Count > 0)
+                {
+                    <div class="surface-subtitle">命中行</div>
+                    <pre class="preview-block">@FormatLongText(string.Join(Environment.NewLine, selectedActivityEntry.Lines))</pre>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>玩法来源</h2>
+            <span class="muted">C# 运行脚本 / 文本玩法源。</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>路径</th>
+                        <th>类型</th>
+                        <th>存在</th>
+                        <th>编码</th>
+                        <th>文件数</th>
+                        <th>总行数</th>
+                        <th>数据行</th>
+                        <th>注释行</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in activityConfiguration.GameplaySources)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.RelativePath</td>
+                            <td>@item.SourceKind</td>
+                            <td><span class="@(item.Exists ? "status status-ok" : "status status-warning")">@(item.Exists ? "存在" : "缺失")</span></td>
+                            <td>@FormatValue(item.EncodingName)</td>
+                            <td>@FormatCount(item.FileCount)</td>
+                            <td>@FormatCount(item.TotalLineCount)</td>
+                            <td>@FormatCount(item.DataLineCount)</td>
+                            <td>@FormatCount(item.CommentLineCount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>地图事件</h2>
+            <span class="muted">@FormatTime(mapEventConfiguration.GeneratedAtUtc)</span>
+        </div>
+        <div class="surface-body">
+            @if (mapEventConfiguration.Warnings.Count > 0)
+            {
+                @foreach (var warning in mapEventConfiguration.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            }
+            <div class="grid-two-columns">
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="mapEventKeyword" @bind:event="oninput" placeholder="事件文本 / 原始行 / 行号" />
+                </label>
+                <label>
+                    <span>显示数量</span>
+                    <input class="cell-input" type="number" min="20" max="500" @bind="mapEventTake" />
+                </label>
+                <label>
+                    <span>唯一事件</span>
+                    <input class="cell-input" value="@FormatCount(mapEventConfiguration.UniqueEventTextCount)" readonly />
+                </label>
+                <label>
+                    <span>重复事件</span>
+                    <input class="cell-input" value="@FormatCount(mapEventConfiguration.DuplicateTextCount)" readonly />
+                </label>
+            </div>
+            @if (mapEventRows.Count == 0)
+            {
+                <div class="empty">当前条件下没有地图事件文本。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>行号</th>
+                                <th>事件文本</th>
+                                <th>重复</th>
+                                <th>原始行</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in mapEventRows)
+                            {
+                                <tr class="@(selectedMapEvent?.LineNumber == item.LineNumber ? "selected-row" : null)" @onclick="() => SelectMapEventEntry(item)">
+                                    <td>@FormatCount(item.LineNumber)</td>
+                                    <td class="code-cell">@FormatValue(item.EventText)</td>
+                                    <td><span class="@(item.IsDuplicate ? "status status-warning" : "status status-ok")">@(item.IsDuplicate ? "重复" : "唯一")</span></td>
+                                    <td>@FormatShortText(item.RawLine, 180)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (selectedMapEvent is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>地图事件详情</h2>
+                <span class="muted">第 @selectedMapEvent.LineNumber 行</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label><span>事件文本</span><input class="cell-input" value="@FormatValue(selectedMapEvent.EventText)" readonly /></label>
+                    <label><span>重复状态</span><input class="cell-input" value="@(selectedMapEvent.IsDuplicate ? "重复" : "唯一")" readonly /></label>
+                </div>
+                <div class="surface-subtitle">原始行</div>
+                <pre class="preview-block">@FormatLongText(selectedMapEvent.RawLine)</pre>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private AdminEnvirActivityConfigurationDto? activityConfiguration;
+    private AdminEnvirMapEventConfigurationDto? mapEventConfiguration;
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private bool isBusy;
+    private string activityKeyword = string.Empty;
+    private string activityKindFilter = string.Empty;
+    private string mapEventKeyword = string.Empty;
+    private int activityTake = 200;
+    private int mapEventTake = 200;
+    private AdminEnvirActivityEntryDto? selectedActivityEntry;
+    private AdminEnvirMapEventEntryDto? selectedMapEvent;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            activityConfiguration = await EnvirService.GetActivityConfigurationAsync(CancellationToken.None);
+            mapEventConfiguration = await EnvirService.GetMapEventConfigurationAsync(CancellationToken.None);
+            subtitle = "活动与地图事件列表已刷新：" + FormatTime(activityConfiguration.GeneratedAtUtc);
+            notice = "活动列表已刷新。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void ClearFilters()
+    {
+        activityKeyword = string.Empty;
+        activityKindFilter = string.Empty;
+        mapEventKeyword = string.Empty;
+        selectedActivityEntry = null;
+        selectedMapEvent = null;
+    }
+
+    private IReadOnlyList<AdminEnvirActivityEntryDto> GetFilteredActivityRows()
+    {
+        if (activityConfiguration is null)
+        {
+            return Array.Empty<AdminEnvirActivityEntryDto>();
+        }
+
+        var query = activityConfiguration.Entries.AsEnumerable();
+        var keyword = (activityKeyword ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            query = query.Where(item =>
+                Contains(item.EntryKind, keyword)
+                || Contains(item.Category, keyword)
+                || Contains(item.SourceFile, keyword)
+                || Contains(item.Key, keyword)
+                || Contains(item.Name, keyword)
+                || Contains(item.Label, keyword)
+                || Contains(item.MapName, keyword)
+                || Contains(item.MonsterName, keyword)
+                || Contains(item.ItemName, keyword)
+                || Contains(item.QuestScriptName, keyword)
+                || Contains(item.HookRegistrationKey, keyword)
+                || Contains(item.HookName, keyword)
+                || Contains(item.Message, keyword)
+                || Contains(item.Summary, keyword)
+                || Contains(item.RawExpression, keyword)
+                || item.Lines.Any(line => Contains(line, keyword)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(activityKindFilter))
+        {
+            query = query.Where(item => string.Equals(item.EntryKind, activityKindFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query.Take(Math.Clamp(activityTake, 20, 500)).ToArray();
+    }
+
+    private IReadOnlyList<AdminEnvirMapEventEntryDto> GetFilteredMapEventRows()
+    {
+        if (mapEventConfiguration is null)
+        {
+            return Array.Empty<AdminEnvirMapEventEntryDto>();
+        }
+
+        var query = mapEventConfiguration.Entries.AsEnumerable();
+        var keyword = (mapEventKeyword ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            query = query.Where(item =>
+                Contains(item.EventText, keyword)
+                || Contains(item.RawLine, keyword)
+                || Contains(item.LineNumber.ToString(CultureInfo.InvariantCulture), keyword));
+        }
+
+        return query.Take(Math.Clamp(mapEventTake, 20, 500)).ToArray();
+    }
+
+    private IReadOnlyList<string> GetActivityKindOptions()
+    {
+        if (activityConfiguration is null)
+        {
+            return Array.Empty<string>();
+        }
+
+        return activityConfiguration.Entries
+            .Select(item => item.EntryKind)
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private void SelectActivityEntry(AdminEnvirActivityEntryDto item)
+    {
+        selectedActivityEntry = item;
+    }
+
+    private void SelectMapEventEntry(AdminEnvirMapEventEntryDto item)
+    {
+        selectedMapEvent = item;
+    }
+
+    private string FormatActivitySelection()
+    {
+        return selectedActivityEntry is null
+            ? "-"
+            : FormatValue(selectedActivityEntry.EntryKind) + " / " + FormatValue(selectedActivityEntry.Name) + " / " + FormatValue(selectedActivityEntry.SourceFile);
+    }
+
+    private static string FormatLongText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+    }
+
+    private static string FormatShortText(string? value, int maxLength)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return "-";
+        }
+
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatCount(int value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatTime(DateTimeOffset value)
+    {
+        return value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatBytes(long value)
+    {
+        return value <= 0
+            ? "-"
+            : value.ToString("N0", CultureInfo.InvariantCulture) + " B";
+    }
+
+    private static string ShortHash(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "-";
+        }
+
+        var normalized = value.Trim();
+        return normalized.Length <= 8 ? normalized : normalized[..8];
+    }
+
+    private static bool Contains(string? value, string keyword)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "actor-butch-result-sitdown-state",
+  "planItem": "J. 割肉/挖尸结果：成功后隐藏尸体 body surface，失败后恢复可操作状态。",
+  "scope": "阶段性迁移割肉/挖尸结果回包中的 SM_BUTCH 可视动作：旧端只让非自己且已存在的 Actor 播放 SM_SITDOWN，不创建缺失 Actor，也不处理 g_MySelf。",
+  "status": "actor_butch_result_sitdown_partial",
+  "checked": false,
+  "notCheckedReason": "本轮只把 SM_BUTCH 结果动作从调试兜底提升为正式消息处理器并补测试；尸体 body surface 隐藏、失败恢复、背包容量和完整结果状态机仍未完整迁移。",
+  "legacySources": [
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "9945-9960",
+      "rule": "SM_BUTCH 解 TCharDesc 后，如果 msg.Recog 不是 g_MySelf.m_nRecogId，则 FindActor(msg.Recog)，找到后对该 Actor SendMsg(SM_SITDOWN, msg.param, msg.tag, msg.series, 0, 0, '', 0)。"
+    },
+    {
+      "file": "LyoMir2/GameSvr/Players/TPlayObject.Message.cs",
+      "lines": "1815-1820",
+      "rule": "服务端 RM_BUTCH 转发为 SM_BUTCH，recog 使用 ProcessMsg.BaseObject，param/tag/series 保留动作位置和方向。"
+    },
+    {
+      "file": "LyoMir2/GameSvr/Players/TPlayObject.Operate.cs",
+      "lines": "1126-1175",
+      "rule": "ClientGetButchItem 完成服务端结算后 SendRefMsg(RM_BUTCH, m_btDirection, m_nCurrX, m_nCurrY, 0, '')，客户端侧该回包主要驱动蹲下动作显示。"
+    }
+  ],
+  "implemented": [
+    "新增 MirButchMessageHandlers，正式注册 SM_BUTCH，按旧端忽略 recog=0、地图切换中、g_MySelf 和缺失 Actor。",
+    "SM_BUTCH 成功解包后按旧端对目标 Actor 应用 SM_SITDOWN，并使用 packet param/tag/series 作为动作坐标和方向。",
+    "MirDebugMessageHandlers 移除 SM_BUTCH 兜底，避免调试 handler 覆盖正式业务处理。",
+    "Main 注册 MirButchMessageHandlers，保留 SM_TEST 的调试 handler。"
+  ],
+  "tests": [
+    {
+      "name": "LegacyButchResultMessageDrivesRemoteSitdownOnly",
+      "covers": [
+        "已有非自己 Actor 收到 SM_BUTCH 后进入 SM_SITDOWN 并更新坐标、方向、feature/status",
+        "g_MySelf 收到 SM_BUTCH 时保持原状态",
+        "缺失 Actor 收到 SM_BUTCH 时不创建新 Actor"
+      ]
+    }
+  ],
+  "verification": {
+    "expectedPassedChecks": 654,
+    "fullBuild": "dotnet build LyoMir2Client.sln -c Release"
+  }
+}

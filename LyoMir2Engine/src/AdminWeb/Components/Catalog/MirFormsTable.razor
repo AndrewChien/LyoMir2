@@ -1,0 +1,28 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>WinForms</th>
+                <th>Web 区域</th>
+                <th>状态</th>
+                <th>参考来源</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    <td class="code-cell">@item.FormName</td>
+                    <td>@item.SuggestedWebArea</td>
+                    <td><span class="status status-warning">@item.MigrationStatus</span></td>
+                    <td class="code-cell">@item.ReferenceSourcePath</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminMirFormsMappingDto> Items { get; set; } = Array.Empty<AdminMirFormsMappingDto>();
+}

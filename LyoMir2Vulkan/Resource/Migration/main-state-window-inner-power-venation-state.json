@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 内功态 m_nIPStatePage=2 经络页的旧资源、坐标、穴位文案、选择按钮、训练按钮和确认后协议入口。",
+  "status": "main_state_window_inner_power_venation_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖 DStateWin 内功经络页的基础绘制、DBV/DBP/DBPH/DBTrainVenation 资源坐标、确认后 CM_TRAINVENATION/CM_BREAKPOINT 入口；内功技能页、连击页、英雄独立 DHStateWin、他人状态窗、完整 TDButton 控件树、透明命中、hover/down/disabled、完整旧提示和截图级像素对照仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "新增经络页资源索引、坐标、四条经络、五个穴位、等级门槛、金针数量、点位闪烁和确认文案规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/SeriesSkillSystem.cs",
+      "summary": "新增显式 hero 参数的经络选择、修炼和打穴重载，保留原调试入口。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "内功页新增经络页绘制，接入经络按钮、穴位按钮、训练按钮、tooltip 和确认后协议发送。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStateInnerPowerVenationRulesFollowOldDStateWinPaint，覆盖资源、坐标、可见性、闪烁图和文案规则。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 内功经络页阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5967-6117",
+      "rules": [
+        "m_nIPStatePage=2 使用 WMain[821+sex*2] 或 WMain[820+sex*2] 背景。",
+        "标题 WMain[830+tag] at bbx+96,bby+5。",
+        "经络光效 WMain[860+tag*10+level] DrawBlend at bbx,bby。",
+        "等级文本 g_VenationLvStrArr[level] at bbx+122,bby+143。",
+        "覆盖图 WMain[840+tag] at bbx,bby。"
+      ],
+      "newImplementation": "LegacyStateWindowRules 固化索引和坐标，Main.cs 在内功经络页按相同顺序绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2047-2054, 7526-7547",
+      "rules": [
+        "DBTrainVenation WMain[814] at 42,259。",
+        "DBV1..4 WMain[812] at 174,70+23*i。",
+        "DBV2..4 由前一经络 Point>=5 解锁。"
+      ],
+      "newImplementation": "GetInnerPowerVenationButtonRect/GetInnerPowerVenationTrainButtonRect/IsInnerPowerVenationButtonVisible 固化。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "630-704",
+      "rules": [
+        "g_VaInfos UI_0508 点位 pt1/pt2。",
+        "四条经络的五个穴位名称和 Hint。"
+      ],
+      "newImplementation": "GetInnerPowerVenationPointLayout/GetInnerPowerVenationPointName/GetInnerPowerVenationPointHint 固化。"
+    },
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "4104-4129",
+      "rules": [
+        "g_VLevelStr、g_VaStrs、g_JobofSeriesSkill。",
+        "g_VNeedLevels 和 g_VLvNeesAcus。"
+      ],
+      "newImplementation": "FormatInnerPowerVenationTrainConfirm/GetInnerPowerVenationNeedLevel/GetInnerPowerVenationNeedleCount 固化。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13072-13175, 27835-27865",
+      "rules": [
+        "DBP1DirectPaint 使用 WMain[850/851] 和下一穴位 WMain[853] 或 WMain[852+level] 闪烁。",
+        "DBP1MouseUp 确认后发送 CM_BREAKPOINT。",
+        "DBTrainVenationMouseUp 确认后发送 CM_TRAINVENATION。"
+      ],
+      "newImplementation": "Main.cs 绘制点位基础图和闪烁叠加，并通过 ShowModalAsync 确认后调用 SeriesSkillSystem 发送旧协议。"
+    }
+  ],
+  "newTests": [
+    "LegacyStateInnerPowerVenationRulesFollowOldDStateWinPaint"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 379
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "m_nIPStatePage=1 内功技能页仍缺 g_IPMagicList 等价来源、技能图标、熟练度、快捷键和提示完整迁移。",
+    "m_nIPStatePage=3 连击页仍缺 g_MagicList2、连击槽、随机组合、设置连击和触发链路。",
+    "英雄独立 DHStateWin 尚未完整迁移；本轮只让现有共享状态窗路径可读取英雄经络数据，不等价于旧 DHStateWin 控件树。",
+    "经络页 hover/down/disabled、透明像素命中、旧 DScreen.ShowHint 富文本排版、失败回包弹框和截图级像素对照仍未完整迁移。"
+  ]
+}

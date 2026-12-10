@@ -1,0 +1,7 @@
+// Validating benchmarks:
+// Benchmark Phase2OutputCoalescingBenchmarks.LegacyRejectedThenSynchronousFallback: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+//    * Benchmarked method `LegacyRejectedThenSynchronousFallback` is within a sealed class, Declaring type must be unsealed.
+
+// Benchmark Phase2OutputCoalescingBenchmarks.CoalescedInFixedOutputSlot: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+//    * Benchmarked method `CoalescedInFixedOutputSlot` is within a sealed class, Declaring type must be unsealed.
+

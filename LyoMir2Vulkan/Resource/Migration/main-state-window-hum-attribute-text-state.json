@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 UI_0508 主角 DStateWin 装备页人物属性字样。",
+  "status": "main_state_window_hum_attribute_text_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 UI_0508 主角 DStateWin 装备页人物属性字样；真实隶书字体族、非 UI_0508 坐标分支、UserState1 他人状态窗、英雄状态窗是否需要同类规则、时装、内力状态图、完整 TDWindow/TDButton 控件树、透明命中、完整点击音和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStateWindowRules.cs",
+      "summary": "新增 g_sHumAttr 文案、颜色、坐标、字号和 legacy 字体名记录，并提供 TryBuildHumAttributeTextLine。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "主角状态窗纸娃娃路径传入 ActorMarker.Attribute 并排队人物属性字样；属性字样不再单独阻断纸娃娃贴图缺失时的 fallback。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyStateWindowRulesFollowOldDStateWinDialog，覆盖人物属性字样文案、坐标、颜色、字号和非法属性值跳过。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "209",
+      "rules": [
+        "g_sHumAttr[1..5] = ('金','木','水','火','土')。"
+      ],
+      "newImplementation": "LegacyStateWindowRules.HumAttributeLabels。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5810-5816",
+      "rules": [
+        "UI_0508 DStateWin 装备页当 g_Myself.m_btAttribute in [1..5] 时绘制人物属性字样。",
+        "颜色依次为 GetRGB(149), GetRGB(221), GetRGB(147), GetRGB(057), GetRGB(045)。",
+        "坐标为 SurfaceX(Left + 170), SurfaceY(Top + 52)，字号 24，legacy 字体名为 隶书。"
+      ],
+      "newImplementation": "LegacyStateWindowRules.TryBuildHumAttributeTextLine + Main.TryDrawStatePaperDoll.TryDrawHumAttributeText。"
+    },
+    {
+      "file": "MirClient/MirClinet.dproj",
+      "lines": "122,148",
+      "rules": [
+        "当前主配置 DCC_Define 包含 UI_0508。"
+      ],
+      "newImplementation": "本阶段按 UI_0508 分支迁移。"
+    }
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passed": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "warningNote": "最终完整 Release 编译无 warning；NETSDK1057 预览 SDK 为 message 输出。"
+    }
+  },
+  "notCompleted": [
+    "旧端 BoldTextOut 指定 24 号 隶书；当前 NameDrawInfo 文本管线尚不能指定字体族，只记录 legacy 字体名。",
+    "非 UI_0508 分支主角人物属性字样使用 Left+28,Top+88，本轮未迁移。",
+    "UserState1 他人状态窗人物属性字样仍未接入。",
+    "英雄独立 DHStateWin 是否需要同类规则尚未找到当前 UI_0508 旧源码证据，本轮不迁移、不标完成。",
+    "时装 U_FASHION、内力状态图、完整 TDWindow/TDButton 控件树、透明命中、完整点击音、真实字体栅格和截图级像素对照仍未完整迁移。"
+  ]
+}

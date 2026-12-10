@@ -1,0 +1,119 @@
+{
+  "SchemaVersion": 1,
+  "CapturedAtUtc": "2026-07-13T22:47:50.4641882+00:00",
+  "SourceRevision": "1.0.0\u002B9d063e4885540bf4e246e836aa912c2d274e0dd8",
+  "Passed": true,
+  "Environment": {
+    "Framework": ".NET 8.0.28",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "Architecture": "X64",
+    "LogicalProcessorCount": 16
+  },
+  "Policy": {
+    "Trials": 11,
+    "WarmupInvocations": 256,
+    "OperationsPerTrial": 100000,
+    "CorrectnessGate": "Generated-shape proxies must produce the same checksum as the current/reflection baseline before timing.",
+    "OrderingPolicy": "Method order is shuffled with a fixed seed for each trial; medians are reported."
+  },
+  "Inventory": {
+    "SourceGeneratorImplementations": 0,
+    "PacketTypes": 35,
+    "PacketWriters": 32,
+    "PacketReaders": 32,
+    "CachedProductionQueries": 3,
+    "StaticCommandGroups": 164,
+    "StaticCommandsUseReflection": true,
+    "DynamicScriptFiles": 1790,
+    "DynamicScriptModules": 1785,
+    "DynamicScriptsUseReflection": true
+  },
+  "Benchmarks": [
+    {
+      "Id": "protocol-client-packet",
+      "BaselineMethod": "current-get-buffer",
+      "OperationsPerTrial": 100000,
+      "Methods": [
+        {
+          "Method": "current-get-buffer",
+          "MedianNanosecondsPerOperation": 155.797,
+          "AllocatedBytesPerOperation": 424,
+          "SpeedupVsBaseline": 1,
+          "AllocationReductionVsBaseline": 0,
+          "Checksum": 381833361
+        },
+        {
+          "Method": "generated-array",
+          "MedianNanosecondsPerOperation": 13.547,
+          "AllocatedBytesPerOperation": 40,
+          "SpeedupVsBaseline": 11.50047981102827,
+          "AllocationReductionVsBaseline": 0.9056603773584906,
+          "Checksum": 381833361
+        },
+        {
+          "Method": "generated-span-reuse",
+          "MedianNanosecondsPerOperation": 17.304,
+          "AllocatedBytesPerOperation": 0,
+          "SpeedupVsBaseline": 9.003525196486363,
+          "AllocationReductionVsBaseline": 1,
+          "Checksum": 381833361
+        }
+      ]
+    },
+    {
+      "Id": "static-command-dispatch",
+      "BaselineMethod": "reflection-invoke",
+      "OperationsPerTrial": 100000,
+      "Methods": [
+        {
+          "Method": "reflection-invoke",
+          "MedianNanosecondsPerOperation": 33.852,
+          "AllocatedBytesPerOperation": 40,
+          "SpeedupVsBaseline": 1,
+          "AllocationReductionVsBaseline": 0,
+          "Checksum": 1118174225
+        },
+        {
+          "Method": "generated-delegate",
+          "MedianNanosecondsPerOperation": 0.928,
+          "AllocatedBytesPerOperation": 0,
+          "SpeedupVsBaseline": 36.478448275862064,
+          "AllocationReductionVsBaseline": 1,
+          "Checksum": 1118174225
+        }
+      ]
+    }
+  ],
+  "Assessments": [
+    {
+      "Area": "protocol-codec",
+      "Decision": "PilotRecommended",
+      "Evidence": "Current Packets.GetBuffer uses MemoryStream/BinaryWriter plus a final copy. A generated Span codec can remove stream objects and intermediate buffers.",
+      "RequiredBoundary": "Pilot one fixed packet family only after a canonical schema, golden byte vectors, short-buffer rejection, and old/new differential tests exist."
+    },
+    {
+      "Area": "component-query",
+      "Decision": "NoGenerator",
+      "Evidence": "All three production DefaultEcs EntitySet queries are constructed once and cached; no runtime reflection or per-tick query construction remains.",
+      "RequiredBoundary": "Re-evaluate only if a profiler identifies query construction or component-access boilerplate as a material cost."
+    },
+    {
+      "Area": "static-command-binding",
+      "Decision": "ProfileBeforePilot",
+      "Evidence": "A generated delegate removes MethodInfo.Invoke overhead, but the existing fixed load Trace does not identify command dispatch as a hotspot.",
+      "RequiredBoundary": "Collect command-heavy production-equivalent traces before replacing the 164-group reflection registry."
+    },
+    {
+      "Area": "dynamic-script-binding",
+      "Decision": "NoMainBuildGenerator",
+      "Evidence": "The 1,785 script modules are compiled at runtime into collectible assemblies, so the GameSvr build cannot generate their catalog.",
+      "RequiredBoundary": "Keep runtime discovery unless reload profiling proves registration material; any generator would have to run inside ScriptCompiler and preserve hot-reload ordering/catalog semantics."
+    }
+  ],
+  "Limitations": [
+    "The generated implementations are hand-written generated-shape proxies, not a production Roslyn generator.",
+    "Microbenchmarks isolate codec and invocation mechanics; they do not represent end-to-end server throughput.",
+    "Source generation cannot remove a copy unless callers also accept a destination Span or writer contract.",
+    "The existing Trace is not command-heavy and does not approve static command generation for production."
+  ]
+}

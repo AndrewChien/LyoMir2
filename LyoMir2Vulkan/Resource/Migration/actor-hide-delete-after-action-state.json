@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 m_boDelActionAfterFinished：覆盖 TFireDragon race 83 死亡动作和 herb-like actor SM_DIGDOWN 的隐藏提前退出、动作结束删除以及新端可映射删除目标清理。",
+  "status": "actor_hide_delete_after_action_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 race 83 TFireDragon 死亡动作和当前新端已识别 herb-like race 的 SM_DIGDOWN 等待动作结束删除；g_FreeActorList/m_dwDeleteTime 的可映射释放池子集已由后续 actor-free-list-delete-time-state 覆盖，但完整 DeleteActor 副作用、完整尸体 TTL、其它特殊 Actor 类和服务端交错仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3641-3645",
+      "rule": "SM_HIDE 找到 actor 后，m_boDelActionAfterFinished 或 m_nWaitForRecogId<>0 时直接 Exit。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3319-3320",
+      "rule": "动作运行结束后，若 m_boDelActionAfterFinished=True，则设置 m_boDelActor=True。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1162-1174,1223-1234",
+      "rule": "m_boDelActor actor 从活动列表移入 g_FreeActorList，并记录 m_dwDeleteTime。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:13822-13827",
+      "rule": "g_FreeActorList 中 actor 超过 60 秒才真正 Free。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3097-3126",
+      "rule": "TFireDragon.CalcActorFrame 在 SM_DEATH/SM_NOWDEATH 且 m_btRace<>120 时设置 m_boDelActionAfterFinished。"
+    },
+    {
+      "source": "MirClient/HerbActor.pas:186-191",
+      "rule": "TKillingHerb.CalcActorFrame 在 SM_DIGDOWN 时设置 m_boDelActionAfterFinished。"
+    }
+  ],
+  "implemented": [
+    "ActorMarker 新增 DeleteAfterActionFinished，作为旧 m_boDelActionAfterFinished 的阶段状态。",
+    "TryApplyActorAction 在 TFireDragon race 83 的 SM_DEATH/SM_NOWDEATH 设置等待动作结束删除；race 120 火龙魂死亡路径不设置。",
+    "TryApplyActorSimpleAction 在 herb-like race 13/80/33/34/35 的 SM_DIGDOWN 设置等待动作结束删除。",
+    "ApplyActorHide 遇到 DeleteAfterActionFinished actor 时提前返回 false，不立即删除 actor。",
+    "SM_HIDE 在 DeleteAfterActionFinished 早退时不触发 onHideActor、不清运行时目标引用、不删除 actor。",
+    "MirWorldState.Tick 在动作结束后删除等待 actor，并把删除 id 放入队列供上层执行可映射 DeleteActor 副作用；删除快照由后续 actor-free-list-delete-time-state 阶段保留。",
+    "Main 每帧消费动作结束删除队列，复用 HandleActorDeleted 清当前选中目标和自动普通攻击目标。",
+    "新增 legacy 行为测试覆盖 TFireDragon race 83/race 120 差异、SM_HIDE 等待不会触发消息层隐藏副作用和 herb-like SM_DIGDOWN 动作结束删除。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyDeleteAfterActionFinishedWaitsBeforeRemovingActor",
+      "LegacyKillingHerbDigDownDeletesAfterActionFinished"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "其它 AxeMon/HerbActor 特殊类尚未纳入完成边界。",
+    "g_FreeActorList、m_dwDeleteTime 和 60 秒延迟释放池的可映射快照保留已由后续 actor-free-list-delete-time-state 覆盖；完整 Delphi 对象指针身份、CleanObjects 直接 Free 和 TActor.Free 资源释放副作用仍未复刻。",
+    "DeleteActor 仍只清理新端可映射的选中目标和自动普通攻击目标；g_TargetCret/g_FocusCret/g_MagicTarget、魔法锁定目标、焦点高亮和施法链仍未完整拆分复刻。",
+    "完整尸体保留、隐藏消息后的清理 TTL、死亡动画结束后删除时序和服务端交错仍未完成。",
+    "race 120 火龙魂完整 LightningTimer 调度/光照/去重仍未完成。"
+  ]
+}

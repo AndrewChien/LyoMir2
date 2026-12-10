@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移聊天窗口 g_ChatWindowLines、DBChatRangeClick 的 4/8/12 行数规则，以及 DBChatStatus/DBChatRange 的旧 TDButton 释放时序和 ClickCount=csNorm 点击音。",
+  "status": "main_game_chat_window_button_sound_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖展开聊天板行数、DBChatRangeClick 阶段映射、DBChatStatus/DBChatRange 的 MouseDown/MouseMove/MouseUp 释放时序和 csNorm 普通点击音；旧 DBChat 控件树、滚动条、聊天记录窗口、频道和输入框完整行为仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1267-1269",
+      "summary": "g_ChatStatusLarge 默认 False，g_ChatWindowLines 默认 12。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24337-24345",
+      "summary": "DBChatRangeClick 按 +4 循环 4/8/12，并更新 DMBChat.SlotLen 为 12 * (Round(g_ChatWindowLines * 1.25) + 3)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24348-24364",
+      "summary": "DBChatRangeDirectPaint 普通/按下使用 FaceIndex，悬停使用 FaceIndex+1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24405-24427",
+      "summary": "DBChatStatusClick 只切换 g_ChatStatusLarge；DirectPaint 普通不额外绘制，按下使用 FaceIndex，悬停使用 FaceIndex+1。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24474-24476",
+      "summary": "DBChatWinMouseDown 使用 g_ChatWindowLines 计算 nY，并用 12px 行高映射 ChatBoardTop。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24429-24450",
+      "summary": "DBChatWinDirectPaint 的 DrawBlend_Mix 背景绘制和 TextOutA 文字输出均为注释分支；行数变量只影响命中和旧注释循环边界，不代表旧端有额外展开背景资源正在绘制。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4598-4620",
+      "summary": "默认底栏聊天板命中区底边为 SCREENHEIGHT - 22。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16375-16382",
+      "summary": "DBotMouseMove 对 DBChatRange 显示“改变大小”，对 DBChatStatus 按 g_ChatStatusLarge 显示“显示聊天栏/隐藏聊天栏”。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1558",
+      "summary": "TDButton MouseDown 先检查 ClickInv <= 150，通过后才 Downed=True/SetDCapture；MouseUp 同按钮内且未节流才更新 ClickInv 并触发 OnClick。"
+    },
+    {
+      "source": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "FState.dfm:DBChatStatus/DBChatRange; FState.pas:5074-5081",
+      "summary": "DBChatStatus/DBChatRange 配置 ClickCount=csNorm 与 OnClickSound=DLoginNewClickSound；csNorm 映射 s_norm_button_click。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增行数循环、DMBChat SlotLen、展开/折叠可见行数、动态 top、动态点击区、动态可见行生成规则，并补 DBChatStatus/DBChatRange 按钮尺寸、ClickInv、MouseUp 触发、DirectPaint 状态、点击音规则和 DBChatWinDirectPaint 注释绘制边界。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "展开状态下聊天板绘制、逐行背景、选择和点击命中使用 _chatWindowLines；范围按钮按旧 4/8/12 循环；DBChatStatus/DBChatRange 从 MouseDown 立即执行改为旧 TDButton 捕获、MouseMove 更新按下态、MouseUp 同按钮释放触发，并在业务执行前播放旧普通按钮音。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增聊天窗口行数、DBChatStatus/DBChatRange 150ms ClickInv、DirectPaint 状态偏移和点击音规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整聊天窗口项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "折叠聊天板仍使用旧 VIEWCHATLINE=9。",
+    "展开聊天板使用 g_ChatWindowLines 的 4/8/12 可见行数。",
+    "DBChatRange 阶段按钮按 12 -> 4 -> 8 -> 12 循环。",
+    "展开聊天板 top 随行数变化并保持底边对齐 SCREENHEIGHT-22。",
+    "聊天正文、逐行背景和点击索引共用同一可见行数。",
+    "DBChatStatus/DBChatRange 阶段按钮改为 MouseDown 捕获、MouseMove 离开/移回更新按下态、MouseUp 同按钮内才执行业务，并保留旧 150ms ClickInv 预节流。",
+    "规则层记录 DBChatStatus 普通不额外绘制、按下 FaceIndex、悬停 FaceIndex+1，以及 DBChatRange 普通/按下 FaceIndex、悬停 FaceIndex+1 的 DirectPaint 状态差异。",
+    "DBChatStatus/DBChatRange 成功 MouseUp 时按旧 ClickCount=csNorm 播放普通按钮点击音。",
+    "DBChatWinDirectPaint 的背景和文字输出为旧端注释代码，已用规则常量和测试明确排除为活跃绘制项。"
+  ],
+  "notCompleted": [
+    "未创建旧 DBChat/DBChatWin/DMBChat/DBChatPrev/DBChatNext/DBDBChatScroll 控件树。",
+    "旧 DBChatWin 背景不是活跃绘制缺口；滚动条资源已有阶段规则但真实 DBChat/DBChatWin/DMBChat 控件树、父子可见性和遮挡冒泡仍未完整迁移。",
+    "DBChatWinMouseDown 的局部坐标 nY 负坐标命中只做阶段映射，未完整等价。",
+    "DBChatStatus/DBChatRange 仍未接入完整旧 TDButton 控件树、透明像素真实命中和按旧 FaceIndex 的独立贴图绘制。",
+    "聊天记录窗口、频道页、复制粘贴、IME、选区和右键菜单仍未完整迁移。"
+  ]
+}

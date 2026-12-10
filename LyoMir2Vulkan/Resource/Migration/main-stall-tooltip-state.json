@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐旧 DGridStoreGridMouseMove 的基础提示售价规则：命名物品且无命名移动物时显示提示，按 DWHeroStore Top=160 计算锚点，并追加 GoldType=4/5 的旧售价行。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖自己摊位基础提示售价、拖拽屏蔽和他人摊位元宝售价格式修正；旧 GetMouseItemInfoHint 全量文本、套装提示、完整提示系统、异常回包组合和完整控件事件仍未完成。"
+    },
+    {
+      "item": "实现旧提示框行为：物品提示、技能提示、NPC 菜单提示、系统提示、COLOR= 颜色标记、粗体首行、固定宽度、向上/向左展开。",
+      "checked": false,
+      "reason": "本轮只为 DGridStore 追加旧售价片段并接入现有 MirLegacyTooltipSystem；旧物品提示全文、装备对比、多框展开、真实字体/底图和 manager 生命周期仍未完整接入。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "FState.pas:16987-17023",
+      "rule": "DGridStoreGridMouseMove 仅在 DWHeroStore.Visible 且 idx in 0..9 时处理；只在 g_MovingItem.item.s.Name='' 时调用 GetMouseItemInfoHint 并显示提示。"
+    },
+    {
+      "source": "FState.pas:17007-17021",
+      "rule": "NeedIdentify=4 追加 GetGoldStr 金币售价并标 $FF00；NeedIdentify=5 追加 GetGoldStr 元宝售价并标 clYellow；锚点是 Left + ACol*38, Top + (ARow+1)*36。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStallWindowRules.cs",
+      "summary": "新增 ShouldShowOwnStallTooltip、FormatOwnStallPriceHintLine 和 AppendOwnStallPriceHintLine，并把他人摊位元宝售价修正为旧 GetGoldStr 输出。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "自己摊位提示在自绘 fallback 与经典资源路径中复用 core helper；拖拽命名物品时不显示提示，GoldType=4/5 售价按旧颜色片段输出。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增自己摊位售价行和拖拽屏蔽两项行为测试，并修正他人摊位元宝售价断言。"
+    }
+  ],
+  "covered": [
+    "命名本地摊位物品且无命名移动物时显示 DGridStore 提示。",
+    "拖拽命名物品时屏蔽 DGridStore 提示。",
+    "GoldType=4 追加 <售价: 1,234,567金币|c=$FF00> 形式售价行。",
+    "GoldType=5 追加 <售价: 1,234,567元宝|C=clYellow> 形式售价行。",
+    "非 4/5 价格类型不追加售价行。"
+  ],
+  "newTests": [
+    "ClassicOwnStallTooltipPriceLinesFollowLegacy",
+    "ClassicOwnStallTooltipSuppressedWhileMoving"
+  ],
+  "notCompleted": [
+    "旧 GetMouseItemInfoHint 全量文本、套装提示、装备对比、多框展开和图片段仍未完整迁移。",
+    "g_MouseItem、g_ShowSuite、THintMgr 三路 manager 生命周期、阻塞式旧提示刷新时序和真实旧字体测量仍未完整迁移。",
+    "DGridStore 完整 TDGrid 右键、双击、滚轮、透明真实命中、异常放回组合和服务端全量回包交错仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 316,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

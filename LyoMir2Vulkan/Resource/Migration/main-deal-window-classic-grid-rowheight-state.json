@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDGrid/DDRGrid 的旧 TDGrid.RowHeight=32 与运行时控件高度 33*2 的绘制、普通命中和控件消费边界；后续记录已补我方 DDGrid 空白格和底部额外控件区域的 MouseDown 捕获与 MouseUp 消费语义，并把可见槽位 visibleSlot 维持为前 10 格、交易格物品图标旧 -1/+1 偏移和完整贴图绘制一并写回迁移记录。",
+  "status": "main_deal_window_classic_grid_rowheight_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只校准 DDGrid/DDRGrid 的 RowHeight=32 绘制/普通命中与 Height=33*2 控件消费边界；旧 TDGrid 完整控件树、透明真实命中、hover/selected、右键、双击、滚轮、遮挡/冒泡、完整提示系统和完整交易物品状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicDealGrid 行高、控件高度和提示行距常量；DrawDealItems 使用 RowHeight=32 格位；我方交易格 helper 保留 33*2 控件热区并按 RowHeight=32 计算行列；后续图标偏移记录已让物品图标按旧 -1/+1 偏移绘制完整贴图；这轮还把 visibleSlot 与控件热区分层，避免底部 2px 被当成可见槽位。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ClassicDealGridHitTest.cs",
+      "summary": "新增 VisibleSlotCount=10，显式区分前 5x2 可见槽位和 33*2 控件热区。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易格行高与命中边界阶段记录，保持交易窗口与 TDGrid 大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步 DDGrid/DDRGrid RowHeight=32 和控件高度 33*2 的边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-tooltip-state.md",
+      "summary": "同步提示行距仍按 34，绘制/普通命中行高按 32。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.md",
+      "summary": "同步经典交易前 5x2 格基础绘制使用旧 RowHeight=32。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DDealDlg/DDealRemoteDlg 的交易格 RowHeight 和控件高度证据。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-empty-capture-state.md",
+      "summary": "后续同步无移动物点击我方 DDGrid 空白格和底部额外控件区域时只消费事件、不执行业务的旧 TDGrid.MouseDown 捕获语义。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-icon-offset-state.md",
+      "summary": "后续同步双方交易格物品图标的旧 -1/+1 偏移和完整贴图绘制语义。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2065",
+      "rules": [
+        "TDGrid.GetColRow 用 FColWidth/FRowHeight 计算 ACol/ARow。",
+        "TDGrid.MouseDown 记录 SelectCell，且不检查格内是否有业务内容。",
+        "TDGrid.MouseUp 仍在同一格时触发 FOnGridSelect。"
+      ],
+      "newImplementation": "Main.TryHitTestClassicDealGrid 按 ColWidth=36、RowHeight=32 计算交易格列行，并沿用 MouseDown 捕获与 MouseUp 同格释放链；visibleSlot 继续只认前 10 格，和 33*2 控件热区分开。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2072-2087",
+      "rules": [
+        "TDGrid.DirectPaint 按 FColWidth/FRowHeight 推进格子绘制。"
+      ],
+      "newImplementation": "Main.DrawDealItems 直接使用 ClassicDealGridHitTest.ColWidth=36 与 ClassicDealGridHitTest.RowHeight=32 推进双方交易格格位；后续图标偏移记录已让物品图标按旧偏移绘制完整贴图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13542-13563,13732-13770",
+      "rules": [
+        "DDGridGridPaint/DDRGridGridPaint 物品图标按 Rect.Left + (ColWidth - d.Width) div 2 - 1 绘制 X。",
+        "DDGridGridPaint/DDRGridGridPaint 物品图标按 Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制 Y。",
+        "物品图标使用 d.ClientRect 绘制完整贴图。"
+      ],
+      "newImplementation": "后续 main-deal-window-classic-grid-icon-offset-state 记录已让 Main.DrawDealItems 调用 ClassicDealGridHitTest.GetLegacyIconRect，并绘制完整贴图。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "DDGrid/DDRGrid 组件属性",
+      "rules": [
+        "ColCount=5。",
+        "RowCount=2。",
+        "ColWidth=36。",
+        "RowHeight=32。"
+      ],
+      "newImplementation": "Main.cs 现在直接回读 ClassicDealGridHitTest.Cols/Rows/ColWidth/RowHeight，不再保留本地常量别名。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2789-2810",
+      "rules": [
+        "DDGrid/DDRGrid 运行时 Width=36*5。",
+        "DDGrid/DDRGrid 运行时 Height=33*2。"
+      ],
+      "newImplementation": "Main.TryHitTestClassicDealGrid 的控件矩形使用 Width=180、Height=66。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13469-13538",
+      "rules": [
+        "无移动物时只在 idx in [0..9] 拿起本方交易物。",
+        "已有移动物时进入放入交易、恢复交易物或交易金币分支。"
+      ],
+      "newImplementation": "Main.TryHitTestDealMySlot 限制普通可见命中为前 10 格；TryPressClassicDealGrid/TryReleaseClassicDealGridAsync 仍消费完整控件热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13700-13730,13905-13935",
+      "rules": [
+        "交易格提示锚点使用 Top + (ARow + 1) * 34。"
+      ],
+      "newImplementation": "Main.DrawDealItems 保留 ClassicDealGridHitTest.TooltipRowStride=34。"
+    }
+  ],
+  "implementedStates": [
+    "双方交易格前 5x2 格位和光效区域使用 36x32。",
+    "后续图标偏移记录已让双方交易格物品图标按旧 -1/+1 偏移绘制完整贴图，不再裁切到 36x32。",
+    "我方交易格命中保留 180x66 控件热区，并按 36x32 计算 ACol/ARow。",
+    "普通可见格命中只承认前 10 格，底部额外 2 像素不再误命中可见物品格。",
+    "visibleSlot 只表示前 10 个可见交易槽位，与 180x66 控件热区分离。",
+    "已有拖拽物时，拖拽背包物品或已拿起交易物释放到控件底部额外区域仍保留旧 DDGridGridSelect 的移动物分支入口。",
+    "后续空白捕获记录已让我方 DDGrid 空白格和底部额外控件区域在无移动物时也消费 MouseDown/MouseUp，但不触发交易业务。",
+    "交易格提示锚点继续使用旧 34 行距。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 TDGrid 完整控件树仍未迁移。",
+    "旧 TDGrid hover/selected 绘制、右键、双击、滚轮、焦点、遮挡/冒泡顺序仍未迁移。",
+    "我方 DDGrid 空白格和底部额外控件区域的空捕获已由后续记录阶段覆盖，但这不等于完整 TDGrid 控件树迁移。",
+    "交易格和其它控件透明真实命中仍未完整迁移。",
+    "旧 GetMouseItemInfoHint 全量文本、套装提示和 g_MouseItem 生命周期仍未完整迁移。",
+    "对方交易格控件捕获/释放消费已由后续记录阶段覆盖，但不触发远端格交易业务。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDGrid 控件树。",
+    "本轮没有完整迁移旧提示系统。",
+    "本轮没有完整迁移透明真实命中。"
+  ]
+}

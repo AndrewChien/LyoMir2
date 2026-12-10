@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝寄售发起窗 DWYBDealDlg 的 DEYBDealCharName 与 DEYBDealCount 内嵌 TDEdit 输入路径，替换此前点击后弹 PromptTextAsync 的临时入口。",
+  "status": "main_ybdeal_embedded_tedit_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "将 MirLegacyUiControl、MirLegacyButton、MirLegacyCheckBox、MirLegacyTextEdit、MirLegacyGrid、MirLegacyListBox、MirLegacyMoveButton、MirLegacyHint 接入实际窗口，而不是只停留在 core 行为模型。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只把 DWYBDealDlg 两个字段从弹框改为窗口内阶段输入；旧 TDEdit、TDButton、TDGrid 和完整窗口控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3399-3402",
+      "summary": "DEYBDealCharName 坐标为 93,114，DEYBDealCount 坐标为 93,144。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3571-3595",
+      "summary": "DWYBDealDlg 使用 WMain3[209]，位置 SCREENWIDTH - 208 - 30,0；关闭、确定、取消和 DGridYBDeal 坐标按旧常量布局。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3587-3590",
+      "summary": "DEYBDealCharName 与 DEYBDealCount 宽高均为 132x18。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26075-26105",
+      "summary": "DBYBDealOKClick 读取两个 TDEdit.Caption，校验角色名、自身角色和 1..9999 元宝数量。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealPostWindowRules.cs",
+      "summary": "新增发起寄售窗资源、位置、格子、内嵌输入布局、长度限制、数字过滤和 Tab 顺序规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "目标名/元宝数量点击改为窗口内聚焦输入，绘制白字与 400ms 光标，并处理字符、退格、删除、Ctrl+A、Ctrl+V、方向、Home/End、Tab、Enter 和 Esc。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealPostEmbeddedEditRulesFollowLegacyTEdit，覆盖资源、坐标、尺寸、输入限制和 Tab 顺序。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，特殊物品窗口和完整 Legacy UI 控件迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "DEYBDealCharName 和 DEYBDealCount 不再通过 PromptTextAsync 弹框输入。",
+    "两个输入字段按旧 93,114 / 93,144 / 132x18 布局绘制。",
+    "目标名按 ActorNameLen GBK 字节限制收敛；元宝数量只保留 ASCII 数字和 4 位。",
+    "Tab 在两个字段间循环，Enter 提交并尝试发送，Esc 退出字段焦点。",
+    "DWYBDealDlg 面板兜底热区延后到子控件之后，避免背景矩形吞掉按钮、输入框和格子点击。"
+  ],
+  "notCompleted": [
+    "旧 TDEdit 的 IME、选区绘制、鼠标定位、双击、右键菜单和完整剪贴板行为仍未完整迁移。",
+    "DWYBDealDlg 的 TDButton/TDGrid/TDEdit 父子层级、透明真实命中、点击音、hover/down/disabled 和事件冒泡仍未完整迁移。",
+    "DGridYBDeal 的 g_MovingItem.Index=-30..-39 数据级来源、非法物品完整 CancelItemMoving 和跨窗口移动互斥仍未完整迁移。",
+    "完整特殊物品窗口和 Main.cs 自绘清理仍未完成，根计划不得打勾。"
+  ]
+}

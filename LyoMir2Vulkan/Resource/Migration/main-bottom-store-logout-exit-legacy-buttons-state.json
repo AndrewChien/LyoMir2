@@ -1,0 +1,51 @@
+{
+  "name": "main-bottom-store-logout-exit-legacy-buttons",
+  "status": "implemented",
+  "completedPlanItem": "底栏摆摊、小退、退出按钮逐个改为真实 LegacyButton，并接旧确认弹框。",
+  "oldClientEvidence": [
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "2504-2514",
+      "summary": "DBotStore 使用 g_opui[g_StallBot0]，位于排行按钮右侧 30px；DBotLogout/DBotExit 使用 WMain[136]/WMain[138]，位于底栏右侧。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "9135-9174",
+      "summary": "DBotStoreClick 按旧摆摊窗口规则开关窗口，DirectPaint 使用 g_StallBot0 + Downed 绘制。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "13316-13342",
+      "summary": "DBotLogoutClick 调用 AppLogout，DBotExitClick 调用 AppExit。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "1757-1783, 15090-15112",
+      "summary": "AppLogout 通过 DMessageDlg 显示“确认退出到选择角色界面吗？”，窗口关闭查询显示“确认退出游戏吗？”。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "16413-16418",
+      "summary": "DBotStore/DBotLogout/DBotExit 的提示分别为“摆摊”“小退(ALT-X)”“退出(ALT-Q)”。"
+    }
+  ],
+  "implementation": [
+    "Store/Logout/Exit 纳入 Main 的 BottomMappedLegacyButtonHost 宿主集合，使用真实 MirLegacyUiManager + MirLegacyButton 处理捕获、Downed、ClickInv 和透明命中。",
+    "Store 使用 OpUi[84/85]，Logout 使用 WMain[136/137]，Exit 使用 WMain[138/139]，绘制同步后才允许控件可见和点击。",
+    "MouseDown/MouseMove/MouseUp 统一走 mapped LegacyButton 管线，资源缺失时隐藏控件并清理捕获状态。",
+    "Logout/Exit 点击后先显示 Classic1 旧 DMessage 风格确认框，确认后才分别执行返回选角和关闭客户端。"
+  ],
+  "tests": [
+    "MirClient.Core.LegacyUi.Tests: legacy bottom exit buttons real control spec follows old dbot buttons",
+    "MirClient.Core.LegacyUi.Tests: 548 项 Legacy UI 行为检查通过"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  },
+  "notIncluded": [
+    "未迁移 MiniMap/Trade/ChatRecord/PlusAbil 等仍在待办外或其它条目中的底栏入口。",
+    "未把窗口右上角系统关闭按钮改成强制旧 DMessage 前置确认；本条只覆盖底栏退出入口。"
+  ]
+}

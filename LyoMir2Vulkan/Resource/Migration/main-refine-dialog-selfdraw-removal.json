@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 精炼窗口 DWRefine 的 _whiteTexture 临时说明和缺图占位 fallback，只在旧 WMain3[462/463] 与 WMain[64] 资源可用时绘制窗口、确定按钮和关闭按钮。",
+  "status": "main_refine_dialog_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用精炼 DWRefine 的主背景、关闭按钮、确定按钮、三个槽位坐标、临时说明文本和缺图占位 fallback；精炼入口按钮、拖拽/装备卸下全量状态机、旧提示框、点击音、按钮 down 态、透明命中和 Main.cs 中其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawRefineUi 不再要求 _whiteTexture；改为要求旧 WMain3[462/463] 与 WMain[64] 均可用；资源不可用时返回 false 并清空热区；删除临时说明文字、等待提示和缺图色块。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充精炼窗口自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-refine-dialog-selfdraw-removal.md",
+      "summary": "新增精炼窗口自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-refine-dialog-selfdraw-removal.json",
+      "summary": "新增精炼窗口自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DWRefine 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DWRefine 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2397-2399",
+      "rules": [
+        "DWRefine.SetImgIndex(g_WMain3Images, 462)",
+        "DWRefine.Left = SCREENWIDTH div 4",
+        "DWRefine.Top = (SCREENHEIGHT - 212) div 2"
+      ],
+      "newImplementation": "Main.TryDrawRefineUi 使用 WMain3[462] 实际尺寸作为精炼窗口背景，并按旧初始位置放置。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2401-2406",
+      "rules": [
+        "DBRefineOK.SetImgIndex(g_WMain3Images, 463)",
+        "DBRefineOK.Left = 90",
+        "DBRefineOK.Top = 175",
+        "DBRefineClose.SetImgIndex(g_WMainImages, 64)",
+        "DBRefineClose.Left = 231",
+        "DBRefineClose.Top = 0"
+      ],
+      "newImplementation": "Main.TryDrawRefineUi 使用 WMain3[463] 和 WMain[64] 绘制确定/关闭按钮并建立对应热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2407-2412",
+      "rules": [
+        "DBRefineItem1.Left = 110, Top = 41",
+        "DBRefineItem2.Left = 49, Top = 118",
+        "DBRefineItem3.Left = 170, Top = 119"
+      ],
+      "newImplementation": "Main.TryDrawRefineUi 沿用旧三个槽位坐标建立点击热区和物品图标绘制位置。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21654-21696",
+      "rules": [
+        "DBRefineItem1DirectPaint 使用 GetWBagItemImg(looks)",
+        "物品图标按槽位 Width/Height 居中绘制",
+        "图标资源为 nil 时不绘制占位图"
+      ],
+      "newImplementation": "Main.TryDrawRefineUi 沿用 Items/Items2/ShineItems 解析并居中绘制物品图标；资源不可用时直接跳过，不再画 _whiteTexture 占位。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21710-21721, 22000-22018",
+      "rules": [
+        "关闭精炼窗口时退回 g_RefineItems 中已有物品",
+        "确定按钮 800ms 节流，三件物品齐全时 SendRefineItems"
+      ],
+      "newImplementation": "Main.CloseRefineUi 继续退回槽位物品；TrySendRefineOkAsync 继续在三件物品齐全时发送 CM_REFINEITEM。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "精炼窗口不再要求 _whiteTexture 才进入绘制。",
+    "精炼窗口不再显示 C# 临时标题、主物品/材料文本、拖拽说明和等待卸下提示。",
+    "精炼物品图标缺失时不再绘制 _whiteTexture 深色占位块和首字标签。",
+    "WMain3[462/463] 或 WMain[64] 不可用时不建立可见精炼面板和点击热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "背包中的精炼入口按钮 DRefineItem 使用 WMain2[183]，当前仍未作为独立旧 TDButton 完整接入。",
+    "DBRefineItem1Click 中旧 g_boItemMoving/g_MovingItem/g_WaitingUseItem/g_RIWhere 的完整顺序、装备卸下等待和失败回退仍是阶段性实现。",
+    "DBRefineItem1MouseMove 的旧提示框位置、套装提示变量、鼠标离开清空逻辑和旧字体颜色仍未完整迁移。",
+    "DBRefineOKClick 的点击音、按钮 down 态、透明真实命中和旧控件事件顺序尚未完整迁移。",
+    "服务端精炼结果、成功失败动画或声音如存在仍未按完整旧调用链审查。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移精炼入口按钮和旧 TDButton 状态。",
+    "尚未完整迁移精炼拖拽、装备卸下等待、旧提示框和结果反馈状态机。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

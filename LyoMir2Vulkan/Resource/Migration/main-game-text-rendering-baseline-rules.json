@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段建立旧 FontManager/TextOut/BoldTextOut/RectText/TextWidthA/TextHeightA 的统一文本渲染语义基线。",
+  "status": "main_game_text_rendering_baseline_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "审查旧 FontManager.Default、TextOut、BoldTextOut、OutTextXY、TCanvas、PXL/GDI 字体栅格源码，建立新端统一文本语义表。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "对齐场景文字：角色名、怪物名、NPC 名、英雄名、行会名、称号、摆摊名、气泡、掉落物名称、伤害数字、地图坐标、小地图悬停坐标。"
+    ],
+    "checked": false,
+    "reason": "本轮只建立统一文本规则表、常量收敛和行为测试；真实旧字体栅格、GBK 字节级换行、DxBoldTextOut 分支和全部调用点未完整迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/uCommon.pas",
+      "lines": "10-12",
+      "rules": [
+        "DefaultFontName='宋体'。",
+        "DefaultFontSize=9。",
+        "DefaultFontStyle=[]。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules.DefaultFontName/DefaultFontSize/DefaultFontStyleValue。"
+    },
+    {
+      "file": "SceneUI/AsphyreTextureFonts.pas",
+      "lines": "438-458, 515",
+      "rules": [
+        "FontManager 的 TextWidth/TextHeight 通过 DoGetTextExtent 获取真实宽高。",
+        "GetFont 按字体名、字号、样式获取纹理字体。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules 记录默认字体元数据，并通过 fallback measure 委托保留真实度量接入点。"
+    },
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "840-853",
+      "rules": [
+        "DrawShadowText 先绘制 X+1,Y+1 背景，再绘制 X,Y 前景。",
+        "DrawBoldText 使用左、右、上、下四向描边后再绘制前景。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules.GetDrawPasses(Shadow/BoldOutline)。"
+    },
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "823-831, 887-897",
+      "rules": [
+        "RectText 使用四向描边并在裁剪矩形内绘制。",
+        "DrawBoldTextInRect 先绘制四个对角，再绘制四向描边，最后绘制前景。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules.GetDrawPasses(BoldOutline/BoldOutlineInRect)。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1124-1139",
+      "rules": [
+        "TextWidthA 在 FontSize=9 且非粗体时返回 Length(Text)*6。",
+        "TextHeightA 在 FontSize=9 且非粗体时返回 12。",
+        "其它分支回退到 FontManager.Default.TextWidth/TextHeight。"
+      ],
+      "newImplementation": "LegacyTextRenderingRules.MeasureTextWidthA/MeasureTextHeightA。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyTextRenderingRules.cs",
+      "summary": "新增统一文本规则表、旧绘制 pass 顺序和 TextWidthA/TextHeightA 阶段度量 helper。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "DMessage 字号、行距、阴影偏移和黑白色引用统一文本规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacySystemMessageVisualRules.cs",
+      "summary": "系统消息字号、阴影偏移和常用旧 TColor 引用统一文本规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudTextRules.cs",
+      "summary": "底栏 HUD 黑白旧 TColor 引用统一文本规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "NameDrawInfo 默认字体尺寸改为引用统一文本规则。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增旧文本渲染基线测试，并断言现有 P0 文本规则的常量引用关系。"
+    }
+  ],
+  "coveredState": [
+    "默认字体名、字号和样式已进入可测试规则。",
+    "旧 TextWidthA/TextHeightA 的默认非粗体 9 号快速路径已进入可测试 helper。",
+    "DrawShadowText、DrawBoldText/RectText、DrawBoldTextInRect 的 pass 顺序已进入可测试规则。",
+    "DMessage、系统消息和底栏 HUD 的重复文字常量已收敛到统一规则。",
+    "本轮未改变可见绘制路径，只建立后续替换 Vulkan 文本绘制的基线。"
+  ],
+  "notCompleted": [
+    "旧 FontManager.Default 的真实 PXL/GDI 字体栅格和 DoGetTextExtent 回调尚未完整复刻。",
+    "Main.cs 中多数 DrawShadow=true 仍是单阴影，尚未全部改为旧 BoldText 四向描边。",
+    "BoldTextOutZ、DxBoldTextOut_1..6、GBK 字节级换行和输入框文字行为尚未完整迁移。",
+    "场景文字、HUD 全部文字、物品/技能提示富文本和所有调用点尚未逐一对齐。"
+  ]
+}

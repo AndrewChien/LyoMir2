@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移地图加载、CleanObjects 和回登录/重连准备的 Actor 瞬态场景清理：地图事件、普通/受击/循环特效、地图魔法、飞行魔法、旧式特效、等待换脸队列、地图加载和重连 reset 时 free actor 快照、主角旧目标引用，以及 Main 侧地图对象 runtime target/tooltip/自动移动/挂机路线/目标点击循环/帧触发缓存残留。",
+  "status": "actor_map_cleanup_transient_effects_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "地图切换和场景清空：清空 active/free actor、当前 hover、魔法锁定、自动跟随目标和尸体快照，避免跨地图残留。"
+    ],
+    "checked": false,
+    "reason": "当前阶段覆盖 MirWorldState 的地图加载、CleanObjects 与回登录/重连 reset 瞬态场景状态，并补 Main.ClearLegacyMapObjectState 清理 tooltip、自动移动、待拾取、自动挖/割肉、挂机 runtime target、旧地图挂机路线、目标点击循环、旧 actor 帧运行时缓存、旧特效触发键、文字泡和屏幕震动；完整鼠标 hover、完整 g_FocusCret/g_TargetCret/g_MagicTarget 状态机、自动跟随/自动寻路/挂机跨图恢复策略和尸体 hover 边界仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:548-565",
+      "rule": "TPlayScene.CleanObjects 删除非自己/英雄/奴隶 Actor，清 g_TargetCret、g_FocusCret、g_MagicTarget，并释放后清空 m_EffectList。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3457-3475",
+      "rule": "TPlayScene.ClearActors 清空 g_FreeActorList、m_ActorList、自己/英雄/奴隶引用、目标/焦点/魔法目标，并释放后清空 m_EffectList。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:6415-6419",
+      "rule": "切换/清理游戏变量路径会调用 ClearActors、ClearDropItems、EventMan.ClearEvents、CleanObjects 和市场清理，避免旧地图事件和对象残留。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3457-3475",
+      "rule": "ClearActors 释放并清空 g_FreeActorList、m_ActorList、目标/焦点/魔法目标和 m_EffectList，用于完整场景/会话级清场边界。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3552-3571",
+      "rule": "SM_CHANGEMAP/SM_NEWMAP 停止 TimerAutoMove；若 TimerAutoPlay 正在运行，则关闭挂机、清 g_APMapPath/g_APMapPath2、重置 g_APStep 和 g_APLastPoint。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState.ApplyMapLoaded 清空 DropItems、MapEvents、DoorOverrides、Stalls、等待换脸状态和所有瞬态场景特效列表。",
+    "MirWorldState.ApplyMapLoaded 保留主角时重置 MagicTarget、MagicTargetX/Y、MagicTriggeredFrameMask 和 LastHiterCode，避免指向旧地图 Actor。",
+    "MirWorldState.ApplyMapLoaded 继续清空 active actor、pending actor、slave actor、free actor 快照和删除队列。",
+    "MirWorldState.ApplyClearObjects 复用统一瞬态特效清理，并保持旧 CleanObjects 不清 g_FreeActorList 的既有语义。",
+    "MirWorldState.ResetForReconnect 复用统一瞬态特效清理，补齐循环特效列表重置，并清空 active actor、free actor 快照、等待换脸、删除队列和自身链接。",
+    "新增 LegacyMapObjectStateClearRules 固定地图对象 reset 应清的 Main 侧 runtime 状态。",
+    "Main.ClearLegacyMapObjectState 按规则清 tooltip、自动移动路径、待拾取重试、自动挖/割肉状态、自动攻击目标、选中目标和目标点击循环、移动计时、尸体 marker、名字 draw list、挂机 runtime target 和挂机 HUD 文本。",
+    "Main.ClearLegacyMapObjectState 进一步清理按旧 actor id 缓存的人形冲刺方向、帧音效/魔法/普通/地图/绑定特效/震动状态、火龙魂计时器、旧魔法特效音效/震动触发键、文字泡和屏幕震动，避免同 recogId 在新地图复用时继承旧触发状态。",
+    "Main.PrepareForReconnect 复用 ClearLegacyMapObjectState，确保返回登录/重连准备阶段同步清尸体 marker、tooltip、自动移动/待拾取、自动挖/割肉、挂机 runtime target、点击循环和旧 actor 帧触发缓存。",
+    "AutoPlayMiniMapPathState 新增 ClearByMapChange，Main.ClearLegacyMapObjectState 在换图清理时清空当前地图 WayPoint 影子、停止 AutoPlay route，并清主/副路线、Step、LastPoint；新地图 SM_MAPDESCRIPTION 后仍按当前地图重新加载 WayPoint。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyMapCleanupClearsTransientActorEffects",
+      "LegacyReconnectResetClearsOldActorSceneState",
+      "LegacyMapObjectStateClearResetsRuntimeTargets",
+      "LegacyMapObjectTargetResetClearsClickCycle",
+      "LegacyMapObjectStateClearResetsActorFrameRuntime"
+    ],
+    "expectedPassedChecks": 651
+  },
+  "notCompleted": [
+    "Main.ClearLegacyMapObjectState 已清 selected target、目标点击循环、尸体标记、auto-hit target、tooltip、自动移动、待拾取、自动挖/割肉、挂机 runtime target、旧地图挂机路线、旧 actor 帧运行时缓存、旧特效触发键和文字泡，并已接入地图切换和回登录/重连准备路径；但完整鼠标 hover/focus 仍需逐路径核对旧端。",
+    "完整魔法锁定、自动跟随、自动寻路/挂机跨图恢复策略和英雄/奴隶跨地图状态仍需后续按独立路径迁移。",
+    "旧端 m_EffectList 的所有派生对象与新端各渲染层列表的映射仍需在后续技能/特殊怪物迁移中继续补全。",
+    "根目录待办项未打勾，因为地图切换和场景清空的 UI/自动行为状态尚未完整闭环。"
+  ]
+}

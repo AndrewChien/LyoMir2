@@ -1,0 +1,202 @@
+{
+  "generatedAt": "2026-05-26",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧客户端基础 TActor 普通怪物动作音，并补入 AxeMon.pas/HerbActor.pas 中可由 race/appearance/action/frame 直接判定的特殊动作音子集：普通怪物 sound base 偏移、SM_NOWDEATH/SM_DEATH 死亡音差异、基础攻击动作开始音和逐帧武器音、TSnowMon 特殊 SM_LIGHTING 起手音、鬼船怪 354/815 的 SM_HIT/SM_LIGHTING 逐帧音、TBanyaGuardMon 可判定起手/逐帧即时音、race 118/119 移动随机叫声与 race 101 MagicSerial 可用时的第 4 帧 m_nMagicFireSound、TFrostTiger race 103 MagicSerial 可用时首个 SM_LIGHTING Run tick m_nMagicFireSound、TRedThunderZuma 第 2 帧 8301、TDragonStatue 第 4 帧音、TDragon 继承普通 RunSound 起手音与 8201/8202/8203 运行帧音、TFireDragon race 83/120 可判定运行帧音，以及 TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉子集和 Main.cs 运行时入口。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只覆盖基础 TActor 普通怪物动作音可确认分支，并阶段接入 TSnowMon 指定 appearance 的 SM_LIGHTING 起手音、TGhostShipMonster 354/815 的 SM_HIT/SM_LIGHTING 逐帧音、TBanyaGuardMon 可判定起手/逐帧即时音、race 118/119 移动随机叫声和 race 101 MagicSerial 可用时第 4 帧 m_nMagicFireSound、TFrostTiger race 103 MagicSerial 可用时首个 SM_LIGHTING Run tick m_nMagicFireSound、TRedThunderZuma 第 2 帧 8301、TDragonStatue 第 4 帧音、TDragon 继承普通 RunSound 起手音与 8201/8202/8203 运行帧音、TFireDragon race 83/120 可判定运行帧音，以及 TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉子集；TBanyaGuardMon race 101 Magnumb=1 mtFly、TFrostTiger Magnumb=39 mtFly 飞行视觉、TRedThunderZuma Magnumb=80 mtRedThunder 目标格视觉、TDragonStatue Magnumb=90 mtExplosion 源格固定特效与 8208 构造音、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂视觉、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧与死亡状态禁用叠绘已转入 actor-monster-new-magic-effect-state/actor-dragon-statue-newmagic-state/actor-fire-dragon-soul-lightning-state 阶段覆盖；TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect(g_WDragonImg,60,20,100,Self) 已转入 legacy-hero-char-effect-state 阶段覆盖；AxeMon 其它怪物类、HerbActor/HumanActor/Actor2 其它覆盖类、race 50、其它特殊 appearance、race 101 完整 m_boUseMagic 生命周期与 Recusion/anitime 运行时语义、race 103 boCasted 完整交互、除 race 118/119 移动随机叫声外的普通怪随机叫声触发路径、TGhostShipMonster.AttackEff 未确认调用点、完整 LightningTimer 调度/光照/去重、完整尸体生命周期/隐藏消息清理、完整施法/受击/死亡时序、远端玩家脚步和 OpenAL/BASS 细节仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor.pas:2947-2977",
+      "rule": "非人形、非 race 50 的普通怪物按 appearance 初始化 m_nAppearSound/base+0、m_nNormalSound/base+1、m_nAttackSound/base+2、m_nWeaponSound/base+3、m_nScreamSound/base+4、m_nDieSound/base+5、m_nDie2Sound/base+6，并保留 700..708 特例映射。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3004-3023",
+      "rule": "RunSound 设置 m_boRunSound=True；SM_NOWDEATH 播 m_nDieSound，SM_THROW/SM_HIT/SM_FLYAXE/SM_LIGHTING/SM_DIGDOWN 播 m_nAttackSound，SM_ALIVE/SM_DIGUP 先 SilenceSound 再播 m_nAppearSound。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3195-3223",
+      "rule": "RunActSound 普通怪物基础分支中，SM_HIT 帧 3 播 m_nWeaponSound；SM_POWERHIT 帧 2 播 m_nWeaponSound 和 s_yedo_man；appearance 80 的 SM_NOWDEATH 帧 2 播 m_nDie2Sound。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2918-2921",
+      "rule": "m_boUseMagic 且 m_CurMagic.MagicSerial > 0 时，旧端按 10000 + MagicSerial * 10 推导 m_nMagicStartSound、m_nMagicFireSound=+1 和 m_nMagicExplosionSound=+2。"
+    },
+    {
+      "source": "MirClient/Actor.pas:1839-1853,2009-2018",
+      "rule": "SM_DEATH 使用死亡动作最后帧，SM_NOWDEATH 播完整死亡动作；RunSound 只对 SM_NOWDEATH 播死亡音。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3275-3284",
+      "rule": "基础 TActor.Run 对移动动作提前退出，RunActSound 中可见的 SM_WALK/SM_TURN 随机叫声分支不能在本轮按基础运行路径直接视为已迁移。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4021-4053",
+      "rule": "TSnowMon.RunSound 对 SM_THROW/SM_HIT/SM_FLYAXE/SM_LIGHTING/SM_DIGDOWN 播动作开始音；appearance 250/251/255/256 且 SM_LIGHTING 时播放 m_nDie2Sound，其它情况播放 m_nAttackSound。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:5060-5160,5187-5210,5518-5538",
+      "rule": "TGhostShipMonster 的 SM_HIT 使用 ActAttack，SM_LIGHTING 对 354/815 使用 ActCritical；RunSound 起手仍播 m_nAttackSound；RunActSound 在 354/815 的 SM_HIT 第 2 帧播 m_nWeaponSound + s_widehit，SM_LIGHTING 第 4 帧播 m_nWeaponSound + Wav\\xsws_pbec.wav，并清 m_boRunSound。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:1650-1761,1851-2005",
+      "rule": "TBanyaGuardMon 的 race 117/118/119/115 在 CalcActorFrame 播固定起手音，并继续继承普通 RunSound 攻击音；Run 中 race 117 lighting 第 1 帧、race 70/71/72/78/111/113/114 lighting 第 4 帧播放固定即时音，race 101 lighting 第 4 帧播放当前 m_nMagicFireSound。race 115 lighting 第 4 帧只设置后续 m_nMagicexplosionsound 字段，不是即时 PlaySound。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:532-589",
+      "rule": "TBanyaGuardMon 继承 TSkeletonOma.CalcActorFrame 的移动分支；race 118/119 在 SM_WALK/SM_BACKSTEP 动作开始时按 Random(3000) mod 3 = 1 随机播放 3451/3461，race 117 不播放。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3547-3601",
+      "rule": "TFrostTiger.CalcActorFrame 在 SM_LIGHTING 使用 ActCritical 并设置 boCasted=True；首个 Run tick 创建 NewMagic(Self,1,39,...,mtFly,False,30,...) 后播放当前 m_nMagicFireSound，随后清 boCasted，因此声音只触发一次。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:3631-3691",
+      "rule": "TRedThunderZuma 的 SM_LIGHTING 使用 ActCritical，boCasted 只允许第 2 帧创建一次 mtRedThunder 魔法视觉并播放 8301。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2775-2889",
+      "rule": "TDragonStatue 的 SM_LIGHTING 使用 10 帧、100ms 动作，推进到第 4 帧时播放 8222。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2775-2889; MirClient/MagicEff.pas:858-913,985",
+      "rule": "TDragonStatue 同一帧先调用 NewMagic(Self,90,90,...,mtExplosion,False,30,...)；TMagicEff.Create(id=90) 构造阶段播放 8208，该视觉/构造音子集由 actor-dragon-statue-newmagic-state 记录。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4837-5002",
+      "rule": "TDragon 未覆盖 RunSound，仍继承普通 TActor.RunSound 起手 m_nAttackSound；自身 Run 中 m_boRunSound 首 tick 播 8201，SM_LIGHTING 推进帧播 8202，SM_HIT 第 4 帧播 8203。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:2983-3500",
+      "rule": "TFireDragon race 83/120 继承普通 TActor.RunSound 起手 m_nAttackSound；自身 Run 中 m_boRunSound 首 tick 播 8201，race 83 的 SM_HIT 每次推进帧调用 AttackEff 并播 8202，AttackEff 通过 iCount := Random(4) 和 for i := 0 to iCount 包含上界播放 8301 共 1..4 次；race 120 的 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2 在相对第 1 帧播 3476/3477/3478，race 83 动作 81..83 第 4 帧播 8203；race 120 ATT1/ATT2/LightningTimer tag=1..7 视觉子集、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘已由 actor-fire-dragon-soul-lightning-state 阶段覆盖；完整 timer/光照/去重和完整尸体生命周期仍未完整迁移。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4905-5002",
+      "rule": "TDragon.AttackEff 在 SM_LIGHTING 推进帧调用，iCount := Random(5)+2，for i := 0 to iCount 包含上界，因此每次推进帧创建 3..7 个随机 mtRedThunder 并重复播放同次 8301；同过程第 4 帧创建 THeroCharEffect(g_WDragonImg,60,20,100,Self)，该视觉子集已由 legacy-hero-char-effect-state 阶段覆盖。"
+    },
+    {
+      "source": "MirClient/HerbActor.pas:730-805",
+      "rule": "TDragonBody.CalcActorFrame 在 SM_HIT 动作初始化时调用 AttackEff，iCount := Random(5)，for i := 0 to iCount 包含上界，因此动作开始创建 1..5 个随机 mtRedThunder 并重复播放同次 8301。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:5297-5425",
+      "rule": "TGhostShipMonster 存在同形 AttackEff 过程体，但本阶段只确认 RunActSound/RunFrameAction、施法和飞斧路径，尚未确认当前运行路径调用点，因此不把鬼船 AttackEff 8301 作为完成项。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3331-3375",
+      "rule": "race 70/71/72/78/101/111/113/114/115/117/118/119 映射为 TBanyaGuardMon，race 103 映射为 TFrostTiger，race 104 映射为 TRedThunderZuma，race 84/87 映射为 TDragonStatue，race 122 映射为 TDragon，race 83/120 映射为 TFireDragon。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "新增 IsGenericMonsterSoundRace、ResolveDeathSoundCues、ResolveMonsterActionStartSoundCues 和 ResolveMonsterFrameSoundCues，集中普通怪物基础动作音偏移、race 50 静音边界和 SM_DEATH/SM_NOWDEATH 差异；继续补入 TSnowMon 特殊 SM_LIGHTING 起手音、TGhostShipMonster 354/815 逐帧音、TBanyaGuardMon 可判定起手/逐帧音、race 118/119 移动随机叫声和 race 101 MagicSerial 可用时第 4 帧 m_nMagicFireSound 公式、TFrostTiger race 103 MagicSerial 可用时首个 lighting Run tick m_nMagicFireSound 公式、TRedThunderZuma 第 2 帧 8301、TDragonStatue 第 4 帧音、TDragon 8201/8202/8203 子集、TFireDragon race 83/120 可判定运行帧音子集，并委托 LegacyMonsterAttackEffectRules 解析 TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音计数。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterAttackEffectRules.cs",
+      "summary": "新增 TDragon/TFireDragon/TDragonBody.AttackEff 随机 mtRedThunder 落点、重复次数和 8301 同循环声音规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "怪物战斗音开始分支改为调用 core 规则；新增 TryTickActorFrameSfx，按当前动作帧触发普通怪物 SM_HIT/SM_POWERHIT/appearance 80 SM_NOWDEATH、鬼船怪 354/815 SM_LIGHTING、TBanyaGuardMon lighting、TFrostTiger lighting、TRedThunderZuma lighting、TDragonStatue lighting、TDragon hit/lighting 和 TFireDragon hit/lighting/81..83 的旧逐帧声音；race 101/103 帧音传入当前 actor 的 MagicSerial 以按旧公式解析 m_nMagicFireSound；死亡音改为走 ResolveDeathSoundCues；带完整 actor body 的移动动作开始时按旧随机门控触发 race 118/119 的 3451/3461，非候选动作不消耗随机数；本轮继续在 TDragonBody 动作开始与 TDragon/TFireDragon 推进帧按旧顺序创建 AttackEff 随机 mtRedThunder 并播放同次 8301，再播放同帧 8202 等普通 cue。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMonsterActionSoundCuesFollowOldActorRunSound、LegacySpecialMonsterActionSoundCuesFollowOldAxeMonBranches、LegacyBanyaGuardMagicFireSoundUsesCurrentMagicSerial、LegacyFrostTigerLightingFireSoundUsesCurrentMagicSerial、LegacyMonsterAttackEffectRepeatSoundFollowsOldAttackEff 和 LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch，覆盖 sound base 偏移、race 50 静音、SM_DEATH 不播死亡音、基础逐帧声音、appearance 80 m_nDie2Sound、TSnowMon 特殊 lighting 起手音、TGhostShipMonster 354/815 逐帧音，以及 TBanyaGuardMon、TFrostTiger、TRedThunderZuma、TDragonStatue、TDragon、TFireDragon 本轮可判定声音子集；继续覆盖 race 118/119 移动随机叫声命中/未命中边界，并新增 race 101/103 MagicSerial 公式、无序号静音、单帧触发和动作切换保留 MagicSerial 断言，以及 TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 上下界、随机 mtRedThunder 目标偏移和非候选边界。"
+    }
+  ],
+  "newRules": {
+    "genericMonsterRace": "race != 0 && race != RCC_MERCHANT && race != 50",
+    "soundBase": "200 + soundAppearance * 10",
+    "specialAppearanceGroups": [
+      { "appearances": [700, 701, 702], "soundAppearance": 37 },
+      { "appearances": [703, 705, 707], "soundAppearance": 170 },
+      { "appearances": [704, 706, 708], "soundAppearance": 171 }
+    ],
+    "offsets": {
+      "appear": 0,
+      "normal": 1,
+      "attack": 2,
+      "weapon": 3,
+      "scream": 4,
+      "die": 5,
+      "die2": 6
+    },
+    "actionStartCues": [
+      { "actions": ["SM_THROW", "SM_HIT", "SM_FLYAXE", "SM_LIGHTING", "SM_LIGHTING_1", "SM_LIGHTING_2", "SM_LIGHTING_3", "SM_DIGDOWN"], "cue": "base + 2" },
+      { "class": "TSnowMon", "appearances": [250, 251, 255, 256], "action": "SM_LIGHTING", "cue": "base + 6" },
+      { "class": "TBanyaGuardMon", "race": 117, "action": "SM_LIGHTING_1", "cues": [1900, "base + 2"] },
+      { "class": "TBanyaGuardMon", "race": 118, "actions": ["SM_LIGHTING", "SM_LIGHTING_1"], "cues": [3452, "base + 2"] },
+      { "class": "TBanyaGuardMon", "race": 119, "actions": ["SM_LIGHTING", "SM_LIGHTING_1"], "cues": [3462, "base + 2"] },
+      { "class": "TBanyaGuardMon", "race": 115, "action": "SM_LIGHTING_2", "cues": [3428, "base + 2"] },
+      { "class": "TBanyaGuardMon", "races": [118, 119], "actions": ["SM_WALK", "SM_BACKSTEP"], "cues": [3451, 3461], "condition": "Random(3000) mod 3 = 1", "note": "Inherited from TSkeletonOma.CalcActorFrame; race 117 has the same no-direction frame layout but no random move PlaySound branch." },
+      { "class": "TDragon", "race": 122, "actions": ["SM_HIT", "SM_LIGHTING"], "cue": "base + 2", "note": "TDragon does not override TActor.RunSound, so the generic attack-start cue still plays before the Run tick sounds." },
+      { "class": "TFireDragon", "races": [83, 120], "actions": ["SM_HIT", "SM_LIGHTING", "SM_LIGHTING_1", "SM_LIGHTING_2", "SM_LIGHTING_3"], "cue": "base + 2", "note": "TFireDragon does not override TActor.RunSound; action 81..83 also set m_boRunSound but have no generic attack-start cue in TActor.RunSound." }
+    ],
+    "frameCues": [
+      { "action": "SM_HIT", "frame": 3, "cue": "base + 3" },
+      { "action": "SM_POWERHIT", "frame": 2, "cues": ["base + 3", 130] },
+      { "action": "SM_NOWDEATH", "appearance": 80, "frame": 2, "cue": "base + 6" },
+      { "class": "TGhostShipMonster", "race": 123, "appearances": [354, 815], "action": "SM_HIT", "frame": 2, "cues": ["base + 3", 133], "clearsRunSound": true },
+      { "class": "TGhostShipMonster", "race": 123, "appearances": [354, 815], "action": "SM_LIGHTING", "frame": 4, "cues": ["base + 3", "Wav\\xsws_pbec.wav"], "frameSource": "ActCritical", "clearsRunSound": true },
+      { "class": "TBanyaGuardMon", "race": 117, "action": "SM_LIGHTING", "frame": 1, "cue": 3462, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 70, "action": "SM_LIGHTING", "frame": 4, "cue": 10112, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 71, "action": "SM_LIGHTING", "frame": 4, "cue": 10012, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 72, "action": "SM_LIGHTING", "frame": 4, "cue": 2276, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 78, "action": "SM_LIGHTING", "frame": 4, "cue": 2396, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 111, "action": "SM_LIGHTING", "frame": 4, "cue": 2276, "frameSource": "ActCritical" },
+      { "class": "TBanyaGuardMon", "race": 101, "action": "SM_LIGHTING", "frame": 4, "cue": "10000 + MagicSerial * 10 + 1", "condition": "MagicSerial > 0", "frameSource": "ActCritical", "note": "仅迁移当前 actor 已保留 MagicSerial 时的旧 m_nMagicFireSound；Magnumb=1 mtFly 飞行视觉子集已由 actor-monster-new-magic-effect-state 阶段覆盖，完整 m_boUseMagic/Recusion/anitime 语义仍未完成。" },
+      { "class": "TBanyaGuardMon", "race": 113, "action": "SM_LIGHTING", "frame": 4, "cue": 3406, "frameSource": "ActAttack" },
+      { "class": "TBanyaGuardMon", "race": 114, "action": "SM_LIGHTING", "frame": 4, "cue": 3416, "frameSource": "ActAttack" },
+      { "class": "TBanyaGuardMon", "race": 114, "action": "SM_LIGHTING_1", "frame": 4, "cue": 3417, "frameSource": "ActAttack" },
+      { "class": "TFrostTiger", "race": 103, "action": "SM_LIGHTING", "frame": 0, "cue": "10000 + MagicSerial * 10 + 1", "condition": "MagicSerial > 0", "frameSource": "ActCritical", "note": "仅迁移当前 actor 已保留 MagicSerial 时首个 Run tick 的旧 m_nMagicFireSound；NewMagic(Self,1,39,...,mtFly,False,30,...) 飞行视觉子集已由 actor-monster-new-magic-effect-state 阶段覆盖，完整 boCasted 交互仍未完成。" },
+      { "class": "TRedThunderZuma", "race": 104, "action": "SM_LIGHTING", "frame": 2, "cue": 8301, "frameSource": "ActCritical", "note": "boCasted is represented by one playback per action frame state in Main.cs; the same-frame Magnumb=80 mtRedThunder visual subset is tracked by actor-monster-new-magic-effect-state." },
+      { "class": "TDragonStatue", "races": [84, 87], "action": "SM_LIGHTING", "frame": 4, "cue": 8222, "frameSource": "fixed 10 frames at 100ms" },
+      { "class": "TDragon", "race": 122, "actions": ["SM_HIT", "SM_LIGHTING"], "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick" },
+      { "class": "TDragon", "race": 122, "action": "SM_HIT", "frame": 4, "cue": 8203, "frameSource": "ActAttack" },
+      { "class": "TDragon", "race": 122, "action": "SM_LIGHTING", "frame": ">0", "cue": 8202, "frameSource": "ActAttack" },
+      { "class": "TFireDragon", "races": [83, 120], "actions": ["SM_HIT"], "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "fixed 20 frames at 150ms" },
+      { "class": "TFireDragon", "races": [83, 120], "action": "SM_HIT", "frame": ">0", "cue": 8202, "frameSource": "fixed 20 frames at 150ms", "note": "race 83 AttackEff repeated 8301 is staged separately before this cue; race 120 SM_HIT is excluded by old CalcActorFrame in this stage." },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING", "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING", "frame": 1, "cue": 3476, "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING_1", "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING_1", "frame": 1, "cue": 3477, "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING_2", "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING_2", "frame": 1, "cue": 3478, "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 120, "action": "SM_LIGHTING_3", "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "ActCritical" },
+      { "class": "TFireDragon", "race": 83, "actions": ["SM_81", "SM_82", "SM_83"], "frame": 0, "cue": 8201, "source": "m_boRunSound first Run tick", "frameSource": "fixed 6 frames at 150ms" },
+      { "class": "TFireDragon", "race": 83, "actions": ["SM_81", "SM_82", "SM_83"], "frame": 4, "cue": 8203, "frameSource": "fixed 6 frames at 150ms" }
+    ],
+    "attackEffectRepeatCues": [
+      { "class": "TDragonBody", "race": 90, "action": "SM_HIT", "trigger": "CalcActorFrame action start", "frame": -1, "sound": 8301, "repeat": "Random(5)+1 => 1..5", "note": "旧 for i := 0 to iCount 包含上界。" },
+      { "class": "TDragon", "race": 122, "action": "SM_LIGHTING", "trigger": "frame advance", "frame": ">0", "sound": 8301, "repeat": "Random(5)+3 => 3..7", "order": "before 8202 on the same frame" },
+      { "class": "TFireDragon", "race": 83, "action": "SM_HIT", "trigger": "frame advance", "frame": ">0", "sound": 8301, "repeat": "Random(4)+1 => 1..4", "order": "before 8202 on the same frame" }
+    ],
+    "deathCues": [
+      { "action": "SM_NOWDEATH", "genericMonster": "base + 5" },
+      { "action": "SM_NOWDEATH", "humanMale": 144, "humanFemale": 145 },
+      { "action": "SM_DEATH", "cue": null }
+    ]
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacyMonsterActionSoundCuesFollowOldActorRunSound", "LegacySpecialMonsterActionSoundCuesFollowOldAxeMonBranches", "LegacyBanyaGuardMagicFireSoundUsesCurrentMagicSerial", "LegacyFrostTigerLightingFireSoundUsesCurrentMagicSerial", "LegacyMonsterAttackEffectRepeatSoundFollowsOldAttackEff"],
+    "expectedPassedChecks": 277
+  },
+  "notCompleted": [
+    "AxeMon.pas 仅阶段覆盖 TSnowMon 指定 appearance 的 SM_LIGHTING 起手音、TGhostShipMonster 354/815 的 SM_HIT/SM_LIGHTING 逐帧音、TBanyaGuardMon 可直接判定的起手/逐帧音、race 118/119 移动随机叫声和 race 101 MagicSerial 可用时的第 4 帧发射音、TFrostTiger race 103 MagicSerial 可用时首个 lighting Run tick 发射音、TRedThunderZuma 第 2 帧 8301、TDragonStatue 第 4 帧音、TDragon 8201/8202/8203 子集、TFireDragon race 83/120 可判定动作音子集，以及 TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点子集；其它 AxeMon.pas 特殊 Actor 类、逐帧重载和特殊 appearance 尚未系统迁移。",
+    "TBanyaGuardMon race 101 本轮只在新端 actor 已保留 MagicSerial > 0 时播放第 4 帧 m_nMagicFireSound；同帧 NewMagic(Self,1,1,...,mtFly,True,20,...) 飞行视觉子集已由 actor-monster-new-magic-effect-state 阶段覆盖，但完整旧 m_boUseMagic 生命周期、当前魔法上下文绑定/清理、Recusion=True 递归语义、anitime=20 飞行速度和服务端确认时序仍未完成。race 115 lighting 第 4 帧的 3426/3427 目前只按旧源码记录为后续 m_nMagicexplosionsound 字段赋值，不作为即时声音播放；死亡附加特效绘制分支 10420 也未迁移为死亡动作声音。",
+    "TFrostTiger race 103 本轮只在新端 actor 已保留 MagicSerial > 0 时播放首个 SM_LIGHTING Run tick 的 m_nMagicFireSound；同 tick NewMagic(Self,1,39,...,mtFly,False,30,...) 飞行视觉子集已由 actor-monster-new-magic-effect-state 阶段覆盖，但 boCasted 与动作队列/服务端确认、ServerMagicId 全局去重、anitime 飞行速度和死亡附加特效 10420 仍未完成。",
+    "TDragon/TFireDragon/TDragonBody.AttackEff 当前只迁移重复 8301 声音、随机 mtRedThunder 落点和 TDragon 第 4 帧 THeroCharEffect(g_WDragonImg,60,20,100,Self) 子集；race 120 ATT1/ATT2/LightningTimer tag=1..7 视觉子集、m_nTempState 决定的 5 套起始帧、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘已由 actor-fire-dragon-soul-lightning-state 阶段覆盖；完整尸体生命周期/隐藏消息清理、完整 Delphi TTimer 调度、ServerMagicId 去重、anitime/light 和完整 m_boUseMagic 状态机仍未作为完成项迁移。",
+    "TGhostShipMonster.AttackEff 过程体虽与龙系同形，但当前只确认 TGhostShipMonster.RunActSound/RunFrameAction、施法和飞斧路径，未确认运行时调用点，因此不迁移也不标记完成。",
+    "HerbActor.pas、HumanActor.pas、Actor2.pas 中除已单独记录的人形 WWJ/WSJ/WTJ、同帧特效和施法子集外，其它特殊 Actor 类声音时机仍未完整迁移。",
+    "race 50 在旧 TActor.SetSound 中跳过普通怪物 sound table；本轮保持静音，不把 NPC/特殊类声音误标完成。",
+    "RunActSound 中 SM_WALK/SM_TURN 随机 m_nNormalSound 分支因基础 TActor.Run 对移动动作提前退出，仍需结合覆盖类/调用路径继续审查；本轮只确认并接入 TSkeletonOma.CalcActorFrame 对 race 118/119 移动动作开始的独立随机叫声，不代表普通随机叫声体系完成。",
+    "旧 m_boMsgMuch、m_boUseMagic 对帧推进速度的影响、动作排队、服务端确认/拒绝后的音效时序仍未完整对齐。",
+    "完整施法、魔法飞行/爆炸、受击动作队列、死亡/复活/传送音频链和 OpenAL/BASS 混音/节流/距离衰减仍未完整迁移。"
+  ]
+}

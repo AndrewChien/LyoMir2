@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "完成 DSellDlg/DSellDlgSpot 单槽事件迁移：出售、修理、仓库存入共用的单槽控件由运行时 MirLegacyGrid 承接 MouseDown、MouseMove、MouseUp，选择、拖入、槽内拿起和失败恢复均从 GridSelected 进入既有移动物品状态机。",
+  "status": "main_merchant_sell_spot_legacy_grid_completed",
+  "todoStatus": {
+    "rootPlanItem": "`DSellDlg` 单槽格子改为真实 LegacyGrid，选择、拖入、恢复都从格子事件进入。",
+    "checked": true,
+    "reason": "DSellDlgSpot 已创建 1x1 MirLegacyGrid；主程序点击单槽、拖拽释放到单槽和 hover tooltip 均由 MirLegacyUiManager 派发到 Grid 事件。点击背包物品不再直接调用出售/仓库存入处理，而是先进入移动物品状态，后续放入必须释放到 DSellDlgSpot Grid。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2699-2702",
+      "summary": "DSellDlgSpot 固定在 DSellDlg 内部 Left=27、Top=67、Width=61、Height=52。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "11385+",
+      "summary": "DItemGridGridSelect 点击背包格只把背包物品放入全局移动物品状态，未直接调用 DSellDlgSpotClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12620-12700",
+      "summary": "DSellDlgSpotClick 负责槽内拿起、放入、交换、叠加数量弹框，并在放入后设置查询报价状态。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12731+",
+      "summary": "DSellDlgSpotMouseMove 使用 DSellDlgSpot 自身控件坐标显示槽内物品 tooltip。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "EnsureMerchantSellLegacyUi 创建 1x1 MirLegacyGrid 并订阅 GridSelected/GridMouseMoved；GridSelected 统一转入 TryHandleMerchantSellSlotClickAsync 或 TryHandleStorageSlotClickAsync。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "HandleRenderControlMouseMove 对捕获和非捕获路径都派发 DSellDlgSpot Grid MouseMove；tooltip 使用 GridMouseMoved 产生的真实 surface 矩形。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "点击出售/仓库存入期间的背包物品只调用 TryBeginBagItemDragFromSlot，不再立即调用单槽处理，放入必须通过单槽 Grid 的 press/release/selected 事件完成。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "仓库存入模式的单槽命中改用 TryGetMerchantSellLegacyGridSurfaceRect，避免继续依赖宿主自绘 spot 矩形。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 merchant sell dialog spot grid uses legacy grid events 测试，覆盖 DSellDlgSpot 子 Grid 的 hover、按下捕获、同格释放选中和外部释放不选中。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选 DSellDlg 单槽格子真实 LegacyGrid 待办。"
+    }
+  ],
+  "coveredState": [
+    "DSellDlgSpot 的 MouseDown 由 MirLegacyGrid 捕获，不再依赖 Main.cs 自绘矩形直接执行业务。",
+    "DSellDlgSpot 的 MouseUp 同格释放触发 GridSelected，出售、修理、仓库存入共用该事件入口。",
+    "拖着背包物品释放到 DSellDlgSpot 时走真实 Grid press/release 桥接，再由 GridSelected 放入或交换。",
+    "点击背包格只进入移动物品状态，不再绕过 DSellDlgSpot 事件直接放入。",
+    "DSellDlgSpot hover tooltip 使用 GridMouseMoved 计算出的真实 surface 单槽矩形。",
+    "仓库存入单槽命中读取真实 LegacyGrid surface rect。"
+  ],
+  "notCompleted": [
+    "商人出售、修理、仓库存入失败提示仍有后续待办统一迁入旧 DMessage 或聊天板。",
+    "ItemDialog、Bind、ExchangeBook、鉴定、神秘属性、元宝寄售等其它单槽窗口不在本记录范围内，仍按根目录待办逐项迁移。",
+    "MirLegacyGrid 通用右键开关、完整 TDGrid 绘制输出和父子冒泡能力仍按 Legacy 控件基础待办继续推进。"
+  ],
+  "verification": [
+    "dotnet run --project .\\MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "dotnet build .\\LyoMir2Client.sln -c Release",
+    "git diff --check",
+    "Get-Content .\\Resource\\Migration\\main-merchant-sell-spot-legacy-grid-state.json -Encoding UTF8 | ConvertFrom-Json"
+  ]
+}

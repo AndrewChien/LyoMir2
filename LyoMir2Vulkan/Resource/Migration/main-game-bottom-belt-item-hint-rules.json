@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏底栏快捷物品 DBelt1..6 的 MouseMove 物品提示锚点、颜色、方向参数和基础门控。",
+  "status": "main_game_bottom_belt_item_hint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DBelt1MouseMove 的提示锚点、颜色、方向参数和基础门控；快捷栏点击/双击、移动物、技能键位、旧提示文本全量和完整 HUD 控件树仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2630-2658",
+      "summary": "DBelt1..6 坐标为 SCREENWIDTH div 2 - 115 + n*43，宽 32，高 29，Top=59。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9224-9244",
+      "summary": "DBelt1MouseMove 在 g_Myself=nil 时退出；槽内有物品名时调用 DScreen.ShowHint(SurfaceX(Left), SurfaceY(Top)-10, shint, clWhite, True, False, True, True)。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "220-243",
+      "summary": "DBelt1..6 均绑定 OnMouseMove=DBelt1MouseMove。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBeltTextRules.cs",
+      "summary": "新增 LegacyBottomBeltHint 和 TryBuildItemHint，集中旧提示锚点、颜色、drawUp/drawLeft/boItem/quad 参数和 g_Myself/空物品门控。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawItemBeltIcons 的 hover 提示改用旧 DBelt1MouseMove 锚点和提示参数，并在当前自己对象不存在时不显示。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 legacy bottom belt item hint rules follow old mouse move 测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD 与快捷栏大项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "底栏快捷物品提示锚点使用旧槽 Left 和 Top-10。",
+    "提示颜色和方向参数恢复 clWhite、drawUp=True、drawLeft=False、boItem=True、quad=True。",
+    "当前自己对象不存在或槽内物品名为空时不显示提示。",
+    "行为测试数从 401 项扩展到 402 项。"
+  ],
+  "notCompleted": [
+    "GetMouseItemInfoHint 的旧端全量文本、颜色片段、套装/附加属性和装备对比文本仍未完整迁移。",
+    "旧 THintMgr 背景、边距、换行、裁剪和真实字体栅格仍未完整迁移。",
+    "DBelt1Click/DBelt1DblClick 的移动物、交换、放入、英雄包转主包和使用物品分支仍未完整迁移。",
+    "快捷栏技能键位、魔法快捷键设置弹框、按钮捕获/MouseUp 同控件释放、声音触发和完整 HUD 控件树仍未完整迁移。"
+  ]
+}

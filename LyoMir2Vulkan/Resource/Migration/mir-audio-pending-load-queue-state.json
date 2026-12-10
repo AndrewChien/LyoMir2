@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入旧 TSoundMgr.FNewList 普通 SFX 待加载队列与旧 FBackGround.New 背景单槽 pending：首次普通音效排队，Tick 中逆序加载播放，按源码 ii > 10 边界每轮最多 11 项，加载失败请求按 FSendRequestList 风格去重；文件型 BGM 和 PlayBgmById 解析出的旧 sound id 背景音请求都先写入 pending，Tick 中再加载播放或重启背景 source。",
+  "status": "mir_audio_pending_load_queue_partial",
+  "todoStatus": {
+    "rootPlanItem": "基于旧源码审查 MirClient.Audio 的播放、循环和释放语义，确保触发顺序等价；不以实际播放延迟听感作为完成条件。",
+    "checked": false,
+    "reason": "当前覆盖普通 SFX 的 FNewList pending 队列、文件型和 ID 型 BGM FBackGround.New 单槽 pending、同名活动音效 New=True 风格 Tick 延迟重播和加载失败去重子集。真实线程时序、真实下载协议、BASS sample/channel 行为和完整 OpenAL/BASS 语义仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/SoundUtil.pas:925-980",
+      "rule": "PlaySound(FileName) 只查活动 FList；已有同名活动项时刷新 Tick/Pan/Val 并置 New=True，不存在时创建 TGameSound 加入 FNewList。旧代码不查 FNewList，因此同文件尚未加载前会重复排队。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:983-996",
+      "rule": "PlayBKGSound(FileIndex) 先从 FSoundList[FileIndex] 解析文件名，再调用 PlayBKGSound(FileName)，最终仍走 PlaySound(FileName, -1, -1, True) 的 FBackGround.New 背景槽。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:1005-1054",
+      "rule": "Execute 对 FNewList 加锁后从 Count-1 downto 0 逆序处理；成功 Effect_Load 后 PlayEx 并加入 FList，失败时加入 FSendRequestList 去重。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:1048-1051",
+      "rule": "每处理一项后 Inc(ii)，再判断 if ii > 10 then Break；真实单轮处理上限为 11 项。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:997-1002",
+      "rule": "SilenceSound 只执行 BASS_Stop; BASS_Start，旧代码未在此清空 FNewList/FList/FBackGround。"
+    }
+  ],
+  "implementedRules": {
+    "queueEntry": "普通 SFX 首次播放且未找到活动 source 时进入 pending 队列，不立即创建 OpenAL source。",
+    "noPendingDedup": "pending 队列不按文件名去重，匹配旧 PlaySound 只查 FList、不查 FNewList 的行为。",
+    "processingOrder": "Tick 中从 pending 队尾向队头处理，匹配旧 FNewList.Count-1 downto 0。",
+    "perTickLimit": {
+      "oldCode": "Inc(ii); if ii > 10 then Break",
+      "actualProcessedPerTick": 11,
+      "note": "旧注释和待办常描述为 10 项，本轮按实际源码边界实现 11 项。"
+    },
+    "loadFailureRequest": "pending 加载失败时复用 DownloadSoundFileRequested，并按大小写不敏感集合去重，贴近旧 FSendRequestList。",
+    "lifecycle": "资源根切换和 Dispose 清空 pending 队列；SilenceSound 不清空 pending。",
+    "backgroundQueue": "BGM loop 文件请求和 PlayBgmById 解析出的旧 sound id 背景音都写入单一 pending 背景槽，Tick 中加载播放；同文件或同 ID 重复请求处理后复用背景 source 并 restart。",
+    "activeRefreshQueue": "已活动的同名普通音效请求只更新活动项 LastActiveMs 与待重播音量/声像，Tick 中再执行 SetSourceVolume/SetSourcePan/Play，阶段匹配旧 pGsnd.New=True 后由 Execute 重播。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Audio/MirSoundManager.cs",
+      "summary": "新增 PendingSfx 队列、PendingBgm 单槽和活动 SFX 待刷新标记；Tick 先处理首次加载 pending，再处理同名活动音效 New=True 风格重播，然后执行活动列表缓存扫描和 BGM fade；普通 SFX 首次播放改为排队，文件型 BGM 与 PlayBgmById 解析出的旧 sound id 背景音先写入背景 pending。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 MirSoundManagerFollowsOldPendingLoadQueueSemantics 和 MirSoundManagerBgmIdUsesOldPendingBackgroundSlot，并调整现有音频测试在首次 SFX/BGM 请求后调用 Tick，覆盖文件型与 ID 型 BGM FBackGround.New 单槽 pending 子集；播放刷新和 SilenceSound 测试继续断言同名活动音效只标记 New=True，Tick 后才重播。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充普通 SFX FNewList 队列阶段说明，并保持音频大项未完成。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "MirSoundManagerFollowsOldPendingLoadQueueSemantics",
+      "MirSoundManagerBgmIdUsesOldPendingBackgroundSlot"
+    ],
+    "passedChecks": 241
+  },
+  "notCompleted": [
+    "已阶段覆盖普通 SFX pending 队列、文件型与 ID 型 BGM FBackGround.New 单槽 pending 和同名已活动音效 Tick 延迟重播，但未模拟旧线程 Sleep(0)/Sleep(1) 的真实调度延迟。",
+    "同 sample 最大 4 通道和 BASS_SAMPLE_OVER_VOL 已由后续播放语义阶段覆盖；真实线程 Sleep(0)/Sleep(1) 调度、OpenAL 与 BASS 设备层延迟和真实混音听感仍未完整对齐。",
+    "加载失败下载请求只阶段性覆盖回调与去重；真实补丁下载协议仍未接入。"
+  ]
+}

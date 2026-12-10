@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入 magiceff.pas 中 m_nMagEffectNo=117 的旧 mtExplosion 第 4 帧屏幕震动子集，以及 PlayScn.NewMagic 117 特例的 Magic8Images2、MagExplosionBase=2200+(Dir16 div 2)*20、ExplosionFrame=13、NextFrameTime=80 图集和帧时序。后续已另行阶段性接入部分 Actor 帧屏幕震动来源，见 Resource/Migration/actor-frame-shake-state.json。",
+  "status": "magic_eff_117_screen_shake_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。",
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 117 mtExplosion 第 4 帧屏幕震动、图集和帧时序子集，以及另行阶段性接入的部分 Actor 帧屏幕震动子集。其它 SetScrShake_X/Y 来源、旧 m_ObjSurface 源矩形裁剪、死亡灰度叠加顺序、完整 MagicEff/Actor 特殊类和完整音频链仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:2354-2363",
+      "rule": "m_nMagEffectNo=117 创建 TMagicEff 后设置 MagExplosionBase=2200+(Dir16 div 2)*20、TargetActor=nil、NextFrameTime=80、ExplosionFrame=13、ImgLib=g_WMagic8Images2、m_nMagEffectNo=Magnumb。"
+    },
+    {
+      "source": "MirClient/magiceff.pas:1289-1294,1320-1325",
+      "rule": "m_nMagEffectNo=117 在 curframe=4 时调用 SetScrShake_X(4) 和 SetScrShake_Y(2)，不调用 PlaySoundEx。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:136-154,266-357",
+      "rule": "TShakeScreen 的 X/Y 状态独立；已在震动或 g_gcGeneral[10]=false 时忽略新请求；GetShakeRect 只在 tick - dwShakeTick > dwShakeTime 时推进。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Effects/MapMagicEffect.cs",
+      "summary": "地图魔法实例新增 FromX/FromY/Dir16/OwnerActorId，保留旧 TMagicEff 来源格、方向和施法者身份。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "非飞行魔法生成地图魔法时传入施法者格、目标格和施法者 ID，并计算旧 16 方向。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicEffExplosionAtlas.cs",
+      "summary": "新增 117 mtExplosion 的旧 Magic8Images2、13 帧、80ms 和方向基址图号规则。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MapMagicEffectAtlas.cs",
+      "summary": "地图魔法 117 mtExplosion 走旧 117 特例，不再落回通用 base+170。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MagicEffFrameSoundRules.cs",
+      "summary": "117 mtExplosion 第 4 帧返回 X=4、Y=2 的震动决策；飞行 117 不触发该子集。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "地图魔法绘制循环按实例去重触发 117 第 4 帧震动，并使用方向感知图号。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyMagicEff117MapShakeFollowsOldExplosionFrame，覆盖地图魔法生成、图集/图号、帧时序、震动门控和不播放 PlaySoundEx。"
+    }
+  ],
+  "implementedRules": {
+    "mapMagicIdentity": "MapMagicEffect 保留 FromX/FromY/Dir16/OwnerActorId，运行时去重 key 使用 StartMs、OwnerActorId、EffectNumber、EffectType、FromX/FromY、ToX/ToY。",
+    "atlas": "effectNumber=117 且 effectType=mtExplosion 时使用 Magic8Images2、startIndex=2200、frames=13、frameTimeMs=80。",
+    "imageIndex": "117 mtExplosion 图号为 2200+(Dir16 div 2)*20+frame。",
+    "frameDecision": "117 mtExplosion frame=4 时返回 X=4、Y=2 的震动决策；其它帧不触发。",
+    "sound": "117 第 4 帧不触发 PlaySoundEx，保持与 116 第 5 帧爆炸音规则分离。",
+    "dedupe": "每个地图魔法实例使用独立 shake key 去重，避免同一第 4 帧重复触发。",
+    "duration": "117 地图魔法在 13*80ms 后移除。"
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyMagicEff117MapShakeFollowsOldExplosionFrame"
+    ],
+    "expectedPassedChecks": 237
+  },
+  "notCompleted": [
+    "AxeMon/HumanActor/Actor2 中可直接判定的部分帧震动已另行阶段性接入；旧同帧普通特效/文件音、AxeMon/HerbActor 其它特殊类和完整 Actor 状态机尚未迁移。",
+    "旧 m_ObjSurface 源矩形裁剪、边界像素和死亡灰度与震动叠加顺序尚未做截图或像素验证。",
+    "静态地图底图、瓦片层与旧 m_ObjSurface 合成后的全画面偏移仍未完整等价验证。",
+    "完整 MagicEff/Actor 特殊类、完整音频链和所有屏幕震动来源仍未迁移。"
+  ]
+}

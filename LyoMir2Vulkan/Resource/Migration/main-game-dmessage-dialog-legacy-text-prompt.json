@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-05-28",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移游戏内丢金币、交易金币数量输入、主/英雄背包 Shift 拆分数量输入和 SM_QUERYVALUE 使用的 DMessageDlg DialogSize=1 资源框、输入框标记、按钮贴图、按下态、基础触发顺序，以及 classic DMessage 正文白字黑底影、反斜杠分行、14px 行距和普通单行 DxDlgEdit 文本矩形裁剪。",
+  "status": "partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "所有弹框打开、关闭、拖动、置顶、遮挡、右键、Esc、Enter、Tab、鼠标滚轮行为必须以旧客户端事件顺序为准。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "基于旧客户端/服务端源码实现商人对话：NPC 头像、对白、命令链接、滚动、购买、出售、修理、特修、仓库、炼药、兑换、关闭行为。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖丢金币、交易金币数量输入、主/英雄背包 Shift 拆分数量输入和 SM_QUERYVALUE mode 0/1/2 的 DialogSize=1 旧背景、按钮贴图、FaceIndex+1 按下态、MouseUp 同按钮触发、150ms ClickInv 节流、HiByte 最大长度和 mode 1 数字过滤，并补齐 DMsgDlgDirectPaint 正文的白字、黑色底影、反斜杠分行、14px 行距以及普通单行 DxDlgEdit 文本矩形裁剪；mbAbort 已按旧端纠正为显示输入框标记，不再误画第三个按钮，但 ViewDlgEdit、DxDlgEdit 完整控件/IME、ShowModal 阻塞循环、HideAllControls/RestoreHideControls、旧 FontManager 度量、完整背包/交易/商人对话仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4688-4708",
+      "summary": "DialogSize=1 使用 WMain[360]，名义尺寸 452x179，消息坐标 39,38，按钮起点 XBase=330、ly=126。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3793-3800,4750-4769",
+      "summary": "Ok/Yes/Cancel/No 分别使用 WMain[361/363/365/367]，按下态使用 FaceIndex+1，从右向左每 92 像素排列。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1538-1542",
+      "summary": "DxDlgEdit 初始化为 Left=40、Top=80、Width=375、Height=18。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4738-4748,4773-4805",
+      "summary": "DMessageDlg 打开前清空 DxDlgEdit；nt=1 时设置 NomberOnly，len>=1 时设置 MaxLength；mbAbort in DlgButtons 时设置 ViewDlgEdit=True，关闭时把 DxDlgEdit.Text 写入 DlgEditText。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4867-4898",
+      "summary": "DMsgDlgDirectPaint 绘制背景和骰子后，从 Left+msglx、Top+msgly 开始循环 GetValidStr3(Str, data, ['\\'])；非空 data 使用 BoldTextOut(clWhite, clBlack) 输出，每个分段后 ly 增加 14。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3813-3819",
+      "summary": "透明 TDxCustomEdit.DirectPaint 将文字纹理从 nl-FStartTextX 输出，并用 DrawInRect 限定到 nl,nt,nl+Width-1,nt+Height-1 输入框矩形。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4326-4341",
+      "summary": "DBackgroundBackgroundClick 的丢金币分支打开 DMessageDlg('输入你想扔掉' + g_sGoldName + '的数量？', [mbOk, mbAbort])，解析 DlgEditText 后发送 SendDropGold。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "13960-13977",
+      "summary": "DDGoldClick 的背包金币 -98 放到交易金币按钮分支打开 DMessageDlg('请输入' + g_sGoldName + '数量：', [mbOk, mbAbort])，范围有效后发送 SendChangeDealGold。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "11385-11460,18079-18107",
+      "summary": "主/英雄背包左键 Shift 拆分可叠加物品时打开 DMessageDlg(..., [mbOk, mbCancel, mbAbort])，解析 DlgEditText 后发送 CM_DISMANTLEITEM。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "8794-8820",
+      "summary": "SM_QUERYVALUE 使用 LoByte(msg.param) 选择 mode：0/1 打开 [mbOk, mbCancel, mbAbort] 输入框，mode 1 传 nt=1，mode 2 打开 [mbOk, mbCancel] 无输入确认框；三者都传 HiByte(msg.param) 作为长度，mrOk 后发送 CM_QUERYVAL 和 Trim(DlgEditText)。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "PromptTextAsync 增加 UiTextPromptLayout.LegacyDMessageClassic1；该布局绘制 DialogSize=1 的 WMain[360] 背景和 WMain[361/363/365/367] 按钮。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 按钮使用 FaceIndex+1 按下态、鼠标捕获/释放、MouseUp 同按钮区域触发和旧 ClickInv 150ms 节流。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 的输入框区域按 DxDlgEdit 的 40,80,375,18 放置；普通单行输入框不再绘制临时黑底和边线，选区与光标仍使用 _whiteTexture 阶段载体。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 的普通单行输入文本通过 DrawTextInRect 绘制，按旧 DrawInRect 语义裁剪在输入框矩形内。"
+    },
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanTextRenderer.cs",
+      "summary": "新增带 scissor 的文本绘制入口，绘制后恢复原裁剪状态。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 DMessageDlg 文本规则，集中记录 DialogSize=0/1/2 背景与正文坐标、12px 字号、14px 行距、白字、黑色底影和反斜杠分行语义。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Classic modal 和 legacy text prompt 的提示正文改为逐行绘制：先绘制 +1,+1 黑色底影，再绘制白色正文；空分段跳过绘制但保留旧行距。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "Legacy text prompt 的 OkCancelAbort 不再把 mbAbort 误映射为可见 Abort/No 按钮，只绘制取消与确定；UiTextInput 增加 numberOnly 阶段过滤。"
+    },
+    {
+      "file": "MirClient.Core/World/QueryValueRequest.cs",
+      "summary": "SM_QUERYVALUE 第三字段从误读的 Icon 改为 MaxLength。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "SM_QUERYVALUE 解析为 Mode=LoByte(param)、MaxLength=HiByte(param)；旧端未处理的其它 mode 不进入 QueryValuePending。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirQueryValueMessageHandlers.cs",
+      "summary": "查询输入日志输出 maxLen，避免继续把 HiByte(param) 误记为图标。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_QUERYVALUE mode 0/1 使用 LegacyDMessageClassic1 输入框、MaxLength、trimWhitespace=false，mode 1 开启数字过滤；mode 2 使用无输入 classic 确认框并在确定后发送空字符串。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "PromptLegacyDealGoldFromBagGoldAsync 传入 LegacyDMessageClassic1 布局。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "PromptDropGoldFromLegacyDragAsync 传入 LegacyDMessageClassic1 布局。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryPromptDismantleBagItemAsync 的主/英雄背包拆分数量输入传入 LegacyDMessageClassic1 布局。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-legacy-text-prompt.md",
+      "summary": "记录本阶段旧源码依据、已覆盖状态和未完成边界。"
+    }
+  ],
+  "resourceRules": {
+    "layout": "DialogSize=1",
+    "background": "WMain[360]",
+    "nominalSize": "452x179",
+    "message": "39,38",
+    "text": {
+      "fontSizeDip": 12,
+      "lineHeight": 14,
+      "foreground": "clWhite",
+      "shadow": "clBlack",
+      "splitDelimiter": "\\",
+      "emptySegment": "不绘制文字但仍占用一行 14px 行距。"
+    },
+    "input": "DxDlgEdit Left=40 Top=80 Width=375 Height=18",
+    "inputTextClip": "透明 DirectPaint 文字从 Left-FStartTextX 绘制，但裁剪到 DxDlgEdit 输入框矩形。",
+    "buttonBase": "330,126",
+    "buttons": {
+      "ok": "WMain[361]",
+      "yes": "WMain[363]",
+      "cancel": "WMain[365]",
+      "no": "WMain[367]",
+      "downState": "FaceIndex+1",
+      "stepX": -92,
+      "clickThrottleMs": 150
+    },
+    "queryValue": {
+      "modeByte": "LoByte(param)",
+      "maxLengthByte": "HiByte(param)",
+      "mode0": "[mbOk, mbCancel, mbAbort], nt=0, editable text prompt",
+      "mode1": "[mbOk, mbCancel, mbAbort], nt=1, number-only editable text prompt",
+      "mode2": "[mbOk, mbCancel], nt=2, confirm dialog without visible DxDlgEdit",
+      "unsupportedModes": "旧端 case 未处理，新端不弹框也不发送。"
+    }
+  },
+  "implementedStates": [
+    "丢金币数量输入使用 WMain[360] 旧背景和 WMain[361/362] 确定按钮。",
+    "交易金币数量输入使用 WMain[360] 旧背景和 WMain[361/362] 确定按钮。",
+    "旧资源未绘制成功时不退回通用 _whiteTexture 输入弹框。",
+    "按钮 MouseDown 进入按下态，MouseUp 仍在同按钮区域才 ResolveTextPrompt。",
+    "按钮沿用 150ms ClickInv 节流。",
+    "输入框区域按旧 DxDlgEdit 坐标放置。",
+    "SM_QUERYVALUE mode 0/1 使用 DialogSize=1 阶段输入框，mode 2 使用无输入 DialogSize=1 确认框。",
+    "SM_QUERYVALUE 的 HiByte(param) 作为输入最大长度，LoByte(param) 作为 mode。",
+    "SM_QUERYVALUE mode 1 阶段性过滤非 ASCII 数字字符。",
+    "SM_QUERYVALUE 的 mbAbort 已按旧端纠正为输入框显示标记，不再绘制第三个 Abort/No 按钮。",
+    "主/英雄背包 Shift 拆分数量输入阶段性复用旧 DialogSize=1 背景、按钮和输入框坐标。",
+    "Classic DMessageDlg 正文阶段性按旧反斜杠分行、14px 行距、白字和黑色底影绘制。",
+    "空消息段保留旧行距推进但不输出文字，避免后续行纵向位置提前。",
+    "普通单行 legacy text prompt 的长文本按旧 DrawInRect 语义裁剪在输入框矩形内。"
+  ],
+  "notCompleted": [
+    "mbAbort 已确认是显示输入框标记，不是可见按钮；当前只阶段性修正按钮集合与输入框显示，尚未完整迁移 ViewDlgEdit、DMsgDlg.Floating=False 和旧焦点恢复。",
+    "DxDlgEdit/TDEdit 的完整 DirectPaint、焦点、IME/中文输入组合窗口和旧 Win32 输入框绘制仍未迁移。",
+    "本轮正文的黑色底影按新端既有 +1,+1 方式映射旧 BoldTextOut，尚未证明与旧 GDI/PXL 字体栅格、完整描边厚度、FontManager.Default.TextWidth/TextHeight 和裁剪完全一致。",
+    "SM_QUERYVALUE mode 1 只做 ASCII 数字过滤，尚未证明与旧 NomberOnly 的全部键盘、粘贴和 IME 行为等价。",
+    "选区和光标仍使用 _whiteTexture 阶段载体，文本度量仍来自新端 GDI+ 文本渲染器。",
+    "DMsgDlg.ShowModal 阻塞式事件循环、HideAllControls/RestoreHideControls、拖动、置顶、透明命中和完整遮挡关系仍未迁移。",
+    "商城确认、摆摊、任务和物品处理等其它游戏内 DMessageDlg 调用仍未全面接入。",
+    "背包窗口、交易窗口和商人对话仍未完整迁移。"
+  ]
+}

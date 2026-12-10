@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝交易明细窗 DWYbDealItems 的 ServerSendYBSell/ServerSendYBDeal 开窗守卫：空订单或窗口已可见时不覆盖当前明细。",
+  "status": "main_ybdeal_items_open_guard_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。",
+      "增加协议驱动状态测试，覆盖服务端成功/失败/取消/数量变化后的 UI 与背包状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖元宝交易明细回包到窗口状态机的 nCount<=0 和 DWYbDealItems.Visible 守卫；旧协议解码的所有异常分支、完整 UI 控件树、真实服务端联调和全量提示仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26140-26169",
+      "summary": "ServerSendYBSell 开头执行 if (nCount <= 0) or DWYbDealItems.Visible then Exit；只有 DecodeBuffer 得到 n>0 后才显示出售明细窗。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26183-26212",
+      "summary": "ServerSendYBDeal 使用同样守卫：空订单或 DWYbDealItems 已显示时直接退出；只有 n>0 后才显示收购明细窗。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/YbDealSystem.cs",
+      "summary": "ShowDialog 改为返回 bool；当 Visible 已为 true 或解码物品数组为空时返回 false 且不覆盖当前窗口数据。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealItemsOpenRulesFollowLegacyServerSend，覆盖首次正数订单打开、可见时重复回包不覆盖、空订单不打开、关闭后允许下一笔订单打开。"
+    }
+  ],
+  "coveredState": [
+    "DWYbDealItems 已可见时，后续 ServerSendYBSell/ServerSendYBDeal 解码出的订单不替换当前窗口。",
+    "解码物品数为 0 时不打开 DWYbDealItems。",
+    "关闭 DWYbDealItems 后，下一笔非空订单可以正常显示。",
+    "ShowDialog 保持旧 nCode>9999 的过期/正常状态文本。"
+  ],
+  "notCompleted": [
+    "SM_QUERYYBSELL_SELL/DEAL 的所有旧解码异常日志、nCount 与实际 DecodeBuffer 数量差异边界仍未完整迁移。",
+    "DWYbDealItems 的真实 TDWindow 可见状态、窗口层级、输入分发和提示生命周期仍未完整迁移。",
+    "根计划的元宝寄售窗口整体仍未完成，因此不勾选。"
+  ]
+}

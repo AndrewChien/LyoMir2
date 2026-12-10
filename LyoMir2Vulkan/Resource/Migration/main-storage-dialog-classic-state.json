@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-06-04",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧仓库存取窗口：SM_SENDUSERSTORAGEITEM 打开 DSellDlg dmStorage 单槽存入，SM_SAVEITEMLIST 打开 DMenuDlg dmGetSave 列表取回；覆盖旧资源路径、基础槽位移出/返包、确认等待项、存入结果回包、部分成功剩余返包、DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 的 MouseDown/MouseMove/MouseUp 阶段按钮状态、150ms ClickInv、旧 WMain 按钮资源非透明像素命中、MAXMENU-1 分页步进、取回数量发送、取回后仓库列表 remain 更新、取回列表点击玻璃音、真实仓库物品 hover/点击提示锚点、DMenuDlgMouseMove 移出清提示边界、空列表同步夹取、旧列表区域真实行命中，以及 BoStorageMenu 持久列 x=156 的旧布局；补充旧 TDButton 默认 DirectPaint 不因 Downed 切换 FaceIndex 的规则，继续接入 DSellDlg Ok/Close 的 TDButton MouseDown/MouseMove/MouseUp 捕获释放、150ms ClickInv 和 WMain 非透明像素命中，并把服务端仓库锁/解锁命令发来的 RM_PASSWORD 兼容到旧 SM_PASSWORD 密码输入语义；继续把同源 DSellDlg 特殊单槽入口（任务选物 dmItemDlg、绑定/解绑 dmBindItem/dmUnBindItem、兑换卷轴 dmExchangeBook）接入同一套旧标题文本、OK/Close 捕获释放、150ms ClickInv 和 WMain 非透明像素命中规则；已补充 DSellDlg 背景、OK、Close 的旧 DirectPaint 绘制序列 draw-plan，并让普通商人出售/修理/仓库存入与特殊单槽窗口共用；本轮继续把 DSellDlg 标题文字和单槽叠加数量位置下沉到 LegacyMerchantSellDialogRules，同时把 DMenuDlg 普通/仓库文字列布局下沉到 MerchantMenuSystem；已移除通用背包 fallback 中的仓库白块取回面板和死的仓库网格命中路径，资源缺失时不再伪造非旧端 DMenuDlg。",
+  "status": "main_storage_dialog_classic_text_layout_partial",
+  "todoStatus": {
+    "rootPlanItem": "基于旧客户端/服务端源码实现仓库窗口：存取、金币、分页、拖拽、锁定/解锁、远程仓库逻辑。",
+    "checked": false,
+    "reason": "本轮只阶段覆盖 dmStorage 存入单槽、DSellDlg Ok/Close 阶段按钮状态、同源特殊单槽 DSellDlg 标题和按钮状态、DSellDlg 标题/叠加数量文字布局、dmGetSave 取回列表基础状态机和部分 DMenuDlg 按钮、列表点击、提示锚点、局部行命中、按钮透明像素命中，以及仓库锁命令 RM_PASSWORD 进入密码输入的兼容入口；仓库金币、分页/滚动完整控件、锁定/解锁完整状态、远程仓库、完整阻塞式 DMessageDlg、完整 TDButton/TDGrid、hover/disabled、完整点击音覆盖、旧 FontManager 文本绘制和全局 CancelItemMoving 全分支仍未完整迁移，因此不标记完整完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/StorageSystem.cs",
+      "summary": "扩展仓库存入/取回状态机，管理 Visible、MerchantId、SelectedItem、WaitingItem、Status、单槽移入/返包、确认发送、失败/满包/部分成功收口和取回发送；暴露 NextActionAllowedMs 供测试验证旧 NPC_CILCK_INVTIME 500ms 门控。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirStorageMessageHandlers.cs",
+      "summary": "为打开仓库、存入结果、取回结果增加回调，取回 OK 日志按 remain 语义记录。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirPasswordMessageHandlers.cs",
+      "summary": "把服务端仓库锁/解锁/改密命令使用的 RM_PASSWORD 注册到与旧 SM_PASSWORD 相同的密码输入切换路径，兼容旧客户端 SetInputStatus 语义。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "SM_SAVEITEMLIST 打开 GetSave 列表并同步 MerchantGoods；SM_TAKEBACKSTORAGEITEM_OK 按 remain 更新或删除仓库项。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "接入 StorageSystem 回调；TryDrawMerchantSellUi 支持 Storage；TryDrawMerchantMenuUi 支持 GetSave；包裹和槽位点击改走旧单槽状态机；DMenuDlg 上一页、下一页、取回和关闭按钮阶段接入旧 TDButton MouseDown/MouseMove/MouseUp 捕获与每按钮 150ms ClickInv；取回/购买叠加物数量输入改用旧 DMessageDlg DialogSize=1 阶段布局、OkCancelAbort 和数字过滤；仓库取回列表项点击播放玻璃音，hover 与点击提示改用真实 StorageItems 中的 ClientItem 并按旧锚点显示，普通子菜单行不伪造提示，详情项优先使用真实 MerchantDetailItems 提示；DMenuDlgMouseMove 移出旧正文保留区时清提示；仓库整面板遮挡消费与真实行命中拆分，Alt+点击取回不再把整个面板当作槽位；修正 GetSave 仓库列表持久列到旧 x=156，并把 DMenuDlg 四个按钮 MouseDown/MouseMove/MouseUp 与兜底消费改为旧 WMain 资源非透明像素命中；继续把 DSellDlg Ok/Close 从 MouseDown 立即执行改为旧 TDButton 捕获、MouseMove pressed 更新、MouseUp 同按钮释放触发和 150ms ClickInv，绘制与命中均使用 WMain[392/393/64] 规则；继续把 ItemDlg、绑定/解绑、兑换卷轴的经典单槽 OK/Close 接到同一套 DSellDlg 按钮捕获/释放/透明像素命中路径，并统一普通出售/修理/仓库存入与特殊单槽的 DSellDlg 标题文本规则；TryDrawMerchantSellUi 与 TryDrawClassicSpotDialog 的背景、OK、Close 贴图加载、按钮矩形和 SpriteBatch 绘制顺序改为消费 LegacyMerchantSellDialogRules.BuildImageDrawSequence(...)；本轮 DSellDlg 标题与叠加数量文字行改为消费 LegacyMerchantSellDialogRules，DMenuDlg 菜单文字改为消费 MerchantMenuSystem.BuildClassicTextLines(...)；继续移除通用背包 fallback 中的仓库白块取回面板、标题、物品绘制、提示和死的通用仓库网格命中，只保留经典 DMenuDlg/DSellDlg 路径。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyMerchantSellDialogRules.cs",
+      "summary": "新增并扩展 DSellDlg 阶段规则类，固定 WMain[392] 背景、WMain[393] OK、WMain[64] 关闭、旧固定原点、按钮偏移、单槽区域、150ms ClickInv、默认 DirectPaint 下 Downed 不换 FaceIndex、WMain hit mask 非透明像素命中，并补入 dmSell/dmRepair/dmStorage/dmMaketSell/dmItemDlg/dmBindItem/dmUnBindItem/dmExchangeBook 的旧标题文本规则；新增 BuildImageDrawSequence(...)，固定 DSellDlg 背景先画、Ok/Close 子按钮按旧创建顺序绘制；本轮新增 BuildActionTextLine(...) 与 BuildSpotCountTextLine(...)，固定标题 Left+8,Top+6 和叠加数量按图标居中后偏移 +21,+15 的 BoldTextOut 规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MerchantMenuSystem.cs",
+      "summary": "将商人/仓库菜单分页和动作节流从共享 120ms 改为上一页、下一页、动作三路独立 150ms；普通菜单保持 MAXMENU-1 行步进，详情菜单保持每次 10 行请求；列表同步时对空列表/负数计数夹取并清理过期选择；新增旧 DMenuDlg 列表行命中纯函数；补入 DMenuDlg 普通/仓库列坐标常量、仓库 Stock/Grade 格式、点击/hover 提示锚点、DMenuDlgMouseMove 清提示边界、四个按钮资源索引/坐标和 hit mask 命中 helper；补充 DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 默认 DirectPaint 绘制索引规则，旧 TDButton.Downed 不切换 FaceIndex；本轮新增 BuildClassicTextLines(...)，固定普通价格金币名、Grade=-1/0、仓库 Stock/Grade 和选中 clRed 文本行。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展仓库/菜单状态测试，覆盖存入失败返包、部分成功剩余返包、取回剩余数量/删除规则、旧菜单分页步进与按钮节流、空仓库列表同步收缩边界、旧列表行命中边界、仓库取回列表持久列 x=156、提示锚点、移出清提示边界、DMenuDlg 按钮资源索引/坐标、非透明像素命中、Downed 不换绘制索引、DSellDlg Ok/Close 资源/坐标/150ms/命中/Downed 规则、DSellDlg WMain[392/393/64] DirectPaint draw-plan 顺序、全部同源 DSellDlg 标题文本规则、DSellDlg 标题/叠加数量文字布局、DMenuDlg 普通/仓库文本列布局、RM_PASSWORD 密码输入兼容和取回发送 500ms 门控。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充仓库阶段性迁移范围和未完成边界，保持仓库大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas; SceneUI/DWinCtl.pas",
+      "lines": "FState.pas:2689-2702,11920-11931,12585-12897; DWinCtl.pas:1372-1402,1452-1568",
+      "rules": [
+        "ShowShopSellDlg 打开 DSellDlg，dmStorage 标题为“   保管物品”",
+        "DSellDlgDirectPaint 对 dmSell/dmRepair/dmStorage/dmMaketSell/dmItemDlg/dmBindItem/dmUnBindItem/dmExchangeBook 使用同一背景和标题文本分支",
+        "DSellDlgDirectPaint 在 Left+8,Top+6 用 clWhite 绘制 actionname + g_sSellPriceStr",
+        "DSellDlgSpotDirectPaint 在图标居中原点基础上 +21,+15 用 BoldTextOut(clSilver, clBlack) 绘制叠加数量",
+        "SM_SENDUSERREPAIR 只打开 dmRepair，旧客户端没有独立 dmSRepair/SpecialRepair SpotDlgMode，服务端特修差异停留在商人服务状态",
+        "DSellDlg 使用 WMain[392]、确认 WMain[393]、关闭 WMain[64]",
+        "DSellDlgSpot 位于 27,67，尺寸 61x52",
+        "DSellDlgOk/DSellDlgClose 继承 TDButton MouseDown 捕获、MouseMove 状态、MouseUp 同按钮释放触发和 150ms ClickInv",
+        "TDControl.InRange 默认 DisableTransparent=False 时按 WMain 资源非透明像素命中",
+        "未设置 OnDirectPaint 的 TDButton 走 TDControl.DirectPaint，只绘制 FaceIndex，Downed 不自动切换到 FaceIndex+1",
+        "TDControl.DirectPaint 在 DSellDlg 自身 OnDirectPaint 绘制背景后，按 DControls 正序绘制 DSellDlgOk 与 DSellDlgClose",
+        "确认后预清可见槽并进入等待项"
+      ],
+      "newImplementation": "LegacyMerchantSellDialogRules 固定 DSellDlg 资源、偏移、槽位、150ms ClickInv、Downed 绘制索引、hit mask、全部 SpotDlgMode 标题文本规则和 BuildImageDrawSequence(...) 绘制顺序；本轮新增 BuildActionTextLine(...) 与 BuildSpotCountTextLine(...) 输出 Left+8,Top+6 标题和图标居中后 +21,+15 的 BoldOutline 叠加数量文字行；Main.TryDrawMerchantSellUi 在 Sell/Repair/Storage 下复用旧 DSellDlg 资源、槽位、draw-plan 和文字行规则，TryPressMerchantSellButton/TryReleaseMerchantSellButton 承载 Ok/Close 的捕获释放与非透明像素命中；Main.TryDrawClassicSpotDialog 与 TryPressClassicSpotDialogButton/TryReleaseClassicSpotDialogButton 继续把 ItemDlg、绑定/解绑、兑换卷轴特殊单槽入口接入同一 DSellDlg 按钮、draw-plan 和文字规则；StorageSystem.TrySendStore 发送后清 SelectedItem 到 WaitingItem。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7315-7325,11159-11188,13504-13511",
+      "rules": [
+        "SendStorageItem 发送 CM_USERSTORAGEITEM",
+        "SM_SENDUSERSTORAGEITEM 打开 dmStorage",
+        "SM_STORAGE_OK/FULL/FAIL 清等待项、返包或部分成功返还剩余数量"
+      ],
+      "newImplementation": "MirStorageMessageHandlers 回调 StorageSystem.Open/HandleStorageOk/HandleStorageFull/HandleStorageFail；StorageSystem 按 code=3 和 storedCount 返还剩余叠加数量。"
+    },
+    {
+      "file": "MirClient/ClMain.pas; GameSvr/Players/TPlayObject.Chat.cs; GameSvr/Players/TPlayObject.Operate.cs",
+      "lines": "ClMain.pas:10320-10324,14964-14979; TPlayObject.Chat.cs:475-620; TPlayObject.Operate.cs:2107-2113",
+      "rules": [
+        "旧客户端 SM_PASSWORD 调 SetInputStatus，切换聊天输入为密码模式、显示并聚焦 DEdChat",
+        "服务端仓库设置密码、修改密码和解锁仓库命令发送 RM_PASSWORD 请求客户端输入密码",
+        "仓库锁定时取回物品会返回包含解锁、加锁、设置密码和修改密码命令的 RM_MENU_OK 文本"
+      ],
+      "newImplementation": "MirPasswordMessageHandlers 同时注册 SM_PASSWORD 与服务端兼容 RM_PASSWORD，二者都进入现有 LegacyChatInputPasswordRules 的服务端密码输入路径；仓库锁定菜单文本仍走现有 NPC 菜单文本路径。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:11898-11916,12140-12244,12410-12531,12471-12494,2671-2686; ClMain.pas:7418-7428,11192-11210,13526-13570; SceneUI/DWinCtl.pas:984-1024,1452-1568",
+      "rules": [
+        "SM_SAVEITEMLIST 打开 dmGetSave 菜单",
+        "普通 DMenuDlg 列头为物品列表/费用/持久，局部 x 分别为 19/156/245，y=11",
+        "普通 DMenuDlg 行显示物品名、IntToStr(pg.Price)+g_sGoldName 和 Grade 文本，Grade=-1 时显示 -->>，Grade=0 也绘制",
+        "BoStorageMenu 列表列头为物品列表/持久",
+        "行显示物品名和 Stock/Grade",
+        "BoStorageMenu 下持久列头和 Stock/Grade 行文本使用 x=156，不使用普通商店 x=245",
+        "选中 DMenuDlg 行文字使用 clRed，未选中行使用 clWhite",
+        "可叠加物取回前询问数量",
+        "普通菜单上一页/下一页每次移动 MAXMENU - 1 行，详情菜单按 TopLine 每次 10 行请求",
+        "DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 继承 TDButton MouseDown 捕获、MouseMove 状态、MouseUp 同区域触发和 150ms ClickInv",
+        "DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 使用 WMain[388/387/386/64]，默认 DisableTransparent=False 时按 TDControl.InRange 非透明像素命中",
+        "未设置 OnDirectPaint 的 TDButton 走 TDControl.DirectPaint，只绘制 WLib.Images[FaceIndex]，Downed 不会自动切换到 FaceIndex+1",
+        "DMenuCloseClick 只隐藏 DMenuDlg",
+        "DMenuDlgClick 列表区域点击播放 s_glass_button_click 并设置 menuindex",
+        "DMenuDlgClick 列表区域按 X=14..279、Y=32..32+MAXMENU*LISTLINEHEIGHT 和 MenuTop + 行号命中真实条目",
+        "dmGetSave hover/click 使用 g_SaveItemList[menuindex] 生成 GetMouseItemInfoHint，并在 Left+243,Top+27+行*LISTLINEHEIGHT 显示；普通菜单物品提示锚点为 Left+295,Top+28+行*LISTLINEHEIGHT",
+        "DMenuDlgMouseMove 移出 Left+10..Left+Width-20, Top+30..Top+Height-50 保留区时调用 ClearHint",
+        "SM_TAKEBACKSTORAGEITEM_OK 调 DelStorageItem(itemserverindex, remain)"
+      ],
+      "newImplementation": "MirWorldState.ApplySaveItemList 生成 StorageItems 与 MerchantGoods；TryDrawMerchantMenuUi 在 GetSave 下显示持久列，hover 和点击时用 StorageItems 真实 ClientItem 构造提示并按旧锚点显示，普通子菜单行不伪造提示，详情项优先使用 MerchantDetailItems 真实物品提示；通过 MerchantMenuSystem.GetClassicDurabilityTextX(true) 把仓库持久列固定为 x=156，并用 FormatClassicStorageDurability 输出 Stock/Grade；本轮新增 MerchantMenuSystem.BuildClassicTextLines(...) 输出普通/仓库列头、价格金币名、Grade=-1/0、Stock/Grade 和选中 clRed 文字行，Main.TryDrawClassicMerchantMenuUi 只消费 Core 文字行结果；列表项点击通过 MerchantMenuSystem.ClassicMenuRowSelectClickSound 播放玻璃音并立即按旧 DMenuDlgClick 提示锚点显示提示；MouseMove 移出旧保留区时 ClearTooltip；Main 现在通过 merchant menu MirLegacyUiManager/MirLegacyButton/MirLegacyRowSelector 承载 DMenuDlg 按钮和列表行捕获、释放、ClickInv 与透明像素命中；MerchantMenuSystem 按 MAXMENU-1 与 10 行详情步进处理分页，并在列表清空或负数计数时夹取 MenuTop/SelectedIndex，且提供旧列表行命中、提示锚点、清提示边界、按钮资源索引/坐标、默认 DirectPaint 绘制索引、默认 csNone 按钮音、列表 csGlass 点击音和 hit mask 命中纯函数；Main.TryHitTestStoragePanel 只消费经典面板遮挡，TryHitTestStorageSlot 只对真实仓库列表行或 DSellDlg 单槽返回条目，并移除通用仓库白块网格 fallback；StorageSystem.TryTakeBackAsync 发送取回协议；TryApplyTakeBackStorageItem 按 remain 更新或删除仓库项。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "addedChecks": [
+      "StorageSelectionSendAndFailureRestoreWaitingItem",
+      "StoragePartialSuccessRestoresRemainingStackOnly",
+      "StorageTakebackUpdatesRemainingOverlapOrRemovesItem",
+      "MerchantMenuPagingUsesLegacyPageStepAndButtonThrottle",
+      "MerchantMenuSyncClampsEmptyStorageList",
+      "MerchantMenuClassicListRowHitUsesLegacyBounds",
+      "MerchantMenuStorageListColumnsFollowLegacyLayout",
+      "MerchantMenuClassicTextLayoutFollowsLegacyDMenu",
+      "MerchantMenuClassicTooltipAnchorsFollowLegacyDMenu",
+      "MerchantMenuClassicHintClearBoundsFollowLegacyDMenu",
+      "MerchantMenuClassicButtonsUseLegacyDMenuResources",
+      "MerchantMenuClassicDrawSequenceFollowsLegacyDirectPaint",
+      "MerchantMenuClassicButtonHitTestUsesOpaqueMask",
+      "MerchantSellDialogButtonsUseLegacyDSellResources",
+      "MerchantSellDialogDrawSequenceFollowsLegacyDirectPaint",
+      "MerchantSellDialogTextLayoutFollowsLegacyDSell",
+      "LegacyPasswordMessageHandlersAcceptOldRmPassword",
+      "StorageTakebackSendUsesLegacy500MsGate"
+    ],
+    "passedChecks": 494
+  },
+  "notCompleted": [
+    "dmStorage 和 dmGetSave 可叠加物数量输入已使用旧 DMessageDlg DialogSize=1 阶段布局承载提示，但仍不是完整阻塞式 ShowModal、DlgEditText、HideAllControls/RestoreHideControls。",
+    "DMenuDlg dmGetSave 已阶段覆盖上一页/下一页/取回/关闭按钮捕获、释放、节流和资源透明像素命中，以及列表项点击玻璃音、真实物品提示锚点、移出清提示边界、局部列表行命中、默认 DirectPaint 下 Downed 不换 FaceIndex、WMain draw-plan 顺序和普通/仓库文字列布局；按钮/列表行已接入 MirLegacyButton/MirLegacyRowSelector，但窗口贴图和文字仍未纳入通用 Legacy DirectPaint，hover/disabled 和完整遮挡冒泡仍未闭环。",
+    "仓库金币、远程仓库、英雄仓库、仓库分页和可能的服务端扩展协议仍未迁移；锁定/解锁只阶段补齐 RM_PASSWORD 进入密码输入，命令默认文案、密码状态回包、锁定状态提示和完整锁分支仍未闭环。",
+    "全局 g_MovingItem.Index=-99、CancelItemMoving 全分支、跨窗口非法移动物恢复和完整旧点击音覆盖仍未完整迁移。",
+    "标题、持久列、数量和物品提示仍使用现有 Vulkan 文本路径；DSellDlg 标题/叠加数量和 DMenuDlg 普通/仓库列文本布局已阶段下沉到 Core，但旧 FontManager 字体度量、阴影、COLOR/下划线、套装提示和 GetMouseItemInfoHint 全量文本仍未完整迁移。",
+    "ItemDlg、绑定/解绑、兑换卷轴特殊单槽入口已阶段接入 DSellDlg 标题、OK/Close 捕获释放规则和 WMain draw-plan，但仍未迁入真实 DSellDlg 控件树、ShowModal 阻塞、隐藏/恢复控件和完整遮挡冒泡。",
+    "已新增渲染语义测试验证 DMenuDlg 与 DSellDlg 的 WMain[385/386/387/388/392/393/64] draw-plan 顺序与偏移，以及 DSellDlg/DMenuDlg 文字布局；但通用 Legacy DirectPaint、完整遮挡冒泡和旧 FontManager 文字绘制调用序仍未迁移。"
+  ]
+}

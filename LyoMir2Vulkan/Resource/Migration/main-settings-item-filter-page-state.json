@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 DWGameConfig 第 7 页物品过滤 8 行规则编辑、DComboBox_Items/DListBox_Items 基础下拉选择、DxEdit_Items 搜索文本改变、DMoveButton_items 纵向分页拖动、页签激活回首页、DBIUP/DBIDown 静音上下页和 SaveItemFilter 退出增量保存子集：按旧 g_ptItems0..3 四列坐标显示当前分类/页的规则，名称列设置选中行，rare/pick/Show 三列复选框切换 ItemFilterStore 中的规则并只标记内存脏状态；组合框按旧坐标展开 6 类列表，选择不同分类时重置页码并刷新当前页；搜索为空恢复当前页 g_caItems2 缓存，搜索非空按 g_ItemsFilter_All 精确查找并只显示第 0 行；滚动区域只在旧 WMain2[291/292/294/581] 资源可用时绘制，并建立上下页热区和滑块拖动热区；切到第 7 页时按旧 DBGCActivePage1Click 重算当前分类 Max 并把 DMoveButton_items.Position 置 0；上下页按钮按旧 Position 边界减/增一页且保持 TDButton 默认 csNone 静音；退出、断开或返回选角保存入口再按旧 SaveItemFilter 写出 Config/<Server>.<Char>.ItemFilter.txt 差异。",
+  "status": "settings_item_filter_page_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端与服务端源码实现自动行走、自动战斗、自动拾取、技能释放、普通攻击失败反馈和服务端校正后的状态回滚规则。"
+    ],
+    "checked": false,
+    "reason": "本轮覆盖设置物品页 DBIUP/DBIDown 上下页按钮的边界、翻页和静音规则，并阶段对齐 SaveItemFilter 退出增量保存：三列点击只修改内存并置脏，退出/断开保存入口再写 Config/<Server>.<Char>.ItemFilter.txt 差异。前序已覆盖 8 行过滤规则显示、三列切换、DComboBox_Items/DListBox_Items 基础下拉选择、DxEdit_Items 文本改变后的精确搜索回填、DMoveButton_items 纵向分页拖动和页签激活第 7 页回首页。DComboBox_Items/DListBox_Items/DxEdit_Items 完整控件、新增编辑、完整 TDButton 鼠标捕获、150ms 节流、down/hover、透明命中、完整控件树、滚轮联动、TDMoveButton reverse 分支、悬停 hint、IME/选区/DirectPaint 光标、DBGCActivePage1Click 完整控件显隐顺序、空差异保存残留文件语义和完整保存流程仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:499-562",
+      "rule": "g_ptItems_Pos=-1、g_ptItems_Type=0，g_ptItems0..3 为四列 8 行矩形，g_caItems/g_caItems2 为当前页规则缓存。"
+    },
+    {
+      "source": "MirClient/MShare.pas:3837-3945",
+      "rule": "LoadItemFilter/LoadItemFilter2/SaveItemFilter 读取默认和角色覆盖物品过滤文件，退出时只保存与默认不同的 rare/pick/show。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:1765-1775,15098-15112",
+      "rule": "AppLogoutEx 和 FormCloseQuery 在返回选角或关闭游戏时调用 SaveItemFilter；设置页三列点击不直接调用 SaveItemFilter。"
+    },
+    {
+      "source": "MirClient/FState.pas:3308-3337",
+      "rule": "物品页分类为所有分类、服装类、武器类、首饰类、药品类、其他类，并定义 Combo/List/Edit 旧坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas:16098-16247",
+      "rule": "分类切换和 DMoveButton_items 移动时使用页大小 8 填充 g_caItems，Max 使用 count div 8 + remainder - 1 并夹到 0；搜索框非空时只刷新 g_caItems2 当前页缓存。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas:4104-4252",
+      "rule": "TDComboBox.MouseDown 切换下拉列表可见性；TDx9CustomListBox.MouseUp 按行高选中、回填父 Combo、触发 FOnChangeSelect 后隐藏列表。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas:2458-2620",
+      "rule": "TDMoveButton 捕获鼠标后按 Round((SlotLen-Height)/Max*Position) 更新纵向滑块位置，拖动时将滑块 top 反算为 Position 并夹到 0..Max。"
+    },
+    {
+      "source": "MirClient/FState.pas:22188-22205",
+      "rule": "DBGCActivePage1Click 切到第 7 页时显示 DComboBox_Items/DxEdit_Items/DBIDown/DBIUP/DMoveButton_items，按当前 g_ptItems_Type 重算 Max，设置 DMoveButton_items.Position := 0，UpdatePos 后调用 DMoveButton_itemsMouseMove 刷新当前页。"
+    },
+    {
+      "source": "MirClient/FState.pas:21547-21563",
+      "rule": "DBIDownClick/DBIUPClick 只在 Position < Max 或 Position > 0 时调整一页，随后 UpdatePos 并调用 DMoveButton_itemsMouseMove 刷新当前页。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas:1452-1465,1553-1556",
+      "rule": "TDButton.Create 默认 FClickSound := csNone；按钮只有绑定 FOnClickSound 时才触发点击音。"
+    },
+    {
+      "source": "MirClient/FState.pas:23403-23484",
+      "rule": "第 7 页绘制表头、8 行三列复选框、选中行红名和未选中银名。"
+    },
+    {
+      "source": "MirClient/FState.pas:23615-23629",
+      "rule": "点击名称列只设置 g_ptItems_Pos；点击 g_ptItems1/2/3 分别切换 rare/pick/Show 并播放普通按钮音。"
+    },
+    {
+      "source": "MirClient/FState.pas:27990-28005",
+      "rule": "DxEdit_Items 搜索为空恢复 g_caItems2，搜索非空清空 g_caItems 后按 g_ItemsFilter_All.GetValues(sText) 精确查找，命中则设置 g_ptItems_Pos=0 且只显示 g_caItems[0]。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyItemFilterPageRules.cs",
+      "summary": "新增物品过滤页 8 行、四列坐标、分类标题、分类映射、分页上限、底部 Combo/List/Edit/滚动控件阶段坐标、下拉列表行命中、搜索回填规则、DMoveButton_items 纵向分页换算、页签激活回首页规则和 DBIUP/DBIDown 静音翻页规则。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ItemFilterStore.cs",
+      "summary": "新增 TryToggleRare/TryTogglePick/TryToggleShow 和 HasUnsavedChanges，供设置页切换规则并标记退出保存需要写盘。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "设置页第 7 页绘制当前分类/页的 8 行物品过滤规则，接入名称选中、三列切换、DComboBox_Items/DListBox_Items 基础下拉选择、上下页按钮、旧 WMain2 滚动资源、DMoveButton_items 滑块拖动分页、DxEdit_Items 搜索文本改变子集和切到第 7 页时回到第 0 页；本轮将上下页按钮改为按旧端边界翻页且不播放普通按钮音，并让三列切换只置脏，退出/断开保存入口再写 ItemFilter.txt。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增物品过滤页分类分页/旧坐标测试、DComboBox_Items/DListBox_Items 基础下拉列表测试、页签激活回第 0 页测试、DBIUP/DBIDown 静音翻页测试、DMoveButton_items 纵向分页拖动测试、DxEdit_Items 精确搜索测试，以及三列切换、脏标记和退出保存测试。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-item-filter-page-state.md",
+      "summary": "新增本阶段迁移人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-item-filter-page-state.json",
+      "summary": "新增本阶段迁移机器可读记录。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充阶段迁移范围和未完成边界，保持相关待办未勾选。"
+    }
+  ],
+  "newRules": {
+    "pageSize": 8,
+    "categoryCaptions": [
+      "所有分类",
+      "服装类",
+      "武器类",
+      "首饰类",
+      "药品类",
+      "其他类"
+    ],
+    "pageCategoryMapping": {
+      "0": "all",
+      "1": "default category 0",
+      "2": "default category 1",
+      "3": "default category 2",
+      "4": "default category 3",
+      "5": "default category outside 0..3"
+    },
+    "rowRects": {
+      "name": "Left=25, Top=68+18*row, Right=145, Bottom=Top+16",
+      "rare": "Left=185, Top=68+18*row, Right=201, Bottom=Top+16",
+      "pick": "Left=245, Top=68+18*row, Right=261, Bottom=Top+16",
+      "show": "Left=305, Top=68+18*row, Right=321, Bottom=Top+16"
+    },
+    "bottomControls": {
+      "combo": "25,220,105,236",
+      "list": "21,236,105,327; six rows, 15 pixels each, plus one pixel old list height",
+      "searchEdit": "115,220,215,236",
+      "scrollUp": "384,38",
+      "scrollDown": "384,227",
+      "scrollThumb": "WMain2[581]",
+      "scrollBackground": "WMain2[291] clipped bottom by 12",
+      "scrollTrackTop": "DWGameConfig.Top + 38 + WMain2[292].Height - 1",
+      "scrollDrag": "vertical TDMoveButton subset, SlotLen=175, Position 0..Max"
+    },
+    "search": {
+      "empty": "restore current page g_caItems2 rows",
+      "nonEmpty": "clear g_caItems and exact lookup in g_ItemsFilter_All",
+      "hit": "set g_ptItems_Pos=0 and display only row 0",
+      "miss": "display no item rows",
+      "matching": "ordinal exact name, not substring"
+    },
+    "tabActivation": {
+      "source": "DBGCActivePage1Click",
+      "page": 7,
+      "effect": "close category dropdown, recompute Max for current category and reset DMoveButton_items.Position to 0",
+      "searchText": "preserved"
+    },
+    "pageButtons": {
+      "source": "DBIUPClick/DBIDownClick",
+      "effect": "decrement only when Position > 0; increment only when Position < Max; clamp current Position and Max before applying",
+      "selection": "clear current selected row when page changes",
+      "clickSound": "silent because TDButton defaults to csNone and DBIUP/DBIDown do not bind OnClickSound"
+    },
+    "save": {
+      "source": "SaveItemFilter",
+      "editEffect": "item page checkbox clicks mutate TCItemRule-equivalent memory only and mark dirty",
+      "flushTiming": "form close, disconnect or return-to-select-character save path",
+      "file": "Config/<Server>.<Char>.ItemFilter.txt",
+      "lineShape": "name,rare,pick,show for rules that differ from defaults"
+    }
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "SettingsItemFilterPageRulesFollowLegacyCategoryPaging",
+      "SettingsItemFilterCategoryDropdownFollowsLegacyList",
+      "SettingsItemFilterTabActivationResetsLegacyPage",
+      "SettingsItemFilterPageButtonsFollowLegacySilentPaging",
+      "SettingsItemFilterMoveButtonDragFollowsLegacyPaging",
+      "SettingsItemFilterSearchFollowsLegacyExactLookup",
+      "ItemFilterStoreTogglesLegacyPageFlags",
+      "ItemFilterStoreDefersLegacySaveUntilExit"
+    ],
+    "passedChecks": 286
+  },
+  "notCompleted": [
+    "DComboBox_Items/DListBox_Items 已阶段接入基础展开、列表行命中和分类选择结果；DirectPaint 边框/选择色、MouseMove hover、捕获、z-order、透明命中和完整父子控件树仍未完整迁移，DxEdit_Items 完整输入框行为仍未迁移。",
+    "DBGCActivePage1Click 已阶段接入激活第 7 页时重算当前分类 Max 并回到第 0 页；完整控件显隐顺序、焦点/捕获变化、UpdatePos 绘制副作用和所有页签控件树仍未完整迁移。",
+    "g_caItems2 当前页缓存恢复和精确搜索结果已阶段接入；新增物品名、编辑确认、IME、选区、DirectPaint 光标和鼠标字节位置仍未迁移。",
+    "DMoveButton_items 已阶段接入上下页按钮边界/静音翻页和纵向拖动分页；滚轮联动、reverse 分支、完整 TDButton 鼠标捕获、150ms 节流、down/hover、透明命中和完整 TDMoveButton 事件时序仍未迁移。",
+    "DWGameConfigMouseMove 的文字变白、hint、g_clItems 颜色恢复、透明命中、hover/down 和 z-order 仍未迁移。",
+    "SaveItemFilter 已阶段接入退出/断开保存入口的脏标记增量保存，不再在三列点击时立即写盘；但空差异时旧端不覆盖既有文件的精确残留语义、保存异常提示和完整角色切换/重连交错仍未完整迁移。"
+  ],
+  "verification": {
+    "tests": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "build": "dotnet build LyoMir2Client.sln -c Release"
+  }
+}

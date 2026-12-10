@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移主背包侧点击撤回非营业摊位物品：主背包格 6+ 的 NeedIdentify=4 物品在点击拿起前先恢复 NeedIdentify=0 并从本地摊位列表删除，随后继续作为普通背包物品进入拖拽；NeedIdentify=5 仍按旧端禁止操作。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只补齐摆摊背包侧 NeedIdentify=4 点击撤回行为；资源选择规则、旧 TDGrid/TDEdit/TDButton 完整状态和大量其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖主背包侧非营业摊位物品撤回并继续拿起；后续已阶段覆盖营业中 SM_UPDATESTALLITEM add 本地恢复失败回退和 remove 失败恢复槽位，但摊位格更多异常组合、旧输入框、旧按钮、旧 TDGrid 事件和旧提示系统仍未完整迁移，旧源码中摊位移动物放回不按释放格指定落点。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:11385-11460",
+      "rule": "DItemGridGridSelect 在无移动物品且点击主背包格 6..MAXBAGITEM-1 时，如果 g_ItemArr[idx].s.NeedIdentify=4，则先置 0 并调用 DelStallItem，然后继续普通拿起；如果 NeedIdentify=5，则直接 Exit。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:713-724",
+      "rule": "DelStallItem 按物品名和 MakeIndex 匹配本地摊位项，并清空匹配项的名称。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:419-431",
+      "rule": "UpdateBagStallItem 从主背包尾部倒序扫描到格 6，只在物品名和 MakeIndex 同时匹配时更新 NeedIdentify。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "新增 TryDetachInactiveBagStallItem，按旧 UpdateBagStallItem 规则把主背包 NeedIdentify=4 恢复为 0，再按物品名和 MakeIndex 从本地摊位槽删除对应物品。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "新增 RemoveSlotByItem，按旧 DelStallItem 的名称加 MakeIndex 规则清除本地摊位槽，并维护 SelectedIndex。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryDetachInactiveStallBagItemForPickup，在主背包格 6+ 点击 NeedIdentify=4 时调用 StallSystem 撤回，并从世界背包状态重新读取更新后的 ClientItem。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "普通背包点击拿起路径和自己的摆摊设置界面背包点击路径均接入该撤回入口；NeedIdentify=5 或撤回失败仍保持旧端阻止操作。"
+    }
+  ],
+  "covered": [
+    "普通主背包点击格 6+ 的 NeedIdentify=4 物品时，先恢复背包标记为 0，再继续进入普通背包拖拽。",
+    "自己的摆摊设置窗口打开时，点击主背包格 6+ 的 NeedIdentify=4 物品也走同一撤回逻辑，不再被已经摆摊的统一判断提前拦截。",
+    "撤回本地摊位槽时同时匹配 NameString 与 MakeIndex，避免只按 MakeIndex 清除不相干物品。",
+    "NeedIdentify=5 物品仍按旧端营业中状态禁止点击拿起。",
+    "主背包格 0..5 快捷栏不参与该撤回入口。"
+  ],
+  "notCompleted": [
+    "左键点击拿起入口和 Shift 拆分入口已阶段性覆盖 NeedIdentify=4 先撤回、NeedIdentify=5 禁止；右键、双击使用、Alt 特殊入口、仓库/交易/寄售等其它物品操作的 NeedIdentify=4/5 分支仍需逐一按旧源码核对。",
+    "普通背包拖拽释放路径中已有的 NeedIdentify>=4 防护仍未整体重写为旧端完整状态机，只保证本轮入口不会产生 NeedIdentify=4 的新拖拽残留。",
+    "旧 DItemGrid 的完整清格、点击音、阻塞式提示、透明真实命中和 TDGrid 事件顺序仍未完整迁移。",
+    "整个摆摊系统仍未完成，根计划中的摆摊窗口大项和资源选择规则大项不能打勾。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "errors": 0
+  }
+}

@@ -1,0 +1,34 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <AuthorizeView>
+                <Authorized>
+                    <a href="security/change-password">@context.User.Identity?.Name</a>
+                    <form method="post" action="/auth/logout">
+                        <AntiforgeryToken />
+                        <button type="submit" class="link-button">退出</button>
+                    </form>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="login">登录</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+
+        <article class="content px-4 route-focus-target">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    页面运行异常。
+    <a href="" class="reload">重新载入</a>
+    <a class="dismiss">x</a>
+</div>

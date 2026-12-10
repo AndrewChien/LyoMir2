@@ -1,0 +1,206 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core.LegacyUi 中实现并继续校准 MirLegacyGrid、MirLegacyMoveButton、MirLegacyListBox、MirLegacyHint 和 MirLegacyChatWheelScroll，覆盖旧 TDGrid、TDMoveButton、TDx9CustomListBox/TDListBox、TDHint 的 core 层交互状态，并阶段覆盖旧 ClMain.FormMouseWheel 聊天板滚轮公式。本轮继续补充 TDHint DirectPaint 布局模型和当前选中项激活入口，让背景、选中条、禁用灰字、文字坐标和宿主键盘触发可由真实 Hint 状态导出。",
+  "status": "grid_list_core_partial",
+  "todoStatus": {
+    "rootPlanItem": "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。",
+    "checked": false,
+    "reason": "当前只完成 core 层网格/列表/滑块/提示菜单行为、TDHint DirectPaint 布局模型、当前选中项激活入口和 ClMain 聊天板滚轮公式；尚未接入真实窗口、统一 DirectPaint 渲染器、逐窗口绘制、物品拖拽协议、分页数据绑定和真实滚动条联动；本轮自动化测试继续覆盖 core 层 TDGrid.GetColRow 在控件矩形内返回未夹取的格号、网格按下/释放同格、MouseMove 格子坐标事件、右键 OnButton、旧 paint rect 公式、滑块横/纵向正向与 reverse 夹取、聊天板滚轮公式、TDx9CustomListBox/TDHint MouseMove 选中项公式和捕获拖出清空、KeyDown 步长与无选中/首尾边界、普通组合框回填、SelectHeroList 特例、输入框提示菜单剪切/复制/粘贴/退格/全选/Tag=1/禁用项/父输入框焦点保持、Hint DirectPaint 布局、Hint 当前项键盘式激活，以及父控件 MouseUp 先隐藏 TDHint 但仍继续派发本次 MouseUp 的分支，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyGrid.cs",
+      "summary": "新增旧 TDGrid 对应 core 类，覆盖格子坐标、按下格记录、释放同格选择、右键按钮状态和绘制格枚举。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyMoveButton.cs",
+      "summary": "新增旧 TDMoveButton 对应 core 类，覆盖滑块默认值、拖动范围、Position 计算和位置更新。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+      "summary": "新增并校准旧 TDListBox/TDHint 对应 core 类，覆盖列表 hover/选择、KeyDown 步长与边界、普通组合框 Caption/Tag 回填、SelectHeroList 只置 ChangingHero 特例、输入框菜单 KeyPressEx 注入、全选、Tag=1 跳过命令、禁用项直接返回、TDHint.ParentControl 焦点保持、TDHint 背景/选中条/禁用灰字/文字坐标 DirectPaint 布局导出，以及宿主键盘分发复用的 ActivateSelected 入口。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyTextEdit.cs",
+      "summary": "新增 KeyPressEx 入口，供 TDHint 输入框菜单按旧 TDxCustomEdit.KeyPressEx 注入剪切、复制、粘贴和退格命令。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyChatWheelScroll.cs",
+      "summary": "新增旧 ClMain.FormMouseWheel 聊天板滚轮公式纯函数。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展 legacy UI core 行为测试；本轮补充 TDHint DirectPaint 布局和 ActivateSelected 键盘式激活断言，并继续覆盖 TDControl.MouseUp 对 TDHint 子控件先隐藏但仍派发本次 MouseUp 的分支。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+      "summary": "开放按钮 SpotX/SpotY 和拖动/置顶钩子，供滑块复用按钮捕获状态机。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyInput.cs",
+      "summary": "新增 PageUp、PageDown、Up、Down 旧按键常量。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+      "summary": "新增旧控件通用 Tag 字段，开放受保护鼠标移动事件入口，并提供 MouseDown 焦点目标钩子。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "27-28",
+      "rules": ["TOnGridSelect 传出 X/Y/ACol/ARow/Shift", "TOnGridPaint 传出 ACol/ARow/Rect/State"],
+      "newImplementation": "MirLegacyGridSelectEventArgs, MirLegacyGridPaintCell"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "267-299",
+      "rules": ["TDGrid 保留 ColCount、RowCount、ColWidth、RowHeight、ViewTopLine、Col、Row、OnButton"],
+      "newImplementation": "MirLegacyGrid properties"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1987-1998",
+      "rules": ["TDGrid 默认 8x5", "ColWidth=36", "RowHeight=32", "tButton=mbLeft"],
+      "newImplementation": "MirLegacyGrid constructor defaults"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2008",
+      "rules": ["GetColRow 先调用 InRange(X,Y,[ssDouble])", "ACol=(X-Left) div FColWidth", "ARow=(Y-Top) div FRowHeight", "控件 Height 内即返回格号，不按 RowCount/ColCount 夹取"],
+      "newImplementation": "MirLegacyGrid.TryGetColRow"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2009-2026",
+      "rules": ["MouseDown 只接受左/右键", "记录 SelectCell 和 DownPos", "SetDCapture(self)"],
+      "newImplementation": "MirLegacyGrid.MouseDown"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2027-2041",
+      "rules": ["MouseMove 在 InRange 内调用 OnGridMouseMove", "MouseMove 传出旧公式计算的 ACol/ARow、原始局部 X/Y 和 Shift", "MouseMove 越界不触发 OnGridMouseMove"],
+      "newImplementation": "MirLegacyGrid.MouseMove"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2042-2065",
+      "rules": ["MouseUp 在按下和释放同格时设置 Col/Row 并调用 OnGridSelect", "记录 OnButton", "ReleaseDCapture"],
+      "newImplementation": "MirLegacyGrid.MouseUp"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2072-2088",
+      "rules": ["DirectPaint 按 RowCount/ColCount 正序遍历", "SelectCell 对应 gdSelected"],
+      "newImplementation": "MirLegacyGrid.EnumeratePaintCells"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2458-2467",
+      "rules": ["TDMoveButton 默认 Floating=True", "EnableFocus=False", "Width/Height=30", "LeftToRight=True", "bMouseMove=True"],
+      "newImplementation": "MirLegacyMoveButton constructor defaults"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2477-2581",
+      "rules": ["左键捕获拖动按 RLeft/RTop/SlotLen/Max 夹取", "Reverse 和 LeftToRight 改变轴向/方向", "Position 变化时触发 OnMouseMove"],
+      "newImplementation": "MirLegacyMoveButton.MouseMove"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2582-2607",
+      "rules": ["UpdatePos 按 Position 回推 Left/Top，并限制在槽范围内"],
+      "newImplementation": "MirLegacyMoveButton.UpdatePosition"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1748-1777",
+      "rules": ["TDHint 默认 FSelected=-1", "Items、BackColor、SelectionColor", "ItemSelected 超出范围归 -1", "DirectPaint 填充背景、按选中项绘制 SelectionColor 行、普通/选中/禁用文本颜色和位置来自 Hint 状态"],
+      "newImplementation": "MirLegacyHint, MirLegacyHint.BuildPaintLayout"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1176-1191",
+      "rules": ["TDControl.MouseDown 在 self is TDHint 且 ParentControl 非空时 SetDFocus(ParentControl)", "TDHint 点击不触发自身焦点 Enter"],
+      "newImplementation": "MirLegacyUiControl.GetMouseDownFocusTarget + MirLegacyHint override"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1798-1869",
+      "rules": ["TDHint 鼠标移动按 LineSpace2/Font.Height 计算选中项，鼠标捕获后拖出项范围时清空选中但仍触发 OnMouseMoveSelect", "禁用项直接返回", "输入框菜单 0..3 通过 KeyPressEx 注入剪切/复制/粘贴/退格", "全选分支直接选择完整字节范围并移动光标", "Tag=1 跳过输入框命令但仍触发 OnChangeSelect 并隐藏", "父控件 MouseUp 先隐藏 TDHint 子控件后仍继续派发本次 MouseUp"],
+      "newImplementation": "MirLegacyHint.MouseMove and MouseUp"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1196-1235, 1817-1869",
+      "rules": ["TDControl.MouseUp 遍历到可见 TDHint 子控件时先置 Visible=False", "隐藏 TDHint 后仍继续调用该子控件本次 MouseUp", "TDHint.MouseUp 非禁用项仍触发 OnChangeSelect 并保持关闭"],
+      "newImplementation": "MirLegacyUiControl.MouseUp + MirLegacyHint.MouseUp"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1871-1900",
+      "rules": ["TDHint KeyDown 支持 PageUp/PageDown/Up/Down", "PageUp/PageDown 步长按 Height div -Font.Height，不包含 LineSpace2", "无选中时 Up 保持 -1、Down 选第一项、PageDown 从 -1 加步长、PageUp 回到第一项"],
+      "newImplementation": "MirLegacyHint.KeyDown"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "4141-4175",
+      "rules": ["TDListBox 默认 FSelected=-1", "Items、BackColor、SelectionColor", "ParentComboBox"],
+      "newImplementation": "MirLegacyListBox"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "4197-4257",
+      "rules": ["TDListBox 鼠标移动按 TextHeight+LineSpace 计算选中项，鼠标捕获后拖出项范围时清空选中并继续触发 OnMouseMoveSelect", "MouseUp 普通项回填 ParentComboBox.Caption/Tag", "Caption 为 SelectHeroList 时只置 ChangingHero 不直接替换 ParentComboBox.Caption", "触发 OnChangeSelect 并隐藏"],
+      "newImplementation": "MirLegacyListBox.MouseMove and MouseUp"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "4258-4288",
+      "rules": ["TDListBox KeyDown 支持 PageUp/PageDown/Up/Down", "PageUp/PageDown 步长按 Height div TextHeight('A')，不包含 LineSpace", "无选中时 Up 保持 -1、Down 选第一项、PageDown 从 -1 加步长、PageUp 回到第一项"],
+      "newImplementation": "MirLegacyListBox.KeyDown"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11385-11555",
+      "rules": ["背包网格依赖 OnButton 区分左键和右键选择分支", "idx=ACol+ARow*ColCount+6"],
+      "newImplementation": "MirLegacyGrid.OnButton and Col/Row event args"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11569-11585",
+      "rules": ["双击业务读取 DItemGrid.Col/Row 计算最后格子"],
+      "newImplementation": "MirLegacyGrid.Col and Row"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12313-12406",
+      "rules": ["聊天、速度和音量滑块使用 TDMoveButton.Position 同步状态"],
+      "newImplementation": "MirLegacyMoveButton.Position and MouseMoved event"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23742-23826",
+      "rules": ["输入框右键菜单基于 TDHint.Items.Objects 禁用项、ParentControl 和 Tag 注入操作", "提示菜单点击保持 ParentControl 焦点", "宿主键盘触发当前菜单项时复用同一套 TDHint 命令注入逻辑"],
+      "newImplementation": "MirLegacyHint disabled item, ParentControl focus, Tag behavior and ActivateSelected"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "15388-15440",
+      "rules": ["聊天板滚轮直接更新 ChatBoardTop", "Ctrl 按 VIEWCHATLINE 翻页", "普通滚轮按 DBChat.Visible 使用 1 行或 3 行步长", "边界夹取到聊天列表范围"],
+      "newImplementation": "MirLegacyChatWheelScroll.ApplyWheelDelta"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 MirLegacyGrid 接入背包、装备、仓库、商店、交易、摆摊、元宝交易等真实窗口。",
+    "尚未迁移 OnGridPaint 中物品图标、数量文字、锁定/发光/摊位价格和提示框坐标等逐窗口绘制规则。",
+    "尚未实现真实拖拽物品状态、待确认物品、拆分数量弹框、右键转移和服务端协议发送分支。",
+    "尚未把 MirLegacyMoveButton 接入聊天记录、音量、速度和商品列表等真实滚动条。",
+    "已阶段覆盖旧 ClMain.FormMouseWheel 聊天板滚轮公式；尚未实现真实滚动条、分页按钮联动和数据源窗口化绑定。",
+    "尚未把 MirLegacyListBox 接入设置窗口、英雄列表、技能列表等实际组合框/列表框。",
+    "TDHint 已能导出 DirectPaint 所需的背景、选中条、普通/选中/禁用文本颜色和文字坐标布局，并提供宿主键盘分发可复用的当前项激活入口；尚未接入统一旧控件 DirectPaint 渲染器、真实窗口遮挡顺序和旧字体栅格度量。",
+    "已新增 core 层测试覆盖 TDGrid.GetColRow 控件矩形边界、网格按下/释放同格、MouseMove 格子坐标事件、右键 OnButton、旧 paint rect 公式、滑块横/纵向正向与 reverse 夹取、聊天板滚轮公式、TDx9CustomListBox/TDHint MouseMove 选中项公式、捕获拖出清空、KeyDown 步长与无选中/首尾边界、普通组合框回填、SelectHeroList 特例、输入框提示菜单剪切/复制/粘贴/退格/全选/Tag=1/禁用项/父输入框焦点保持分支、Hint DirectPaint 布局、Hint 当前项键盘式激活，以及父控件 MouseUp 先隐藏 TDHint 但仍继续派发本次 MouseUp 的分支；尚未覆盖真实窗口数据绑定和滚轮后滑块联动。"
+  ]
+}

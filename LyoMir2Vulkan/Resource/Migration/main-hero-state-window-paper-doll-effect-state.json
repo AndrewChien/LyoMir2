@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移英雄独立 DHStateWin 装备页纸娃娃发型、衣服、武器、普通头盔基础图和已迁移 reserve[3] 光效绘制。",
+  "status": "main_hero_state_window_paper_doll_effect_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "本记录只覆盖 DHStateWin 英雄装备页纸娃娃的基础外观、衣服/武器 reserve[3] 光效和普通头盔三类光效；旧 U_HELMETEX 斗笠压制、时装、内力状态图、完整 DrawBlend 像素校准、完整 TDButton 控件树、透明像素命中、完整点击音、完整 tooltip、他人状态窗和截图级像素对照仍未完成。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增英雄状态窗纸娃娃衣服/武器/头盔独立光效帧状态；DHStateWin 装备页按英雄锚点绘制发型、衣服、武器、普通头盔基础图和 reserve[3] 光效，并跳过正在拖拽的英雄装备来源。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DHStateWin 英雄纸娃娃光效阶段记录，保持角色状态窗口大项未完成。"
+    },
+    {
+      "file": "Resource/Migration/main-hero-state-window-paper-doll-effect-state.md",
+      "summary": "新增本轮人类可读迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "扩展 DHStateWin 英雄纸娃娃资源选择审计记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "扩展 DHStateWin 英雄纸娃娃机器可读资源选择审计记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2102-2110",
+      "rules": [
+        "DHStateWin 装备页使用 WMain3[380/381] 英雄纸娃娃背景。"
+      ],
+      "newImplementation": "TryDrawHeroStateWindowUi.DrawHeroEquipPage 按英雄性别绘制 LegacyHeroStateWindowRules.GetPaperDollBackgroundImageIndex。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18545-187xx",
+      "rules": [
+        "英雄纸娃娃叠加锚点为 Left+31,Top+96。",
+        "英雄名绘制于 Left+122,Top+53。"
+      ],
+      "newImplementation": "英雄纸娃娃叠加使用 LegacyHeroStateWindowRules.GetPaperDollOverlayBasePoint；英雄名绘制位置保持已有规则。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5408-5801",
+      "rules": [
+        "状态窗纸娃娃发型使用 WMain[440 + Hair div 2 + Sex]。",
+        "衣服/武器基础图和 reserve[3] 光效通过 GetWStateImg。",
+        "普通 U_HELMET 基础图和 reserve[3] 光效在纸娃娃上叠绘。"
+      ],
+      "newImplementation": "DHStateWin 英雄装备页复用 LegacyStatePaperDollRules 和 TryResolveHeroItemIcon 绘制发型、衣服、武器、普通头盔以及衣服/武器/头盔 reserve[3] 光效。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "14389-14413",
+      "rules": [
+        "GetWStateImg 按 stateitem/stateitem2/StateEffect/ShineEffect 四段资源范围查找。"
+      ],
+      "newImplementation": "英雄纸娃娃基础图和光效继续通过 LegacyStatePaperDollRules.TryResolveWStateImage 的四段规则解析。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "7980-8175,4134-4170",
+      "rules": [
+        "装备移动物拿起后来源槽清空，取消时恢复。"
+      ],
+      "newImplementation": "英雄纸娃娃绘制跳过当前 _itemDragActive 的英雄装备来源槽，避免拖拽期间继续显示来源装备。"
+    }
+  ],
+  "newTests": [
+    "复用既有 LegacyHeroStateWindowRulesFollowOldDHStateWinDialog 的英雄纸娃娃背景/锚点断言，以及 LegacyStatePaperDollRulesFollowOldDStateWinPaint 和 LegacyStatePaperDollHelmetRulesFollowOldDStateWinPaint 的共享规则断言；本轮未新增新的测试方法。"
+  ],
+  "verification": {
+    "jsonParse": {
+      "commands": [
+        "Get-Content .\\Resource\\Migration\\main-hero-state-window-paper-doll-effect-state.json -Encoding UTF8 | ConvertFrom-Json | Out-Null",
+        "Get-Content .\\Resource\\Migration\\resource-selection-rule-audit.json -Encoding UTF8 | ConvertFrom-Json | Out-Null"
+      ],
+      "result": "passed"
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passed": 384
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "notCompleted": [
+    "旧 U_HELMETEX 斗笠压制、时装、内力状态图和其它特殊纸娃娃分支仍未迁移。",
+    "当前继续复用阶段自绘路径，不是旧 TDWindow/TDButton 控件树；透明像素命中、hover/down/disabled、遮挡冒泡、完整点击音和完整 tooltip 未完成。",
+    "头盔只覆盖新端已有普通 U_HELMET 槽位可表达的基础图和三类 reserve[3] 光效。",
+    "DrawBlend 与旧调色板混合的截图级像素对照仍未完成。",
+    "他人状态窗纸娃娃仍未迁移。"
+  ]
+}

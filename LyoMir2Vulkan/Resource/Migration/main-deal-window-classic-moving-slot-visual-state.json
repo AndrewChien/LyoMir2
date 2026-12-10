@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口我方 DDGrid 拿起交易物后的原格可视清空：拖拽来源为 ItemDragSource.Deal 且来源格匹配时，不再绘制该格图标、数量、光效和 tooltip；后续 main-deal-window-classic-moving-slot-data-state 已推进为数据级清槽。",
+  "status": "main_deal_window_classic_moving_slot_visual_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本阶段只覆盖本方交易物拿起后的原格可视清空；后续已补交易物数据级清槽和 -20..-29 取消恢复，但 CancelItemMoving 其它来源、完整 TDGrid/TDButton 控件树、按钮 hover/disabled/点击音/透明命中仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawDealItems 绘制我方交易格时识别当前 ItemDragSource.Deal 来源格，匹配后跳过原格绘制与 tooltip。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮阶段迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步交易格阶段状态和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.json",
+      "summary": "同步交易格阶段状态和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口资源/状态审查记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步经典交易窗口资源/状态审查记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13476-13483",
+      "rules": [
+        "DDGridGridSelect 无移动物点击本方交易物时设置 g_boItemMoving。",
+        "g_MovingItem.Index 设置为 -idx-20。",
+        "复制 g_DealItems[idx] 到 g_MovingItem.item 后清空 g_DealItems[idx].s.Name。"
+      ],
+      "newImplementation": "Main.DrawDealItems 在绘制我方交易格时，如果 ItemDragSource.Deal 的来源格和 MakeIndex 匹配当前格，则跳过绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13542-13700",
+      "rules": [
+        "DDGridGridPaint 只有 g_DealItems[idx].s.Name 非空才绘制物品图标。",
+        "数量文本与 reserve[3] 光效都挂在该非空条件内。"
+      ],
+      "newImplementation": "跳过来源格后，图标、数量、光效和 tooltip 都不会绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4136-4163",
+      "rules": [
+        "CancelItemMoving 对 -20..-29 的交易物调用 AddDealItem 恢复。"
+      ],
+      "newImplementation": "本阶段只做可视清格；后续 main-deal-window-classic-moving-slot-data-state 已补 -20..-29 交易物数据恢复，CancelItemMoving 其它分支继续保留为未完成边界。"
+    }
+  ],
+  "implementedStates": [
+    "本方交易物拿起后，来源交易格不再重复绘制该物品图标。",
+    "来源交易格的叠加数量、reserve[3] 光效和 tooltip 随图标一起隐藏。",
+    "对方交易格不受我方 ItemDragSource.Deal 状态影响。",
+    "本阶段不改变 add/del pending、失败回退和确认回填的数据路径；后续数据清槽记录已在保留 pending 语义前提下推进。"
+  ],
+  "remainingSelfDrawPaths": [
+    "后续 main-deal-window-classic-moving-slot-data-state 已补数据级清空 _world.DealMyItems[sourceIndex] 和 -20..-29 交易物取消恢复。",
+    "CancelItemMoving 对装备、英雄装备、检测物、摊位、背包、元宝交易等其它来源仍未完整等价。",
+    "交易物拖回背包格、放回交易格、拖到空白处、Esc、窗口关闭和交易取消的所有旧事件顺序仍需继续审查。",
+    "旧 TDGrid/TDButton 完整控件树、hover/selected、右键 OnButton、双击、透明真实命中、点击音和点击音仍未完整迁移；已确认旧端无确认后按钮禁用贴图规则。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移完整 TDGrid/TDButton 控件树。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。",
+    "本轮没有完整迁移确认后内容修改屏蔽之外的完整控件状态。"
+  ]
+}

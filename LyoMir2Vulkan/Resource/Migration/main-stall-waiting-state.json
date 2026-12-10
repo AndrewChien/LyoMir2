@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-05-20",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移自己的摆摊上架链路 g_WaitingStallItem 与 UpdateBagStallItem 核心状态：价格窗等待项、取消恢复、确认后背包 NeedIdentify=4/5 标记和营业中 SM_UPDATESTALLITEM 回滚；后续记录已补齐主背包侧 NeedIdentify=4 非营业摊位物品撤回拿起。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只覆盖摆摊等待项和背包标记核心状态；旧 TDGrid/TDEdit/TDButton 完整状态、阻塞式提示系统和大量其它窗口仍未清零。"
+    },
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只把定价等待项下沉到 StallSystem，并阶段迁移 UpdateBagStallItem 的主背包 6+ 标记规则；摊位格完整移动状态机、格内换位、旧输入框、旧按钮和旧提示系统仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas:17185-17218",
+      "rule": "DGridStoreGridSelect 在背包移动物品来源 6..MAXBAGITEM-1 且 CanAddStallItem 成功时，设置 g_WaitingStallItem、CancelItemMoving、清空价格输入、显示 DWStoreItemPrice 并聚焦。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas:419-431",
+      "rule": "UpdateBagStallItem 从 MAXBAGITEMCL-1 倒序扫描到 6，只在 g_ItemArr[i].s.Name 与 MakeIndex 均匹配时更新 NeedIdentify。"
+    },
+    {
+      "source": "MirClient/FState.pas:27363-27423",
+      "rule": "价格窗取消恢复等待物品 NeedIdentify=0；确认时写入 NeedIdentify/Price，非营业 AddStallItem 成功后标记 4，营业中发送 CM_UPDATESTALLITEM。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:8559-8627",
+      "rule": "SM_UPDATESTALLITEM 失败时取消等待移动；成功时 code=2 清回 0 并 DelStallItem，否则 AddStallItem 成功后标记 5。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "新增等待摆摊物品状态、TryBeginWaitingStallItem、TryGetWaitingStallItem、CancelWaitingStallItem 和 TryAddWaitingItemAsync；非营业确认后标记背包 NeedIdentify=4，营业中等待 SM_UPDATESTALLITEM 成功后标记 5。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "将背包摆摊标记更新改为 TryUpdateBagStallItem：只扫描主背包实际格 6 及以上，并同时匹配 MakeIndex 与 NameString。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DWStoreItemPrice 不再持有业务待上架字段；打开价格窗前登记 StallSystem 等待项，关闭/取消恢复等待项，绘制物品名时读取等待项。"
+    },
+    {
+      "file": "Resource/Migration/main-stall-bag-needidentify-pickup.*",
+      "summary": "后续补充主背包侧 NeedIdentify=4 非营业摊位物品撤回并继续普通拿起，NeedIdentify=5 仍禁止。"
+    }
+  ],
+  "covered": [
+    "价格窗打开前保存等待项，取消/关闭时恢复 NeedIdentify=0。",
+    "非营业确认上架成功后本地摊位添加物品并标记主背包 NeedIdentify=4。",
+    "营业中确认上架发送 CM_UPDATESTALLITEM，等待 SM_UPDATESTALLITEM 成功后再加入本地摊位并标记 NeedIdentify=5。",
+    "营业中失败或 code=2 分支按旧端清理本地状态并恢复背包 NeedIdentify=0。",
+    "UpdateBagStallItem 阶段规则限制在主背包格 6+，同时匹配物品名和 MakeIndex。"
+  ],
+  "notCompleted": [
+    "摊位格拿起物品真实清槽、取消/放回恢复和拖回背包侧下架已由后续 main-stall-slot-drag-state.* 阶段接入；完整旧 TDGrid 回包/换位状态机仍未完成。",
+    "摊位格内部异常回滚、完整旧事件链、双击、右键、滚轮、透明真实命中和点击音全规则仍未迁移；旧源码中摊位移动物放回不按释放格指定落点。",
+    "价格输入仍未迁移旧 TDEdit DirectPaint、选区、IME、焦点恢复和完整键鼠事件顺序。",
+    "SM_UPDATESTALLITEM 失败提示仍未完整迁回阻塞式旧 DMessageDlg。",
+    "整个摆摊系统仍未完成，根计划中的摆摊窗口大项和资源选择规则大项不能打勾。"
+  ],
+  "build": {
+    "command": "dotnet build LyoMir2Client.sln -c Release",
+    "result": "passed",
+    "errors": 0
+  }
+}

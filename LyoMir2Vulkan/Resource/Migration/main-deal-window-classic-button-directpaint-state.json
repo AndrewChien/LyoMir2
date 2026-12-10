@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对；FState.dfm 为二进制 DFM，按默认编码抽取控件属性文本。",
+  "scope": "阶段迁移经典交易窗口 DDealOk/DDealClose 的 DccCloseDirectPaint 按下绘制，并审查确认交易结束后旧端没有按钮禁用视觉。",
+  "status": "main_deal_window_classic_button_directpaint_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DDealOk/DDealClose 的旧 DccCloseDirectPaint 按下绘制、DDGold 常态绘制边界和旧端无确认后按钮禁用视觉的审查结论，并补齐旧 fallback 交易确认/取消路径的 csNorm 点击音；完整交易窗口、完整 TDButton 控件树、hover/透明命中/焦点/遮挡冒泡和完整交易状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DDealOk/DDealClose 仅在 _classicDealButtonPressed 对应按钮时绘制 WMain[391/64]；旧 fallback 交易确认/取消路径补播放 csNorm=103。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-real-hit-state.md",
+      "summary": "后续补齐 DDealOk/DDealClose/DDGold 的旧贴图非透明像素命中。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-real-hit-state.json",
+      "summary": "后续补齐 DDealOk/DDealClose/DDGold 的旧贴图非透明像素命中。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮 DirectPaint 与确认后按钮禁用视觉审查结论，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步交易按钮 DirectPaint、点击音 fallback 和旧端无确认后按钮禁用视觉的审查结论。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步交易按钮 DirectPaint、点击音 fallback 和旧端无确认后按钮禁用视觉的审查结论。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-state.md",
+      "summary": "修正旧记录中未发现 OnDirectPaint 的不准确信息，补充按下绘制范围。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-button-state.json",
+      "summary": "修正旧记录中未发现 OnDirectPaint 的不准确信息，补充按下绘制范围。"
+    },
+    {
+      "file": "Resource/Migration/main-legacy-button-click-sound-state.md",
+      "summary": "补充旧 fallback 交易确认/取消路径也播放 csNorm=103。"
+    },
+    {
+      "file": "Resource/Migration/main-legacy-button-click-sound-state.json",
+      "summary": "补充旧 fallback 交易确认/取消路径也播放 csNorm=103。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "binary DFM",
+      "rules": [
+        "DDealOk 绑定 OnDirectPaint=DccCloseDirectPaint。",
+        "DDealClose 绑定 OnDirectPaint=DccCloseDirectPaint。",
+        "DDGold 未绑定 DccCloseDirectPaint，ClickCount=csNone。"
+      ],
+      "newImplementation": "DDealOk/DDealClose 按下时才额外绘制 FaceIndex；DDGold 继续常态绘制 WMain[28]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5308-5354",
+      "rules": [
+        "DccCloseDirectPaint 在 Downed=True 时绘制 WLib.Images[FaceIndex]。",
+        "未按下且不是创建角色职业/性别选择按钮时不绘制额外贴图。"
+      ],
+      "newImplementation": "TryDrawClassicBagUi 使用 _classicDealButtonPressed 判断 DDealOk/DDealClose 按下态绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13389-13413",
+      "rules": [
+        "DDealOkClick 设置 g_boDealEnd=True，但不设置 DDealOk/DDealClose/DDGold 的 OnbtnState=tdisable。",
+        "DDealCloseClick 只检查 g_dwDealActionTick，不检查 g_boDealEnd。"
+      ],
+      "newImplementation": "新端不新增确认后按钮禁用视觉；确认/取消按钮仍只受按钮动作冷却与 pending 限制。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "binary DFM",
+      "rules": [
+        "DDealOk/DDealClose ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound。"
+      ],
+      "newImplementation": "当前 MouseUp 捕获路径和旧 fallback 交易按钮路径都播放 csNorm=103。"
+    }
+  ],
+  "implementedStates": [
+    "DDealOk 常态不再额外绘制 WMain[391]，按下时绘制 WMain[391]。",
+    "DDealClose 常态不再额外绘制 WMain[64]，按下时绘制 WMain[64]。",
+    "DDGold 继续常态绘制 WMain[28]。",
+    "确认后不新增 tdisable、灰化或 disabled 贴图。",
+    "旧 fallback 交易确认/取消点击路径补齐 csNorm=103 点击音。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移 hover、focus、遮挡冒泡和全部窗口按钮状态；交易按钮透明真实命中已由后续记录阶段覆盖。",
+    "本轮没有完整迁移完整交易物品状态机、旧提示文本和 CancelItemMoving 全分支。"
+  ]
+}

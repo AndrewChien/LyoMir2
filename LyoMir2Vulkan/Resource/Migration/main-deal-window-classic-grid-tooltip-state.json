@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDGridGridMouseMove 与 DDRGridGridMouseMove 的基础物品提示锚点和拖拽中屏蔽条件；后续同步 RowHeight=32 绘制/普通命中与提示行距 34 分离的旧端边界。",
+  "status": "main_deal_window_classic_grid_tooltip_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "实现旧提示框行为：物品提示、技能提示、NPC 菜单提示、系统提示、COLOR= 颜色标记、粗体首行、固定宽度、向上/向左展开。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DDGrid/DDRGrid 可见前 5x2 格基础 hover 提示的旧锚点和拖拽中屏蔽条件，并同步后续 RowHeight=32 绘制/普通命中与提示行距 34 分离的旧端边界；旧 GetMouseItemInfoHint 全量文本、套装提示 g_ShowSuite/g_SuiteIdx、g_MouseItem 生命周期、完整 TDGrid 控件树、透明真实命中和点击音仍未完整迁移。旧源码已确认 20 槽只是远端内部数组容量，DDGrid/DDRGrid 只可见 5x2 格；已确认旧端无确认后按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawDealItems 中双方交易格 hover 提示改用旧 DDGrid/DDRGrid 锚点 Left + ACol * 36、Top + (ARow + 1) * 34，并在 _itemDragActive 时不显示交易格提示；后续绘制/普通命中行高修正为旧 32，提示行距仍保留 34。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易格基础提示坐标阶段性迁移范围，保持交易窗口和旧提示系统大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.md",
+      "summary": "同步经典交易窗口资源记录中的已覆盖状态与未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步交易格事件记录中的 DDGridGridMouseMove/DDRGridGridMouseMove 基础提示覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-fixed-slots-state.md",
+      "summary": "将远端格 hover/tooltip 未迁移更新为基础锚点与拖拽屏蔽已阶段覆盖，但完整提示仍未完成。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步资源选择审查中 DDealDlg/DDealRemoteDlg 的交易格基础提示覆盖。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-rowheight-state.md",
+      "summary": "后续补充交易格 RowHeight=32 与提示行距 34 分离的旧端边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13700-13730",
+      "rules": [
+        "DDGridGridMouseMove 使用 idx := ACol + ARow * DDGrid.ColCount 读取 g_DealItems[idx]。",
+        "只有 g_MovingItem.item.s.Name = '' 时才生成并显示物品提示。",
+        "DScreen.ShowHint 坐标为 Left + ACol * 36、Top + (ARow + 1) * 34。"
+      ],
+      "newImplementation": "Main.DrawDealItems 对我方交易格使用 owner.Left + 21 + col * 36、owner.Top + 56 + (row + 1) * 34 作为提示锚点，并在 _itemDragActive 时跳过提示。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13905-13935",
+      "rules": [
+        "DDRGridGridMouseMove 使用 idx := ACol + ARow * DDRGrid.ColCount 读取 g_DealRemoteItems[idx]。",
+        "远端交易格同样只在无移动物时显示提示。",
+        "远端交易格提示坐标同样为 Left + ACol * 36、Top + (ARow + 1) * 34。"
+      ],
+      "newImplementation": "Main.DrawDealItems 对远端可见前 5x2 格使用同一旧锚点与拖拽中屏蔽条件。"
+    }
+  ],
+  "implementedStates": [
+    "双方交易格 hover 提示锚点改为旧格控件左上坐标加 ACol * 36、(ARow + 1) * 34。",
+    "后续行高记录已让绘制/普通命中使用旧 RowHeight=32，本提示锚点继续保留旧 34 行距。",
+    "拖拽任意物品或金币时，交易格不显示 hover 提示。",
+    "本方交易物拿起后的来源格此前已不绘制图标、数量、光效和 tooltip；本轮补充普通拖拽中其它交易格也不显示提示。",
+    "当前仍复用现有 BuildItemTooltipText 与 SetTooltip，只迁移基础触发坐标和显示条件。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 GetMouseItemInfoHint 的完整物品描述、颜色、耐久、附加属性、绑定、比较、装备条件和特殊字段仍未迁移。",
+    "旧 GetItemWhere、g_ShowSuite、g_SuiteIdx 套装提示触发仍未迁移。",
+    "旧 g_MouseItem 赋值、清空和跨提示生命周期仍未完整等价。",
+    "旧 TDGrid 完整控件树、透明真实命中、hover/selected 绘制、鼠标冒泡/遮挡顺序仍未完整迁移。",
+    "远端固定 20 槽已有数据语义；经典窗口只绘制旧可见前 5x2 格是旧端真实行为，20 槽为内部数组容量。",
+    "点击音和完整同步音效仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧提示系统。",
+    "本轮没有完整迁移 GetMouseItemInfoHint 全量物品文本。",
+    "本轮没有完整迁移旧 TDGrid 控件树。",
+    "本轮没有完整迁移远端完整提示系统。"
+  ]
+}

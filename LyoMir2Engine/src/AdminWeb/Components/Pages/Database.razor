@@ -1,0 +1,875 @@
+@page "/modules/database"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject HttpClient Http
+
+<PageTitle>数据库</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>数据库</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+        <button class="secondary-button" @onclick="ReloadRowsAsync" disabled="@(isBusy || selectedTable is null)">刷新表数据</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    Notice="@notice" />
+
+@if (pendingChallenge is not null && pendingOperation is not null)
+{
+    <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                              Busy="@isBusy"
+                              Title="数据库写入确认"
+                              StatusText="写前备份"
+                              ConfirmText="确认执行"
+                              OnConfirm="ConfirmPendingOperationAsync"
+                              OnCancel="CancelPendingOperation">
+        <AdditionalContent>
+            <div class="notice warning">执行前会自动备份当前表，并写入后台结果区。</div>
+        </AdditionalContent>
+    </AdminSensitiveActionCard>
+}
+
+@if (overview is null)
+{
+    <AdminStatePanel Message="正在加载数据库工作台。" />
+}
+else
+{
+    var filteredTables = GetFilteredTables();
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">可用来源</div>
+            <div class="metric-value">@overview.Providers.Count(item => item.Available)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">数据库表</div>
+            <div class="metric-value">@FormatCount(overview.Tables.Count)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前字段</div>
+            <div class="metric-value">@FormatCount(selectedTable?.ColumnCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前行数</div>
+            <div class="metric-value">@FormatCount(selectedTable?.RowCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前页</div>
+            <div class="metric-value">@FormatCount(rowsPage?.ReturnedCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">写入状态</div>
+            <div class="metric-value">@(selectedTable?.SupportsUpdate == true ? "可编辑" : "只读/新增")</div>
+        </div>
+    </div>
+
+    @if (overview.Warnings.Count > 0)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>连接提示</h2>
+                <span class="status status-warning">需关注</span>
+            </div>
+            <div class="surface-body">
+                @foreach (var warning in overview.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="admin-workbench">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>表清单</h2>
+                <span class="muted">@FormatCount(filteredTables.Count) / @FormatCount(overview.Tables.Count)</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label>
+                        <span>来源</span>
+                        <select class="cell-input" @bind="providerFilter">
+                            <option value="">全部</option>
+                            @foreach (var provider in overview.Providers)
+                            {
+                                <option value="@provider.Provider">@provider.DisplayName</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>关键词</span>
+                        <input class="cell-input" @bind="tableKeyword" @bind:event="oninput" placeholder="表名 / 分类 / 来源" />
+                    </label>
+                </div>
+                <div class="table-wrap compact-table">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>表名</th>
+                                <th>来源</th>
+                                <th>分类</th>
+                                <th>行数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var table in filteredTables)
+                            {
+                                <tr class="@(IsSelectedTable(table) ? "selected-row" : null)" @onclick="() => SelectTableAsync(table)">
+                                    <td class="code-cell">@table.TableName</td>
+                                    <td>@table.Provider</td>
+                                    <td>@table.Domain</td>
+                                    <td>@FormatCount(table.RowCount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>当前表</h2>
+                <span class="muted">@FormatTableName(selectedTable)</span>
+            </div>
+            <div class="surface-body">
+                @if (selectedTable is null)
+                {
+                    <div class="empty">请选择左侧数据库表。</div>
+                }
+                else
+                {
+                    <div class="grid-two-columns">
+                        <div class="field">
+                            <span>来源</span>
+                            <div class="code-cell">@selectedTable.Provider / @selectedTable.DatabaseName</div>
+                        </div>
+                        <div class="field">
+                            <span>定位键</span>
+                            <div class="code-cell">@FormatKeyColumns(selectedTable)</div>
+                        </div>
+                        <div class="field">
+                            <span>写入能力</span>
+                            <div>@FormatWriteCapability(selectedTable)</div>
+                        </div>
+                        <div class="field">
+                            <span>分类</span>
+                            <div>@selectedTable.Domain</div>
+                        </div>
+                    </div>
+
+                    @foreach (var warning in rowsPage?.Warnings ?? Array.Empty<string>())
+                    {
+                        <div class="notice warning">@warning</div>
+                    }
+
+                    <div class="surface-subtitle">字段</div>
+                    <div class="table-wrap compact-table">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>字段</th>
+                                    <th>类型</th>
+                                    <th>键</th>
+                                    <th>空值</th>
+                                    <th>默认值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var column in selectedTable.Columns)
+                                {
+                                    <tr>
+                                        <td class="code-cell">@column.Name</td>
+                                        <td>@FormatValue(column.DataType)</td>
+                                        <td>@FormatColumnKey(column)</td>
+                                        <td>@(column.IsNullable ? "允许" : "不允许")</td>
+                                        <td>@FormatValue(column.DefaultValue)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (selectedTable is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>行数据</h2>
+                <span class="muted">@FormatCount(rowsPage?.ReturnedCount) 条 / 偏移 @rowOffset</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label>
+                        <span>筛选字段</span>
+                        <select class="cell-input" @bind="filterColumn">
+                            <option value="">不筛选</option>
+                            @foreach (var column in selectedTable.Columns)
+                            {
+                                <option value="@column.Name">@column.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>筛选值</span>
+                        <input class="cell-input" @bind="filterValue" @bind:event="oninput" placeholder="包含匹配" />
+                    </label>
+                    <label>
+                        <span>显示数量</span>
+                        <input class="cell-input" type="number" min="10" max="200" @bind="rowTake" />
+                    </label>
+                    <label>
+                        <span>偏移</span>
+                        <input class="cell-input" type="number" min="0" @bind="rowOffset" />
+                    </label>
+                </div>
+                <div class="toolbar">
+                    <button class="action-button" @onclick="ReloadRowsAsync" disabled="@isBusy">加载行</button>
+                    <button class="secondary-button" @onclick="PreviousPageAsync" disabled="@(isBusy || rowOffset <= 0)">上一页</button>
+                    <button class="secondary-button" @onclick="NextPageAsync" disabled="@(isBusy || rowsPage is null || rowsPage.ReturnedCount == 0)">下一页</button>
+                </div>
+
+                @if (rowsPage is null)
+                {
+                    <div class="empty">正在加载表数据。</div>
+                }
+                else if (rowsPage.Rows.Count == 0)
+                {
+                    <div class="empty">当前筛选下没有行数据。</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>键</th>
+                                    @foreach (var column in rowsPage.Schema.Columns)
+                                    {
+                                        <th>@column.Name</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in rowsPage.Rows)
+                                {
+                                    <tr class="@(IsSelectedRow(row) ? "selected-row" : null)" @onclick="() => SelectRow(row)">
+                                        <td class="code-cell">@FormatRowKey(row)</td>
+                                        @foreach (var column in rowsPage.Schema.Columns)
+                                        {
+                                            <td>@FormatShortValue(GetRowValue(row, column.Name), 120)</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-workbench">
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>选中行编辑</h2>
+                    <span class="muted">@FormatRowKey(selectedRow)</span>
+                </div>
+                <div class="surface-body">
+                    @if (selectedRow is null)
+                    {
+                        <div class="empty">请选择一行后再编辑。</div>
+                    }
+                    else
+                    {
+                        <div class="grid-two-columns">
+                            @foreach (var column in selectedTable.Columns)
+                            {
+                                <label>
+                                    <span>@column.Name @(column.IsPrimaryKey ? "(键)" : null)</span>
+                                    <input class="cell-input"
+                                           value="@GetEditValue(column.Name)"
+                                           readonly="@column.IsPrimaryKey"
+                                           @oninput="args => SetEditValue(column.Name, args.Value?.ToString())" />
+                                </label>
+                            }
+                        </div>
+                        <label>
+                            <span>变更原因</span>
+                            <input class="cell-input" @bind="mutationReason" @bind:event="oninput" placeholder="填写本次修改原因" />
+                        </label>
+                        <div class="toolbar">
+                            <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                                <Authorized>
+                                    <button class="action-button" @onclick="PrepareUpdateAsync" disabled="@(isBusy || !selectedTable.SupportsUpdate)">保存更新</button>
+                                    <button class="danger-button" @onclick="PrepareDeleteAsync" disabled="@(isBusy || !selectedTable.SupportsDelete)">删除行</button>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <span class="muted">需要数据库写入能力。</span>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>新增行</h2>
+                    <span class="muted">自动编号字段可留空</span>
+                </div>
+                <div class="surface-body">
+                    <div class="grid-two-columns">
+                        @foreach (var column in selectedTable.Columns)
+                        {
+                            <label>
+                                <span>@column.Name @(column.IsAutoIncrement ? "(自动)" : null)</span>
+                                <input class="cell-input"
+                                       value="@GetInsertValue(column.Name)"
+                                       @oninput="args => SetInsertValue(column.Name, args.Value?.ToString())"
+                                       placeholder="@GetInsertPlaceholder(column)" />
+                            </label>
+                        }
+                    </div>
+                    <label>
+                        <span>新增原因</span>
+                        <input class="cell-input" @bind="mutationReason" @bind:event="oninput" placeholder="填写本次新增原因" />
+                    </label>
+                    <div class="toolbar">
+                        <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                            <Authorized>
+                                <button class="action-button" @onclick="PrepareInsertAsync" disabled="@isBusy">新增行</button>
+                            </Authorized>
+                            <NotAuthorized>
+                                <span class="muted">需要数据库写入能力。</span>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    private AdminDatabaseCrudOverviewDto? overview;
+    private AdminDatabaseTableSchemaDto? selectedTable;
+    private AdminDatabaseTableRowsDto? rowsPage;
+    private AdminDatabaseRowDto? selectedRow;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingDatabaseOperation? pendingOperation;
+    private readonly Dictionary<string, string?> editValues = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string?> insertValues = new(StringComparer.OrdinalIgnoreCase);
+    private string subtitle = "通用表级 CRUD 工作台";
+    private string? error;
+    private string? notice;
+    private string providerFilter = string.Empty;
+    private string tableKeyword = string.Empty;
+    private string filterColumn = string.Empty;
+    private string filterValue = string.Empty;
+    private string mutationReason = string.Empty;
+    private int rowTake = 50;
+    private int rowOffset;
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            overview = await Http.GetFromJsonAsync<AdminDatabaseCrudOverviewDto>("/api/admin/database/overview");
+            subtitle = "最近刷新：" + FormatTime(overview?.GeneratedAtUtc);
+            selectedTable ??= overview?.Tables.FirstOrDefault();
+            if (selectedTable is not null)
+            {
+                await ReloadRowsCoreAsync(resetSelection: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task SelectTableAsync(AdminDatabaseTableSchemaDto table)
+    {
+        selectedTable = table;
+        rowsPage = null;
+        selectedRow = null;
+        editValues.Clear();
+        insertValues.Clear();
+        rowOffset = 0;
+        filterColumn = string.Empty;
+        filterValue = string.Empty;
+        await ReloadRowsAsync();
+    }
+
+    private async Task ReloadRowsAsync()
+    {
+        if (selectedTable is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            await ReloadRowsCoreAsync(resetSelection: false);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ReloadRowsCoreAsync(bool resetSelection)
+    {
+        if (selectedTable is null)
+        {
+            return;
+        }
+
+        using var response = await Http.PostAsJsonAsync("/api/admin/database/rows/query", new AdminDatabaseTableRowsRequestDto
+        {
+            Provider = selectedTable.Provider,
+            TableName = selectedTable.TableName,
+            Offset = Math.Max(0, rowOffset),
+            Take = Math.Clamp(rowTake, 10, 200),
+            FilterColumn = filterColumn,
+            FilterValue = filterValue
+        });
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(await ReadErrorAsync(response));
+        }
+
+        rowsPage = await response.Content.ReadFromJsonAsync<AdminDatabaseTableRowsDto>() ?? new AdminDatabaseTableRowsDto();
+        selectedTable = rowsPage.Schema;
+        if (resetSelection || selectedRow is null)
+        {
+            selectedRow = rowsPage.Rows.FirstOrDefault();
+        }
+        else
+        {
+            selectedRow = rowsPage.Rows.FirstOrDefault(row => FormatRowKey(row) == FormatRowKey(selectedRow)) ?? rowsPage.Rows.FirstOrDefault();
+        }
+
+        FillEditValues();
+        EnsureInsertValues();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        rowOffset = Math.Max(0, rowOffset - Math.Clamp(rowTake, 10, 200));
+        await ReloadRowsAsync();
+    }
+
+    private async Task NextPageAsync()
+    {
+        rowOffset += Math.Clamp(rowTake, 10, 200);
+        await ReloadRowsAsync();
+    }
+
+    private void SelectRow(AdminDatabaseRowDto row)
+    {
+        selectedRow = row;
+        FillEditValues();
+    }
+
+    private async Task PrepareInsertAsync()
+    {
+        if (selectedTable is null)
+        {
+            return;
+        }
+
+        var payload = new AdminDatabaseRowMutationRequestDto
+        {
+            Provider = selectedTable.Provider,
+            TableName = selectedTable.TableName,
+            Values = insertValues
+                .Select(item => (Column: selectedTable.Columns.FirstOrDefault(column => column.Name.Equals(item.Key, StringComparison.OrdinalIgnoreCase)), item.Key, item.Value))
+                .Where(item => item.Column is not null && ShouldSubmitInsertValue(item.Column, item.Value))
+                .ToDictionary(static item => item.Key, static item => item.Value, StringComparer.OrdinalIgnoreCase),
+            Reason = mutationReason
+        };
+        await PrepareChallengeAsync(
+            "Insert",
+            HttpMethod.Post,
+            "/api/admin/database/rows",
+            payload,
+            BuildChallengeTarget("Insert", payload.Provider, payload.TableName, payload.Key),
+            "新增数据库行",
+            "将在 " + payload.Provider + " / " + payload.TableName + " 新增一行，并先备份当前表。");
+    }
+
+    private async Task PrepareUpdateAsync()
+    {
+        if (selectedTable is null || selectedRow is null)
+        {
+            return;
+        }
+
+        var payload = new AdminDatabaseRowMutationRequestDto
+        {
+            Provider = selectedTable.Provider,
+            TableName = selectedTable.TableName,
+            Key = selectedRow.Key,
+            Values = editValues,
+            Reason = mutationReason
+        };
+        await PrepareChallengeAsync(
+            "Update",
+            HttpMethod.Put,
+            "/api/admin/database/rows",
+            payload,
+            BuildChallengeTarget("Update", payload.Provider, payload.TableName, payload.Key),
+            "更新数据库行",
+            "将在 " + payload.Provider + " / " + payload.TableName + " 更新键为 " + FormatRowKey(selectedRow) + " 的行，并先备份当前表。");
+    }
+
+    private async Task PrepareDeleteAsync()
+    {
+        if (selectedTable is null || selectedRow is null)
+        {
+            return;
+        }
+
+        var payload = new AdminDatabaseRowDeleteRequestDto
+        {
+            Provider = selectedTable.Provider,
+            TableName = selectedTable.TableName,
+            Key = selectedRow.Key,
+            Reason = mutationReason
+        };
+        await PrepareChallengeAsync(
+            "Delete",
+            HttpMethod.Post,
+            "/api/admin/database/rows/delete",
+            payload,
+            BuildChallengeTarget("Delete", payload.Provider, payload.TableName, payload.Key),
+            "删除数据库行",
+            "将在 " + payload.Provider + " / " + payload.TableName + " 删除键为 " + FormatRowKey(selectedRow) + " 的行，并先备份当前表。");
+    }
+
+    private async Task PrepareChallengeAsync(
+        string kind,
+        HttpMethod method,
+        string url,
+        object payload,
+        string challengeTarget,
+        string summary,
+        string detail)
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                Target = challengeTarget,
+                Summary = summary,
+                Detail = detail
+            });
+        pendingOperation = new PendingDatabaseOperation(kind, method, url, payload);
+    }
+
+    private async Task ConfirmPendingOperationAsync()
+    {
+        if (pendingChallenge is null || pendingOperation is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(pendingOperation.Method, pendingOperation.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingOperation.Payload);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(await ReadErrorAsync(response));
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<AdminDatabaseRowMutationResultDto>();
+            notice = (result?.Message ?? "数据库写入已完成。") + " " + (result?.BackupSummary ?? string.Empty);
+            pendingChallenge = null;
+            pendingOperation = null;
+            mutationReason = string.Empty;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void CancelPendingOperation()
+    {
+        pendingChallenge = null;
+        pendingOperation = null;
+    }
+
+    private IReadOnlyList<AdminDatabaseTableSchemaDto> GetFilteredTables()
+    {
+        if (overview is null)
+        {
+            return Array.Empty<AdminDatabaseTableSchemaDto>();
+        }
+
+        var query = overview.Tables.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(providerFilter))
+        {
+            query = query.Where(item => item.Provider.Equals(providerFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var keyword = (tableKeyword ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            query = query.Where(item =>
+                Contains(item.TableName, keyword)
+                || Contains(item.Domain, keyword)
+                || Contains(item.Provider, keyword)
+                || Contains(item.DatabaseName, keyword));
+        }
+
+        return query
+            .OrderBy(item => item.Provider, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.TableName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private bool IsSelectedTable(AdminDatabaseTableSchemaDto table)
+    {
+        return selectedTable is not null
+            && table.Provider.Equals(selectedTable.Provider, StringComparison.OrdinalIgnoreCase)
+            && table.TableName.Equals(selectedTable.TableName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool IsSelectedRow(AdminDatabaseRowDto row)
+    {
+        return selectedRow is not null && FormatRowKey(row) == FormatRowKey(selectedRow);
+    }
+
+    private void FillEditValues()
+    {
+        editValues.Clear();
+        if (selectedTable is null || selectedRow is null)
+        {
+            return;
+        }
+
+        foreach (var column in selectedTable.Columns)
+        {
+            editValues[column.Name] = selectedRow.Values.TryGetValue(column.Name, out var value) ? value : null;
+        }
+    }
+
+    private void EnsureInsertValues()
+    {
+        if (selectedTable is null)
+        {
+            return;
+        }
+
+        foreach (var column in selectedTable.Columns)
+        {
+            insertValues.TryAdd(column.Name, string.Empty);
+        }
+    }
+
+    private string GetEditValue(string columnName)
+    {
+        return editValues.TryGetValue(columnName, out var value) ? value ?? string.Empty : string.Empty;
+    }
+
+    private void SetEditValue(string columnName, string? value)
+    {
+        editValues[columnName] = value;
+    }
+
+    private string GetInsertValue(string columnName)
+    {
+        return insertValues.TryGetValue(columnName, out var value) ? value ?? string.Empty : string.Empty;
+    }
+
+    private void SetInsertValue(string columnName, string? value)
+    {
+        insertValues[columnName] = value;
+    }
+
+    private static string GetInsertPlaceholder(AdminDatabaseColumnDto column)
+    {
+        return column.IsAutoIncrement ? "留空自动生成" : column.IsNullable ? "可留空" : "必填";
+    }
+
+    private static bool ShouldSubmitInsertValue(AdminDatabaseColumnDto column, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        return !column.IsAutoIncrement
+            && !column.IsNullable
+            && string.IsNullOrWhiteSpace(column.DefaultValue);
+    }
+
+    private static string GetRowValue(AdminDatabaseRowDto row, string columnName)
+    {
+        return row.Values.TryGetValue(columnName, out var value) ? value ?? "<NULL>" : string.Empty;
+    }
+
+    private static string FormatTableName(AdminDatabaseTableSchemaDto? table)
+    {
+        return table is null ? "未选择" : table.Provider + " / " + table.TableName;
+    }
+
+    private static string FormatKeyColumns(AdminDatabaseTableSchemaDto table)
+    {
+        return table.KeyColumns.Count == 0 ? "无" : table.KeyKind + ": " + string.Join(", ", table.KeyColumns);
+    }
+
+    private static string FormatWriteCapability(AdminDatabaseTableSchemaDto table)
+    {
+        if (table.SupportsUpdate && table.SupportsDelete)
+        {
+            return "新增 / 更新 / 删除";
+        }
+
+        return table.SupportsInsert ? "新增 / 浏览" : "浏览";
+    }
+
+    private static string FormatColumnKey(AdminDatabaseColumnDto column)
+    {
+        if (column.IsPrimaryKey && column.IsAutoIncrement)
+        {
+            return "主键/自动";
+        }
+
+        return column.IsPrimaryKey ? "主键" : column.IsAutoIncrement ? "自动" : "-";
+    }
+
+    private static string FormatRowKey(AdminDatabaseRowDto? row)
+    {
+        if (row is null || row.Key.Count == 0)
+        {
+            return "-";
+        }
+
+        return string.Join(" | ", row.Key.OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase).Select(item => item.Key + "=" + (item.Value ?? "<NULL>")));
+    }
+
+    private static string BuildChallengeTarget(string operation, string provider, string tableName, IReadOnlyDictionary<string, string?> key)
+    {
+        var normalizedProvider = provider.Equals("MySQL", StringComparison.OrdinalIgnoreCase) ? "MySQL" : "SQLite";
+        var keyText = key.Count == 0
+            ? "new"
+            : string.Join("|", key.OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase).Select(item => item.Key + "=" + (item.Value ?? "<null>")));
+        return "DatabaseCrud:" + operation + ":" + normalizedProvider + ":" + tableName + ":" + keyText;
+    }
+
+    private static string FormatCount(int? value)
+    {
+        return value.HasValue ? value.Value.ToString("N0", CultureInfo.InvariantCulture) : "-";
+    }
+
+    private static string FormatCount(long? value)
+    {
+        return value.HasValue ? value.Value.ToString("N0", CultureInfo.InvariantCulture) : "-";
+    }
+
+    private static string FormatTime(DateTimeOffset? value)
+    {
+        return value.HasValue
+            ? value.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+            : "-";
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatShortValue(string? value, int maxLength)
+    {
+        var normalized = string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static bool Contains(string? value, string keyword)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return response.ReasonPhrase ?? "请求失败。";
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var message))
+            {
+                return message.GetString() ?? body;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private sealed record PendingDatabaseOperation(
+        string Kind,
+        HttpMethod Method,
+        string Url,
+        object Payload);
+}

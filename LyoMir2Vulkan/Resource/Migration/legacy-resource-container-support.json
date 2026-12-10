@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧客户端源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "确认新客户端是否具备旧客户端图片容器入口：WIL、WIS、WZL、PackData、PNG、Light 文件夹。",
+  "boundary": "本文件只确认容器/文件夹的读取入口与运行时接线存在；不代表透明色、Alpha、调色板、偏移、裁剪区域和像素输出已与旧 WIL.pas 完全一致。逐像素对照仍在下一项待办中保持未完成。",
+  "oldClientLightFolder": {
+    "path": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\Light",
+    "filesObserved": [
+      "lig0a.png",
+      "lig0b.png",
+      "lig0c.png",
+      "lig0d.png",
+      "lig0e.png",
+      "lig0f.png"
+    ],
+    "note": "旧客户端 Light 目录实际包含 lig0*.png；新客户端此前只尝试 lig0*.dat，本轮已改为优先 Light\\lig0*.png，找不到再回退 .dat。"
+  },
+  "containers": [
+    {
+      "name": "WIL",
+      "extensions": [".wil", ".wix"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/Wil/WilFile.cs",
+      "cacheOrRuntimeEntry": "MirClient.Assets/Wil/WilImageCache.cs",
+      "pathResolution": "MirClient/Main.cs TryResolveArchiveFilePath probes .wzl, .wil, .wis, .data and uses WilImageCache for .wil.",
+      "knownBoundaries": [
+        "WIL v0/v1/v2, palette, row orientation and compressed v2 behavior still require the next pixel-parity task.",
+        "Image Px/Py is decoded and preserved in WilImage, but every draw call site still needs rendering parity validation."
+      ]
+    },
+    {
+      "name": "WIS",
+      "extensions": [".wis"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/Wis/WisFile.cs",
+      "cacheOrRuntimeEntry": "MirClient.Assets/Wil/WilImageCache.cs routes .wis to WisFile.",
+      "pathResolution": "MirClient/Main.cs TryResolveArchiveFilePath probes .wis after .wil.",
+      "knownBoundaries": [
+        "WIS index-table detection and RLE decoding compile and are routed, but real-resource coverage still needs pixel-level tests."
+      ]
+    },
+    {
+      "name": "WZL",
+      "extensions": [".wzl", ".wzx"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/Wzl/WzlFile.cs",
+      "cacheOrRuntimeEntry": "MirClient.Assets/Wil/WilImageCache.cs routes .wzl to WzlFile.",
+      "pathResolution": "MirClient/Main.cs TryResolveArchiveFilePath probes .wzl before .wil.",
+      "knownBoundaries": [
+        "WZL Enc1 bit-depth branches and Enc2 alpha branch exist; alpha nibble order and zlib parity still require the next pixel-parity task."
+      ]
+    },
+    {
+      "name": "PackData",
+      "extensions": [".data"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/PackData/PackDataFile.cs",
+      "cacheOrRuntimeEntry": "MirClient.Assets/PackData/PackDataImageCache.cs",
+      "pathResolution": "MirClient/Main.cs TryResolveArchiveFilePath probes .data last and uses PackDataImageCache for non-WIL-like archives.",
+      "knownBoundaries": [
+        "Plain/encrypted headers and image info are routed; password-list behavior and real encrypted pack coverage still need asset tests.",
+        "PackData embedded PNG and RealPng decode through StbImageSharp, but pixel parity remains a separate task."
+      ]
+    },
+    {
+      "name": "PNG",
+      "extensions": [".png"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/Images/PngImage.cs",
+      "cacheOrRuntimeEntry": "MirClient/Main.cs Light texture path and intro logo path can load standalone PNG files; PackDataFile also decodes package-embedded PNG/RealPng.",
+      "pathResolution": "MirClient.Core/Resources/MirFilePathResolver.cs resolves explicit file paths; Main.TryResolveDataFilePath now probes Light\\lig0*.png for fog/light textures.",
+      "knownBoundaries": [
+        "PNG is a standalone image file, not an indexed WIL-like archive; imageIndex is not applicable.",
+        "Only call sites that explicitly request PNG paths use standalone PNG; legacy UI indexed resources still route through WIL/WIS/WZL/PackData."
+      ]
+    },
+    {
+      "name": "Light folder",
+      "extensions": ["Light/lig0*.png", "Light/lig0*.dat fallback"],
+      "supportStatus": "supported",
+      "decoder": "MirClient.Assets/Images/PngImage.cs for PNG; MirClient.Assets/Light/LightDatFile.cs for .dat fallback",
+      "cacheOrRuntimeEntry": "MirClient/Main.cs TryBuildFogLightMap.TryGetFogLightTexture",
+      "pathResolution": "First probes Light\\lig0a.png..Light\\lig0f.png through TryResolveDataFilePath; if absent, probes Light\\lig0a.dat..Light\\lig0f.dat and root lig0*.dat.",
+      "knownBoundaries": [
+        "Light placement, additive blend strength and old-client alpha behavior still require the later Light 贴图验证待办。",
+        "The fallback .dat reader is retained for converted packs; old source tree confirms PNG files are the canonical Light folder assets."
+      ]
+    }
+  ],
+  "codeChangesThisRound": [
+    {
+      "file": "MirClient.Assets/Images/PngImage.cs",
+      "summary": "新增独立 PNG 解码入口，将 StbImageSharp 的 RGBA 输出转换为 Vulkan 使用的 BGRA32。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "雾/灯光纹理加载改为优先 Light\\lig0*.png，兼容 Light\\lig0*.dat 和根目录 lig0*.dat 回退。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "仅勾选图片容器支持确认项，并保留后续逐像素、Vulkan 绘制语义和 Light 验证待办未完成。"
+    }
+  ],
+  "notCompletedByThisConfirmation": [
+    "未完成 MirClient.Assets 图片解码结果与旧 WIL.pas 的逐像素对照。",
+    "未完成透明色、Alpha、调色板、图片偏移、裁剪区域的自动测试。",
+    "未完成 Vulkan 普通绘制、透明绘制、Alpha 混合、加色/发光、裁剪、图片偏移和分片绘制语义补齐。",
+    "未完成旧客户端 Light 贴图 lig0*.png 的叠加位置、颜色、透明度和资源选择验收。"
+  ]
+}

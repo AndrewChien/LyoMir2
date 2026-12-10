@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 DBotFriend/OpenFriendDlg/DFriendDlg 好友窗口入口、旧资源坐标、Friends.txt/BlackList.txt 列表显示、基础增删、翻页、选择和双击回填聊天输入。",
+  "status": "main_friend_window_classic_resource_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "当前只阶段接入好友窗口旧资源入口、本地 Friends/BlackList 文件显示、选择、翻页、增删和双击回填；完整 TDWindow/TDButton 控件树、透明真实命中、师徒页、黑名单拒收协议、服务端同步和完整聊天窗口联动仍未迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "792-793",
+      "rules": [
+        "DBotFriend 使用 WMain3[34]",
+        "Left=209+30*4，Top=104"
+      ],
+      "newImplementation": "LegacyFriendWindowRules.GetBottomButtonRect and Main.DrawBottomSmallButtons"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3716-3745,13355-13358",
+      "rules": [
+        "OpenFriendDlg 切换 DFriendDlg.Visible，打开时 top=0、index=-1",
+        "DFriendDlg 使用 WMain3[475]，Left=160，Top=120",
+        "DFrdClose 使用 WMain[64] 194,2",
+        "DFrdPgDn/PgUp 使用 WMain[398/396] 166,90/166,142",
+        "DFrdFriend/Master/BlackList 使用 WMain3[481/482/483] 17/63/109,20",
+        "DFrdAdd/DFrdDel 使用 WMain3[485/484] 0x1F/0x61,0xE7",
+        "DFrdMemo 使用 WMain3[478] 0x09,0x26"
+      ],
+      "newImplementation": "LegacyFriendWindowRules constants and Main.TryDrawFriendWindowUi"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16488-16556,25342-25486",
+      "rules": [
+        "读取 Config/<server>.<role>.Friends.txt 和 BlackList.txt",
+        "列表 13 行，行高 13，x=40,y=50，选中 clRed，普通 clWhite",
+        "点击 lx=42..140 inclusive，行号=(ly-50) div 13 + top",
+        "上下页步长 FRIENDMAXMENU-1=12",
+        "双击回填 /name "
+      ],
+      "newImplementation": "LegacyNameList.LoadEntriesFromFile, LegacyFriendWindowRules.BuildVisibleLines/TryGetClickedSourceIndex/BuildWhisperInputText and Main friend window handlers"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "24366-24401",
+      "rules": [
+        "添加好友/黑名单使用 DMessageDlg 输入",
+        "删除使用 是否确认删除 %s ？ 确认",
+        "DFrdSave 只在列表文本非空时保存文件"
+      ],
+      "newImplementation": "Main.PromptAddFriendWindowNameAsync, ConfirmDeleteFriendWindowNameAsync and SaveLegacyFriendWindowLists"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyFriendWindowRules.cs",
+      "summary": "新增好友窗口旧资源、坐标、列表、分页、命中和私聊回填规则。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/LegacyNameList.cs",
+      "summary": "新增有序列表读取、UTF-8/GBK 兼容和 UTF-8 no BOM 保存。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增 Friend 底栏按钮热区和关系系统提示。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "接入 DBotFriend、DFriendDlg、Friends/BlackList 加载保存、页签、翻页、选择、增删和双击回填。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyFriendWindowRulesFollowOldFriendDialog 并扩展底栏 Friend 提示断言。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+        "result": "passed",
+        "passedChecks": 369
+      },
+      {
+        "command": "dotnet build LyoMir2Client.sln -c Release",
+        "result": "passed",
+        "errors": 0,
+        "warnings": 0
+      }
+    ]
+  },
+  "notCompleted": [
+    "旧 DFriendDlg 尚未真正迁入 MirLegacyUiControl 控件树。",
+    "按钮没有完整透明真实像素命中、hover/down/disabled、TDButton 捕获/冒泡/遮挡和窗口拖动。",
+    "师徒页只绘制 memo 资源，没有真实师徒业务。",
+    "好友、黑名单和师徒页没有服务端同步协议、在线状态、拒收/屏蔽聊天完整链路。",
+    "添加/删除当前复用阶段性 DMessage/modal，旧阻塞式 ShowModal、DxDlgEdit DirectPaint/IME/选区和完整焦点链仍未迁移。",
+    "好友窗口与 DBChat/DBChatWin/DMBChat、频道、聊天记录、右键菜单、复制粘贴和完整输入焦点链仍未完整联动。"
+  ]
+}

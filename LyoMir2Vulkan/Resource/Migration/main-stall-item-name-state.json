@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐自己的摆摊格 DGridStore 的物品存在性判断：旧端以 s.Name <> '' 判断槽位占用，开摊 count 按名称统计，payload 写入仍要求 MakeIndex<>0 且 s.Name<>''。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖自己的摆摊格名称存在性、重叠数量绘制门控和开摊请求 count/payload 边界；完整控件树、完整拖拽状态、提示、确认弹框和服务端回滚仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮新增 DGridStore 名称字段存在性和开摊请求构造子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "ClFunc.pas:663-672",
+      "rule": "CanAddStallItem 只检查 mBlock.Items[i].s.Name = '' 来判断空槽。"
+    },
+    {
+      "source": "ClFunc.pas:676-685",
+      "rule": "StallItemCount 只统计 mBlock.Items[i].s.Name <> ''。"
+    },
+    {
+      "source": "ClFunc.pas:689-710",
+      "rule": "AddStallItem 替换已有物时先要求槽位 s.Name <> ''，新增物写入第一个 s.Name = '' 的槽。"
+    },
+    {
+      "source": "FState.pas:17026-17055",
+      "rule": "DGridStoreGridPaint 先判断 s.Name <> ''；重叠物只有 Overlap > 0 且 Dura > 0 时绘制图标和数量。"
+    },
+    {
+      "source": "FState.pas:17185-17206",
+      "rule": "DGridStoreGridSelect 从摊位格拿起物品只要求 s.Name <> ''，随后清空源格名称。"
+    },
+    {
+      "source": "FState.pas:27311-27324",
+      "rule": "DBStoreBuyClick 的开摊门控使用 StallItemCount，但 payload 条目写入仍要求 MakeIndex <> 0 且 s.Name <> ''。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStallItemRules.cs",
+      "summary": "新增摆摊通用旧物品名称、payload 和图标绘制门控规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSlot.cs",
+      "summary": "StallSlot.HasItem 改为按旧 s.Name <> '' 判断。"
+    },
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "槽位计数、选择、空槽查找、重复查找和 TryBuildOpenRequest 改为旧名称字段语义，并保留 count 与 payload 条目的旧边界差异。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "自己的摊位通用与经典绘制路径改为按旧名称字段进入格子绘制/提示；图标和数量绘制额外遵守旧 Overlap/Dura 门控。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicOwnStallItemPresenceFollowsNameField。"
+    }
+  ],
+  "covered": [
+    "MakeIndex 非零但 s.Name 为空的自己摊位槽不再被视为占格。",
+    "s.Name 非空时按旧端视为自己摊位占格，即使 MakeIndex 为 0。",
+    "开摊请求 count 按名称非空统计，payload 只写 MakeIndex<>0 且 s.Name<>'' 的条目。",
+    "Overlap > 0 且 Dura <= 0 时不绘制图标和数量。"
+  ],
+  "newTests": [
+    "ClassicOwnStallItemPresenceFollowsNameField"
+  ],
+  "notCompleted": [
+    "自己的摆摊完整 TDGrid/TDButton/TDEdit 控件树、右键、双击、滚轮、真实透明命中和完整提示系统仍未完整迁移。",
+    "营业中 SM_UPDATESTALLITEM add 本地恢复失败和 remove 失败恢复已由后续记录阶段覆盖；摊位格更多异常组合、完整旧事件链、从摊位格拿起后旧端只清 s.Name 的暂存副作用、服务端成功/失败完整回滚仍未完整迁移；旧源码中摊位移动物放回不按释放格指定落点。",
+    "完整开摊、收摊、上架、下架、购买和提示/确认弹框状态机仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 306,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

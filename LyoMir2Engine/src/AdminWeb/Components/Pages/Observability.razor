@@ -1,0 +1,1229 @@
+@page "/modules/observability"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@implements IAsyncDisposable
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject RuntimeTuningProxyService RuntimeTuningProxyService
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+
+<PageTitle>运行观测</PageTitle>
+
+<AdminPageHeader Title="运行观测" Subtitle="@subtitle">
+    <Actions>
+        <label class="observability-auto-refresh">
+            <input type="checkbox" checked="@autoRefresh" @onchange="ToggleAutoRefresh" />
+            <span>自动刷新</span>
+        </label>
+        <select class="observability-interval" value="@refreshSeconds" @onchange="ChangeRefreshInterval" aria-label="刷新间隔">
+            <option value="5">5 秒</option>
+            <option value="15">15 秒</option>
+            <option value="30">30 秒</option>
+        </select>
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isLoading">@(isLoading ? "刷新中" : "刷新")</button>
+    </Actions>
+</AdminPageHeader>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+@if (metrics is null || robotHost is null)
+{
+    <AdminStatePanel Message="正在读取 GameSvr 运行观测快照。" />
+}
+else
+{
+    GameServerAdminRobotHostOverviewDto host = robotHost;
+    GameServerAdminRobotDecisionBudgetDto budget = host.InProcess.DecisionBudget;
+    GameServerOverloadSnapshotDto overload = metrics.Overload;
+
+    <div class="metric-grid observability-metrics">
+        <div class="metric">
+            <div class="metric-label">告警状态</div>
+            <div class="metric-value"><span class="@StatusClass(metrics.Alerts.Status)">@AlertStatusText(metrics.Alerts.Status)</span></div>
+            <div class="muted">活动 @FormatNumber(metrics.Alerts.ActiveCount) · 等待 @FormatNumber(metrics.Alerts.PendingCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Tick P99 / P99.9</div>
+            <div class="metric-value">@FormatDuration(metrics.Tick.Latency.P99Milliseconds)</div>
+            <div class="muted">P99.9 @FormatDuration(metrics.Tick.Latency.P999Milliseconds) · @FormatNumber(metrics.Tick.Latency.SampleCount) 样本</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">在线 / AI 玩家</div>
+            <div class="metric-value">@FormatNumber(metrics.Entities.OnlinePlayers) / @FormatNumber(metrics.Entities.AiPlayers)</div>
+            <div class="muted">玩家对象 @FormatNumber(metrics.Entities.TotalPlayers)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">分片队列</div>
+            <div class="metric-value">@FormatNumber(metrics.Shards.QueueDepth)</div>
+            <div class="muted">@FormatPercent(GetShardQueueUtilization(metrics.Shards)) · @FormatNumber(metrics.Shards.AssignedShardCount) 分片</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">假人宿主</div>
+            <div class="metric-value">@RobotModeText(host.SelectedMode)</div>
+            <div class="muted">活动 @FormatNumber(host.InProcess.ActiveCount) · 排队 @FormatNumber(host.InProcess.QueueCount)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">AI 决策预算</div>
+            <div class="metric-value">@BudgetUsageText(budget)</div>
+            <div class="muted">预算延迟 @FormatNumber(budget.TotalBudgetDeferred) · 拒绝 @FormatNumber(budget.TotalScheduleRejected)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">过载保护</div>
+            <div class="metric-value"><span class="@OverloadStatusClass(overload.RequestedLevel)">@OverloadStateText(overload.RequestedState)</span></div>
+            <div class="muted">请求 v@overload.RequestedVersion · 生效 v@overload.AppliedVersion</div>
+        </div>
+    </div>
+
+    <section class="surface observability-alerts" aria-labelledby="observability-alerts-heading">
+        <div class="surface-header">
+            <h2 id="observability-alerts-heading">告警规则</h2>
+            <span class="@StatusClass(metrics.Alerts.Status)">@AlertStatusText(metrics.Alerts.Status)</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>规则</th>
+                        <th>状态</th>
+                        <th>范围</th>
+                        <th>当前 / 阈值</th>
+                        <th>持续</th>
+                        <th>最近观察</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (GameServerAdminAlertDto alert in metrics.Alerts.Items)
+                    {
+                        <tr>
+                            <td><strong>@alert.DisplayName</strong><div class="muted"><code>@alert.Id</code></div></td>
+                            <td><span class="@AlertStateClass(alert)">@AlertStateText(alert.State)</span></td>
+                            <td>@alert.Scope</td>
+                            <td>@FormatAlertValue(alert.ObservedValue, alert.Unit) / @FormatAlertValue(alert.Threshold, alert.Unit)</td>
+                            <td>@FormatDurationSeconds(alert.ObservedDurationSeconds) / @FormatDurationSeconds(alert.RequiredDurationSeconds)</td>
+                            <td>@FormatTimestamp(alert.LastObservedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="surface observability-overload" aria-labelledby="observability-overload-heading">
+        <div class="surface-header">
+            <h2 id="observability-overload-heading">四级过载保护</h2>
+            <span class="@OverloadStatusClass(overload.RequestedLevel)">@OverloadStateText(overload.RequestedState)</span>
+        </div>
+        <div class="surface-body observability-overload-summary">
+            <div>
+                <span>请求 / 生效 / 目标</span>
+                <strong>@OverloadStateText(overload.RequestedState) / @OverloadStateText(overload.AppliedState) / @OverloadStateText(overload.DesiredState)</strong>
+                <small>v@overload.RequestedVersion / v@overload.AppliedVersion · Tick @FormatNumber(overload.AppliedAtWorldTick)</small>
+            </div>
+            <div>
+                <span>进入候选 / 恢复观察</span>
+                <strong>@FormatDurationSeconds(overload.CandidateDurationSeconds) / @FormatDurationSeconds(overload.RecoveryDurationSeconds)</strong>
+                <small>@(overload.Pending ? "等待世界 Tick 应用" : "requested 与 applied 一致")</small>
+            </div>
+            <div>
+                <span>真人登录</span>
+                <strong>@HumanAdmissionText(overload.AppliedActions)</strong>
+                <small>限流 @FormatNumber(overload.Counters.HumanLoginsThrottledTotal) · 保护拒绝 @FormatNumber(overload.Counters.HumanLoginsProtectiveRejectedTotal)</small>
+            </div>
+            <div>
+                <span>有效 AI / 刷怪预算</span>
+                <strong>@FormatNumber(overload.AppliedActions.NonCriticalAiDecisionsPerTick) / @FormatNumber(overload.AppliedActions.MaxMonsterSpawnsPerTick)</strong>
+                <small>假人登录 @(overload.AppliedActions.AllowRobotLogin ? "开放" : "暂停") · 延后 @FormatNumber(overload.Counters.RobotLoginDeferralsTotal)</small>
+            </div>
+            <div>
+                <span>有效广播合批</span>
+                <strong>@FormatBytes(overload.AppliedActions.BroadcastMaxBatchBytes) / @FormatNumber(overload.AppliedActions.BroadcastMaxBatchMessages)</strong>
+                <small>字节 / 消息 · 累计切换 @FormatNumber(overload.Counters.TransitionsTotal)</small>
+            </div>
+            <div>
+                <span>判定原因</span>
+                <strong class="observability-overload-reason">@overload.Reason</strong>
+                <small>@(overload.Signals.Count == 0 ? "无活动过载信号" : string.Join(" · ", overload.Signals))</small>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>级别</th>
+                        <th>进入延迟</th>
+                        <th>AI 预算</th>
+                        <th>刷怪上限</th>
+                        <th>广播最小合批</th>
+                        <th>假人登录</th>
+                        <th>真人准入</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (GameServerOverloadLevelPolicyDto level in overload.Policy.Levels.OrderBy(static item => item.Level))
+                    {
+                        <tr>
+                            <td><span class="@OverloadStatusClass(level.Level)">@level.DisplayName</span></td>
+                            <td>@FormatDurationSeconds(OverloadEntrySeconds(overload.Policy, level.Level))</td>
+                            <td>@level.AiBudgetPercent% / 上限 @FormatNumber(level.AiDecisionCap)</td>
+                            <td>@(level.MonsterSpawnCapPerTick <= 0 ? "不覆盖" : FormatNumber(level.MonsterSpawnCapPerTick) + "/Tick")</td>
+                            <td>@(level.MinimumBroadcastBatchBytes <= 0 ? "不覆盖" : FormatBytes(level.MinimumBroadcastBatchBytes) + " / " + FormatNumber(level.MinimumBroadcastBatchMessages))</td>
+                            <td>@(level.AllowRobotLogin ? "开放" : "暂停")</td>
+                            <td>@HumanAdmissionText(level)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="surface-body observability-overload-footer muted">恢复连续稳定 @FormatDurationSeconds(overload.Policy.RecoveryStepSeconds) 后只下降一级。</div>
+        <div class="surface-body observability-overload-audit-heading">
+            <div>
+                <h3>降级审计</h3>
+                @if (overloadAudit is not null)
+                {
+                    <span class="muted">单文件 @FormatBytes(overloadAudit.MaxFileBytes) · 保留 @FormatNumber(overloadAudit.RetainedFileCount) 个 · 当前 @FormatBytes(overloadAudit.ActiveFileBytes)</span>
+                }
+            </div>
+            @if (overloadAudit is not null)
+            {
+                <span class="@AuditStatusClass(overloadAudit.Status)">@AuditStatusText(overloadAudit.Status)</span>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(overloadAuditError))
+        {
+            <div class="surface-body"><div class="notice error">@overloadAuditError</div></div>
+        }
+        else if (overloadAudit is null)
+        {
+            <div class="surface-body"><AdminStatePanel Message="正在读取过载审计台账。" /></div>
+        }
+        else
+        {
+            <div class="surface-body observability-overload-audit-health">
+                <div><span>队列</span><strong>@FormatNumber(overloadAudit.QueueDepth) / @FormatNumber(overloadAudit.QueueCapacity)</strong></div>
+                <div><span>写入 / 排队</span><strong>@FormatNumber(overloadAudit.WrittenTotal) / @FormatNumber(overloadAudit.EnqueuedTotal)</strong></div>
+                <div><span>丢弃 / 失败</span><strong>@FormatNumber(overloadAudit.DroppedTotal) / @FormatNumber(overloadAudit.WriteFailuresTotal)</strong></div>
+                <div><span>畸形记录</span><strong>@FormatNumber(overloadAudit.MalformedRecordsTotal)</strong></div>
+                <div><span>最近写入</span><strong>@FormatTimestamp(overloadAudit.LastWriteAtUtc)</strong></div>
+                <div><span>最近故障</span><strong>@(string.IsNullOrWhiteSpace(overloadAudit.LastFailure) ? "无" : overloadAudit.LastFailure)</strong></div>
+            </div>
+            @if (overloadAudit.Items.Count == 0)
+            {
+                <div class="surface-body"><div class="empty">当前没有过载状态切换审计事件。</div></div>
+            }
+            else
+            {
+                <div class="table-wrap observability-overload-audit-table">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>时间</th><th>阶段</th><th>状态</th><th>版本 / Tick</th><th>原因</th><th>有效动作</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (GameServerOverloadAuditEventDto item in overloadAudit.Items)
+                            {
+                                <tr>
+                                    <td>@FormatTimestamp(item.OccurredAtUtc)</td>
+                                    <td><span class="@(item.Recovery ? "status status-ok" : "status")">@AuditStageText(item.Stage)@(item.Recovery ? " · 恢复" : string.Empty)</span></td>
+                                    <td>@OverloadStateText(item.BeforeState) → @OverloadStateText(item.AfterState)</td>
+                                    <td>v@item.Version / @(item.WorldTick > 0 ? FormatNumber(item.WorldTick) : "-")</td>
+                                    <td><span class="observability-overload-audit-reason">@item.Reason</span></td>
+                                    <td>@AuditActionsText(item.AppliedActions)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </section>
+
+    <section class="surface" aria-labelledby="shard-load-heading">
+        <div class="surface-header">
+            <h2 id="shard-load-heading">分片负载</h2>
+            <span class="@ShardStatusClass(metrics)">@ShardStatusText(metrics)</span>
+        </div>
+        <div class="surface-body observability-summary-grid">
+            <div><span>Worker</span><strong>@FormatNumber(metrics.Shards.WorkerCount)</strong></div>
+            <div><span>已分配分片</span><strong>@FormatNumber(metrics.Shards.AssignedShardCount)</strong></div>
+            <div><span>队列 / 总容量</span><strong>@FormatNumber(metrics.Shards.QueueDepth) / @FormatNumber(GetShardQueueCapacity(metrics.Shards))</strong></div>
+            <div><span>工作吞吐</span><strong>@FormatRate(metrics.Throughput.ShardWorkItemsPerSecond)/s</strong></div>
+            <div><span>Tick P99</span><strong>@FormatDuration(metrics.Shards.TickLatency.P99Milliseconds)</strong></div>
+            <div><span>拒绝 / 超时</span><strong>@FormatNumber(metrics.Shards.WorkItemsRejectedTotal) / @FormatNumber(metrics.Shards.TickTimeoutsTotal)</strong></div>
+        </div>
+        @if (metrics.Shards.Items.Count == 0)
+        {
+            <div class="surface-body"><div class="empty">当前没有已注册的分片指标。</div></div>
+        }
+        else
+        {
+            <div class="table-wrap observability-shard-table">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>分片</th>
+                            <th>Worker</th>
+                            <th>工作项 / 秒</th>
+                            <th>累计工作项</th>
+                            <th>最近耗时</th>
+                            <th>最大耗时</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (GameServerAdminShardDetailMetricsDto shard in metrics.Shards.Items.OrderByDescending(static item => item.WorkItemsPerSecond))
+                        {
+                            <tr>
+                                <td><strong>@shard.ShardId</strong></td>
+                                <td>@FormatNumber(shard.WorkerIndex)</td>
+                                <td>@FormatRate(shard.WorkItemsPerSecond)</td>
+                                <td>@FormatNumber(shard.WorkItemsTotal)</td>
+                                <td>@FormatDuration(shard.LastWorkDurationMilliseconds)</td>
+                                <td>@FormatDuration(shard.MaximumWorkDurationMilliseconds)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="surface" aria-labelledby="queue-load-heading">
+        <div class="surface-header">
+            <h2 id="queue-load-heading">网络与持久化积压</h2>
+            <span class="muted">告警阈值视图</span>
+        </div>
+        <div class="surface-body observability-queue-layout">
+            <div class="observability-queue-group">
+                <h3>世界与网络</h3>
+                @foreach (QueueLoadRow row in GetWorldAndNetworkQueueRows(metrics))
+                {
+                    <div class="observability-queue-row">
+                        <div class="observability-queue-heading">
+                            <span>@row.Label</span>
+                            <strong>@FormatNumber(row.Depth) / @FormatNumber(row.Threshold)</strong>
+                        </div>
+                        <div class="observability-queue-meter" role="progressbar" aria-label="@row.Label" aria-valuemin="0" aria-valuemax="@row.Threshold" aria-valuenow="@row.Depth">
+                            <span class="@QueueFillClass(row.Depth, row.Threshold)" style="@QueueFillStyle(row.Depth, row.Threshold)"></span>
+                        </div>
+                        <div class="muted">@row.Detail</div>
+                    </div>
+                }
+            </div>
+            <div class="observability-queue-group">
+                <h3>持久化</h3>
+                @foreach (QueueLoadRow row in GetPersistenceQueueRows(metrics))
+                {
+                    <div class="observability-queue-row">
+                        <div class="observability-queue-heading">
+                            <span>@row.Label</span>
+                            <strong>@FormatNumber(row.Depth) / @FormatNumber(row.Threshold)</strong>
+                        </div>
+                        <div class="observability-queue-meter" role="progressbar" aria-label="@row.Label" aria-valuemin="0" aria-valuemax="@row.Threshold" aria-valuenow="@row.Depth">
+                            <span class="@QueueFillClass(row.Depth, row.Threshold)" style="@QueueFillStyle(row.Depth, row.Threshold)"></span>
+                        </div>
+                        <div class="muted">@row.Detail</div>
+                    </div>
+                }
+                <div class="observability-db-stats">
+                    <div><span>Provider</span><strong>@metrics.Database.Provider</strong></div>
+                    <div><span>保存吞吐</span><strong>@FormatRate(metrics.Throughput.DatabaseSavesPerSecond)/s</strong></div>
+                    <div><span>保存 P99 / P99.9</span><strong>@FormatDuration(metrics.Database.SaveLatency.P99Milliseconds) / @FormatDuration(metrics.Database.SaveLatency.P999Milliseconds)</strong></div>
+                    <div><span>累计失败</span><strong>@FormatNumber(metrics.Database.FailuresTotal)</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="surface runtime-tuning" aria-labelledby="runtime-tuning-heading">
+        <div class="surface-header">
+            <h2 id="runtime-tuning-heading">动态运行参数</h2>
+            <span class="muted">版本化生效状态</span>
+        </div>
+        <div class="surface-body runtime-tuning-layout">
+            <div class="runtime-tuning-group">
+                <div class="runtime-tuning-heading">
+                    <div>
+                        <h3>GameSvr 世界负载</h3>
+                        @if (gameTuning is not null)
+                        {
+                            <span class="muted">请求 v@gameTuning.RequestedVersion · 生效 v@gameTuning.AppliedVersion · Tick @FormatNumber(gameTuning.AppliedAtWorldTick)</span>
+                        }
+                    </div>
+                    @if (gameTuning is not null)
+                    {
+                        <span class="@(gameTuning.Pending ? "status status-warning" : "status status-ok")">@(gameTuning.Pending ? "等待 Tick" : "已生效")</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(gameTuningError))
+                {
+                    <div class="notice error">@gameTuningError</div>
+                }
+                else if (gameTuning is null)
+                {
+                    <AdminStatePanel Message="正在读取 GameSvr 运行参数。" />
+                }
+                else
+                {
+                    <div class="runtime-tuning-fields">
+                        <label class="field">
+                            <span>非关键 AI / Tick</span>
+                            <input class="cell-input" type="number"
+                                   min="@gameTuning.Limits.NonCriticalAiDecisionsPerTick.Minimum"
+                                   max="@gameTuning.Limits.NonCriticalAiDecisionsPerTick.Maximum"
+                                   @bind="gameAiDecisions" @bind:event="oninput" @bind:after="MarkGameEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                        <label class="field">
+                            <span>广播批次字节</span>
+                            <input class="cell-input" type="number" step="512"
+                                   min="@gameTuning.Limits.BroadcastMaxBatchBytes.Minimum"
+                                   max="@gameTuning.Limits.BroadcastMaxBatchBytes.Maximum"
+                                   @bind="gameBroadcastBytes" @bind:event="oninput" @bind:after="MarkGameEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                        <label class="field">
+                            <span>广播批次消息</span>
+                            <input class="cell-input" type="number"
+                                   min="@gameTuning.Limits.BroadcastMaxBatchMessages.Minimum"
+                                   max="@gameTuning.Limits.BroadcastMaxBatchMessages.Maximum"
+                                   @bind="gameBroadcastMessages" @bind:event="oninput" @bind:after="MarkGameEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                        <label class="field">
+                            <span>刷怪 / Tick（0 不限）</span>
+                            <input class="cell-input" type="number"
+                                   min="@gameTuning.Limits.MaxMonsterSpawnsPerTick.Minimum"
+                                   max="@gameTuning.Limits.MaxMonsterSpawnsPerTick.Maximum"
+                                   @bind="gameMonsterSpawns" @bind:event="oninput" @bind:after="MarkGameEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                        <label class="field runtime-tuning-reason">
+                            <span>调整原因</span>
+                            <input class="cell-input" maxlength="256" @bind="gameReason" @bind:event="oninput" @bind:after="MarkGameEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                    </div>
+                    <div class="toolbar runtime-tuning-actions">
+                        <button class="secondary-button" @onclick="RestoreGameDefaults" disabled="@isTuningBusy">恢复启动默认值</button>
+                        <button class="secondary-button" @onclick="PreviewGameTuningAsync" disabled="@isTuningBusy">预览</button>
+                        <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                            <Authorized>
+                                <button class="action-button" @onclick="PrepareGameTuningAsync" disabled="@(isTuningBusy || gamePreview is null || !gamePreview.Valid || gamePreview.Changes.Count == 0)">应用 GameSvr</button>
+                            </Authorized>
+                            <NotAuthorized><span class="muted">当前账号只读</span></NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                    @if (gamePreview is not null)
+                    {
+                        <RuntimeTuningPreview Valid="@gamePreview.Valid" Message="@gamePreview.Message" Changes="@gamePreview.Changes" Errors="@gamePreview.Errors" />
+                    }
+                }
+            </div>
+
+            <div class="runtime-tuning-group runtime-tuning-database">
+                <div class="runtime-tuning-heading">
+                    <div>
+                        <h3>DBSvr 存档事务</h3>
+                        @if (databaseTuning is not null)
+                        {
+                            <span class="muted">生效 v@databaseTuning.AppliedVersion · @FormatTimestamp(databaseTuning.AppliedAtUtc)</span>
+                        }
+                    </div>
+                    @if (databaseTuning is not null)
+                    {
+                        <span class="status status-ok">新事务生效</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(databaseTuningError))
+                {
+                    <div class="notice error">@databaseTuningError</div>
+                }
+                else if (databaseTuning is null)
+                {
+                    <AdminStatePanel Message="正在读取 DBSvr 运行参数。" />
+                }
+                else
+                {
+                    <div class="runtime-tuning-fields">
+                        <label class="field">
+                            <span>存档批大小</span>
+                            <input class="cell-input" type="number"
+                                   min="@databaseTuning.SaveBatchSizeLimit.Minimum"
+                                   max="@databaseTuning.SaveBatchSizeLimit.Maximum"
+                                   @bind="databaseSaveBatchSize" @bind:event="oninput" @bind:after="MarkDatabaseEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                        <label class="field runtime-tuning-reason">
+                            <span>调整原因</span>
+                            <input class="cell-input" maxlength="256" @bind="databaseReason" @bind:event="oninput" @bind:after="MarkDatabaseEditorDirty" disabled="@isTuningBusy" />
+                        </label>
+                    </div>
+                    <div class="toolbar runtime-tuning-actions">
+                        <button class="secondary-button" @onclick="RestoreDatabaseDefaults" disabled="@isTuningBusy">恢复启动默认值</button>
+                        <button class="secondary-button" @onclick="PreviewDatabaseTuningAsync" disabled="@isTuningBusy">预览</button>
+                        <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                            <Authorized>
+                                <button class="action-button" @onclick="PrepareDatabaseTuningAsync" disabled="@(isTuningBusy || databasePreview is null || !databasePreview.Valid || databasePreview.Changes.Count == 0)">应用 DBSvr</button>
+                            </Authorized>
+                            <NotAuthorized><span class="muted">当前账号只读</span></NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                    @if (databasePreview is not null)
+                    {
+                        <RuntimeTuningPreview Valid="@databasePreview.Valid" Message="@databasePreview.Message" Changes="@databasePreview.Changes" Errors="@databasePreview.Errors" />
+                    }
+                }
+            </div>
+        </div>
+    </section>
+
+    @if (pendingChallenge is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                                  Busy="@isTuningBusy"
+                                  Title="@PendingTuningTitle"
+                                  StatusText="运行参数"
+                                  ConfirmText="确认应用"
+                                  OnConfirm="ConfirmTuningAsync"
+                                  OnCancel="CancelTuning" />
+    }
+
+    <RobotHostOverviewPanel Overview="@host" />
+}
+
+@code {
+    private readonly CancellationTokenSource disposeTokenSource = new();
+    private GameServerAdminMetricsSnapshotDto? metrics;
+    private GameServerOverloadAuditSnapshotDto? overloadAudit;
+    private GameServerAdminRobotHostOverviewDto? robotHost;
+    private GameServerRuntimeTuningSnapshotDto? gameTuning;
+    private DatabaseServerRuntimeTuningSnapshotDto? databaseTuning;
+    private GameServerRuntimeTuningPreviewDto? gamePreview;
+    private DatabaseServerRuntimeTuningPreviewDto? databasePreview;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingTuningAction pendingTuningAction;
+    private GameServerRuntimeTuningUpdateRequestDto? pendingGameRequest;
+    private DatabaseServerRuntimeTuningUpdateRequestDto? pendingDatabaseRequest;
+    private Task? refreshLoop;
+    private string subtitle = "等待首次采样";
+    private string? error;
+    private string? notice;
+    private string? gameTuningError;
+    private string? databaseTuningError;
+    private string? overloadAuditError;
+    private bool isLoading;
+    private bool isTuningBusy;
+    private bool autoRefresh = true;
+    private int refreshSeconds = 5;
+    private bool gameEditorDirty;
+    private bool databaseEditorDirty;
+    private bool gameRestoreDefaults;
+    private bool databaseRestoreDefaults;
+    private int gameAiDecisions;
+    private int gameBroadcastBytes;
+    private int gameBroadcastMessages;
+    private int gameMonsterSpawns;
+    private int databaseSaveBatchSize;
+    private string gameReason = string.Empty;
+    private string databaseReason = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+        refreshLoop = RunRefreshLoopAsync(disposeTokenSource.Token);
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (isLoading)
+        {
+            return;
+        }
+
+        isLoading = true;
+        error = null;
+        try
+        {
+            CancellationToken cancellationToken = disposeTokenSource.Token;
+            Task<GameServerAdminMetricsSnapshotDto> metricsTask =
+                RuntimeProxyService.GetMetricsSnapshotAsync(cancellationToken);
+            Task<GameServerAdminRobotHostOverviewDto> robotHostTask =
+                RuntimeProxyService.GetRobotHostOverviewAsync(cancellationToken);
+            Task overloadAuditTask = LoadOverloadAuditAsync(cancellationToken);
+            Task gameTuningTask = LoadGameTuningAsync(cancellationToken);
+            Task databaseTuningTask = LoadDatabaseTuningAsync(cancellationToken);
+            await Task.WhenAll(metricsTask, robotHostTask, overloadAuditTask, gameTuningTask, databaseTuningTask);
+            metrics = await metricsTask;
+            robotHost = await robotHostTask;
+            subtitle = $"采样 {metrics.GeneratedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss} · 吞吐窗口 {metrics.WindowSeconds:F1}s";
+        }
+        catch (OperationCanceledException) when (disposeTokenSource.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+            subtitle = metrics is null ? "GameSvr 观测数据不可用" : "保留最近一次成功快照";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadOverloadAuditAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            overloadAudit = await RuntimeProxyService.GetOverloadAuditAsync(100, cancellationToken);
+            overloadAuditError = null;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            overloadAuditError = exception.Message;
+        }
+    }
+
+    private async Task LoadGameTuningAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            GameServerRuntimeTuningSnapshotDto snapshot = await RuntimeTuningProxyService.GetGameServerAsync(cancellationToken);
+            long previousVersion = gameTuning?.RequestedVersion ?? snapshot.RequestedVersion;
+            gameTuning = snapshot;
+            gameTuningError = null;
+            if (!gameEditorDirty)
+            {
+                InitializeGameEditor(snapshot);
+            }
+            else if (previousVersion != snapshot.RequestedVersion)
+            {
+                gamePreview = null;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            gameTuningError = exception.Message;
+        }
+    }
+
+    private async Task LoadDatabaseTuningAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            DatabaseServerRuntimeTuningSnapshotDto snapshot = await RuntimeTuningProxyService.GetDatabaseServerAsync(cancellationToken);
+            long previousVersion = databaseTuning?.AppliedVersion ?? snapshot.AppliedVersion;
+            databaseTuning = snapshot;
+            databaseTuningError = null;
+            if (!databaseEditorDirty)
+            {
+                InitializeDatabaseEditor(snapshot);
+            }
+            else if (previousVersion != snapshot.AppliedVersion)
+            {
+                databasePreview = null;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            databaseTuningError = exception.Message;
+        }
+    }
+
+    private void InitializeGameEditor(GameServerRuntimeTuningSnapshotDto snapshot)
+    {
+        gameAiDecisions = snapshot.Requested.NonCriticalAiDecisionsPerTick;
+        gameBroadcastBytes = snapshot.Requested.BroadcastMaxBatchBytes;
+        gameBroadcastMessages = snapshot.Requested.BroadcastMaxBatchMessages;
+        gameMonsterSpawns = snapshot.Requested.MaxMonsterSpawnsPerTick;
+        gameReason = string.Empty;
+        gameRestoreDefaults = false;
+        gameEditorDirty = false;
+        gamePreview = null;
+    }
+
+    private void InitializeDatabaseEditor(DatabaseServerRuntimeTuningSnapshotDto snapshot)
+    {
+        databaseSaveBatchSize = snapshot.Applied.SaveBatchSize;
+        databaseReason = string.Empty;
+        databaseRestoreDefaults = false;
+        databaseEditorDirty = false;
+        databasePreview = null;
+    }
+
+    private void MarkGameEditorDirty()
+    {
+        gameEditorDirty = true;
+        gameRestoreDefaults = false;
+        gamePreview = null;
+        notice = null;
+    }
+
+    private void MarkDatabaseEditorDirty()
+    {
+        databaseEditorDirty = true;
+        databaseRestoreDefaults = false;
+        databasePreview = null;
+        notice = null;
+    }
+
+    private void RestoreGameDefaults()
+    {
+        if (gameTuning is null)
+        {
+            return;
+        }
+
+        gameAiDecisions = gameTuning.StartupDefaults.NonCriticalAiDecisionsPerTick;
+        gameBroadcastBytes = gameTuning.StartupDefaults.BroadcastMaxBatchBytes;
+        gameBroadcastMessages = gameTuning.StartupDefaults.BroadcastMaxBatchMessages;
+        gameMonsterSpawns = gameTuning.StartupDefaults.MaxMonsterSpawnsPerTick;
+        gameRestoreDefaults = true;
+        gameEditorDirty = true;
+        gamePreview = null;
+        notice = null;
+    }
+
+    private void RestoreDatabaseDefaults()
+    {
+        if (databaseTuning is null)
+        {
+            return;
+        }
+
+        databaseSaveBatchSize = databaseTuning.StartupDefaults.SaveBatchSize;
+        databaseRestoreDefaults = true;
+        databaseEditorDirty = true;
+        databasePreview = null;
+        notice = null;
+    }
+
+    private GameServerRuntimeTuningUpdateRequestDto BuildGameRequest()
+    {
+        if (gameTuning is null)
+        {
+            throw new InvalidOperationException("GameSvr 运行参数不可用。");
+        }
+
+        return new GameServerRuntimeTuningUpdateRequestDto
+        {
+            ExpectedVersion = gameTuning.RequestedVersion,
+            Values = new GameServerRuntimeTuningValuesDto
+            {
+                NonCriticalAiDecisionsPerTick = gameAiDecisions,
+                BroadcastMaxBatchBytes = gameBroadcastBytes,
+                BroadcastMaxBatchMessages = gameBroadcastMessages,
+                MaxMonsterSpawnsPerTick = gameMonsterSpawns
+            },
+            RestoreStartupDefaults = gameRestoreDefaults,
+            Reason = gameReason.Trim()
+        };
+    }
+
+    private DatabaseServerRuntimeTuningUpdateRequestDto BuildDatabaseRequest()
+    {
+        if (databaseTuning is null)
+        {
+            throw new InvalidOperationException("DBSvr 运行参数不可用。");
+        }
+
+        return new DatabaseServerRuntimeTuningUpdateRequestDto
+        {
+            ExpectedVersion = databaseTuning.AppliedVersion,
+            Values = new DatabaseServerRuntimeTuningValuesDto { SaveBatchSize = databaseSaveBatchSize },
+            RestoreStartupDefaults = databaseRestoreDefaults,
+            Reason = databaseReason.Trim()
+        };
+    }
+
+    private async Task PreviewGameTuningAsync()
+    {
+        if (string.IsNullOrWhiteSpace(gameReason))
+        {
+            error = "请填写 GameSvr 调整原因。";
+            return;
+        }
+
+        isTuningBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using HttpResponseMessage response = await Http.PostAsJsonAsync(
+                "/api/admin/observability/runtime-tuning/gamesvr/preview",
+                BuildGameRequest(),
+                disposeTokenSource.Token);
+            await EnsureSuccessAsync(response, "GameSvr 运行参数预览失败。");
+            gamePreview = await response.Content.ReadFromJsonAsync<GameServerRuntimeTuningPreviewDto>(cancellationToken: disposeTokenSource.Token)
+                ?? throw new InvalidOperationException("未收到 GameSvr 运行参数预览。");
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !disposeTokenSource.IsCancellationRequested)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            isTuningBusy = false;
+        }
+    }
+
+    private async Task PreviewDatabaseTuningAsync()
+    {
+        if (string.IsNullOrWhiteSpace(databaseReason))
+        {
+            error = "请填写 DBSvr 调整原因。";
+            return;
+        }
+
+        isTuningBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using HttpResponseMessage response = await Http.PostAsJsonAsync(
+                "/api/admin/observability/runtime-tuning/dbsvr/preview",
+                BuildDatabaseRequest(),
+                disposeTokenSource.Token);
+            await EnsureSuccessAsync(response, "DBSvr 运行参数预览失败。");
+            databasePreview = await response.Content.ReadFromJsonAsync<DatabaseServerRuntimeTuningPreviewDto>(cancellationToken: disposeTokenSource.Token)
+                ?? throw new InvalidOperationException("未收到 DBSvr 运行参数预览。");
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !disposeTokenSource.IsCancellationRequested)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            isTuningBusy = false;
+        }
+    }
+
+    private async Task PrepareGameTuningAsync()
+    {
+        if (gamePreview is null || !gamePreview.Valid || gamePreview.Changes.Count == 0)
+        {
+            return;
+        }
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingGameRequest = BuildGameRequest();
+        pendingDatabaseRequest = null;
+        pendingTuningAction = PendingTuningAction.GameServer;
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.ConfigWrite,
+                Target = RuntimeTuningProxyService.GameServerTarget,
+                Summary = "应用 GameSvr 动态运行参数。",
+                Detail = $"将提交 {gamePreview.Changes.Count} 项变更，请求版本 {pendingGameRequest.ExpectedVersion}。"
+            });
+    }
+
+    private async Task PrepareDatabaseTuningAsync()
+    {
+        if (databasePreview is null || !databasePreview.Valid || databasePreview.Changes.Count == 0)
+        {
+            return;
+        }
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingDatabaseRequest = BuildDatabaseRequest();
+        pendingGameRequest = null;
+        pendingTuningAction = PendingTuningAction.DatabaseServer;
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.ConfigWrite,
+                Target = RuntimeTuningProxyService.DatabaseServerTarget,
+                Summary = "应用 DBSvr 动态运行参数。",
+                Detail = $"将提交 {databasePreview.Changes.Count} 项变更，当前版本 {pendingDatabaseRequest.ExpectedVersion}。"
+            });
+    }
+
+    private async Task ConfirmTuningAsync()
+    {
+        if (pendingChallenge is null || pendingTuningAction == PendingTuningAction.None)
+        {
+            return;
+        }
+
+        isTuningBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            string url;
+            object payload;
+            if (pendingTuningAction == PendingTuningAction.GameServer)
+            {
+                url = "/api/admin/observability/runtime-tuning/gamesvr";
+                payload = pendingGameRequest ?? throw new InvalidOperationException("缺少 GameSvr 运行参数请求。");
+            }
+            else
+            {
+                url = "/api/admin/observability/runtime-tuning/dbsvr";
+                payload = pendingDatabaseRequest ?? throw new InvalidOperationException("缺少 DBSvr 运行参数请求。");
+            }
+
+            using var request = new HttpRequestMessage(HttpMethod.Put, url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Content = JsonContent.Create(payload);
+            using HttpResponseMessage response = await Http.SendAsync(request, disposeTokenSource.Token);
+            await EnsureSuccessAsync(response, "动态运行参数应用失败。");
+
+            if (pendingTuningAction == PendingTuningAction.GameServer)
+            {
+                GameServerRuntimeTuningUpdateResultDto result = await response.Content.ReadFromJsonAsync<GameServerRuntimeTuningUpdateResultDto>(cancellationToken: disposeTokenSource.Token)
+                    ?? throw new InvalidOperationException("未收到 GameSvr 运行参数应用结果。");
+                notice = result.Message;
+                gameEditorDirty = false;
+            }
+            else
+            {
+                DatabaseServerRuntimeTuningUpdateResultDto result = await response.Content.ReadFromJsonAsync<DatabaseServerRuntimeTuningUpdateResultDto>(cancellationToken: disposeTokenSource.Token)
+                    ?? throw new InvalidOperationException("未收到 DBSvr 运行参数应用结果。");
+                notice = result.Message;
+                databaseEditorDirty = false;
+            }
+
+            CancelTuning();
+            await ReloadAsync();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !disposeTokenSource.IsCancellationRequested)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            isTuningBusy = false;
+        }
+    }
+
+    private void CancelTuning()
+    {
+        pendingChallenge = null;
+        pendingGameRequest = null;
+        pendingDatabaseRequest = null;
+        pendingTuningAction = PendingTuningAction.None;
+    }
+
+    private string PendingTuningTitle => pendingTuningAction == PendingTuningAction.GameServer
+        ? "确认应用 GameSvr 参数"
+        : "确认应用 DBSvr 参数";
+
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, string fallback)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        string body = await response.Content.ReadAsStringAsync();
+        string? message = null;
+        try
+        {
+            using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out System.Text.Json.JsonElement value))
+            {
+                message = value.GetString();
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+
+        throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? fallback : message);
+    }
+
+    private async Task RunRefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        int elapsedSeconds = 0;
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (!autoRefresh)
+                {
+                    elapsedSeconds = 0;
+                    continue;
+                }
+
+                elapsedSeconds++;
+                if (elapsedSeconds < refreshSeconds)
+                {
+                    continue;
+                }
+
+                elapsedSeconds = 0;
+                await InvokeAsync(ReloadAsync);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private void ToggleAutoRefresh(ChangeEventArgs args)
+    {
+        autoRefresh = args.Value is true || string.Equals(args.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ChangeRefreshInterval(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out int seconds) && seconds is 5 or 15 or 30)
+        {
+            refreshSeconds = seconds;
+        }
+    }
+
+    private static IReadOnlyList<QueueLoadRow> GetWorldAndNetworkQueueRows(GameServerAdminMetricsSnapshotDto snapshot)
+    {
+        int threshold = GetAlertThreshold(snapshot, "sustained_queue_backlog", 256);
+        return
+        [
+            new("世界输入", snapshot.Queues.WorldInputDepth, threshold, $"入队 {FormatRate(snapshot.Throughput.WorldInputsPerSecond)}/s · 拒绝 {FormatNumber(snapshot.Messages.WorldInputsRejectedTotal)}"),
+            new("世界输出", snapshot.Queues.WorldOutputDepth, threshold, $"入队 {FormatRate(snapshot.Throughput.WorldOutputsPerSecond)}/s · {FormatBytes(snapshot.Queues.WorldOutputBytes)}"),
+            new("网络发送", snapshot.Queues.NetworkSendDepth, threshold, $"发送 {FormatRate(snapshot.Throughput.NetworkMessagesSentPerSecond)}/s · {FormatBytes(snapshot.Queues.NetworkSendBytes)}"),
+            new("网络接收", snapshot.Queues.NetworkReceiveDepth, threshold, $"接收 {FormatRate(snapshot.Throughput.NetworkMessagesReceivedPerSecond)}/s · 拒绝 {FormatNumber(snapshot.Messages.NetworkMessagesRejectedTotal)}"),
+            new("日志写入", snapshot.Queues.LogDepth, threshold, $"累计丢弃 {FormatNumber(snapshot.Messages.LogMessagesDroppedTotal)}")
+        ];
+    }
+
+    private static IReadOnlyList<QueueLoadRow> GetPersistenceQueueRows(GameServerAdminMetricsSnapshotDto snapshot)
+    {
+        int threshold = GetAlertThreshold(snapshot, "database_queue", 256);
+        return
+        [
+            new("数据库保存", snapshot.Queues.DatabaseSaveDepth, threshold, $"最近 {FormatDuration(snapshot.Database.LastSaveDurationMilliseconds)} · 最大 {FormatDuration(snapshot.Database.MaximumSaveDurationMilliseconds)}")
+        ];
+    }
+
+    private static int GetAlertThreshold(GameServerAdminMetricsSnapshotDto snapshot, string alertId, int fallback)
+    {
+        double value = snapshot.Alerts.Items.FirstOrDefault(item => item.Id == alertId)?.Threshold ?? fallback;
+        return double.IsFinite(value) && value > 0 && value <= int.MaxValue ? (int)Math.Ceiling(value) : fallback;
+    }
+
+    private static long GetShardQueueCapacity(GameServerAdminShardMetricsDto shards) =>
+        Math.Max(0L, (long)shards.WorkerCount * shards.QueueCapacityPerWorker);
+
+    private static double GetShardQueueUtilization(GameServerAdminShardMetricsDto shards)
+    {
+        long capacity = GetShardQueueCapacity(shards);
+        return capacity <= 0 ? 0 : Math.Min(100, shards.QueueDepth * 100d / capacity);
+    }
+
+    private static string ShardStatusText(GameServerAdminMetricsSnapshotDto snapshot)
+    {
+        if (!snapshot.Shards.Enabled)
+        {
+            return "未启用";
+        }
+
+        return snapshot.Alerts.Items.FirstOrDefault(static item => item.Id == "shard_overload")?.State switch
+        {
+            "Firing" => "过载",
+            "Pending" => "持续确认中",
+            _ => "运行中"
+        };
+    }
+
+    private static string ShardStatusClass(GameServerAdminMetricsSnapshotDto snapshot)
+    {
+        if (!snapshot.Shards.Enabled)
+        {
+            return "status";
+        }
+
+        return snapshot.Alerts.Items.FirstOrDefault(static item => item.Id == "shard_overload")?.State switch
+        {
+            "Firing" => "status status-failed",
+            "Pending" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private static string AlertStatusText(string status) => status switch
+    {
+        "Critical" => "严重",
+        "Warning" => "警告",
+        "Pending" => "等待确认",
+        _ => "正常"
+    };
+
+    private static string OverloadStateText(string state) => state switch
+    {
+        "LightDegradation" => "轻度降级",
+        "HeavyThrottling" => "重度限流",
+        "ProtectiveLoginRejection" => "保护性拒绝登录",
+        _ => "正常"
+    };
+
+    private static string OverloadStatusClass(int level) => level switch
+    {
+        >= 3 => "status status-failed",
+        >= 1 => "status status-warning",
+        _ => "status status-ok"
+    };
+
+    private static string AuditStatusText(string status) => status switch
+    {
+        "Ready" => "审计正常",
+        "Degraded" => "审计降级",
+        _ => "审计启动中"
+    };
+
+    private static string AuditStatusClass(string status) => status switch
+    {
+        "Ready" => "status status-ok",
+        "Degraded" => "status status-failed",
+        _ => "status status-warning"
+    };
+
+    private static string AuditStageText(string stage) => stage switch
+    {
+        "Requested" => "请求",
+        "Applied" => "世界应用",
+        "EffectiveActionsUpdated" => "动作重算",
+        _ => stage
+    };
+
+    private static string AuditActionsText(GameServerOverloadActionsDto? actions) => actions is null
+        ? "-"
+        : $"AI {FormatNumber(actions.NonCriticalAiDecisionsPerTick)} · 刷怪 {FormatNumber(actions.MaxMonsterSpawnsPerTick)} · 广播 {FormatBytes(actions.BroadcastMaxBatchBytes)}/{FormatNumber(actions.BroadcastMaxBatchMessages)}";
+
+    private static double OverloadEntrySeconds(GameServerOverloadPolicyDto policy, int level) => level switch
+    {
+        1 => policy.LightEntrySeconds,
+        2 => policy.HeavyEntrySeconds,
+        3 => policy.ProtectiveEntrySeconds,
+        _ => 0
+    };
+
+    private static string HumanAdmissionText(GameServerOverloadActionsDto actions)
+    {
+        if (actions.RejectNewHumanLogins)
+        {
+            return "拒绝新登录";
+        }
+
+        return actions.HumanLoginRatePerSecond > 0
+            ? $"{FormatNumber(actions.HumanLoginRatePerSecond)}/秒"
+            : "不限制";
+    }
+
+    private static string HumanAdmissionText(GameServerOverloadLevelPolicyDto policy)
+    {
+        if (policy.RejectNewHumanLogins)
+        {
+            return "拒绝新登录";
+        }
+
+        return policy.HumanLoginRatePerSecond > 0
+            ? $"{FormatNumber(policy.HumanLoginRatePerSecond)}/秒"
+            : "不限制";
+    }
+
+    private static string AlertStateText(string state) => state switch
+    {
+        "Firing" => "触发",
+        "Pending" => "等待",
+        "InsufficientData" => "样本不足",
+        "Disabled" => "未启用",
+        _ => "正常"
+    };
+
+    private static string StatusClass(string status) => status switch
+    {
+        "Critical" => "status status-failed",
+        "Warning" or "Pending" => "status status-warning",
+        _ => "status status-ok"
+    };
+
+    private static string AlertStateClass(GameServerAdminAlertDto alert) => alert.State switch
+    {
+        "Firing" when alert.Severity == "Critical" => "status status-failed",
+        "Firing" or "Pending" => "status status-warning",
+        "Normal" => "status status-ok",
+        _ => "status"
+    };
+
+    private static string RobotModeText(string mode) => mode == "Protocol" ? "协议" : "进程内";
+
+    private static string BudgetUsageText(GameServerAdminRobotDecisionBudgetDto budget) =>
+        budget.Enabled ? $"{FormatNumber(budget.ScheduledThisTick)} / {FormatNumber(budget.MaxDecisionsPerTick)}" : "关闭";
+
+    private static string QueueFillClass(int depth, int threshold)
+    {
+        double ratio = threshold <= 0 ? 0 : depth / (double)threshold;
+        return ratio >= 1 ? "observability-queue-fill queue-critical" : ratio >= 0.75 ? "observability-queue-fill queue-warning" : "observability-queue-fill";
+    }
+
+    private static string QueueFillStyle(int depth, int threshold)
+    {
+        double percent = threshold <= 0 ? 0 : Math.Clamp(depth * 100d / threshold, 0, 100);
+        return FormattableString.Invariant($"width: {percent:F1}%");
+    }
+
+    private static string FormatAlertValue(double value, string unit) => unit switch
+    {
+        "ms" => FormatDuration(value),
+        "percent" => FormatPercent(value),
+        _ => value.ToString("N0")
+    };
+
+    private static string FormatDuration(double milliseconds) => $"{milliseconds:N2} ms";
+
+    private static string FormatDurationSeconds(double seconds) => seconds <= 0 ? "即时" : $"{seconds:N1}s";
+
+    private static string FormatPercent(double value) => $"{value:N1}%";
+
+    private static string FormatRate(double value) => value.ToString("N1");
+
+    private static string FormatNumber(long value) => value.ToString("N0");
+
+    private static string FormatBytes(long bytes)
+    {
+        if (bytes >= 1024L * 1024L)
+        {
+            return $"{bytes / (1024d * 1024d):N2} MiB";
+        }
+
+        return bytes >= 1024 ? $"{bytes / 1024d:N1} KiB" : $"{bytes:N0} B";
+    }
+
+    private static string FormatTimestamp(DateTimeOffset? value) => value?.ToLocalTime().ToString("MM-dd HH:mm:ss") ?? "-";
+
+    public async ValueTask DisposeAsync()
+    {
+        disposeTokenSource.Cancel();
+        if (refreshLoop is not null)
+        {
+            try
+            {
+                await refreshLoop;
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        disposeTokenSource.Dispose();
+    }
+
+    private enum PendingTuningAction
+    {
+        None,
+        GameServer,
+        DatabaseServer
+    }
+
+    private sealed record QueueLoadRow(string Label, int Depth, int Threshold, string Detail);
+}

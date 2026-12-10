@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码核对时按系统默认 ANSI/GBK 读取。",
+  "scope": "为 MirClient.Assets 建立合成样本逐像素烟测，覆盖旧 WIL.pas/uGameEngine.pas 已抽取的基础解码规则。",
+  "status": "partial_smoke_only",
+  "todoStatus": {
+    "rootPlanItem": "对 MirClient.Assets 的图片解码结果做逐像素对照，验证透明色、Alpha、调色板、图片偏移、裁剪区域与旧 WIL.pas 一致。",
+    "checked": false,
+    "reason": "本轮只完成可运行的合成样本烟测框架；缺少旧 Delphi 客户端真实解码输出或同场景截图基线，不能证明全量真实资源与旧 WIL.pas 逐像素一致。"
+  },
+  "oldSourceReferences": [
+    {
+      "file": "SceneUI/WIL.pas",
+      "lines": "852-885, 1253-1311, 1619-1682",
+      "rules": [
+        "WIL/WZL 普通 DIB 分支调用 LoadFromDataEx，MirrorY=true。",
+        "PackData DIB/zlib 分支调用 LoadFromDataEx，MirrorY=false。",
+        "WZL m_Enc2=9 且 m_Len>0 的压缩分支调用 LoadAlphaFromDataEx。",
+        "m_wPx/m_wPy 从图片头复制到解码结果。"
+      ]
+    },
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "1119-1231, 1233-1318, 1320-1379",
+      "rules": [
+        "8-bit index 0 为透明，非 0 走全局 ColorPalette。",
+        "16-bit R5G6B5 值 0 为透明，非 0 走 ColorTable_R5G6B5_32。",
+        "24-bit 零 RGB 透明，非零 RGB 强制 alpha=255。",
+        "32-bit 零值透明，非零值 OR 0xFF000000。",
+        "PNG 解码保留 PNG alpha。",
+        "WZL Alpha 分支使用 16-bit R5G6B5 色彩面和 4-bit alpha 面，alpha nibble 乘以 16。"
+      ]
+    }
+  ],
+  "newTool": {
+    "project": "MirClient.Assets.Parity/MirClient.Assets.Parity.csproj",
+    "entryPoint": "MirClient.Assets.Parity/Program.cs",
+    "solution": "LyoMir2Client.sln",
+    "command": "dotnet run --project .\\MirClient.Assets.Parity\\MirClient.Assets.Parity.csproj -c Release",
+    "lastResult": "PASS: 13 smoke checks"
+  },
+  "checks": [
+    {
+      "name": "WIL 8-bit palette, transparent index, mirror-y, offset",
+      "container": "WIL/WIX",
+      "coveredRules": ["8-bit palette", "index 0 transparent", "vertical mirror", "Px/Py"]
+    },
+    {
+      "name": "WIL 16-bit R5G6B5, transparent zero, mirror-y",
+      "container": "WIL/WIX",
+      "coveredRules": ["16-bit R5G6B5", "zero transparent", "vertical mirror"]
+    },
+    {
+      "name": "WIL 32-bit forced alpha, transparent zero, mirror-y",
+      "container": "WIL/WIX",
+      "coveredRules": ["32-bit BGRA input", "zero transparent", "nonzero forced alpha", "vertical mirror"]
+    },
+    {
+      "name": "WIS raw indexed image, transparent index, offset",
+      "container": "WIS",
+      "coveredRules": ["raw indexed pixels", "index 0 transparent", "Px/Py"]
+    },
+    {
+      "name": "WIS RLE run/literal decode",
+      "container": "WIS",
+      "coveredRules": ["type=1 RLE", "repeat run", "literal run", "terminator"]
+    },
+    {
+      "name": "WZL 8-bit palette, transparent index, mirror-y, offset",
+      "container": "WZL/WZX",
+      "coveredRules": ["8-bit palette", "index 0 transparent", "vertical mirror", "Px/Py"]
+    },
+    {
+      "name": "WZL compressed 24-bit, transparent zero, mirror-y",
+      "container": "WZL/WZX",
+      "coveredRules": ["m_Len>0 zlib branch", "24-bit zero RGB transparent", "vertical mirror", "Px/Py"]
+    },
+    {
+      "name": "WZL alpha nibble plane",
+      "container": "WZL/WZX",
+      "coveredRules": ["m_Enc2=9 compressed branch", "R5G6B5 color plane", "4-bit alpha plane", "vertical mirror"],
+      "boundary": "旧源码的 alpha nibble 指针递进存在歧义，当前烟测固化为同一字节低/高 nibble 对应相邻像素；仍需旧客户端真实输出基线确认。"
+    },
+    {
+      "name": "PackData 8-bit zlib, transparent index, offset",
+      "container": "PackData .data",
+      "coveredRules": ["zlib payload", "8-bit palette", "index 0 transparent", "no vertical mirror", "Px/Py"]
+    },
+    {
+      "name": "PackData PNG32 zlib alpha preservation",
+      "container": "PackData .data",
+      "coveredRules": ["gtPng", "bitCount=32", "LoadFromPng32Data equivalent", "alpha preservation", "no vertical mirror"]
+    },
+    {
+      "name": "PackData RealPng alpha preservation",
+      "container": "PackData .data",
+      "coveredRules": ["gtRealPng", "native PNG decode", "alpha preservation", "scanline order preserved"]
+    },
+    {
+      "name": "PNG alpha preservation",
+      "container": "PNG",
+      "coveredRules": ["RGBA decode", "alpha preservation", "BGRA32 output"]
+    },
+    {
+      "name": "Light DAT alpha scaling",
+      "container": "Light .dat",
+      "coveredRules": ["legacy byte-to-light intensity scaling", "BGRA32 output"]
+    }
+  ],
+  "codeChangesThisRound": [
+    {
+      "file": "MirClient.Assets/Wzl/WzlFile.cs",
+      "summary": "将 WZL Enc2=9 Alpha 解码限制到旧客户端实际调用的压缩 payload 分支，并修正 alpha nibble 读取为按 x/2 定位同一字节低/高 nibble。"
+    },
+    {
+      "file": "MirClient.Assets.Parity/MirClient.Assets.Parity.csproj",
+      "summary": "新增资源解码 parity 烟测控制台项目，引用 MirClient.Assets。"
+    },
+    {
+      "file": "MirClient.Assets.Parity/Program.cs",
+      "summary": "生成临时合成 WIL/WIS/WZL/PackData/PNG/Light 样本，调用 MirClient.Assets 解码后逐字节比较 BGRA32 输出；本轮扩展到 WIL 16/32 位、WIS RLE、WZL 压缩 24 位、PackData PNG32/RealPng。"
+    },
+    {
+      "file": "LyoMir2Client.sln",
+      "summary": "将 MirClient.Assets.Parity 纳入解决方案，确保全项目构建覆盖烟测工具。"
+    }
+  ],
+  "realResourceProbe": {
+    "path": "G:\\DotnetGames\\LyoMir2\\Build\\Client\\data",
+    "result": "只读扫描发现 chessmon.wzl 中存在 Enc1=5, Enc2=9, m_Len>0 的真实压缩 Alpha 图块。",
+    "boundary": "扫描只确认真实资源含该分支，不提供旧客户端输出像素基线。"
+  },
+  "notCompleted": [
+    "未生成旧 Delphi 客户端对同一真实资源的 BGRA32 输出基线。",
+    "未建立旧客户端与新客户端同场景截图的像素级/阈值级对比样本。",
+    "未覆盖全量真实 WIL/WIS/WZL/PackData 资源。",
+    "未构造 PackData 加密头/加密图片头样本。",
+    "未完成 ColorCount=16777216 旧 WIL 特殊分支的真实资源命中确认和行为决策。",
+    "未验证裁剪区域与 Vulkan draw call 的裁剪行为。",
+    "未验证所有图片偏移在实际绘制调用点的最终屏幕坐标。"
+  ],
+  "sourceBranchReview": [
+    {
+      "oldBranch": "TWILImages.LoadDxImage 8/16/32 位普通分支",
+      "newPath": "MirClient.Assets/Wil/WilFile.cs",
+      "status": "covered_by_synthetic_smoke",
+      "remainingRisk": "ColorCount=16777216 旧源码存在 FBitCount=24 但 BytesPerPixe=4 的特殊行为；当前只读扫描未发现真实命中资源。"
+    },
+    {
+      "oldBranch": "TWISImages 原始/RLE 分支",
+      "newPath": "MirClient.Assets/Wis/WisFile.cs",
+      "status": "covered_by_synthetic_smoke",
+      "remainingRisk": "旧 WIS 索引表反向定位仍需用真实资源批量探测。"
+    },
+    {
+      "oldBranch": "TWZLImages.LoadDxImage 普通/压缩/Alpha 分支",
+      "newPath": "MirClient.Assets/Wzl/WzlFile.cs",
+      "status": "covered_by_synthetic_smoke",
+      "remainingRisk": "Alpha nibble 顺序仍缺少旧客户端真实输出基线。"
+    },
+    {
+      "oldBranch": "TWMPackageImages.LoadDxImage DIB/gtPng/gtRealPng",
+      "newPath": "MirClient.Assets/PackData/PackDataFile.cs",
+      "status": "covered_by_synthetic_smoke_except_encryption",
+      "remainingRisk": "加密头/加密图片头只完成代码路径审查，尚未构造加密样本覆盖。"
+    }
+  ]
+}

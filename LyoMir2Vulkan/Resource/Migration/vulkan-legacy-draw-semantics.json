@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "为 VulkanSpriteBatch 补充旧 TCustomCanvas 绘制语义入口：普通绘制、透明/Alpha、PXL 混合模式、TColorEffect 染色、裁剪、图片偏移、九宫格、分片平铺，以及 PNG 纹理 beBlend 降级 Normal 的特殊分支。",
+  "status": "api_semantics_partial",
+  "todoStatus": {
+    "rootPlanItem": "在 Vulkan 渲染层补齐旧客户端绘制模式：普通绘制、透明绘制、Alpha 混合、加色/发光、裁剪、图片偏移绘制、九宫格或分片绘制。",
+    "checked": false,
+    "reason": "本轮新增可复用绘制语义 API，但还未把所有旧调用点迁移到该 API，也未完成旧客户端截图/像素基线下的视觉校准，因此不能证明该项真正完整迁移。"
+  },
+  "oldSourceReferences": [
+    {
+      "file": "SceneUI/uGameEngine.pas",
+      "lines": "33-60, 277-415, 441-650",
+      "rules": [
+        "TReversalKind 支持 rkNone/rkHor/rkVer。",
+        "Draw(... Transparent=True) 映射到 TBlendingEffect.Normal，Transparent=False 映射到 None。",
+        "DrawAlpha 使用 IntColorAlpha(alpha) 与指定 TBlendingEffect。",
+        "DrawBlend 固定使用 TBlendingEffect.beBlend。",
+        "DrawBlendAdd 固定使用 TBlendingEffect.beSrcColorAdd。",
+        "DrawBlendEffect 按 Blendmode 映射 TBlendingEffect，非法值回退 beBlend。",
+        "Texture.ISPNGTexture 且 Effect=beBlend 时降级为 Normal。",
+        "DrawInRect 通过 ClipRect 裁剪目标与源矩形。",
+        "HorFillDraw/VerFillDraw/DrawTiled/StretchDraw 支持分片、拉伸和平铺绘制。"
+      ]
+    },
+    {
+      "file": "MirClient/cliUtil.pas",
+      "lines": "9-68",
+      "rules": [
+        "TColorEffect 包含 ceNone、ceGrayScale、ceBright、ceBlack、ceWhite、ceRed、ceGreen、ceBlue、ceYellow、ceFuchsia、cePurple。",
+        "透明效果分支使用 ALPHAVALUE=150。",
+        "ceBright 透明分支使用 $80B4B4B4 与 TBlendingEffect.beBright。"
+      ]
+    },
+    {
+      "file": "SceneUI/PXL/Source/PXL.Canvas.DX9.pas",
+      "lines": "384-421",
+      "rules": [
+        "TBlendingEffect.Normal 与 TBlendingEffect.None 在实际 DX9 实现中共享 SrcAlpha/InvSrcAlpha blend 状态。",
+        "Shadow 使用 SrcBlend=ZERO, DestBlend=INVSRCALPHA。",
+        "Add 使用 SrcBlend=SRCALPHA, DestBlend=ONE。",
+        "Multiply 使用 SrcBlend=ZERO, DestBlend=SRCCOLOR。",
+        "InverseMultiply 使用 SrcBlend=ZERO, DestBlend=INVSRCCOLOR。",
+        "SourceColor 使用 SrcBlend=SRCCOLOR, DestBlend=INVSRCCOLOR。",
+        "beSrcColorAdd 使用 SrcBlend=SRCCOLOR, DestBlend=ONE。",
+        "beBlend 使用 SrcBlend=SRCALPHA, DestBlend=INVSRCCOLOR。",
+        "beBright 使用 SrcBlend=SRCALPHA, DestBlend=INVSRCALPHA 并使用 MODULATE2X。",
+        "beGrayscale/fxBlend 使用普通 alpha blend 语义，beGrayscale 额外启用像素着色器。",
+        "fxAnti 使用 SrcBlend=INVDESTCOLOR, DestBlend=ONE。"
+      ]
+    },
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "3777",
+      "rules": [
+        "角色状态色效 TColorEffect 还包含 ceGrayScaleMMX、ceCyan、ceDark、ceWihte、cePurple2。",
+        "旧拼写 ceWihte 需要保留兼容。"
+      ]
+    }
+  ],
+  "newApi": {
+    "files": [
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.cs",
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.Legacy.cs",
+      "MirClient.Rendering.Vulkan/VulkanSpriteBatch.Pipelines.cs"
+    ],
+    "types": [
+      "LegacySpriteEffect",
+      "LegacyColorEffect",
+      "LegacyActorColorEffect",
+      "LegacySpriteReversal",
+      "LegacySpriteOffset",
+      "LegacyNinePatch"
+    ],
+    "methods": [
+      "DrawLegacy",
+      "DrawLegacyColorEffect",
+      "DrawLegacyColorEffectInRect",
+      "DrawLegacyActorColorEffect",
+      "DrawLegacyActorColorEffectInRect",
+      "DrawLegacyInRect",
+      "DrawLegacyStretched",
+      "DrawLegacyTiled",
+      "DrawLegacyNinePatch",
+      "LegacyEffectBlendMode",
+      "LegacyEffectTint",
+      "ResolveLegacyTextureEffect"
+    ]
+  },
+  "implementedMappings": [
+    {
+      "legacy": "Draw transparent normal / DrawAlpha default",
+      "new": "LegacySpriteEffect.Normal -> SpriteBlendMode.AlphaBlend"
+    },
+    {
+      "legacy": "Transparent=False / TBlendingEffect.None",
+      "new": "LegacySpriteEffect.None -> SpriteBlendMode.AlphaBlend, matching the old DX9 implementation that groups None with Normal"
+    },
+    {
+      "legacy": "TBlendingEffect.Shadow",
+      "new": "LegacySpriteEffect.Shadow -> SpriteBlendMode.Shadow"
+    },
+    {
+      "legacy": "TBlendingEffect.Add",
+      "new": "LegacySpriteEffect.Add -> SpriteBlendMode.Additive"
+    },
+    {
+      "legacy": "DrawBlend / TBlendingEffect.beBlend",
+      "new": "LegacySpriteEffect.Blend -> SpriteBlendMode.BeBlend"
+    },
+    {
+      "legacy": "Texture.ISPNGTexture && TBlendingEffect.beBlend",
+      "new": "VulkanTexture2D.IsLegacyPngTexture && LegacySpriteEffect.Blend -> LegacySpriteEffect.Normal"
+    },
+    {
+      "legacy": "DrawBlendAdd / TBlendingEffect.beSrcColorAdd",
+      "new": "LegacySpriteEffect.SourceColorAdd -> SpriteBlendMode.SourceColorAdd"
+    },
+    {
+      "legacy": "TBlendingEffect.SourceColor",
+      "new": "LegacySpriteEffect.SourceColor -> SpriteBlendMode.SourceColor"
+    },
+    {
+      "legacy": "TBlendingEffect.Multiply",
+      "new": "LegacySpriteEffect.Multiply -> SpriteBlendMode.Multiply"
+    },
+    {
+      "legacy": "TBlendingEffect.InverseMultiply",
+      "new": "LegacySpriteEffect.InverseMultiply -> SpriteBlendMode.InverseMultiply"
+    },
+    {
+      "legacy": "TBlendingEffect.fxBlend",
+      "new": "LegacySpriteEffect.FxBlend -> SpriteBlendMode.AlphaBlend"
+    },
+    {
+      "legacy": "TBlendingEffect.fxAnti",
+      "new": "LegacySpriteEffect.FxAnti -> SpriteBlendMode.FxAnti"
+    },
+    {
+      "legacy": "TBlendingEffect.beGrayscale",
+      "new": "LegacySpriteEffect.Grayscale -> SpriteBlendMode.AlphaBlend + ForceGrayscale"
+    },
+    {
+      "legacy": "cliUtil.ceBright transparent branch",
+      "new": "LegacySpriteEffect.Bright -> SpriteBlendMode.AlphaBlend, default tint 1.412/1.412/1.412/0.502 to approximate $80B4B4B4 with MODULATE2X"
+    },
+    {
+      "legacy": "cliUtil.DrawEffect / TColorEffect color branches",
+      "new": "DrawLegacyColorEffect maps the cliUtil.TColorEffect 0-10 order: ceNone, ceGrayScale, ceBright, ceBlack, ceWhite, ceRed, ceGreen(GetRGB(222)), ceBlue, ceYellow, ceFuchsia, cePurple"
+    },
+    {
+      "legacy": "Grobal2.TColorEffect actor state branches",
+      "new": "DrawLegacyActorColorEffect maps the Grobal2.TColorEffect 0-14 order, including ceGrayScaleMMX, ceCyan, ceDark, ceWihte, cePurple2"
+    },
+    {
+      "legacy": "TReversalKind.rkHor/rkVer",
+      "new": "DrawInternal 支持水平/垂直翻转 UV"
+    },
+    {
+      "legacy": "m_wPx/m_wPy image offset",
+      "new": "LegacySpriteOffset 在 DrawLegacy 中加到目标坐标"
+    },
+    {
+      "legacy": "DrawInRect / ClipRect",
+      "new": "DrawLegacyInRect 使用 resolved scissor 临时裁剪并恢复"
+    },
+    {
+      "legacy": "StretchDraw / DrawTiled / 分片窗口绘制",
+      "new": "DrawLegacyStretched、DrawLegacyTiled、DrawLegacyNinePatch"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 Main.cs 中所有直接 SetBlendMode/Draw 调用迁移到 DrawLegacy API。",
+    "尚未对 beBlend、beBright、beSrcColorAdd、SourceColor、InverseMultiply、fxAnti、TColorEffect 染色和 Grayscale 做旧客户端截图或像素级校准。",
+    "尚未验证九宫格或分片绘制对应的具体旧窗口资源边框厚度。",
+    "尚未完成地图、角色、特效、灯光叠加在真实场景中的 Vulkan 快照对照。"
+  ],
+  "codeChangesThisRound": [
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanTexture2D.cs",
+      "summary": "新增 IsLegacyPngTexture 标记，并允许 CreateFromBgra32/LoadFromStream/LoadFromFile 传递旧 PNG texture 语义。"
+    },
+    {
+      "file": "MirClient.Rendering.Vulkan/VulkanSpriteBatch.Legacy.cs",
+      "summary": "新增 ResolveLegacyTextureEffect，在 DrawLegacy/DrawLegacyStretched 中复刻 PNG texture 遇到 beBlend 自动降级 Normal 的旧源码分支。"
+    },
+    {
+      "file": "MirClient.Assets/PackData/PackDataImage.cs",
+      "summary": "新增 IsRealPng 元数据，区分 PackData gtRealPng 与 gtPng/LoadFromPng32Data。"
+    },
+    {
+      "file": "MirClient/Main.cs, MirClient/Main.LoginUi.cs, MirClient/Main.LoginUi.Classic.cs",
+      "summary": "PackData gtRealPng、独立 PNG 和嵌入 PNG 创建 VulkanTexture2D 时传递旧 PNG texture 标记。"
+    }
+  ]
+}

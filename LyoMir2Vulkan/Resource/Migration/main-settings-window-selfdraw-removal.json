@@ -1,0 +1,233 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 设置窗口 DWGameConfig 的 _whiteTexture 背景、关闭按钮和复选框临时 fallback，只在旧 NewopUI[40/44/45/46/48/49] 资源可用时绘制窗口；阶段接入基础页 ShakeScreen、DMBVolume / EffectSoundLevel 音量滑块，并继续接入物品页 PickUpAllItem / AutoPickUp 两个复选框、物品过滤页 8 行规则编辑子集、DComboBox_Items/DListBox_Items 基础下拉选择子集、DxEdit_Items 精确搜索回填子集、DMoveButton_items 纵向分页拖动子集、第 7 页激活回首页子集、DBIUP/DBIDown 静音上下页子集和 SaveItemFilter 退出增量保存子集。",
+  "status": "main_settings_window_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只停用设置 DWGameConfig 的主背景、关闭按钮、页签底图、八个基础复选框及其资源缺失 fallback，并阶段接入 g_ptGeneral[10] 屏幕震动、g_ptGeneral[11] 音效开关、g_ptGeneral[12] 怪物简装、物品页 PickUpAllItem / AutoPickUp 两个复选框、物品过滤页 8 行规则编辑子集、DComboBox_Items/DListBox_Items 基础下拉选择子集、DxEdit_Items 精确搜索回填子集、DMoveButton_items 纵向分页拖动子集、第 7 页激活回首页子集、DBIUP/DBIDown 静音上下页子集、SaveItemFilter 退出增量保存子集和 DMBVolume / EffectSoundLevel 音量滑块；七个页签完整状态、保护/技能/快捷/辅助/英雄页、真正的背景音乐独立开关、其它速度滑块、完整输入框、完整列表框/组合框、完整滚动条、悬停 hint、按钮 down 态、透明命中和 Main.cs 中其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawSettingsWindowUi 不再要求 _whiteTexture；改为要求旧 NewopUI[40/44/45/46/48/49] 均可用；资源不可用时返回 false 并清空热区；删除临时背景、关闭块、复选框色块和操作说明；新增 g_ptGeneral[10] 屏幕震动并读写 Basic/ShakeScreen，新增 g_ptGeneral[11] 音效开关并接入旧 OpenSoundOption(False) 恢复地图音乐语义，新增 g_ptGeneral[12] 怪物简装并写回旧 Setup.EffectBKGSound；基础页 DMBVolume 使用旧 WMain2[302/303/297] 绘制并读写 EffectSoundLevel；物品页阶段接入旧 g_ptItemsA/g_ptAutoPickUp 两个复选框、g_ptItems0..3 物品过滤 8 行规则切换、DComboBox_Items/DListBox_Items 基础下拉选择、DxEdit_Items 精确搜索回填、DBIUP/DBIDown 静音翻页、DMoveButton_items 纵向分页拖动、第 7 页激活回首页和 SaveItemFilter 退出增量保存。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 新增 ShakeScreen 与 AutoPickUp，按旧 Basic/ShakeScreen、Basic/AutoPickUp 读写并默认开启。"
+    },
+    {
+      "file": "Resource/Migration/magic-eff-116-screen-shake-state.md",
+      "summary": "新增 116 第 5 帧屏幕震动阶段迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/magic-eff-116-screen-shake-state.json",
+      "summary": "新增 116 第 5 帧屏幕震动机器可读记录。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacySoundOptionRules.cs",
+      "summary": "新增 EffectSoundLevel 默认值、最大值、滑块坐标、旧百分比映射、填充裁剪和 TDMoveButton 拖动换算规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyAutoPickupRules.cs",
+      "summary": "新增旧物品页 g_ptItemsA/g_ptAutoPickUp 坐标、100ms 严格门控和当前格普通自动拾取选择规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyItemFilterPageRules.cs",
+      "summary": "新增物品过滤页 8 行、四列坐标、分类标题、分类映射、分页上限、底部 Combo/List/Edit/滚动控件阶段坐标、下拉列表行命中、搜索回填规则、DMoveButton_items 纵向分页换算、第 7 页激活后回首页规则和 DBIUP/DBIDown 静音翻页规则。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ItemFilterStore.cs",
+      "summary": "新增 TryToggleRare/TryTogglePick/TryToggleShow 和 HasUnsavedChanges，供设置物品过滤页切换 rare/pick/Show 并延迟到退出保存入口写盘。"
+    },
+    {
+      "file": "MirClient.Core/Systems/PickupSystem.cs",
+      "summary": "TryPickupAsync 新增可选节流参数，普通自动拾取可跳过新端通用 250ms 拾取节流。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-effect-sound-level-state.md",
+      "summary": "新增音量滑块阶段迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-effect-sound-level-state.json",
+      "summary": "新增音量滑块阶段迁移机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-auto-pickup-state.md",
+      "summary": "新增物品页普通自动拾取阶段迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-auto-pickup-state.json",
+      "summary": "新增物品页普通自动拾取阶段迁移机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-item-filter-page-state.md",
+      "summary": "新增物品过滤页 8 行规则编辑阶段迁移记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-item-filter-page-state.json",
+      "summary": "新增物品过滤页 8 行规则编辑阶段迁移机器可读记录。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充设置窗口自绘替换的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-window-selfdraw-removal.md",
+      "summary": "新增设置窗口自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-settings-window-selfdraw-removal.json",
+      "summary": "新增设置窗口自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DWGameConfig 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DWGameConfig 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3005-3008",
+      "rules": [
+        "DWGameConfig.SetImgIndex(g_opui, g_sGameConfigBackGround)",
+        "g_sGameConfigBackGround = 40",
+        "DWGameConfig.Left = (SCREENWIDTH - 416) div 2",
+        "DWGameConfig.Top = (SCREENHEIGHT - 261) div 2"
+      ],
+      "newImplementation": "Main.TryDrawSettingsWindowUi 使用 NewopUI[40] 实际尺寸作为设置窗口背景，并按旧居中位置初始化。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3055-3057",
+      "rules": [
+        "DBGCClose.SetImgIndex(g_opui, g_sGameConfigClose1)",
+        "DBGCClose.Left = 394",
+        "DBGCClose.Top = 1"
+      ],
+      "newImplementation": "Main.TryDrawSettingsWindowUi 使用 NewopUI[46] 绘制关闭按钮并建立对应热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3169-3197, 22212-22231",
+      "rules": [
+        "DBGCActivePage1..7.SetImgIndex(g_opui, g_sGameConfigPage1)",
+        "页签 Left = 10 + 48 * index, Top = 15",
+        "PageActive 时使用 g_sGameConfigPage2 并 Top - 2"
+      ],
+      "newImplementation": "Main.TryDrawSettingsWindowUi 使用 NewopUI[44/45] 绘制七个页签底图，基础页按 active 状态上移 2 像素。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23211-23246",
+      "rules": [
+        "DWGameConfigDirectPaint 使用 NewopUI[40] 背景",
+        "基础页复选框使用 NewopUI[48/49]",
+        "文字按 g_ptGeneral 与 g_caGeneral 输出"
+      ],
+      "newImplementation": "Main.TryDrawSettingsWindowUi 当前八个已接入设置项使用 NewopUI[48/49] 并映射到旧 g_ptGeneral 坐标。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "242-304",
+      "rules": [
+        "g_ptGeneral[0] 人名显示",
+        "g_ptGeneral[1] 持久警告",
+        "g_ptGeneral[2] 免Shift键",
+        "g_ptGeneral[4] 物品提示",
+        "g_ptGeneral[8] 隐藏尸体",
+        "g_ptGeneral[10] 屏幕震动",
+        "g_ptGeneral[11] 音效",
+        "g_ptGeneral[12] 怪物简装"
+      ],
+      "newImplementation": "新端 ShowActorName/DuraWarning/AutoAttack/ShowDropItems/HideDeathBody/ShakeScreen/EffectSound/MonsterSimpleDress 分别沿用旧基础页坐标 [0/1/2/4/8/10/11/12]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23503-23512, 4037-4055",
+      "rules": [
+        "DWGameConfig tag=1 时 PtInRect(g_ptGeneral[i]) 切换 g_gcGeneral[i]",
+        "HideDeathBody 切换后发送 CM_HIDEDEATHBODY",
+        "i=11 调用 OpenSoundOption(False)，关闭时 SilenceSound，重新打开且 g_nLastMapMusic >= 0 时播放当前地图 MP3"
+      ],
+      "newImplementation": "新端沿用矩形热区切换当前八个本地配置；隐藏尸体现有协议联动仍由既有配置流程保持，屏幕震动读写 Basic/ShakeScreen，音效开关读写 lscfg.ini [Setup] EffectSound 并复用 LegacySceneMusicRules.ResolveEffectSoundOption。"
+    },
+    {
+      "file": "MirClient/MShare.pas; MirClient/FState.pas",
+      "lines": "MShare.pas:3571; FState.pas:23965",
+      "rules": [
+        "启动从角色 .Set 的 Basic/ShakeScreen 读取 g_gcGeneral[10]",
+        "保存设置时写 Basic/ShakeScreen",
+        "TShakeScreen.SetScrShake_X/Y 受 g_gcGeneral[10] 门控"
+      ],
+      "newImplementation": "ClientSetIni.BasicSettings 读写 Basic/ShakeScreen，Main.cs 设置页 [10] 屏幕震动切换该值；关闭时清空当前 LegacyScreenShakeRules 状态。"
+    },
+    {
+      "file": "MirClient/MShare.pas; MirClient/FState.pas",
+      "lines": "MShare.pas:499-562,3837-3945; FState.pas:3308-3337,16098-16247,21547-21563,23403-23484,23615-23629,27990-28005; ClMain.pas:1765-1775,15098-15112; DWinCtl.pas:1452-1465,1553-1556,2458-2620,4104-4252",
+      "rules": [
+        "g_ptItems0..3 定义物品过滤页名称、极品提示、自动拾取、显示名字四列 8 行矩形。",
+        "DComboBox_Items/DListBox_Items 使用旧坐标展开 6 个分类，列表行高 15，选择不同分类时才重置页码并刷新。",
+        "DMoveButton_items.Max 使用 Count div 8 + byte(Count mod 8 <> 0) - 1 并夹到 0。",
+        "DMoveButton_items 纵向拖动按 TypeRTop、SlotLen=175 和 Round((SlotLen-Height)/Max*Position) 公式换算页码。",
+        "DBGCActivePage1Click 切到第 7 页时按当前分类重算 Max，设置 DMoveButton_items.Position := 0，并调用 DMoveButton_itemsMouseMove 刷新当前页。",
+        "DBIUP/DBIDown 只在 Position > 0 或 Position < Max 时减/增一页，默认 TDButton ClickSound=csNone 且未绑定 OnClickSound。",
+        "点击名称列只设置 g_ptItems_Pos，点击三列复选框分别切换 rare/pick/Show。",
+        "DxEdit_Items 搜索为空恢复 g_caItems2，搜索非空按 g_ItemsFilter_All 精确查找并只显示第 0 行。",
+        "SaveItemFilter 只保存与默认 ItemFilter 不同的 name,rare,pick,show 差异。",
+        "AppLogoutEx 和 FormCloseQuery 在返回选角或关闭游戏时调用 SaveItemFilter；设置页三列点击不直接调用保存。"
+      ],
+      "newImplementation": "新端新增 LegacyItemFilterPageRules 并在 Main.TryDrawSettingsWindowUi 第 7 页绘制当前分类/页 8 行规则，点击名称列设置选中行，三列切换 ItemFilterStore 对应规则并只标记 HasUnsavedChanges，退出、断开或返回选角保存入口再写角色 ItemFilter.txt 差异；阶段接入 DComboBox_Items/DListBox_Items 基础下拉选择，组合框按旧坐标展开 6 类列表，选择不同分类时才重置页码并刷新；DxEdit_Items 搜索为空恢复当前页缓存，搜索非空按全表精确查找并只显示第 0 行；滚动区域只使用旧 WMain2[291/292/294/581]，并阶段接入 DBIUP/DBIDown 边界静音翻页和 DMoveButton_items 纵向分页拖动；点击页签切到第 7 页时重算当前分类页数并回到第 0 页。"
+    },
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "3580-3583",
+      "rules": [
+        "启动从 lscfg.ini 的 [Setup] EffectSound 读取 g_gcGeneral[11]",
+        "g_SndMgr.Silent = not g_gcGeneral[11]"
+      ],
+      "newImplementation": "新端启动阶段读取同一 lscfg.ini [Setup] EffectSound；设置页点击后用 UTF-8 写回该键。"
+    },
+    {
+      "file": "MirClient/MShare.pas; MirClient/FState.pas; SceneUI/DWinCtl.pas",
+      "lines": "MShare.pas:1250,3585-3586; FState.pas:3011-3018,12375-12404,23925,23974; DWinCtl.pas:2477-2605",
+      "rules": [
+        "g_lWavMaxVol 默认 68，并从 lscfg.ini [Setup] EffectSoundLevel 读取。",
+        "DMBVolume 使用 WMain2[297] 滑块，Left=325，TypeRTop=120，SlotLen=68，Max=68。",
+        "DMBVolumeDirectPaint 使用 WMain2[302] 轨道、按 g_lWavMaxVol/Max 裁剪 WMain2[303] 填充，再绘制 WMain2[297]。",
+        "TDMoveButton.UpdatePos 与拖动按 Round((SlotLen-Width)/Max*Position) 和 0..Max 夹取。",
+        "保存设置时写 lscfg.ini [Setup] EffectSoundLevel。"
+      ],
+      "newImplementation": "新端新增 LegacySoundOptionRules，设置页基础页绘制/拖动 DMBVolume，读取/写回 EffectSoundLevel，并按旧 Round(level / 68 * 100) 映射音量。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "设置窗口不再要求 _whiteTexture 才进入绘制。",
+    "设置窗口背景缺失时不再绘制 _whiteTexture 深色面板。",
+    "设置窗口关闭按钮缺失时不再绘制 _whiteTexture 红色关闭块。",
+    "设置窗口复选框缺失时不再绘制 _whiteTexture 灰/绿色临时色块。",
+    "NewopUI[40/44/45/46/48/49] 任一资源不可用时不建立可见设置面板和点击热区。",
+    "DMBVolume 滑块只在旧 WMain2[297] 可用时建立拖动热区，轨道和填充使用旧 WMain2[302/303]，不退回临时矩形滑块。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 DWGameConfig.tag 七个页签的完整切换、页签点击热区和 DBGCActivePage1Click 中的控件显隐顺序尚未迁移；当前只覆盖激活第 7 页时当前分类分页回到第 0 页。",
+    "保护、技能、快捷、辅助、英雄页，以及物品过滤页完整列表/编辑器/滚动按钮尚未迁移；物品页 PickUpAllItem/AutoPickUp 两个复选框、物品过滤 8 行规则切换、DComboBox_Items/DListBox_Items 基础下拉选择、DxEdit_Items 精确搜索、DBIUP/DBIDown 静音翻页、DMoveButton_items 纵向分页拖动和第 7 页激活回首页已阶段接入。",
+    "DMBVolume 已阶段接入旧资源、拖动、音量映射和 EffectSoundLevel 读写；DMBHitSpeed/DMBMagSpeed/DMBMoveSpeed 滑块资源、拖动位置和速度保存逻辑尚未迁移。",
+    "DxEditExpFilter、自动喝药百分比/时间、快捷键编辑等旧输入框行为尚未接入 legacy text edit。",
+    "ShakeScreen 屏幕震动、EffectSound 音效开关、EffectBKGSound 对应的怪物简装、EffectSoundLevel 音量滑块、物品页 PickUpAllItem/AutoPickUp、物品过滤 8 行规则切换、DComboBox_Items/DListBox_Items 基础下拉选择、DxEdit_Items 精确搜索、DBIUP/DBIDown 静音翻页、DMoveButton_items 纵向分页拖动、第 7 页激活回首页和 SaveItemFilter 退出增量保存已阶段接入；真正的背景音乐开关、完整物品过滤页控件树、滚轮联动、reverse 分支、空差异保存残留文件语义和旧设置页完整保存流程仍未完整迁移。",
+    "DWGameConfigMouseMove 的悬停文字变白、旧 hint 文本、g_cl* 颜色恢复和提示框位置尚未迁移。",
+    "旧 TDButton/TDCheckBox down/hover 状态、点击音、透明真实命中、拖动置顶和 z-order 仍未完整接入。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移设置窗口七个页签和所有页内控件。",
+    "尚未完整迁移旧输入框、其它速度滑块、列表框/组合框、真实滚动条、hint、背景音乐开关、点击音和 legacy 控件事件顺序。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

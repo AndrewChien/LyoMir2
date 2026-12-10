@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 的 DGridShop1/DGridShop2 基础绘制、左侧说明区、商品展示 Effect 帧和商品选择音。",
+  "status": "main_mall_grid_effect_description_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "移除或停用 MirClient\\Main.cs 中剩余 C# 自绘窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城主/热销 TDGrid 基础绘制、选中说明区、商品展示特效和选择音；后续已阶段接入商城内按钮 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发、150ms ClickInv、已确认点击音、DirectPaint Downed/Tag=1 可视状态、页码文字、有点击业务按钮透明命中，以及商城 TDGrid 右键同格选择和无 MouseMove/双击/滚轮专属业务边界；但商品格选中态完整绘制、入口完整控件树、服务端失败弹框和旧字体度量仍未完成。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2022-2030",
+      "rules": [
+        "DGridShop1 Left=180 Top=58 Width=328 Height=266。",
+        "DGridShop2 Left=518 Top=66 Width=88 Height=320。"
+      ],
+      "newImplementation": "LegacyMallWindowRules 固化主格 2x5、热销 1x5 的旧坐标和格子尺寸。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16837-16879, 16921-16960",
+      "rules": [
+        "商品索引为 ACol + ARow * ColCount，主格额外加 m_nShopPage * 10。",
+        "商品图标、名称、说明首段、价格使用旧坐标公式。",
+        "选中商品时文字为 clRed，并在 DGridShop1.Left - 156 / Top + 198 逐行绘制说明后续段。"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 改用旧网格布局、原尺寸图标、说明分段、红白文本和价格元宝/金币后缀。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "16881-16919, 16964-16982",
+      "rules": [
+        "选择商品设置 g_ClickShopItem、m_nShopItemIndex/m_nShopItemIndex2 和 Shape1/Shape2 特效状态。",
+        "选择商品播放 s_glass_button_click。",
+        "翻页变化时清空 g_ClickShopItem.sItemName。"
+      ],
+      "newImplementation": "Main.SelectMallItem 设置选择和特效状态，商品点击播放 Glass；翻页变化时 ClearMallSelection。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17476-17499",
+      "rules": [
+        "DButtonShopEffect 位于 20,35。",
+        "未选中或 Shape1=0 或 Shape2<=1 时绘制 Effect[380]。",
+        "选中后超过 300ms 推进帧，超过 Shape2 帧数后回到 Shape1。"
+      ],
+      "newImplementation": "Main.TryDrawMallUi 解析 Effect 资源并用 LegacyMallWindowRules 推进商品展示帧。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增商城网格、说明文本、价格后缀和展示特效规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "商城主/热销格绘制改为旧布局，接入左侧说明区、展示特效、选择音和翻页清选中。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增商城窗口旧网格与特效规则测试。"
+    }
+  ],
+  "coveredState": [
+    "主商品格使用旧 2x5 布局，每页 10 项。",
+    "热销格使用旧 1x5 布局。",
+    "商品说明首段绘制在格内，后续段绘制在左侧说明区。",
+    "商品价格追加元宝/金币后缀。",
+    "商品选中播放玻璃点击音并驱动 Effect 商品展示帧。",
+    "翻页变化清空当前选中商品。"
+  ],
+  "notCompleted": [
+    "商城 TDGrid MouseDown/MouseUp 同格触发、右键同格选择、无 MouseMove/双击/滚轮专属业务边界和无贴图透明像素分支已由后续阶段核准；商品格选中态完整绘制和完整事件冒泡仍未完成。",
+    "商城内按钮 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同按钮释放触发、150ms ClickInv、旧点击音类别、DirectPaint Downed/Tag=1 可视状态、页码文字和有点击业务按钮透明真实命中已在后续阶段接入；但遮挡冒泡、DButtonShopEffect 无业务捕获消费和入口完整控件树仍未完成。",
+    "商城入口按钮 WMain3[297]、绝对 Top=203、首次打开请求顺序、ClickCount=csNorm 点击音、客户端可见性消费、Downed 叠绘和透明命中已在后续阶段接入；但 C# 服务端按钮集合写包、服务端失败弹框全量审查、旧字体度量和完整异常组合仍未完成。"
+  ]
+}

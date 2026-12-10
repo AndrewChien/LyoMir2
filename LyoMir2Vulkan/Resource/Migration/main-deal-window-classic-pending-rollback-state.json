@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 g_DealDlgItem 的本地待确认预清与失败退回：add 发包前预扣背包，del 发包前预清本方交易格，socket send 失败、FAIL 回包和交易取消按旧语义恢复 pending；本轮补齐 SM_DEALADDITEM_FAIL/SM_DEALCANCEL 中 pending add 使用旧 AddItemBag 默认落点回包。",
+  "status": "main_deal_window_classic_pending_rollback_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 add/del 待确认预清和失败退回的核心数据状态；完整 TDGrid/TDButton 控件树、精确 CancelItemMoving 来源索引、按钮 hover/disabled/点击音/透明命中和完整旧提示系统仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增交易 add/del 预清、完成和恢复 API；本轮新增 TryRestoreDealMyAddItemByLegacyAddItemBag，让服务端 add FAIL/取消 pending add 按旧 AddItemBag 默认落点回包。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "add FAIL 和交易取消恢复 pending add 时走旧 AddItemBag 默认落点；del FAIL 和交易取消恢复 pending del 时恢复预清交易格。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "交易 add/del 发包前执行本地预清，socket 发送失败时立即回滚。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicDealAddFailRestoresViaLegacyAddItemBag，断言服务端 add FAIL 不优先原来源槽，而按旧 AddItemBag 选择 6+ 第一空格。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮阶段迁移范围，保持交易窗口大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13469-13514",
+      "rules": [
+        "可重叠物放入交易前先把 g_DealDlgItem.Dura 设置为输入数量。",
+        "本地 g_MovingItem.item.Dura 先扣除 Count，剩余数量通过 CancelItemMoving 回到背包。"
+      ],
+      "newImplementation": "MirWorldState.TryPrepareDealMyAddItem 在发包前扣减背包剩余，pending item 使用真实发送数量。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13515-13527",
+      "rules": [
+        "非重叠物 add 发包前已经脱离背包移动态。"
+      ],
+      "newImplementation": "TryPrepareDealMyAddItem 在发包前清空对应背包格。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13454-13461",
+      "rules": [
+        "从本方交易格拿起时设置 g_MovingItem.Index=-idx-20，并清空 g_DealItems[idx]。"
+      ],
+      "newImplementation": "TryPrepareDealMyDelItem 在发送 CM_DEALDELITEM 前从 _dealMyItems 移除 pending item。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11358-11370",
+      "rules": [
+        "SM_DEALCANCEL 会退回 g_DealItems。",
+        "若 g_DealDlgItem 仍有物品，也会 AddItemBag(g_DealDlgItem)。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 在 SM_DEALCANCEL 前先恢复 pending；pending add 走 TryRestoreDealMyAddItemByLegacyAddItemBag，再调用 CancelDealAndRestoreGold。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11381-11409",
+      "rules": [
+        "SM_DEALADDITEM_FAIL 加回 g_DealDlgItem。",
+        "SM_DEALDELITEM_FAIL 加回 g_DealDlgItem 到交易格并取消移动态。"
+      ],
+      "newImplementation": "SM_DEALADDITEM_FAIL 调用 TryRestoreDealMyAddItemByLegacyAddItemBag；SM_DEALDELITEM_FAIL 调用 TryRestoreDealMyItem。"
+    }
+  ],
+  "implementedStates": [
+    "add 发包前按旧交易待确认语义预扣主背包。",
+    "可重叠物部分放入交易时，本地背包立即保留剩余数量。",
+    "add send 失败按本地发送失败方向恢复来源槽。",
+    "SM_DEALADDITEM_FAIL 和 SM_DEALCANCEL 中的 pending add 按旧 AddItemBag 默认落点恢复预扣物品。",
+    "del 发包前预清本方交易格。",
+    "del send 失败和 SM_DEALDELITEM_FAIL 会恢复预清交易物。",
+    "SM_DEALDELITEM_OK 在预清后把 pending 物品加回主背包。",
+    "SM_DEALCANCEL 会先恢复 pending，再退回本方交易列表和交易金币。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 g_MovingItem.Index=-idx-20 的精确移动来源索引和 CancelItemMoving 所有分支仍未完整等价。",
+    "本轮只覆盖 SM_DEALADDITEM_FAIL 与 SM_DEALCANCEL 中 pending add 的旧 AddItemBag 默认回包落点；后续 main-bag-classic-moving-slot-data-state 已阶段覆盖主/英雄背包普通拖拽清源格，但交易/摊位/特殊窗口全来源 g_MovingItem.Index 与 CancelItemMoving 其它来源仍未完整迁移。",
+    "按钮 hover/disabled/点击音、透明真实命中和完整 TDGrid/TDButton 控件树仍未迁移。",
+    "旧聊天板前景/背景色、提示插入位置和阻塞式提示系统仍未完整等价。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移完整 TDGrid/TDButton 控件树。",
+    "本轮没有完整迁移确认后内容修改屏蔽之外的完整控件状态。",
+    "本轮没有完整迁移完整旧提示系统。"
+  ]
+}

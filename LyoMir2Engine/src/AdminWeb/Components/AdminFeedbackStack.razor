@@ -1,0 +1,39 @@
+@if (!string.IsNullOrWhiteSpace(Error) || !string.IsNullOrWhiteSpace(Notice) || HasAdditionalContent)
+{
+    <div class="admin-feedback-stack">
+        @if (!string.IsNullOrWhiteSpace(Error))
+        {
+            <div class="@ErrorClass">@Error</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Notice))
+        {
+            <div class="@NoticeClass">@Notice</div>
+        }
+
+        @if (HasAdditionalContent && AdditionalContent is not null)
+        {
+            @AdditionalContent
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public string ErrorClass { get; set; } = "notice error";
+
+    [Parameter]
+    public string? Notice { get; set; }
+
+    [Parameter]
+    public string NoticeClass { get; set; } = "notice ok";
+
+    [Parameter]
+    public RenderFragment? AdditionalContent { get; set; }
+
+    [Parameter]
+    public bool HasAdditionalContent { get; set; }
+}

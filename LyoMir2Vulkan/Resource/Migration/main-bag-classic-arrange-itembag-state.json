@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 ClFunc.pas 的 ArrangeItembag 与 ArrangeHeroItembag 数据整理语义：同名同 MakeIndex 去重/叠加、主包 46+ 前移、全量回包后清理已回到包裹的非重叠移动物品。",
+  "status": "main_bag_classic_arrange_itembag_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖包裹数组整理与移动物品回包清理的一段数据状态；后续 main-bag-classic-moving-slot-data-state 已阶段补回主/英雄背包普通拖拽立即清空源格的核心数据模型，但旧 TDGrid 完整事件、CancelItemMoving 全分支、分页、重量、丢弃/使用/右键、旧提示系统和快捷栏同步仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "ApplyBagItems/TryApplyBagLayout/ApplyHeroBagItems 在保持现有槽位匹配后执行旧整理收尾；AddItemBag/HeroAddItemBag/ArrangeBagItems 按同名同 MakeIndex 去重和叠加。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "为英雄包全量和新增回包补充 UI 回调入口，供外层同步旧移动物品清理。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_BAGITEMS/SM_HEROBAGITEMS 和单个新增物品回包后，按旧整理规则清理已经回到主/英雄包的非重叠拖拽物。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 ArrangeItembag/ArrangeHeroItembag 阶段迁移范围，保持背包和交易大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-cancel-local-close-state.md",
+      "summary": "修正上一条交易取消记录中把 ArrangeItembag 描述为位置重排的不准确边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-cancel-local-close-state.json",
+      "summary": "修正上一条交易取消记录中把 ArrangeItembag 描述为位置重排的不准确边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步背包数组整理阶段状态和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步背包数组整理阶段状态和未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "301-369",
+      "rules": [
+        "AddItemBag 按同名同 MakeIndex 跳过非重叠重复物。",
+        "AddItemBag 按同名同 MakeIndex 叠加可重叠物 Dura。",
+        "AddItemBag 最后调用 ArrangeItembag。"
+      ],
+      "newImplementation": "MirWorldState.AddItemBag 与 ArrangeBagItems 使用同名同 MakeIndex 匹配条件处理重复和叠加。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "371-403",
+      "rules": [
+        "HeroAddItemBag 对英雄包执行同名同 MakeIndex 去重/叠加。",
+        "HeroAddItemBag 最后调用 ArrangeHeroItembag。"
+      ],
+      "newImplementation": "MirWorldState.AddHeroItemBag 与 ApplyHeroBagItems 全量刷新后执行 ArrangeHeroBagItems。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "537-570",
+      "rules": [
+        "ArrangeItembag 合并或清理同名同 MakeIndex 重复项。",
+        "移动物品同名同 MakeIndex 且非重叠物已回到主背包时清空 g_MovingItem 并设置 g_boItemMoving=False。",
+        "主背包 46..MAXBAGITEMCL-1 的物品前移到 6..45 的空格。"
+      ],
+      "newImplementation": "MirWorldState.ArrangeBagItems 覆盖数组整理，Main.ClearLegacyBagDragIfReturnedToBag(false) 覆盖回包后非重叠移动物品清理。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "574-600",
+      "rules": [
+        "ArrangeHeroItembag 合并或清理同名同 MakeIndex 重复项。",
+        "移动物品同名同 MakeIndex 且非重叠物已回到英雄包时清空 g_MovingItem 并设置 g_boItemMoving=False。"
+      ],
+      "newImplementation": "MirWorldState.ArrangeHeroBagItems 覆盖英雄包数组整理，Main.ClearLegacyBagDragIfReturnedToBag(true) 覆盖回包后英雄包非重叠移动物品清理。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "12296-12388",
+      "rules": [
+        "ClientGetBagItmes 清主包后 AddItemBag 重建。",
+        "ClientGetBagItmes 最后调用 ArrangeItembag。"
+      ],
+      "newImplementation": "MirWorldState.ApplyBagItems 全量刷新后执行 ArrangeBagItems；Main.HandleBagItemsApplied 清理回包后的主包移动物品。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "12252-12293",
+      "rules": [
+        "ClientHeroGetBagItmes 清英雄包后 HeroAddItemBag 重建。",
+        "ClientHeroGetBagItmes 最后调用 ArrangeHeroItembag。"
+      ],
+      "newImplementation": "MirWorldState.ApplyHeroBagItems 全量刷新后执行 ArrangeHeroBagItems；Main.HandleHeroBagItemsApplied 清理回包后的英雄包移动物品。"
+    }
+  ],
+  "implementedStates": [
+    "主背包全量回包后执行旧 ArrangeItembag 去重、叠加和 46+ 溢出前移。",
+    "缓存布局恢复成功后执行旧 ArrangeItembag 收尾。",
+    "英雄背包全量回包后执行旧 ArrangeHeroItembag 去重和叠加。",
+    "主/英雄包新增物品和整理过程按旧端同名同 MakeIndex 条件处理重复和可重叠数量。",
+    "非重叠拖拽物在回包后已经重新出现在主包或英雄包时，清空新端拖拽状态。"
+  ],
+  "remainingSelfDrawPaths": [
+    "后续 main-bag-classic-moving-slot-data-state 已阶段补回主/英雄背包普通拖拽拾取时立即清空来源槽；但交易/摊位/特殊窗口全来源 g_MovingItem.Index 与完整 CancelItemMoving 仍未完整迁移。",
+    "旧 CancelItemMoving 的交易、摊位、检测、装备、英雄互转等全分支仍未完整迁移。",
+    "背包 TDGrid 控件树、分页、重量、丢弃、使用、右键、双击、旧提示系统、快捷栏同步和仓库/交易/摆摊/寄售联动仍未完整迁移。",
+    "交易窗口仍缺完整控件树、交易按钮 hover/disabled、其它未覆盖按钮点击音、交易格和其它控件透明真实命中、已确认旧端无交易结束按钮禁用贴图规则，完整取消/成功时序。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDGrid 与完整物品操作状态机。"
+  ]
+}

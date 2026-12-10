@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 DBotPlusAbil/OpenAdjustAbility/DAdjustAbility 属性调整窗口入口、旧资源坐标、属性点本地加减、显示文本、提示和 CM_ADJUST_BONUS 发送。",
+  "status": "main_adjust_ability_classic_resource_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。",
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。"
+    ],
+    "checked": false,
+    "reason": "当前只阶段接入 DBotPlusAbil 底栏入口、DAdjustAbility 旧资源绘制、属性点本地加减、提示和 CM_ADJUST_BONUS 发送；完整 TDWindow/TDButton 控件树、透明真实命中、hover/down/disabled、MouseUp 释放触发、服务端失败回退和真实字体栅格仍未迁移。"
+  },
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "2095",
+      "rules": [
+        "DBotPlusAbil 使用 WMain[140]",
+        "Left=209+30*8，Top=104"
+      ],
+      "newImplementation": "LegacyAdjustAbilityWindowRules.GetBottomButtonRect and Main.DrawBottomSmallButtons"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2877-2939,4317-4323,9115-9134,15805-15920,16018-16090,16252-16299,16411-16412",
+      "rules": [
+        "DAdjustAbility 使用 WMain[226] at 0,0",
+        "Close/Ok/Plus/Minus 使用 WMain[64/224/212/214] 和旧坐标",
+        "底栏按钮按 FaceIndex/FaceIndex+1/FaceIndex+2 闪烁或按下态绘制",
+        "打开保存属性点并清空 g_BonusAbilChg，关闭恢复保存点数",
+        "DirectPaint 绘制说明、属性值、投入/tick、剩余点和 clSilver/clWhite/clYellow",
+        "AdjustAb 低高位分配规则",
+        "Ctrl 加减步长和属性行 hint 命中"
+      ],
+      "newImplementation": "LegacyAdjustAbilityWindowRules and Main.TryDrawAdjustAbilityWindowUi/TryHandleAdjustAbilityWindowMouseDownAsync"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7620-7626,12016-12027,15240-15249",
+      "rules": [
+        "CM_ADJUST_BONUS Recog=remain，body=EncodeBuffer(TNakedAbility)",
+        "SM_ADJUST_BONUS 解码 BonusTick/BonusAbility/BaseNakedAbility",
+        "g_nBonusPoint>0 强制显示 DBotPlusAbil，否则隐藏"
+      ],
+      "newImplementation": "MirWorldState.TryApplyAdjustBonus and Main.SendAdjustAbilityBonusAsync"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyAdjustAbilityWindowRules.cs",
+      "summary": "新增属性调整窗口旧资源、坐标、提示、文本和加减点纯规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增 PlusAbil 底栏提示文本和热区。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "接入 DBotPlusAbil 绘制、DAdjustAbility 阶段窗口、加减点和 CM_ADJUST_BONUS 发包。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyAdjustAbilityWindowRulesFollowOldPlusAbilDialog 并扩展底栏按钮提示断言。"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+        "result": "passed",
+        "passedChecks": 370
+      },
+      {
+        "command": "dotnet build LyoMir2Client.sln -c Release",
+        "result": "passed",
+        "errors": 0,
+        "warnings": 0
+      }
+    ]
+  },
+  "notCompleted": [
+    "DAdjustAbility/DBotPlusAbil 尚未真正迁入 MirLegacyUiControl 控件树。",
+    "按钮没有完整透明真实像素命中、hover/down/disabled、MouseDown 捕获、MouseMove 离开/移回、MouseUp 同控件释放触发和 ClickInv 节流。",
+    "确定按钮点击后直接隐藏，未实现服务端失败时的 UI 回退或同步确认提示。",
+    "未接入完整旧点击音类别、窗口拖动、遮挡冒泡、z-order、焦点链和 Esc/Enter 键盘关闭。",
+    "文本仍未完成真实 PXL/GDI 字体栅格、GBK 宽度和逐像素对照。"
+  ]
+}

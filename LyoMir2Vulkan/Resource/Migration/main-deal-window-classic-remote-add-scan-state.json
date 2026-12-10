@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对；FState.dfm 为二进制 DFM，按默认编码抽取控件属性文本。",
+  "scope": "阶段修正经典交易窗口对方交易数组 AddDealRemoteItem 的扫描顺序，并确认 DDGrid/DDRGrid 旧可见格只有 5x2，20 槽为内部数组容量。",
+  "status": "main_deal_window_classic_remote_add_scan_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只修正远端 AddDealRemoteItem 的同名可重叠扫描顺序，并确认 20 槽是内部数组容量而非可见翻页 UI；完整交易窗口、完整 TDGrid 控件树、透明真实命中、hover/selected 绘制、旧提示系统、点击音和完整交易状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyDealRemoteAddItem 改为旧 AddDealRemoteItem 扫描顺序：同名可重叠先更新已有槽 MakeIndex，继续扫描并把本次物品写入第一空槽，再执行绘制前规范化。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮远端 add 扫描顺序修正，并移除 20 项显示/翻页误判，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-items-state.*",
+      "summary": "修正旧记录中 add 入口直接累加 Dura 的不准确信息。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-fixed-slots-state.*",
+      "summary": "补充同名可重叠物更新 MakeIndex 后仍继续扫描写入空槽的旧规则。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.*",
+      "summary": "同步远端 add 扫描顺序与 5x2 可见格结论。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "751-763",
+      "rules": [
+        "AddDealRemoteItem 扫描 0..19。",
+        "同名且 ci.s.Overlap > 0 时只更新当前槽 MakeIndex。",
+        "更新 MakeIndex 后继续扫描。",
+        "遇到空名槽写入本次 ci 并 Break。"
+      ],
+      "newImplementation": "TryApplyDealRemoteAddItem 按相同顺序更新同名槽 MakeIndex、继续扫描并写入第一空槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13739-13751",
+      "rules": [
+        "DDRGridGridPaint 绘制前合并同名可重叠物 Dura 并清空后项。",
+        "非重叠同名同 MakeIndex 重复项清空后项。"
+      ],
+      "newImplementation": "NormalizeDealRemoteItems 在 add/del/数量回包后执行同等规范化。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2085",
+      "rules": [
+        "TDGrid 绘制只遍历 FRowCount 和 FColCount。",
+        "TDGrid 命中只按当前可见矩形换算 ACol/ARow。",
+        "ViewTopLine 不参与交易格绘制或命中。"
+      ],
+      "newImplementation": "经典交易仍只绘制和命中旧 DDGrid/DDRGrid 的 5x2 可见格。"
+    },
+    {
+      "file": "MirClient/FState.dfm",
+      "lines": "binary DFM",
+      "rules": [
+        "DDGrid ColCount=5 RowCount=2。",
+        "DDRGrid ColCount=5 RowCount=2。"
+      ],
+      "newImplementation": "新端不新增不存在的 20 项翻页或显示 UI；20 槽只作为内部数组容量。"
+    }
+  ],
+  "implementedStates": [
+    "远端同名可重叠 add 会先更新已有槽 MakeIndex，且不会直接返回。",
+    "本次远端 add 物品会继续写入后续第一空槽。",
+    "绘制前规范化会把同名可重叠物数量合并到前项，并保留固定 20 槽空洞语义。",
+    "远端数组满且只命中同名可重叠槽时，不会凭空增加本次 Dura。",
+    "旧 DDGrid/DDRGrid 只可见 5x2 格的结论已同步到迁移记录。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 DDRGrid 控件树、透明真实命中、hover/selected 完整绘制、鼠标冒泡/遮挡顺序和点击音。",
+    "本轮没有完整迁移旧 GetMouseItemInfoHint 全量文本、套装提示、g_MouseItem 生命周期和 DScreen.ShowHint 全参数语义。",
+    "本轮没有完整迁移 CancelItemMoving 的其它来源分支。"
+  ]
+}

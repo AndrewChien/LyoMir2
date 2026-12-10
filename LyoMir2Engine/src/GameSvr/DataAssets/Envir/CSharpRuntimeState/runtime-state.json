@@ -1,0 +1,67 @@
+{
+  "Version": 1,
+  "NameLists": [
+    {
+      "Key": "namelists/questdiary/\u5723\u8BDE\u540D\u5355",
+      "Values": []
+    },
+    {
+      "Key": "namelists/questdiary/\u85CF\u5B9D\u9601\u540D\u5355",
+      "Values": []
+    },
+    {
+      "Key": "namelists/questdiary/\u9ED1\u94C1\u624B\u5957\u540D\u5355",
+      "Values": []
+    },
+    {
+      "Key": "namelists/questdiary/\u547D\u8FD0\u4E4B\u5203\u540D\u5355",
+      "Values": []
+    },
+    {
+      "Key": "namelists/questdiary/\u795E\u79D8\u6D1E\u53E3\u540D\u5355",
+      "Values": []
+    }
+  ],
+  "ValueTables": [
+    {
+      "Key": "values/questdiary/\u4EE3\u7EC3\u7CFB\u7EDF/\u4EE3\u7EC3\u6570\u636E",
+      "Sections": [
+        {
+          "Name": "DD",
+          "Values": {
+            "\u65F6\u957F": "0",
+            "\u6807\u8BC6": "0"
+          }
+        },
+        {
+          "Name": "test01",
+          "Values": {
+            "\u65F6\u957F": "0",
+            "\u6807\u8BC6": "0"
+          }
+        },
+        {
+          "Name": "test02",
+          "Values": {
+            "\u65F6\u957F": "0",
+            "\u6807\u8BC6": "0"
+          }
+        },
+        {
+          "Name": "test03",
+          "Values": {
+            "\u65F6\u957F": "0",
+            "\u6807\u8BC6": "0"
+          }
+        },
+        {
+          "Name": "gm01",
+          "Values": {
+            "\u65F6\u957F": "0",
+            "\u6807\u8BC6": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

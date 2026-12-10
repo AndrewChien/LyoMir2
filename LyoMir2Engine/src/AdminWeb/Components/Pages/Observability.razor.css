@@ -1,0 +1,330 @@
+.observability-auto-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    color: var(--text-soft);
+    font-weight: 800;
+}
+
+.observability-auto-refresh input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--cyan);
+}
+
+.observability-interval {
+    min-height: 2.25rem;
+    min-width: 5.5rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.35rem 0.55rem;
+    color: var(--text);
+    background: rgba(7, 17, 30, 0.96);
+}
+
+.observability-metrics .metric-value {
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+.observability-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.observability-summary-grid > div {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.85rem 0.7rem;
+    border-bottom: 1px solid rgba(116, 158, 197, 0.16);
+}
+
+.observability-summary-grid span,
+.observability-db-stats span {
+    color: var(--text-soft);
+    font-size: 0.78rem;
+}
+
+.observability-summary-grid strong,
+.observability-db-stats strong {
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.observability-shard-table {
+    max-height: 28rem;
+}
+
+.observability-queue-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: 1.25rem;
+}
+
+.observability-queue-group {
+    min-width: 0;
+}
+
+.observability-queue-group h3 {
+    margin: 0 0 0.8rem;
+    font-size: 0.95rem;
+}
+
+.observability-queue-row {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.68rem 0;
+    border-bottom: 1px solid rgba(116, 158, 197, 0.15);
+}
+
+.observability-queue-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.observability-queue-heading strong {
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.observability-queue-meter {
+    width: 100%;
+    height: 0.42rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(116, 158, 197, 0.16);
+}
+
+.observability-queue-fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: #4cd3c2;
+}
+
+.observability-queue-fill.queue-warning {
+    background: #f4bd4f;
+}
+
+.observability-queue-fill.queue-critical {
+    background: #ff6b7a;
+}
+
+.observability-db-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.9rem;
+    border-top: 1px solid rgba(116, 158, 197, 0.18);
+}
+
+.observability-db-stats > div {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.72rem 0.35rem;
+    border-bottom: 1px solid rgba(116, 158, 197, 0.12);
+}
+
+.observability-overload-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.observability-overload-summary > div {
+    display: grid;
+    gap: 0.28rem;
+    min-width: 0;
+    padding: 0.85rem 0.7rem;
+    border-bottom: 1px solid rgba(116, 158, 197, 0.16);
+}
+
+.observability-overload-summary span,
+.observability-overload-summary small {
+    color: var(--text-soft);
+}
+
+.observability-overload-summary span {
+    font-size: 0.78rem;
+}
+
+.observability-overload-summary strong,
+.observability-overload-summary small,
+.observability-overload-reason {
+    overflow-wrap: anywhere;
+}
+
+.observability-overload-footer {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.observability-overload-audit-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid rgba(116, 158, 197, 0.18);
+}
+
+.observability-overload-audit-heading h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.95rem;
+}
+
+.observability-overload-audit-health {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.observability-overload-audit-health > div {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.72rem 0.7rem;
+    border-bottom: 1px solid rgba(116, 158, 197, 0.12);
+}
+
+.observability-overload-audit-health span {
+    color: var(--text-soft);
+    font-size: 0.78rem;
+}
+
+.observability-overload-audit-health strong,
+.observability-overload-audit-reason {
+    overflow-wrap: anywhere;
+}
+
+.observability-overload-audit-table {
+    max-height: 28rem;
+}
+
+.runtime-tuning-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.runtime-tuning-group {
+    min-width: 0;
+    padding: 1rem 1.1rem 1.2rem 0;
+}
+
+.runtime-tuning-database {
+    padding-right: 0;
+    padding-left: 1.1rem;
+    border-left: 1px solid rgba(116, 158, 197, 0.18);
+}
+
+.runtime-tuning-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.8rem;
+    min-height: 3.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.runtime-tuning-heading > div {
+    min-width: 0;
+}
+
+.runtime-tuning-heading h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.96rem;
+}
+
+.runtime-tuning-heading .muted {
+    overflow-wrap: anywhere;
+}
+
+.runtime-tuning-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.runtime-tuning-reason {
+    grid-column: 1 / -1;
+}
+
+.runtime-tuning-actions {
+    flex-wrap: wrap;
+    margin-top: 0.85rem;
+}
+
+.runtime-tuning-actions .muted {
+    align-self: center;
+}
+
+@media (max-width: 980px) {
+    .observability-summary-grid,
+    .observability-overload-summary,
+    .observability-overload-audit-health {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .observability-queue-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .runtime-tuning-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .runtime-tuning-group,
+    .runtime-tuning-database {
+        padding: 1rem 0;
+        border-left: 0;
+    }
+
+    .runtime-tuning-database {
+        border-top: 1px solid rgba(116, 158, 197, 0.18);
+    }
+}
+
+@media (max-width: 620px) {
+    .observability-summary-grid,
+    .observability-overload-summary,
+    .observability-overload-audit-health,
+    .observability-db-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .observability-queue-heading {
+        align-items: flex-start;
+    }
+
+    .observability-overload-audit-heading {
+        flex-direction: column;
+    }
+
+    .runtime-tuning-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .runtime-tuning-heading {
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .runtime-tuning-actions > button {
+        flex: 1 1 100%;
+    }
+}

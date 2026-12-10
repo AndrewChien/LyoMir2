@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "核准旧 DBChatWinDirectPaint 的展开聊天窗口背景和文字输出均为注释分支，避免把未启用旧代码误列为新端待绘制资源。",
+  "status": "main_game_chat_window_directpaint_commented_rule",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天输入框：IME、选区、光标、右键菜单、历史、私聊回复、密码遮罩、频道前缀、展开聊天窗口和滚动条联动。",
+      "把 DWinCtl.pas 的控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架。"
+    ],
+    "checked": false,
+    "reason": "本轮只校准旧端注释绘制边界；真实 DBChat/DBChatWin/DMBChat 控件树、父子可见性、滚动条控件、遮挡冒泡、IME 和右键菜单仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24429-24438",
+      "summary": "DBChatWinDirectPaint 读取 WLib.Images[FaceIndex]，但 DrawBlend_Mix 背景绘制调用整行注释。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24439-24447",
+      "summary": "DBChatWinDirectPaint 使用 VIEWCHATLINE 遍历聊天行，但 Canvas 颜色设置和 TextOutA 输出均为注释代码。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9034-9048",
+      "summary": "真实底栏聊天正文绘制在 DBottomDirectPaint 中执行，固定 ChatBoardTop..ChatBoardTop+VIEWCHATLINE-1，使用 FillRect 和 TextOut。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24474-24489",
+      "summary": "DBChatWinMouseDown 仍为活跃逻辑，按 nY=(12-g_ChatWindowLines)*15、X=21..337、Y=-204+nY..-204+VIEWCHATLINE*12 计算点击行和回填输入框。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增 ExpandedWindowDirectPaintLineCount、ExpandedWindowDirectPaintHasActiveBackgroundDraw=false、ExpandedWindowDirectPaintHasActiveTextDraw=false，固化旧端注释绘制边界。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "LegacyChatWindowExpandedClickRulesFollowOldDBChatWin 断言 DBChatWinDirectPaint 背景和文字输出不得作为活跃绘制源。"
+    },
+    {
+      "file": "Resource/Migration/main-game-chat-window-expanded-click-rules.json",
+      "summary": "同步更新展开点击阶段记录，把 DBChatWinDirectPaint 背景资源从未完成绘制项改为旧端注释分支。"
+    },
+    {
+      "file": "Resource/Migration/main-game-chat-window-line-count-rules.json",
+      "summary": "同步更新行数阶段记录，把真实缺口聚焦到 DBChat/DBChatWin/DMBChat 控件树、父子可见性和遮挡冒泡。"
+    }
+  ],
+  "coveredState": [
+    "展开窗口点击规则仍保持活跃迁移：局部 X=21..337、nY 偏移、12px 行高和 ChatBoardTop 行号计算。",
+    "展开窗口 DirectPaint 背景 DrawBlend_Mix 为旧端注释代码，新端不应为了等价迁移而补绘该背景。",
+    "展开窗口 DirectPaint 文字 TextOutA 为旧端注释代码，新端聊天正文仍应以已迁移的底栏聊天板规则为准。"
+  ],
+  "notCompleted": [
+    "真实旧 DBChat/DBChatWin/DMBChat 控件树仍未创建。",
+    "DBChatWin 与 DMBChat 的父子可见性、滚动条控件树、透明命中和遮挡冒泡仍未完整迁移。",
+    "聊天输入框 IME、选区、右键菜单、ANSI 光标索引、复制粘贴和完整焦点链仍未完整迁移。"
+  ]
+}

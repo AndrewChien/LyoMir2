@@ -1,0 +1,25 @@
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminLocalUserStore UserStore
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo("/forbidden", forceLoad: true);
+            return;
+        }
+
+        if (!await UserStore.HasUsersAsync())
+        {
+            Navigation.NavigateTo("/setup", forceLoad: true);
+            return;
+        }
+
+        var current = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var returnUrl = "/" + current;
+        Navigation.NavigateTo("/login?returnUrl=" + Uri.EscapeDataString(returnUrl), forceLoad: true);
+    }
+}

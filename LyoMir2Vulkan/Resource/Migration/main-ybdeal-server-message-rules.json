@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝交易服务端结果回包的旧 ShowMDlg/DMessageDlg 文本和弹框入口，覆盖 SM_AFFIRMYBDEA_FAIL、SM_CANCELYBSELL_FAIL、SM_QUERYYBSELL_SELL/DEAL 失败、SM_POST_FAIL2 和 SM_OPENDEAL_FAIL。",
+  "status": "main_ybdeal_server_message_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "宝箱、绑定、解绑、鉴定、神秘属性、兑换卷轴、元宝寄售、精炼、书籍、商城、设置等特殊窗口按旧源码逐项完成。",
+      "完成 TDWindow、TDButton、TDGrid、TDMoveButton、TDEdit、TDHint、列表框、组合框、复选框的旧状态、透明命中、节流、声音和父子冒泡。"
+    ],
+    "checked": false,
+    "reason": "本轮只把元宝交易服务端结果从 chat fallback 推进为旧消息框回调和源码文本映射；旧 ShowMDlg/DMessageDlg 的阻塞循环、完整 DMessage 控件树、标题空字符串、按钮焦点、模态层级和声音仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9207-9226",
+      "summary": "SM_AFFIRMYBDEA_FAIL 按 Recog 调用 FrmDlg.ShowMDlg(0, '', 文本)，成功和失败都走旧消息框。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9228-9246",
+      "summary": "SM_CANCELYBSELL_FAIL 按 Recog 调用 FrmDlg.ShowMDlg(0, '', 文本)，Recog=1/2 分别为取消交易/取消收购成功。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9248-9267",
+      "summary": "SM_QUERYYBSELL_SELL/DEAL 在 Recog=-1 或 -2 时调用 ShowMDlg 显示“没有查询到指定的记录”。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9270-9315",
+      "summary": "SM_POST_FAIL2 先清理/返包元宝寄售物品，再按 Recog 调用 ShowMDlg；-13/-14 使用 Format 和 DecodeString(body)，空 body 会保留空参数位置。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9318-9332",
+      "summary": "SM_OPENDEAL_FAIL 按 Recog 调用 DMessageDlg(...,[mbOk])。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealServerMessageRules.cs",
+      "summary": "新增元宝交易服务端结果文本映射和成功判定，保留旧标点、未知码文本、-13/-14 空参数 Format 结果。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirYbDealMessageHandlers.cs",
+      "summary": "Register 新增 showLegacyMessage 回调；元宝交易结果优先走旧弹框回调，没有 UI 回调时才保留 addChatLine fallback。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "注册 ShowLegacyYbDealServerMessage，把元宝交易结果接到 Classic1 的 OK 模态弹框。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealServerResultMessagesFollowLegacyDMessage，覆盖 SM_AFFIRMYBDEA_FAIL、SM_CANCELYBSELL_FAIL、查询失败、SM_POST_FAIL2 和 SM_OPENDEAL_FAIL 文本。"
+    }
+  ],
+  "coveredState": [
+    "元宝交易购买/取消/寄售/开通结果不再默认写入聊天板，而是优先走旧消息框回调。",
+    "保留旧端成功、失败和未知错误文本，包括中英文冒号和感叹号差异。",
+    "SM_POST_FAIL2 的 -13/-14 保留旧 Format 行为，extra 为空时不会替换为新端自造泛化文本。"
+  ],
+  "notCompleted": [
+    "ShowMDlg(0,'',...) 和 DMessageDlg(...,[mbOk]) 的真实旧控件树、阻塞 ShowModal、标题空字符串、默认按钮焦点、键盘关闭和点击音仍未完整迁移。",
+    "SM_POST_FAIL2 的物品返包/清槽已阶段接入，但与弹框阻塞顺序、窗口关闭顺序和服务端重入的全量交错仍未完整迁移。",
+    "根计划的元宝寄售窗口整体仍未完成，因此不勾选。"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏 DBHeroEnergy 与 DBHeroGlory 的旧控件热区模型，并显式锁定旧端没有鼠标提示和点击业务分支的证据结论。",
+  "status": "main_game_bottom_special_hud_hit_rules_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标补齐旧偏移。"
+    ],
+    "checked": false,
+    "reason": "本轮只补 DBHeroEnergy/DBHeroGlory 的旧控件热区和无提示/无点击证据结论；特殊 HUD 的完整 Legacy 控件树、龙魂状态机和其它特殊状态图标仍未完整迁移，因此根计划项不打勾。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2552-2557",
+      "summary": "DBHeroEnergy.Left=SCREENWIDTH-197、Top=86；DBHeroGlory.Left=SCREENWIDTH-79、Top=152。旧控件宽高来自绘制成功的资源尺寸。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8936-9005",
+      "summary": "DBottomDirectPaint 使用 DBHeroEnergy/DBHeroGlory 的 SurfaceX/SurfaceY 作为绘制锚点，英雄能量资源为 WMain[1127..1129]，荣耀按钮为 opUI[g_sGloryButton=62]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16302-16434",
+      "summary": "DBotMouseMove 只处理 DBVigour、DBAttackMode、拒收/聊天/主底栏/英雄召唤状态包裹等按钮；没有 DBHeroEnergy 或 DBHeroGlory 分支。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "全文件搜索",
+      "summary": "未发现 DBHeroEnergyClick、DBHeroGloryClick、Sender=DBHeroEnergy 或 Sender=DBHeroGlory 的点击分支。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomSpecialHudRules.cs",
+      "summary": "新增 LegacyBottomSpecialHudHitRect、HeroEnergy/HeroGlory 热区输出，以及无旧鼠标提示/点击分支的显式常量和 TryBuild*Hint 空结果。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "英雄能量背景和英雄荣耀按钮绘制成功时记录对应热区；底栏提示链调用 Core 的无提示入口，不新增未证实提示文本。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展特殊 HUD 聚合测试，覆盖 DBHeroEnergy/DBHeroGlory 热区坐标、宽高来自纹理、不夹屏、无提示和无点击证据结论。"
+    }
+  ],
+  "coveredState": [
+    "DBHeroEnergy 热区按 SCREENWIDTH-197、SCREENHEIGHT-165 与资源宽高生成。",
+    "DBHeroGlory 热区按 SCREENWIDTH-79、SCREENHEIGHT-99 与资源宽高生成。",
+    "Main 在资源绘制成功时记录两个热区，后续可用于完整 Legacy 控件树迁移。",
+    "旧端没有 DBHeroEnergy/DBHeroGlory 鼠标提示和点击分支，本轮显式保持不显示提示、不触发业务。"
+  ],
+  "notCompleted": [
+    "DBHeroEnergy/DBHeroGlory 仍未接入完整 TDButton 控件树、透明像素命中、父子冒泡和统一 DirectPaint 遍历。",
+    "龙魂相关战斗状态机、完整 actor 特效生命周期和其它特殊状态图标仍未完整迁移。",
+    "根计划项保持未勾选。"
+  ]
+}

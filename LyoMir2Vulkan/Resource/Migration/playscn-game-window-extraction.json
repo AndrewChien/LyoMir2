@@ -1,0 +1,519 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "primarySourceFile": "MirClient/PlayScn.pas",
+  "relatedSourceFiles": [
+    "MirClient/FState.pas",
+    "MirClient/ClMain.pas",
+    "MirClient/MShare.pas",
+    "MirClient/MapUnit.pas",
+    "SceneUI/DWinCtl.pas"
+  ],
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "PlayScn.pas 游戏场景 HUD、聊天、小地图、地面物品、角色/技能目标选择、背包、角色状态、技能、商人、仓库、交易、摆摊、行会、任务、宝箱、绑定、物品弹框等窗口逻辑抽取。",
+  "boundary": "PlayScn.pas 负责游戏场景生命周期、地图/对象/灯光绘制、聊天输入、坐标换算、目标命中、技能特效和底栏显隐；FState.pas 定义窗口控件和窗口内事件；ClMain.pas 负责热键、协议回调和发送协议。DWinCtl 控件树与真实命中专项仍未完成。",
+  "playSceneCore": {
+    "oldFile": "MirClient/PlayScn.pas",
+    "typeLines": "157-251",
+    "renderPipeline": {
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "16570-16610",
+      "order": [
+        "TPlayScene.ProcessObecjts",
+        "TPlayScene.DrawTileMap into m_MapSurface",
+        "TPlayScene.PlayScene into m_ObjSurface",
+        "TPlayScene.LightSurface into m_LightSurface",
+        "DScreen.DrawScreen",
+        "g_DWinMan.DirectPaint",
+        "DScreen.DrawScreenTop"
+      ]
+    },
+    "procedures": [
+      {
+        "name": "TPlayScene.Create",
+        "lines": "367-402",
+        "states": [
+          "ProcMagic.nTargetX=-1",
+          "m_ActorList/m_EffectList/m_FlyList are created",
+          "MemoLog is a hidden TMemo at 0,250 with size 300x150",
+          "m_MainSoundTimer interval=1 and disabled"
+        ]
+      },
+      {
+        "name": "TPlayScene.SoundOnTimer",
+        "lines": "412-416",
+        "sound": "g_SndMgr.PlaySound(s_main_theme); timer interval becomes 46000ms"
+      },
+      {
+        "name": "TPlayScene.OpenScene/CloseScene",
+        "lines": "516-526",
+        "states": [
+          "OpenScene calls frmDlg.ViewBottomBox(True)",
+          "CloseScene calls g_SndMgr.SilenceSound",
+          "CloseScene hides DEdChat and DBChat",
+          "CloseScene calls frmDlg.ViewBottomBox(False)"
+        ]
+      },
+      {
+        "name": "TPlayScene.DrawTileMap",
+        "lines": "568-635",
+        "role": "Draws base tiles and middle tiles from Map.m_ClientRect using UNITX/UNITY and MShare.GetTiles/GetSmTiles."
+      },
+      {
+        "name": "TPlayScene.ProcessObecjts",
+        "lines": "1087-1288",
+        "role": "Advances actor messages/movement, static effects, fly effects, EventMan, rare-box animation, and clears old dropped items.",
+        "timing": "Actor move tick is 95ms, adjusted by g_boSpeedRate and g_MoveSpeedRate."
+      },
+      {
+        "name": "TPlayScene.PlayScene",
+        "lines": "1364-1901",
+        "role": "Draws map objects, events, dropped item images, actors, fly effects, dropped-item shine, focus character, magic lock focus, actor/effect blend layers, rare-box effects, fog multiply, death grayscale and screen shake."
+      },
+      {
+        "name": "TPlayScene.LightSurface",
+        "lines": "1327-1362",
+        "role": "When fog is enabled and player is alive, fills dark color and draws g_LightImages[light] with beSrcColorAdd."
+      }
+    ]
+  },
+  "chat": {
+    "procedures": [
+      {
+        "oldFile": "MirClient/PlayScn.pas",
+        "name": "TPlayScene.EdChatKeyPress",
+        "lines": "418-435",
+        "rules": [
+          "Enter sends frmMain.SendSay(frmDlg.DEdChat.Text)",
+          "Non-empty text not already in g_SendSayList is appended to history",
+          "Enter and Esc clear text and hide DEdChat",
+          "When not g_ChatStatusLarge, DBChat is also hidden"
+        ]
+      },
+      {
+        "oldFile": "MirClient/PlayScn.pas",
+        "name": "TPlayScene.EdChatKeyDown",
+        "lines": "442-445",
+        "rules": [
+          "Delegates to frmMain.FormKeyDown"
+        ]
+      },
+      {
+        "oldFile": "MirClient/ClMain.pas",
+        "name": "TfrmMain.FormKeyDown chat history",
+        "lines": "2454-2480",
+        "rules": [
+          "Ctrl+Up/Ctrl+Down browse g_SendSayList when DEdChat is visible",
+          "Cursor moves to end after history restore"
+        ]
+      },
+      {
+        "oldFile": "MirClient/FState.pas",
+        "name": "DBottomMouseDown and DBChat handlers",
+        "lines": "4598-4620, 24264-24498",
+        "rules": [
+          "Bottom click opens DEDChat and optionally fills chat history or private-chat prefix",
+          "DBChat handlers draw chat panel, resize range, scroll chat and restore clicked chat line to input"
+        ]
+      }
+    ]
+  },
+  "hud": {
+    "oldFile": "MirClient/FState.pas",
+    "layoutLines": "2414-2668",
+    "controls": [
+      {
+        "name": "DBottom",
+        "resource": "g_opui[0..17] custom bottom if all exist, else g_WMain3Images[BOTTOMBOARD800]",
+        "coordinates": "Left=0; Top=SCREENHEIGHT-imageHeight; Width=SCREENWIDTH or image width; Height=image height"
+      },
+      {
+        "name": "DMyState/DMyBag/DMyMagic/DOption",
+        "resource": "g_WMainImages[8..11]",
+        "coordinates": "Anchored from SCREENWIDTH div 2 plus right-half offsets; lines 2516-2527"
+      },
+      {
+        "name": "DBelt1..DBelt6",
+        "resource": "slots painted by DBelt1DirectPaint",
+        "coordinates": "First slot Left=SCREENWIDTH div 2 - 115, Top=59, Size=32x29, horizontal step=43"
+      },
+      {
+        "name": "hero buttons",
+        "resource": "DButtonRecallHero g_WMain3Images[372], DButtonHeroState[373], DButtonHeroBag[374]",
+        "coordinates": "Anchored around SCREENWIDTH-162, top 108..109"
+      },
+      {
+        "name": "DBMissionOpen",
+        "resource": "g_WMainImages[283]",
+        "coordinates": "Left=SCREENWIDTH-199, Top=64"
+      }
+    ],
+    "behaviorLines": "4071-4130, 8781-9410",
+    "hotkeys": {
+      "oldFile": "MirClient/ClMain.pas",
+      "lines": "2422-2700",
+      "rules": [
+        "F9 toggles item bag",
+        "F10 toggles status page 0",
+        "F11 toggles status skill/extended page",
+        "F12 opens options",
+        "Esc toggles dropped-item name display",
+        "Ctrl+B refreshes bag items",
+        "Alt+B refreshes hero bag items",
+        "F1..F8 and Ctrl+F1..F8 set ActionKey for magic use"
+      ]
+    }
+  },
+  "minimapAndTargeting": {
+    "miniMap": {
+      "oldFile": "MirClient/PlayScn.pas",
+      "procedure": "TPlayScene.DrawMiniMap",
+      "lines": "882-1085",
+      "rules": [
+        "g_nMiniMapIndex<0 exits",
+        "index>=300 uses g_opui[g_nMiniMapIndex+1], otherwise g_WMMapImages[g_nMiniMapIndex]",
+        "g_nViewMinMapLv=1 draws a 120x120 local map at SCREENWIDTH-120,0",
+        "full map draws to SCREENWIDTH-MINIMAPSIZE,0,MINIMAPSIZE,MINIMAPSIZE",
+        "self blinks every 300ms with GetRGB(255)",
+        "actors are shown as 3x3 points using race/name color rules",
+        "g_xCurMapDescList labels use BoldTextOut",
+        "local g_MapPath uses 1x1 GetRGB(224) path points",
+        "full-map g_APMapPath uses 2x2 GetRGB(249) route points before g_MapPath uses 1x1 GetRGB(224) path points",
+        "g_ShowMiniMapXY prints mouse map coordinates"
+      ],
+      "implementationStatus": {
+        "stage": "classic-minimap-state",
+        "implemented": [
+          "MiniMapSystem tracks legacy local/full/closed view levels and the 3000ms CM_WANTMINIMAP query gate.",
+          "SM_READMINIMAP_OK and SM_READMINIMAP_FAIL release the query gate; FAIL closes the minimap state and emits the old no-minimap chat text.",
+          "Bottom minimap button, M, and Ctrl+M use the legacy local/full/closed cycle.",
+          "Map changes clear the current minimap image and request a new one when the minimap is open.",
+          "Draw path uses right-top 120x120 local and 200x200 full minimap rectangles.",
+          "Resource selection follows g_nMiniMapIndex>=300 -> NewopUI[index+1], otherwise mmap[index].",
+          "Self blink, local nearby actor dots, MapDesc FullMap filtering, full-map auto path dots, and mouse coordinate labels are staged.",
+          "Full-map auto-play route dots now follow old g_APMapPath 2x2/GetRGB(249), and current auto-move path dots follow old g_MapPath 1x1/GetRGB(224) without temporary yellow/red endpoint emphasis.",
+          "Local g_MapPath dots, local DrawAlpha(...,120) blend, left-click view-level decrement/increment, right-click blend toggle, and middle-click local/full-map auto-move are staged.",
+          "Local actor dots now use the old race/name color rules and current-data self/death/range filtering through MiniMapActorMarkerRules.",
+          "Non-UI mouse down now stops the current AutoMove path and emits the old stop-auto-move text.",
+          "LegacyMouseActionStateRules models the mappable old left/right mouse action cleanup and auto-dig/auto-sit tick gating.",
+          "Left-click pickaxe heavy hit sets a persistent auto-dig state; Alt+left butchering sets a persistent auto-sit state; logic ticks repeat CM_HEAVYHIT/CM_BUTCH/CM_SITDOWN after action cooldowns."
+        ],
+        "notCompleted": [
+          "Actor m_boVisible/m_boHoldPlace filters are not fully available in the new ActorMarker model; death filtering is currently based only on SM_DEATH/SM_NOWDEATH/SM_SKELETON action codes.",
+          "NPC, monster, teammate, mission, and portal marker categories are not fully migrated.",
+          "The old ProcMagic.nTargetX/nTargetY/xTarget/fContinue/fUnLockMagic delayed spell chain is not fully modeled; only the currently mappable auto-dig/auto-sit local state cleanup is restored.",
+          "The full old CanNextAction/ServerAcceptNextAction gate and Map.FindPath target/writeback details are not fully restored.",
+          "The old g_ShowMiniMapXY switch source and all display timing are not fully restored.",
+          "FState.pas DBMiniMap auto-play minimap is not migrated in this stage.",
+          "The full draggable/scalable map window is not complete."
+        ]
+      }
+    },
+    "protocol": {
+      "oldFile": "MirClient/ClMain.pas",
+      "procedure": "TfrmMain.ClientGetReadMiniMap",
+      "lines": "13985-14020",
+      "rules": [
+        "Sets g_boViewMiniMap and g_nMiniMapIndex from server map index",
+        "Filters g_xMapDescList into g_xCurMapDescList by current map title and full-map mode"
+      ]
+    },
+    "coordinateAndHitTest": {
+      "oldFile": "MirClient/PlayScn.pas",
+      "lines": "2942-3100",
+      "rules": [
+        "ScreenXYfromMCXY converts map coordinates relative to g_MySelf into screen coordinates",
+        "CXYfromMouseXY converts mouse screen coordinates into map coordinates",
+        "GetCharacter scans actor rows from mouse map Y+8 down to Y-1 and calls Actor.CheckSelect",
+        "GetAttackFocusCharacter falls back to centered character bounding box",
+        "GetDropItems and GetXYDropItems select dropped items at the map coordinate"
+      ]
+    }
+  },
+  "droppedItemsAndMovingItem": {
+    "drawDroppedItems": {
+      "oldFile": "MirClient/PlayScn.pas",
+      "lines": "1651-1763, 3732-3765",
+      "rules": [
+        "Dropped item image comes from frmMain.GetWDnItemImg(DropItem.looks)",
+        "Image is centered at tile center using HALFX/HALFY",
+        "Focused item is brightened by DrawEffect(..., ceBright)",
+        "Drop shine uses g_WMainImages[FLASHBASE+step] or GetWDnItemImg(20000+shine frame)",
+        "Name text is drawn 23 pixels above item; boNonSuch is red, normal visible names are sky blue"
+      ]
+    },
+    "movingItem": {
+      "oldFile": "MirClient/ClMain.pas",
+      "procedure": "TfrmMain.DrawMovingObject",
+      "lines": "1516-1700",
+      "rules": [
+        "When g_boItemMoving, item icon follows mouse cursor centered on icon size",
+        "Non-gold item icon comes from GetWBagItemImg(looks); gold uses g_WBagItemImages[115]",
+        "Overlap stack count is drawn near cursor with clLime/clBlack",
+        "Equipment shine branches by StdMode, Shape and reserve[3] across g_Wui, g_WMainImages, g_WMain2Images, g_StateEffect, g_WStateItemImages, g_WMain3Images and GetWBagItemImg(20000+...)"
+      ]
+    }
+  },
+  "windows": [
+    {
+      "name": "ItemBag",
+      "category": "backpack",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "2345-2378",
+        "controls": [
+          "DItemBag g_WMain2Images[180] at Left=0, Top=60",
+          "DItemGrid at Left=29, Top=41, Width=286, Height=162",
+          "DGold g_WMainImages[29] at Left=18, Top=218",
+          "DRefurbishItem g_WMainImages[1614] at Left=238, Top=260"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "4094-4106, 11044-11680, 11780",
+        "rules": [
+          "OpenItemBag toggles DItemBag.Visible and adjusts layout when hero bag or hero store is visible",
+          "DItemBagDirectPaint draws background, gold and currency or refresh hints",
+          "Grid item index is ACol + ARow * DItemGrid.ColCount + 6",
+          "Grid mouse move builds item hint and optional equipment comparison",
+          "Grid select handles moving item, item swap, equipment, deal and merchant spot modes",
+          "Grid double click uses/equips item",
+          "DGoldClick starts gold moving/splitting flow"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "12029-12340, 7042-7102",
+        "rules": [
+          "ClientGetAddItem/UpdateItem/DelItem/DelItems/BagItmes update g_ItemArr",
+          "SendTakeOnItem/SendTakeOffItem/SendEat and hero variants send CM_TAKEONITEM/CM_TAKEOFFITEM/CM_EAT equivalents"
+        ]
+      }
+    },
+    {
+      "name": "StateAndSkills",
+      "category": "status_skill",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "2037-2394",
+        "controls": [
+          "Default DStateWin uses g_WMainImages[800] at SCREENWIDTH-232,0",
+          "New UI DStateWin uses g_Wui[3220] at SCREENWIDTH-340,0",
+          "Main equipment slots DSWWeapon/Dress/Helmet/Necklace/Light/ArmRing/Ring/Bujuk/Belt/Boots/Charm use AdjustPos",
+          "Hero state DHStateWin mirrors the main state window",
+          "User state DUserState1 uses g_WMainImages[800] and equipment slot copies"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "4071-4084, 5371-8781, 15189, 18387-18411",
+        "rules": [
+          "OpenMyStatus toggles DStateWin.Visible",
+          "OpenUserState fills and shows DUserState1 from server data",
+          "DStateWinDirectPaint draws status pages and equipment",
+          "DSWWeaponClick and equipment mouse move manage drag, take off, hints and suite comparison",
+          "DStMag* handlers draw skills, skill hints, page up/down and shortcut key selection",
+          "Hero bag/status close functions hide hero-related windows"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "12612-13200, 14031-14056",
+        "rules": [
+          "ClientGetAddMagic/MyMagics/HeroMagics populate player and hero magic arrays",
+          "ClientGetSendUserState decodes TUserStateInfo then calls OpenUserState"
+        ]
+      }
+    },
+    {
+      "name": "MerchantShopStorageBind",
+      "category": "merchant_storage_bind",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "43-45, 2661-2702",
+        "controls": [
+          "TSpotDlgMode includes dmSell/dmRepair/dmStorage/dmMaketSell/dmItemDlg/dmBindItem/dmUnBindItem/dmExchangeBook",
+          "TMenuDlgMode includes dmBuy/dmMakeDrug/dmDetailMenu/dmGetSave",
+          "DMerchantDlg g_WMainImages[384] at 0,0 with close button g_WMainImages[64] at 399,1",
+          "DMenuDlg g_WMainImages[385] initially at 138,163; shop mode moves it to 0,176",
+          "DSellDlg g_WMainImages[392] initially at 328,163; shop sell mode moves it to 260,176",
+          "DSellDlgSpot at 27,67 with size 61x52"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "11815-12880",
+        "rules": [
+          "ShowMDlg displays NPC dialog and moves item bag to 420,60",
+          "ShowShopMenuDlg shows DMenuDlg, hides DSellDlg, shows item bag, and positions by mode",
+          "ShowShopSellDlg shows DSellDlg, hides DMenuDlg, shows item bag",
+          "CloseMDlg hides merchant/menu/sell windows and restores item bag to 0,60",
+          "DMerchantDlgDirectPaint draws NPC face, name, text and clickable command points",
+          "DMenuDlgClick handles goods/menu click, detail hints and command links",
+          "DSellDlgSpotClick/MouseMove/DirectPaint handles selected item slot, hints and price query state",
+          "DSellDlgOkClick dispatches by SpotDlgMode"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "7130-7428, 13329-13620, 15220-15237",
+        "rules": [
+          "SendMerchantDlgSelect handles local @@ and @ commands before CM_MERCHANTDLGSELECT",
+          "@@TreasureIdentify opens DWTI, @@SecretProperty opens DWSP, @closewin closes merchant dialog",
+          "ClientGetMerchantSay parses npc name then ShowMDlg",
+          "ClientGetSendGoodsList/MakeDrug/Detail/Save fill MenuList and open DMenuDlg",
+          "ClientGetSendUserSell/Repair/Storage/MaketSell/Bind/UnBind/ItemDlg set SpotDlgMode then ShowShopSellDlg",
+          "SendSellItem/RepairItem/StorageItem/BindItem/MaketSellItem/BuyItem/TakeBackStorageItem send matching CM_* messages",
+          "Delayed g_boQueryPrice sends price/repair/exchange-book queries after 500ms"
+        ]
+      }
+    },
+    {
+      "name": "Deal",
+      "category": "trade",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "2789-2810",
+        "controls": [
+          "DDealDlg g_WMainImages[389] default Left=SCREENWIDTH-236, Top=0",
+          "DDealRemoteDlg g_WMainImages[390] default Left=DDealDlg.Left-220, Top=0",
+          "DDealOk g_WMainImages[391] at 155,128",
+          "DDealClose g_WMainImages[64] at 220,42",
+          "DDGold g_WMainImages[28] at 11,137"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "13360-13460",
+        "rules": [
+          "OpenDealDlg repositions both deal windows around SCREENWIDTH-336 and shows item bag at 0,60",
+          "CloseDealDlg hides both deal windows",
+          "DDealOkClick sends deal end/confirm",
+          "DDealCloseClick sends cancel/close",
+          "DirectPaint handlers draw local and remote items/gold"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "7482-7526, 13963-13982",
+        "rules": [
+          "SendDealTry/Cancel/AddItem/DelItem/ChangeGold/End send CM_DEAL* messages",
+          "ClientGetDealRemoteAddItem and ClientGetDealRemoteDelItem decode TClientItem and update remote side"
+        ]
+      }
+    },
+    {
+      "name": "Guild",
+      "category": "guild",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "2821-2823",
+        "controls": [
+          "DGuildDlg g_WMainImages[180] at 0,0"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "15345-15820",
+        "rules": [
+          "ShowGuildDlg shows DGuildDlg at 0,-3",
+          "Guild edit notice/grade windows are opened by dedicated methods",
+          "DGuildDlgDirectPaint draws guild home/member/notice content and command buttons"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "13668-13806, 7556-7608",
+        "rules": [
+          "ClientGetOpenGuildDlg decodes guild name, flag, commander mode, notice, enemy guilds and ally guilds",
+          "ClientGetSendGuildMemberList decodes rank/member list",
+          "SendGuildHome/MemberList/AddMem/DelMem/UpdateNotice/UpdateGrade send CM_GUILD* messages"
+        ]
+      }
+    },
+    {
+      "name": "StallAndMarket",
+      "category": "stall_market",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "3527-3529, 3636-3638",
+        "controls": [
+          "DItemMarketDlg g_WMain3Images[176] at 0,176",
+          "DWUserStall g_opui[g_WStall] at 100,280"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "15474-15490, 21980-22020, 25549-25888, 27012-27484, 27871-27910",
+        "rules": [
+          "ShowItemMarketDlg opens market list and moves item bag to 456,0",
+          "DItemMarketDlg handles list paint, buy, search, cancel and close",
+          "DWUserStallDirectPaint draws another player's stall items",
+          "DBUserStallBuyClick confirms gold or ingot price then sends SendBuyItem",
+          "DBStore* handlers manage own stall item price pages, OK/cancel and page tabs"
+        ]
+      },
+      "protocol": {
+        "oldFile": "MirClient/ClMain.pas",
+        "lines": "14929-14935, 7345-7406",
+        "rules": [
+          "SendStallInfo sends CM_OPENSTALL with TClientStallItems and item count",
+          "SendMaketSellItem/Market list/buy/cancel/getpay/close messages drive market UI"
+        ]
+      }
+    },
+    {
+      "name": "MissionsBookRareBoxTreasureSecret",
+      "category": "quest_box_item_dialogs",
+      "layout": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "1815-1862, 3360-3362, 3454-3460",
+        "controls": [
+          "DWTI g_Wui[880] centered at (SCREENWIDTH-491)/2,(SCREENHEIGHT-279)/2",
+          "DWSP g_Wui[880] at 0,0",
+          "DWMissions g_WMainImages[280] at SCREENWIDTH-328,0",
+          "DWBookBkgnd centered with Left=(SCREENWIDTH-528)/2 and Top=(SCREENHEIGHT-571)/2",
+          "DWBoxBKGnd g_WMain3Images[510] at SCREENWIDTH/2-152, SCREENHEIGHT-510"
+        ]
+      },
+      "behavior": {
+        "oldFile": "MirClient/FState.pas",
+        "lines": "11844-11955, 21817-21980, 22942-23095, 24072-24145, 24806-25032, 26405-26610, 26655-26940, 27485-27890",
+        "rules": [
+          "ShowMissionDlg opens mission pages; DWMissions handlers draw, click and drag mission window",
+          "DWBookBkgnd handlers draw book page and close/next/prior buttons",
+          "Rare box window supports click, direct paint, flash/rare item paint, double click and item hint",
+          "OpenDBTI/OpenDBSP initialize treasure identify and secret-property windows",
+          "CloseDBTI/CloseDBSP return slot items to bag",
+          "DBTI validates identify scrolls and exchange charms before sending CM_TreasureIdentify or CM_ExchangeItem",
+          "DBSP validates mysterious equipment, scrolls and parchment before sending server messages"
+        ]
+      },
+      "playSceneIntegration": {
+        "oldFile": "MirClient/PlayScn.pas",
+        "lines": "1272-1275, 1860-1861",
+        "rules": [
+          "g_RareBoxWindow.Run is executed during ProcessObecjts",
+          "g_RareBoxWindow.DrawEff is drawn during PlayScene effect pass"
+        ]
+      }
+    }
+  ],
+  "migrationRules": [
+    "PlayScene render order must remain map, objects/events/items/actors, item shine, actor/effect blend, fog/light, DWinMan UI, top screen messages.",
+    "Game windows should be driven from old FState controls and resource indices, not redrawn as C# rectangles.",
+    "Backpack grid index starts at 6: ACol + ARow * DItemGrid.ColCount + 6.",
+    "Moving item drawing must preserve gold special case, stack count text and reserve[3] shine branches.",
+    "Mini map must preserve both 120x120 local mode and MINIMAPSIZE full-map mode with actor dots, map labels and path dots.",
+    "Merchant command links must process local @@/@ commands before sending CM_MERCHANTDLGSELECT.",
+    "SpotDlgMode and MenuDlgMode are shared state machines for sell, repair, storage, bind, unbind, exchange book, make drug, detail menu and saved items.",
+    "DWinCtl real-area hit testing and event propagation are intentionally not marked complete by this extraction."
+  ],
+  "notCoveredByThisExtraction": [
+    "SceneUI/DWinCtl.pas control tree, transparent hit testing, parent-child coordinate transforms and event propagation order.",
+    "SceneUI/WIL.pas image container decoding, palette, transparent color, m_wPx/m_wPy offsets and package lookup.",
+    "MirClient/SoundUtil.pas and Library/sound2.lst complete audio ID mapping and timing.",
+    "MirClient/MShare.pas and Grobal2.pas complete constants table.",
+    "New C# legacy UI implementation and pixel-level migration of each window."
+  ]
+}

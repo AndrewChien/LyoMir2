@@ -1,0 +1,53 @@
+{
+  "id": "actor-auto-dig-sit-action-gate-state",
+  "planItems": [
+    "J. 挖矿开始：按旧矿镐、地图、站位、动作锁和起手声音拦截。",
+    "J. 割肉/挖尸请求：按旧尸体选择、距离、m_boItemExplore 和动作锁进入发送。"
+  ],
+  "scope": "阶段性迁移旧自动挖矿/割肉发送门控：自动 dig/sit tick、Alt+左键割肉即时发送和矿镐重击开始均需同时满足本地冷却、ServerAcceptNextAction 和 IsUnLockAction 后才真正发动作。",
+  "status": "actor_auto_dig_sit_action_gate_partial",
+  "checked": false,
+  "notCheckedReason": "本轮只补动作锁门控和矿镐重击被锁时保留自动挖状态；矿镐装备/地图限制、起手声音、割肉/挖尸结果、失败恢复和完整动作互斥仍未完整迁移。",
+  "legacySources": [
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "5540-5546",
+      "rule": "矿镐重击开始在前方不可走或 Shift 强制时，只有 CanNextAction、ServerAcceptNextAction 和 CanNextHit 都通过才发送 CM_HEAVYHIT，但仍置 g_boAutoDig=True 并退出。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "5551-5574",
+      "rule": "Alt+左键割肉只在 CanNextAction 和 ServerAcceptNextAction 通过后发送 CM_BUTCH、CM_SITDOWN 并置 g_boAutoSit=True。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "5954-5982",
+      "rule": "自动挖矿/割肉 tick 需要 CanNextAction、ServerAcceptNextAction，并且自动挖矿还受 CanNextHit 攻击冷却约束。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "7668-7703",
+      "rule": "ServerAcceptNextAction 在摆摊或 ActionLock 未超时时拒绝；CanNextAction 依赖自身 idle、状态位和眩晕延迟。"
+    }
+  ],
+  "implemented": [
+    "LegacyMouseActionStateRules 新增 CanSendAutoDigOrSitAction，合并本地冷却、ServerAcceptNextAction 和 IsUnLockAction 三个发送门控。",
+    "TickLegacyAutoDigSit 在自动挖矿和自动割肉重复发送前检查动作锁门控，锁住时不刷新 lastSend 时间。",
+    "Alt+左键割肉即时发送接入同一动作锁门控，避免旧 ActionLock 未释放时提前发 CM_BUTCH/CM_SITDOWN。",
+    "矿镐重击开始接入同一动作锁门控；若被锁阻止发送，仍按旧端保留自动挖状态，待后续 tick 重试。"
+  ],
+  "tests": [
+    {
+      "name": "LegacyAutoDigSitTickGatesRepeatedSends",
+      "covers": [
+        "自动 dig/sit 基础保持条件和冷却间隔",
+        "cooldownReady、ServerAcceptNextAction、IsUnLockAction 必须同时为真才允许发送",
+        "ServerAcceptNextAction 或 IsUnLockAction 拒绝时保持等待"
+      ]
+    }
+  ],
+  "verification": {
+    "expectedPassedChecks": 654,
+    "fullBuild": "dotnet build LyoMir2Client.sln -c Release"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏底栏英雄能量、英雄荣耀按钮与连击准备 HUD：旧 SERIESSKILL=True 分支的 WMain[1127..1129]、opUI[62]、WMain[1120/1121..1126] 资源、坐标和闪烁时序。",
+  "status": "main_game_bottom_hero_energy_series_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖英雄能量/荣耀按钮和连击准备 HUD 子集；头像、PK/安全区、完整状态图标、所有提示热区和遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "41",
+      "summary": "SERIESSKILL=True，旧客户端实际进入连击资源分支。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2552-2557",
+      "summary": "DBHeroEnergy.Left=SCREENWIDTH-197、Top=86；DBHeroGlory.Left=SCREENWIDTH-79、Top=152。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8936-8966",
+      "summary": "英雄存在且 m_nHeroEnergy>0 时，SERIESSKILL 分支使用 g_WMainImages[1127] 背景，能量类型 0 强制亮，类型 1 每 400ms、类型 2 每 150ms 翻转，填充用 WMain[1128/1129] 并按 Round(height/max*(max-energy)) 从顶部裁剪，绘制到 SCREENWIDTH-195、SCREENHEIGHT-131+rc.Top。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8999-9005",
+      "summary": "英雄存在时绘制 g_opui[g_sGloryButton]，并在 SCREENWIDTH-39、SCREENHEIGHT-95 TextOut 英雄荣耀点数，即使点数为 0 也不跳过。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9008-9023",
+      "summary": "SERIESSKILL 分支中 g_MagicList2.Count>0 时默认 WMain[1120]；若 g_SeriesSkillReady 且 g_SeriesSkillStep>0，每 350ms 闪烁并使用 WMain[1119 + min(3, step)*2 + flash]，绘制到 SCREENWIDTH-195、SCREENHEIGHT-150。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "901-941",
+      "summary": "g_sGloryButton=62。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHeroHudRules.cs",
+      "summary": "新增英雄能量、荣耀按钮和连击准备 HUD 资源索引、坐标、裁剪和闪烁规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制改用 WMain[1127..1129] 英雄能量 SERIESSKILL 分支；英雄存在时绘制 opUI[62] 荣耀按钮和 0 值荣耀文本；按 g_MagicList2 等价列表绘制连击准备图标，不再使用 WMain3[410..412] 或白图 fallback。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomHeroHudRules 行为测试，覆盖资源索引、坐标、闪烁间隔、裁剪公式、荣耀按钮和连击准备图标索引。"
+    }
+  ],
+  "coveredState": [
+    "旧 SERIESSKILL=True 分支的英雄能量资源从 WMain3[410..412] 修正为 WMain[1127..1129]。",
+    "英雄能量背景、填充坐标和从顶部裁剪公式已按旧源码固化。",
+    "英雄荣耀按钮使用 opUI[62]，英雄存在时绘制按钮和荣耀文本，荣耀点 0 不再被跳过。",
+    "连击准备 HUD 已按旧 g_MagicList2.Count>0 可见、WMain[1120] 默认、WMain[1121..1126] 准备闪烁和 350ms 节奏接入。"
+  ],
+  "notCompleted": [
+    "g_MagicList2 与新端魔法列表的等价性目前通过 BuildLegacySeriesSkillList 推导，完整旧列表生命周期和内存级副作用仍未迁移。",
+    "英雄能量/荣耀按钮透明命中、提示、点击业务和完整 DBHeroEnergy/DBHeroGlory 控件树仍未完整迁移。",
+    "主 HUD 的头像、PK/安全区、其它状态图标、完整遮挡顺序和所有提示热区仍属于后续待办。"
+  ]
+}

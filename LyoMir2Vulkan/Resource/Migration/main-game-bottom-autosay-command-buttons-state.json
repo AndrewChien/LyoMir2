@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏内底栏 DBAotoSay 与 DBCommand 的旧资源、坐标、提示、TDButton 捕获释放时序、ClickCount=csNorm 点击音、点击文本、CmdLine.txt 自定义命令加载删除、命令菜单回填和自动喊话发送门控，并固化 DBHideChat 旧隐藏边界。",
+  "status": "main_game_bottom_autosay_command_buttons_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 DBAotoSay/DBCommand 的阶段绘制、提示、TDButton 基础 MouseDown/Move/Up 捕获释放、csNorm 点击音、CmdLine.txt 自定义命令加载删除、菜单和自动喊话发送门控；DBHideChat 只覆盖旧隐藏边界，完整 TDButton/TDHint 控件树、透明命中和完整聊天窗口仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2469-2477,2579-2587",
+      "summary": "DBAotoSay 使用 WMain3[288]、Left=176、Top=120+22*4、Tag=1；DBCommand 使用 WMain3[284]、Left=176、Top=120+22*5。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "binary dfm property stream",
+      "summary": "DBAotoSay.OnDirectPaint=DBRefuseSayDirectPaint，OnClick=DBRefuseSayClick；DBCommand.OnDirectPaint=DMsgDlgOkDirectPaint，OnClick=DBCommandClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1519-1534",
+      "summary": "DxHint1 读取 CmdLine.txt 非空行后追加四个内置命令；Width=128，Height=20*Count+8，屏幕 Top=600-Height。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16369-16376",
+      "summary": "DBotMouseMove 为 DBAotoSay/DBCommand 设置 自动喊话开关/游戏命令 提示并启用 showleft=True。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "23833-23858",
+      "summary": "DxHint1ChangeSelect 将末四项映射为 @传、!!、!~、!，其它项 Trim 后回填聊天输入。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24643-24647",
+      "summary": "DBCommandClick 切换 DxHint1.Visible。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1495-1558",
+      "summary": "TDButton.MouseDown 先检查 GetTickCount-ClickInv<=150，150ms 内不捕获且不置 Downed；MouseUp 只在仍 Downed 且 InRange 时触发。"
+    },
+    {
+      "source": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "binary dfm property stream; 5074-5081",
+      "summary": "DBAotoSay/DBCommand/DBHideChat 均为 ClickCount=csNorm 且绑定 OnClickSound=DLoginNewClickSound；csNorm 映射普通按钮点击音。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2447,21038-21041",
+      "summary": "DBHideChat 初始化 Visible=False；点击过程只切换 DBChat.Visible。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBHideChat binary object",
+      "summary": "DBHideChat 为 DParent=DBChatWin，DFM Left=252、Top=422、Width=18、Height=17、Caption=X。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4854-4864",
+      "summary": "DMsgDlgOkDirectPaint 在 Downed=True 时绘制 FaceIndex+1，因此 DBCommand down 态使用 WMain3[285]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "27946-27964",
+      "summary": "DBAotoSay 点击切换 Tag，开启时记录可见聊天输入文本，关闭时清空文本；聊天板提示前景 GetRGB(219)，背景 clWhite。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9624-9629,15451-15457",
+      "summary": "SM_SERVERCONFIG2.AutoSay 控制 DBAotoSay.Visible；本地开启、文本非空且严格超过 30 秒时 SendSay。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomChatUtilityButtonRules.cs",
+      "summary": "新增 DBAotoSay/DBCommand/DBHideChat 阶段规则、自动喊话切换结果、30 秒发送门控、TDButton 150ms ClickInv 预节流、csNorm 点击音、DBHideChat 默认隐藏与同按钮释放规则、DxHint1 菜单尺寸/行命中/命令回填规则，并补 CmdLine.txt UTF-8/GBK 读取与加载后删除结果。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "扩展底栏提示枚举，接入 自动喊话开关、游戏命令、隐藏，其中 DBAotoSay/DBCommand 使用旧 drawLeft=True。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "绘制 DBAotoSay/DBCommand，保存热区，启动时加载并删除 CmdLine.txt 自定义命令，左键 MouseDown 预节流/捕获按钮，MouseMove 离开/移回更新 pressed，MouseUp 同按钮释放后先播放普通按钮音，再切换自动喊话或命令菜单，菜单选择回填聊天输入，并在逻辑 tick 中按旧严格 30 秒门控发送自动喊话；后续已接入 WMain3 FaceIndex 透明像素命中。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展底栏聊天工具按钮测试，覆盖坐标、资源索引、提示、自动喊话文本/颜色/发送门控、菜单尺寸、行命中、命令回填、UTF-8/GBK 自定义命令读取、加载后删除、150ms ClickInv、同按钮释放、csNorm 点击音和 DBHideChat 隐藏边界。"
+    }
+  ],
+  "coveredState": [
+    "DBAotoSay 只在服务端 AutoSay 配置开启时绘制；关闭配置会清理本地阶段状态。",
+    "DBAotoSay Tag=0 绘制 WMain3[288] 并表示开启，Tag=1 绘制 WMain3[289] 并表示关闭。",
+    "DBAotoSay 点击提示前景使用旧调色板 219，背景始终 clWhite。",
+    "DBAotoSay 开启时记录当前可见聊天输入文本；输入不可见或为空时记录为空，后续 tick 不发送。",
+    "自动喊话发送门控使用旧严格 >30000ms。",
+    "DBCommand 绘制普通态 WMain3[284]，MouseDown 捕获且仍停留按钮内时绘制 down 态 WMain3[285]。",
+    "DBAotoSay/DBCommand 点击必须 MouseUp 仍在同一按钮内才触发，MouseMove 离开会清除 pressed 态；150ms 内重复点击在 MouseDown 阶段按旧 ClickInv 预节流，不捕获也不执行业务。",
+    "DBAotoSay/DBCommand 成功 MouseUp 时按旧 csNorm 播放普通按钮点击音。",
+    "DBCommand 启动菜单会读取 CmdLine.txt 非空行，按旧格式补左右空格，读取成功后立即删除文件。",
+    "CmdLine.txt 支持 UTF-8 无 BOM/BOM 和旧 GBK/ANSI 中文文本，避免中文自定义命令乱码。",
+    "DBCommand 菜单内置四项回填 !、!~、!!、@传，并调用现有聊天输入打开逻辑。",
+    "DBAotoSay/DBCommand 悬停提示使用旧 Top-2、clBlack、drawUp=True、drawLeft=True。",
+    "DBHideChat 只固化提示文本 隐藏、非 drawLeft、旧默认隐藏、DFM 252,422,18,17 和 DBChat.Visible 取反语义；旧端初始化即 Visible=False，当前不接入绘制/点击。"
+  ],
+  "notCompleted": [
+    "DBHideChat 旧隐藏按钮的完整控件树、父子坐标、透明命中和可见性来源尚未迁移。",
+    "DBAotoSay/DBCommand 已阶段接入旧 WMain3 FaceIndex 透明像素命中，但尚未接入完整 TDButton hover/disabled 全状态和真实控件树。",
+    "DxHint1 当前是阶段自绘菜单，尚未进入完整旧 TDHint 控件树、键盘选择、禁用项、父控件焦点链和遮挡冒泡。",
+    "完整聊天窗口 DBChat/DBChatWin/DMBChat、聊天输入 IME/选区/右键菜单、系统剪贴板和真实字体度量仍未完整迁移。",
+    "主 HUD 底栏整体控件树、透明像素命中、头像、PK/安全区、状态图标、快捷栏和完整提示框绘制仍未完成。"
+  ],
+  "verified": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release，396 项 PASS",
+    "dotnet build LyoMir2Client.sln -c Release，0 错误"
+  ]
+}

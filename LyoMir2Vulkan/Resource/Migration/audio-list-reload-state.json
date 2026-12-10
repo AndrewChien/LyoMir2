@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-26",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性补齐旧音频列表下载完成后的数据层重载：sound.lst/sound2.lst 合并进声音列表，BGList.lst 或文件名包含 91 的 .lst 追加进背景音乐列表，失败保留既有列表并按原始文件名继续请求下载。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只补齐 sound.lst/sound2.lst/BGList.lst 下载完成后的重载数据层和 sound list 旧分隔符解析；完整音频 ID 覆盖、真实下载协议、特殊地图 BGList 播放选择和完整 OpenAL/BASS 语义仍未迁移。"
+    },
+    {
+      "item": "基于旧源码实现场景 BGM 切换：登陆、选角、进游戏、换地图、死亡/复活、特殊地图。",
+      "checked": false,
+      "reason": "BGList.lst 已可加载和下载后追加到数据层，但旧源码中仍未找到播放时查询 FBGMusicList 的调用点；特殊地图 BGList 实际播放选择仍未迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/uLocalMessageer.pas:260-271",
+      "rule": "下载完成文件扩展名为 .lst 时，文件名包含 91 调用 LoadBGMusicList，否则调用 LoadSoundList。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:1105-1133",
+      "rule": "LoadSoundList 按 ':', space, tab 分隔声音 ID 与文件名；文件缺失时 AddDownLoadFile(flname)。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:1137-1165",
+      "rule": "LoadBGMusicList 按 ':', space, tab 分隔地图名与文件名；文件缺失时 AddDownLoadFile(flname)。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:1288-1293",
+      "rule": "初始化时加载 sound2.lst/sound.lst 后调用 LoadBGMusicList('.\\wav\\BGList.lst')。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Audio/MirSoundList.cs",
+      "summary": "新增旧分隔符解析入口和 Count/Merge，支持冒号、空格、Tab 分隔的 sound list 行。"
+    },
+    {
+      "file": "MirClient.Audio/MirBgMusicList.cs",
+      "summary": "新增 Append，保留旧 LoadBGMusicList 多次调用追加背景音乐列表项的数据层语义。"
+    },
+    {
+      "file": "MirClient.Audio/MirSoundManager.cs",
+      "summary": "新增 ReloadLegacyListFile；普通 .lst 重载声音列表，BGList.lst 或文件名包含 91 的 .lst 重载背景音乐列表；失败保留旧表并按原始文件名触发 DownloadFileRequested。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 MirSoundManagerReloadsLegacyListFilesAfterDownloads，覆盖下载后列表重载、91.lst 分支、追加/合并和失败保留。"
+    }
+  ],
+  "implementedRules": {
+    "soundListParseSeparators": [":", "space", "tab"],
+    "downloadedSoundListReload": "ReloadLegacyListFile('.\\wav\\sound2.lst') 或普通 .lst 文件合并到现有 sound list 数据层。",
+    "downloadedBgListReload": "ReloadLegacyListFile('.\\wav\\BGList.lst') 或文件名包含 91 的 .lst 文件追加到现有 BGList 数据层。",
+    "failedListReload": "重载失败时不清空现有列表，并按原始文件名触发 DownloadFileRequested(fileName, false)。"
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "MirSoundManagerReloadsLegacyListFilesAfterDownloads"
+    ],
+    "expectedPassedChecks": 251
+  },
+  "notCompleted": [
+    "真实微端下载协议、socket 消息格式和下载完成事件接线仍未完整迁移；当前只提供可调用的数据层入口。",
+    "BGList.lst 和 91.lst 已可下载后追加到数据层，但特殊地图何时按该列表覆盖 SM_MAPDESCRIPTION.Recog 的数字 MP3 仍未接入。",
+    "旧 LoadSoundList/LoadBGMusicList 多次调用后内存释放、重复项排序和旧 TStringList 对象生命周期细节未逐项模拟；当前只覆盖对运行时查询有影响的合并/追加与失败保留语义。"
+  ]
+}

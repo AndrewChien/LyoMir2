@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移商城 DGameShop 的 DGridShop1/DGridShop2 旧 TDGrid MouseDown 捕获与 MouseUp 同格释放触发。",
+  "status": "main_mall_tdgrid_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有网格、列表和滚动控件补齐 hover、选中、拖拽、分页、双击、右键、滚轮、数据绑定和逐窗口绘制。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖商城主/热销商品格 MouseDown 捕获、MouseUp 同格释放触发和基础命中边界；后续已补分类 tag 可视状态、按钮 Downed 叠绘、页码文字和有点击业务按钮透明命中，并核准商城 TDGrid 本身无贴图透明像素分支；后续已补右键同格选择、无 MouseMove/双击/滚轮商城专属业务边界；选中态绘制、完整事件冒泡和服务端失败弹框仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1987-2065",
+      "summary": "TDGrid MouseDown 命中控件后记录 SelectCell/DownPos 并捕获；MouseUp 只有释放格与 SelectCell 相同才调用 OnGridSelect。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1999-2007",
+      "summary": "GetColRow 使用 FColWidth/FRowHeight 计算 ACol/ARow，控件命中使用左闭右开矩形边界。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2022-2030",
+      "summary": "DGridShop1 使用 180,58,328x266；DGridShop2 使用 518,66,88x320。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16881-16901",
+      "summary": "DGridShop1GridSelect 在有效索引时选中主商品、清空热销索引、设置展示特效并播放玻璃点击音。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16964-16982",
+      "summary": "DGridShop2GridSelect 在有效索引时选中热销商品、清空主商品索引、设置展示特效并播放玻璃点击音。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMallWindowRules.cs",
+      "summary": "新增 LegacyMallGridKind、LegacyMallGridHit、主/热销格命中计算和同格释放判定。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _mallGridCaptured；商城格 MouseDown 只捕获，MouseUp 同格释放才 SelectMallItem 并播放旧玻璃点击音；后续已移除商城右键直接关窗行为并补右键格子选择。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展商城规则测试，覆盖主/热销格命中、同格释放、不同格不触发和主格底部剩余区域。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，商城完整窗口和完整 TDGrid 行为继续保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "追加商城 DGridShop1/DGridShop2 阶段审查记录。"
+    }
+  ],
+  "coveredState": [
+    "DGridShop1 与 DGridShop2 不再在 MouseDown 立即选中商品。",
+    "MouseUp 仍在同一格时才触发商品选中、说明区刷新、展示特效初始化和玻璃点击音。",
+    "MouseDown 后移到其它格或控件外释放会消费事件但不执行业务。",
+    "DGridShop1 控件底部剩余 1px 只消费事件，不作为 2x5 可见业务格。"
+  ],
+  "notCompleted": [
+    "旧 TDGrid 右键同格选择、无 OnGridMouseMove、无 OnDblClick 和无商城网格专属滚轮边界已由后续阶段核准；商城 TDGrid 本身无贴图透明像素分支已由后续阶段核准；完整事件冒泡仍未完整迁移。",
+    "商品格选中态绘制仍未完整接入旧 gdSelected 语义。",
+    "旧源码未给商城 TDGrid 绑定 OnGridMouseMove；旧字体度量、入口按钮完整控件树、DButtonShopEffect 无业务捕获消费和服务端失败弹框仍未完整迁移。",
+    "商城购买/赠送协议和弹框链路未在本轮改变。"
+  ]
+}

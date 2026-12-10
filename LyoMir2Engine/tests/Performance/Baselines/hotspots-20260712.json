@@ -1,0 +1,253 @@
+﻿{
+  "SchemaVersion": 1,
+  "CapturedAtUtc": "2026-07-12T04:40:54.7229687+00:00",
+  "TracePath": "G:\\DotnetGames\\LyoMir2\\LyoMir2\\artifacts\\performance\\hotspots-run\\s1-s4.nettrace",
+  "TotalCpuSamples": 1599,
+  "TotalSampledAllocationBytes": 671953592,
+  "TotalContentions": 0,
+  "Cpu": [
+    {
+      "Name": "Performance.LoadTests.Scenarios.MonsterAiScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "Value": 631,
+      "Percent": 39.462163852407755
+    },
+    {
+      "Name": "Performance.LoadTests.Scenarios.MovementVisibilityScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "Value": 393,
+      "Percent": 24.577861163227016
+    },
+    {
+      "Name": "Performance.LoadTests.Scenarios.GroupBattleScriptScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "Value": 99,
+      "Percent": 6.191369606003752
+    },
+    {
+      "Name": "System.Buffer._ZeroMemory(unsigned int8\u0026,unsigned int)",
+      "Value": 68,
+      "Percent": 4.252657911194497
+    },
+    {
+      "Name": "System.Diagnostics.Stopwatch.GetElapsedTime(int64)",
+      "Value": 45,
+      "Percent": 2.8142589118198873
+    },
+    {
+      "Name": "System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter\u00601[System.__Canon].OnTryRead(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,!0\u0026)",
+      "Value": 29,
+      "Percent": 1.813633520950594
+    },
+    {
+      "Name": "Performance.LoadTests.Scenarios.LoginPersistenceScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "Value": 22,
+      "Percent": 1.3758599124452784
+    },
+    {
+      "Name": "Performance.LoadTests.Scenarios.ScenarioMetricsCollector.RecordTick(int64)",
+      "Value": 21,
+      "Percent": 1.3133208255159474
+    },
+    {
+      "Name": "Performance.LoadTests.Scenarios.ScenarioMetricsCollector.RecordDatabaseLatency(int64)",
+      "Value": 11,
+      "Percent": 0.6879299562226392
+    },
+    {
+      "Name": "System.Text.Json.Serialization.JsonConverter\u00601[System.__Canon].TryRead(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,!0\u0026,bool\u0026)",
+      "Value": 11,
+      "Percent": 0.6879299562226392
+    },
+    {
+      "Name": "System.Text.Json.Serialization.JsonCollectionConverter\u00602[System.__Canon,System.Int32].OnTryRead(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,!0\u0026)",
+      "Value": 10,
+      "Percent": 0.6253908692933083
+    },
+    {
+      "Name": "System.Buffers.IndexOfAnyAsciiSearcher.IndexOfAnyVectorized(unsigned int8\u0026,int32,value class System.Runtime.Intrinsics.Vector256\u00601\u003Cunsigned int8\u003E\u0026)",
+      "Value": 9,
+      "Percent": 0.5628517823639775
+    },
+    {
+      "Name": "System.Text.Json.Serialization.Metadata.JsonPropertyInfo\u00601[System.Int32].GetMemberAndWriteJson(class System.Object,value class System.Text.Json.WriteStack\u0026,class System.Text.Json.Utf8JsonWriter)",
+      "Value": 9,
+      "Percent": 0.5628517823639775
+    },
+    {
+      "Name": "System.Text.Json.Serialization.Converters.ObjectDefaultConverter\u00601[System.__Canon].OnTryWrite(class System.Text.Json.Utf8JsonWriter,!0,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.WriteStack\u0026)",
+      "Value": 8,
+      "Percent": 0.5003126954346466
+    },
+    {
+      "Name": "System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter\u00601[System.__Canon].TryLookupConstructorParameter(value class System.Text.Json.ReadStack\u0026,value class System.Text.Json.Utf8JsonReader\u0026,class System.Text.Json.JsonSerializerOptions,class System.Text.Json.Serialization.Metadata.JsonParameterInfo\u0026)",
+      "Value": 8,
+      "Percent": 0.5003126954346466
+    },
+    {
+      "Name": "System.Text.Json.JsonSerializer.WriteBytes(!!0\u0026,class System.Text.Json.Serialization.Metadata.JsonTypeInfo\u00601\u003C!!0\u003E)",
+      "Value": 7,
+      "Percent": 0.4377736085053158
+    },
+    {
+      "Name": "System.Text.Json.Serialization.JsonConverter\u00601[System.__Canon].TryWrite(class System.Text.Json.Utf8JsonWriter,!0\u0026,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.WriteStack\u0026)",
+      "Value": 7,
+      "Percent": 0.4377736085053158
+    },
+    {
+      "Name": "System.Globalization.CultureData.GetLocaleInfoCore(value class LocaleNumberData)",
+      "Value": 6,
+      "Percent": 0.37523452157598497
+    },
+    {
+      "Name": "System.Text.Json.Utf8JsonReader.ConsumeValue(unsigned int8)",
+      "Value": 6,
+      "Percent": 0.37523452157598497
+    },
+    {
+      "Name": "System.Text.Json.Serialization.Converters.LargeObjectWithParameterizedConstructorConverter\u00601[System.__Canon].InitializeConstructorArgumentCaches(value class System.Text.Json.ReadStack\u0026,class System.Text.Json.JsonSerializerOptions)",
+      "Value": 5,
+      "Percent": 0.31269543464665417
+    }
+  ],
+  "Allocations": [
+    {
+      "TypeName": "System.Text.Json.ReadStackFrame[]",
+      "Frame": "System.Text.Json.ReadStack.Push()",
+      "SampledBytes": 192761048,
+      "Samples": 1808,
+      "Percent": 28.68666084904268
+    },
+    {
+      "TypeName": "System.Text.Json.WriteStackFrame[]",
+      "Frame": "System.Text.Json.WriteStack.Push()",
+      "SampledBytes": 105654904,
+      "Samples": 991,
+      "Percent": 15.723541812691137
+    },
+    {
+      "TypeName": "AccountState",
+      "Frame": "Performance.LoadTests.Scenarios.LoginPersistenceScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "SampledBytes": 70802328,
+      "Samples": 664,
+      "Percent": 10.53678837987371
+    },
+    {
+      "TypeName": "System.Text.Json.ReadStackFrame[]",
+      "Frame": "System.Text.Json.ReadStack.EnsurePushCapacity()",
+      "SampledBytes": 65548840,
+      "Samples": 615,
+      "Percent": 9.754965339927821
+    },
+    {
+      "TypeName": "System.Text.Json.WriteStackFrame[]",
+      "Frame": "System.Text.Json.WriteStack.EnsurePushCapacity()",
+      "SampledBytes": 41775808,
+      "Samples": 392,
+      "Percent": 6.217067442955197
+    },
+    {
+      "TypeName": "System.Byte[]",
+      "Frame": "System.Text.Json.JsonSerializer.WriteBytes(!!0\u0026,class System.Text.Json.Serialization.Metadata.JsonTypeInfo\u00601\u003C!!0\u003E)",
+      "SampledBytes": 35060032,
+      "Samples": 329,
+      "Percent": 5.217626993502254
+    },
+    {
+      "TypeName": "AccountState",
+      "Frame": "dynamicClass..ctor(class System.Object[])",
+      "SampledBytes": 23859008,
+      "Samples": 224,
+      "Percent": 3.5506928282035286
+    },
+    {
+      "TypeName": "System.String",
+      "Frame": "System.Text.Json.JsonReaderHelper.TranscodeHelper(value class System.ReadOnlySpan\u00601\u003Cunsigned int8\u003E)",
+      "SampledBytes": 22698216,
+      "Samples": 213,
+      "Percent": 3.37794399348936
+    },
+    {
+      "TypeName": "System.Int64",
+      "Frame": "System.Text.Json.Serialization.JsonConverter\u00601[System.Int64].TryReadAsObject(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,class System.Object\u0026)",
+      "SampledBytes": 19833424,
+      "Samples": 186,
+      "Percent": 2.9516062174722326
+    },
+    {
+      "TypeName": "System.Byte[]",
+      "Frame": "System.ReadOnlyMemory\u00601[System.Byte].ToArray()",
+      "SampledBytes": 17266104,
+      "Samples": 162,
+      "Percent": 2.569538165367825
+    },
+    {
+      "TypeName": "System.Text.Json.ArgumentState",
+      "Frame": "System.Text.Json.ReadStack.Push()",
+      "SampledBytes": 15987080,
+      "Samples": 150,
+      "Percent": 2.3791940679141423
+    },
+    {
+      "TypeName": "System.Int32",
+      "Frame": "System.Text.Json.Serialization.Converters.LargeObjectWithParameterizedConstructorConverter\u00601[System.__Canon].ReadAndCacheConstructorArgument(value class System.Text.Json.ReadStack\u0026,value class System.Text.Json.Utf8JsonReader\u0026,class System.Text.Json.Serialization.Metadata.JsonParameterInfo)",
+      "SampledBytes": 12033400,
+      "Samples": 113,
+      "Percent": 1.7908081961707856
+    },
+    {
+      "TypeName": "System.Int32[]",
+      "Frame": "System.Collections.Generic.List\u00601[System.Int32].set_Capacity(int32)",
+      "SampledBytes": 10772064,
+      "Samples": 101,
+      "Percent": 1.6030964233613323
+    },
+    {
+      "TypeName": "System.Int32[]",
+      "Frame": "Performance.LoadTests.Scenarios.MovementVisibilityScenario.Execute(value class Performance.LoadTests.Scenarios.ScenarioRunOptions,class Performance.LoadTests.Scenarios.ScenarioMetricsCollector)",
+      "SampledBytes": 10486000,
+      "Samples": 10,
+      "Percent": 1.5605244357410921
+    },
+    {
+      "TypeName": "System.Int32[]",
+      "Frame": "System.Text.Json.Serialization.JsonCollectionConverter\u00602[System.__Canon,System.Int32].OnTryRead(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,!0\u0026)",
+      "SampledBytes": 7136960,
+      "Samples": 67,
+      "Percent": 1.0621209686159399
+    },
+    {
+      "TypeName": "System.Int32[]",
+      "Frame": "System.Collections.Generic.List\u00601[System.Int32].ToArray()",
+      "SampledBytes": 4576432,
+      "Samples": 43,
+      "Percent": 0.6810637006015141
+    },
+    {
+      "TypeName": "System.Int32",
+      "Frame": "System.Text.Json.Serialization.JsonConverter\u00601[System.Int32].TryReadAsObject(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,class System.Object\u0026)",
+      "SampledBytes": 2876152,
+      "Samples": 27,
+      "Percent": 0.4280283689591468
+    },
+    {
+      "TypeName": "System.String",
+      "Frame": "System.String.CreateStringFromEncoding(unsigned int8*,int32,class System.Text.Encoding)",
+      "SampledBytes": 2664520,
+      "Samples": 25,
+      "Percent": 0.3965333367843653
+    },
+    {
+      "TypeName": "System.Collections.Generic.List\u00601[System.Int32]",
+      "Frame": "System.Text.Json.Serialization.Converters.ArrayConverter\u00602[System.__Canon,System.Int32].CreateCollection(value class System.Text.Json.Utf8JsonReader\u0026,value class System.Text.Json.ReadStack\u0026,class System.Text.Json.JsonSerializerOptions)",
+      "SampledBytes": 2237320,
+      "Samples": 21,
+      "Percent": 0.33295751769714477
+    },
+    {
+      "TypeName": "System.Collections.Generic.List\u00601[System.Int32]",
+      "Frame": "System.Text.Json.Serialization.JsonCollectionConverter\u00602[System.__Canon,System.Int32].OnTryRead(value class System.Text.Json.Utf8JsonReader\u0026,class System.Type,class System.Text.Json.JsonSerializerOptions,value class System.Text.Json.ReadStack\u0026,!0\u0026)",
+      "SampledBytes": 2132000,
+      "Samples": 20,
+      "Percent": 0.31728381623116614
+    }
+  ],
+  "Contentions": []
+}

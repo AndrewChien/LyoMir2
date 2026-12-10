@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 元宝交易两个旧窗口：订单明细 DWYbDealItems 的旧资源绘制、TDButton 捕获释放、提示锚点、m_YbItemIndex 命中区间、状态文本、开窗守卫、动作发送守卫和服务端结果旧弹框文本，以及发起寄售 DWYBDealDlg 的基础资源框、物品格、输入区、CM_POSTSELL 发送、SM_POST_FAIL2 收口、DGridYBDeal 物品槽移动源索引和移动物点击网格后的 AddYbDealItem 首空槽放回语义。",
+  "status": "main_yb_deal_dialog_additem_first_empty_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前已阶段迁移 DWYbDealItems 的旧背景、按钮、文本列、四颗 TDButton 捕获释放/按下态/透明命中/点击音、物品提示锚点、m_YbItemIndex 本地命中区间、MakeIndex=1 提示屏蔽、过期/正常状态文本、nCount<=0/窗口已可见开窗守卫、购买/取消收购/取消出售动作发送守卫和服务端结果旧弹框文本，以及 DWYBDealDlg 的旧背景、按钮、物品格、目标角色/元宝输入、金刚石槽、CM_POSTSELL 打包发送、SM_POST_FAIL2 成功清槽/失败返包、物品槽 g_MovingItem.Index=-idx-30 数据来源和移动物点击 DGridYBDeal 后旧 AddYbDealItem 首空槽放入；但 TDButton/TDGrid/TDEdit 完整事件顺序、hover/disabled、阻塞式输入、完整跨窗口移动互斥和 Main.cs 其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawYbDealUi 停用 DWYbDealItems 的 _whiteTexture fallback，并继续补齐明细窗按钮捕获释放、按下态、透明命中、点击音、旧提示锚点、m_YbItemIndex 命中区间、MakeIndex=1 提示屏蔽、交易状态文本和动作发送入口；新增 ShowLegacyYbDealServerMessage，把元宝交易结果接入旧消息框回调；新增 TryDrawYbDealPostDialogUi、@@dealybme 命令入口、物品格点击/拖拽、输入区点击、Enter/Esc 键和 SM_POST_FAIL2 结果接线；DGridYBDeal 物品槽拿起使用旧 g_MovingItem.Index=-idx-30，移动物点击任意寄售格时不再按目标格交换，改为旧 AddYbDealItem 首空槽放入。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealWindowRules.cs",
+      "summary": "新增 DWYbDealItems 的窗口资源、按钮布局、按下态资源、文本/物品行坐标、提示锚点、m_YbItemIndex 命中带、MakeIndex=1 提示屏蔽、nCode 状态文本、150ms ClickInv、动作发送守卫和透明像素命中规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/YbDealSystem.cs",
+      "summary": "新增 PostState，打开 DWYbDealItems 时按旧 nCode>9999 生成 过期/正常 状态文本；ShowDialog 在窗口已可见或物品数组为空时返回 false 且不覆盖当前明细；TrySendAction 移除额外商人 ID 拒绝和 250ms 业务层门控。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealServerMessageRules.cs",
+      "summary": "新增元宝交易服务端结果旧 ShowMDlg/DMessageDlg 文本映射，覆盖成功、失败、未知码和 SM_POST_FAIL2 -13/-14 的旧 Format 文本。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealPostWindowRules.cs",
+      "summary": "新增 DGridYBDeal 物品槽移动源索引规则：0..8 号物品槽编码为 -30..-38，第 9 格金刚石数量不作为 g_MovingItem 物品来源。"
+    },
+    {
+      "file": "MirClient.Core/Systems/YbDealPostDialogSystem.cs",
+      "summary": "新增旧寄售发起窗状态系统，阶段覆盖主包裹物品移出/返包、槽内拿起/放回、目标角色/元宝/金刚石输入、TPSInfo 打包、CM_POSTSELL 发送以及 SM_POST_FAIL2 成功清槽/失败返包；新增 TryAddMovingItem，移动物放入和 CancelItemMoving 恢复传入 -idx-30 时均按旧 AddYbDealItem 的首个空物品槽规则返还，不优先固定原槽或目标格交换。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirYbDealMessageHandlers.cs",
+      "summary": "SM_AFFIRMYBDEA_FAIL、SM_CANCELYBSELL_FAIL、SM_QUERYYBSELL_SELL/DEAL 失败、SM_POST_FAIL2 和 SM_OPENDEAL_FAIL 优先走 showLegacyMessage 旧消息框回调；SM_POST_FAIL2 继续驱动 DWYBDealDlg 的成功清槽和失败返包收口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充元宝交易明细窗按钮、m_YbItemIndex 命中边界、MakeIndex=1 提示屏蔽、状态文本、开窗守卫、动作发送守卫、服务端结果旧弹框文本，以及元宝寄售发起窗的选物移出/返包、槽内拖拽、移动物点击网格首空槽放入、旧 -idx-30 移动源编码、CancelItemMoving 首空槽恢复、金刚石范围、稀疏槽位打包和服务端结果收口测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "将 @@dealybme 从“完全未迁移”更新为“已阶段迁移发起窗，但仍未完整完成”，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-yb-deal-dialog-selfdraw-removal.json",
+      "summary": "将记录范围扩展为 DWYbDealItems 与 DWYBDealDlg 两个窗口的阶段迁移说明，并追加 DGridYBDeal 移动物首空槽放入的阶段审查记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3598-3616",
+      "rules": [
+        "DWYbDealItems.Left = 0",
+        "DWYbDealItems.Top = 176",
+        "DWYbDealItems.SetImgIndex(g_WMain3Images, 277)",
+        "DBYbDealItemsClose.Left = 291",
+        "DBYbDealItemsClose.Top = 0",
+        "DBYbDealItemsClose.SetImgIndex(g_WMainImages, 64)"
+      ],
+      "newImplementation": "Main.TryDrawYbDealUi 使用 WMain3[277] 作为订单明细背景，并按 0,176 放置；关闭按钮使用 WMain[64] 建立旧不透明像素热区，按 DccCloseDirectPaint 只在按下态绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3602-3612",
+      "rules": [
+        "DBYbBuyItems 使用 g_WMain3Images[247]，Left=35 Top=182",
+        "DBYbBuyCancel 使用 g_WMain3Images[249]，Left=115 Top=182",
+        "DBYbCalcelSell 使用 g_WMain3Images[251]，Left=195 Top=182"
+      ],
+      "newImplementation": "Main.TryDrawYbDealUi 按模式绘制购买、取消收购或取消出售按钮，三颗按钮按旧 DMsgDlgOkDirectPaint 绘制常态 FaceIndex 和按下态 FaceIndex+1，并通过旧不透明像素热区触发。"
+    },
+    {
+      "file": "MirClient/FState.pas; SceneUI/DWinCtl.pas",
+      "lines": "FState.pas 26321-26361; DWinCtl.pas 1506-1556",
+      "rules": [
+        "DBYbBuyItemsClick、DBYbBuyCancelClick、DBYbCalcelSellClick 只判断 DWYbDealItems.Visible 后关闭窗口并发送协议",
+        "三个动作 Click 处理没有 g_nCurMerchant<=0 拒绝分支",
+        "三个动作 Click 处理没有额外 250ms 业务层门控",
+        "重复点击节流由 TDButton.ClickInv 的 150ms 规则负责"
+      ],
+      "newImplementation": "LegacyYbDealWindowRules 固化 ActionSendCooldownMs=0 和 ActionRequiresCurrentMerchant=false；YbDealSystem.TrySendAction 移除额外商人 ID 拒绝和 250ms 业务层门控。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26140-26216; 26257-26313; 26329-26345",
+      "rules": [
+        "ServerSendYBSell/ServerSendYBDeal 在 nCount<=0 或 DWYbDealItems.Visible 时直接 Exit，不覆盖当前窗口",
+        "ServerSendYBSell/ServerSendYBDeal 在 nCode>9999 时显示 过期，否则显示 正常",
+        "打开 DWYbDealItems 前 m_YbItemIndex := -1",
+        "DWYbDealItemsMouseMove 每次先清空 m_YbItemIndex，再按本地 x=180..280、y>=32、idx=(y-32) div 20、idx<10 命中",
+        "MakeIndex=1 的条目显示 名称+Dura，但不进入 GetMouseItemInfoHint"
+      ],
+      "newImplementation": "LegacyYbDealWindowRules 固化 TryGetItemHoverIndex、ShouldShowItemTooltip 和 GetPostStateText；Main.TryDrawYbDealUi 使用旧本地坐标命中高亮，并屏蔽 MakeIndex=1 的普通物品提示；YbDealSystem.ShowDialog 生成旧 过期/正常 状态文本，并在窗口已可见或无物品时拒绝覆盖。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3571-3595",
+      "rules": [
+        "DWYBDealDlg.Left := SCREENWIDTH - 208 - 30",
+        "DWYBDealDlg.Top := 0",
+        "DWYBDealDlg.SetImgIndex(g_WMain3Images, 209)",
+        "DBYBDealDlgClose.SetImgIndex(g_WMainImages, 64)",
+        "DBYBDealOK.SetImgIndex(g_WMain3Images, 210)",
+        "DBYBDealCalcel.SetImgIndex(g_WMain3Images, 212)",
+        "DEYBDealCharName.Left = 93, Top = 114, Width = 132, Height = 18",
+        "DEYBDealCount.Left = 93, Top = 144, Width = 132, Height = 18",
+        "DGridYBDeal.Left = 15, Top = 29, Width = 36 * 5, Height = 33 * 2"
+      ],
+      "newImplementation": "Main.TryDrawYbDealPostDialogUi 使用 WMain3[209/210/212] 与 WMain[64] 绘制发起寄售窗口，并按旧坐标建立关闭、确定、取消、输入区和 5x2 槽位热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26062-26132; ClMain.pas:7210-7212",
+      "rules": [
+        "@@dealybme 打开 QueryYbSell",
+        "g_boYbDealing := True",
+        "FillChar(g_YbDealItems, SizeOf(g_YbDealItems), #0)",
+        "DBYBDealCalcelClick 调用 YbDealItemReturnBag 并关闭窗口"
+      ],
+      "newImplementation": "Main 的 legacy merchant command 入口接入 @@dealybme，打开 YbDealPostDialogSystem 并显示主包裹；CloseYbDealPostDialog 仍执行已选物品返包。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26075-26124; ClMain.pas:9274-9280",
+      "rules": [
+        "DBYBDealOKClick 校验角色名、元宝数量和物品数量",
+        "psi[0] 写入目标角色和元宝数量",
+        "psi[1..] 写入寄售物品名称和 MakeIndex",
+        "第 10 格可选写入 金刚石 和数量",
+        "发送 CM_POSTSELL",
+        "SM_POST_FAIL2 成功时清空 g_YbDealItems，失败时执行 YbDealItemReturnBag"
+      ],
+      "newImplementation": "YbDealPostDialogSystem 以 TPSInfo 结构打包目标角色、元宝数量、全部非空寄售槽和可选金刚石项，发送 CM_POSTSELL；SM_POST_FAIL2 回包时成功清槽，失败返包。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/ClFunc.pas",
+      "lines": "FState.pas 26041-26055; ClFunc.pas 651-659",
+      "rules": [
+        "DGridYBDealGridSelect 空手点击 0..8 物品槽时设置 g_MovingItem.Index := -idx - 30",
+        "idx=9 走金刚石数量输入，不产生物品 g_MovingItem",
+        "移动物放回 DGridYBDeal 时调用 AddYbDealItem(g_MovingItem.item)",
+        "AddYbDealItem 只扫描 0..8 物品槽，把物品写入第一个空槽"
+      ],
+      "newImplementation": "LegacyYbDealPostWindowRules 固化 -30..-38 物品槽移动源编码；Main.cs 拿起寄售物时写入旧负数索引，移动物点击 DGridYBDeal 任意物品格时不按目标格交换，改由 YbDealPostDialogSystem.TryAddMovingItem 按 AddYbDealItem 的 0..8 首空槽语义放入；RestoreDraggedItem 接到旧负数索引时也按同一首空槽语义恢复。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "9207-9332",
+      "rules": [
+        "SM_AFFIRMYBDEA_FAIL 按 Recog 调用 ShowMDlg 显示交易成功/失败文本",
+        "SM_CANCELYBSELL_FAIL 按 Recog 调用 ShowMDlg 显示取消交易/取消收购结果",
+        "SM_QUERYYBSELL_SELL/DEAL 在 Recog=-1/-2 时调用 ShowMDlg 显示查询失败",
+        "SM_POST_FAIL2 按 Recog 调用 ShowMDlg，-13/-14 用 Format 和 DecodeString(body)",
+        "SM_OPENDEAL_FAIL 按 Recog 调用 DMessageDlg(...,[mbOk])"
+      ],
+      "newImplementation": "LegacyYbDealServerMessageRules 固化旧结果文本；MirYbDealMessageHandlers 优先调用 showLegacyMessage，Main.ShowLegacyYbDealServerMessage 使用 Classic1 OK 模态弹框承载阶段旧消息。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "DWYbDealItems 不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "DWYbDealItems 不再显示 C# 临时英文标题、快捷键说明、动态列表面板和文字按钮。",
+    "DWYbDealItems 的关闭按钮不再绘制非旧端常态 WMain[64] 贴图，只在按下态按 DccCloseDirectPaint 叠绘。",
+    "DWYBDealDlg 资源不可用时不再退回 _whiteTexture 临时寄售面板、输入框边框、文字按钮或占位格子。",
+    "旧资源不可用时不建立可见元宝交易窗口热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DWYbDealItems 四颗按钮已阶段接入旧 TDButton 捕获、释放、按下态、点击音和透明命中；但 hover/disabled、完整控件树、caption 偏移、窗口事件冒泡和完整遮挡顺序仍未完整迁移。",
+    "DWYBDealDlg 目前只阶段接入基础资源框、输入区、物品格和发送/回包收口；三颗 TDButton 已接入捕获/释放、按下态、点击音和资源不透明像素命中，但旧 TDButton hover/disabled、完整控件树、TDGrid/TDEdit 透明真实命中、焦点和 IME 仍未完整迁移。",
+    "DGridYBDeal 的物品槽 g_MovingItem.Index=-30..-38、金刚石槽不产生物品 moving、移动物点击网格后旧 AddYbDealItem 首空槽放入和取消时首空槽恢复已阶段接入；但移动到其它窗口后的非法物品完整 CancelItemMoving、满槽旧异常行为和与其它窗口共享移动物品时的全分支互斥仍未完整迁移。",
+    "DEYBDealCharName 与 DEYBDealCount 已在后续阶段推进为窗口内基础输入；旧输入框 DirectPaint、选区、IME、鼠标定位、右键菜单、系统剪贴板和完整焦点链仍未完整迁移。",
+    "DWYbDealItemsMouseMove 的本地命中区间、鼠标离开清空等价结果、MakeIndex=1 提示屏蔽和提示锚点已阶段接入；但旧 GetMouseItemInfoHint 全量文本、套装提示变量、真实 TDHint/DScreen.ClearHint 生命周期仍未完整迁移。",
+    "DWYbDealItems 购买、取消收购、取消出售动作已移除新端额外商人 ID 拒绝和 250ms 业务层门控；但完整协议发送可观测测试、真实网络失败路径和按钮事件归属到 TDButton 控件树仍未完整迁移。",
+    "元宝交易服务端结果已阶段接入旧文本和旧消息框回调；但 ShowMDlg/DMessageDlg 的真实阻塞模型、标题空字符串、按钮焦点、模态层级和点击音仍未完整迁移。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移元宝交易发起寄售窗口 DWYBDealDlg 的完整 TDButton/TDGrid/TDEdit 控件语义。",
+    "尚未完整迁移元宝交易输入框、物品格拖放的所有旧异常分支、跨窗口互斥和完整 g_MovingItem 数据级状态；当前仅覆盖 DGridYBDeal 0..8 物品槽 -idx-30 来源、移动物点击网格首空槽放入和取消首空槽恢复。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

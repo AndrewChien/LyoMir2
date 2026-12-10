@@ -1,0 +1,26 @@
+<div class="page-title admin-page-header">
+    <div class="admin-page-header-main">
+        <h1>@Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Subtitle))
+        {
+            <div class="muted">@Subtitle</div>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-actions admin-page-header-actions">
+            @Actions
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

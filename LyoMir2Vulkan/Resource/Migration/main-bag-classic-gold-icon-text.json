@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "调整 MirClient/Main.cs 经典主背包 DGold 金币图标与金币文本格式。",
+  "status": "main_bag_classic_gold_icon_text_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前记录只覆盖经典主背包 DGold 的旧 WMain[29] 图标、坐标和 GetGoldStr 文本格式；后续 main-bag-classic-gold-drag-state 已阶段性覆盖 DGoldClick 的 -98 金币移动入口、s_money 和 Items[115] 拖拽图标；后续 main-bag-classic-drop-gold-dialog 已阶段性迁移金币丢弃数量输入和 CM_DROPGOLD 协议发送；后续 main-bag-classic-deal-gold-drag 已阶段性迁移交易金币 Index=-97/-98、DealZeroGold 和 CM_DEALCHGGOLD 协议链；后续 main-bag-classic-gold-button-state 已阶段性迁移 DGold 旧 TDButton down 态和 MouseUp 同区域触发；后续 main-bag-classic-button-clickinv-throttle 已阶段性补回 DGold 及其它经典背包手写按钮的 150ms ClickInv 节流；旧 DMessageDlg 输入框完整绘制、拆分、完整交易窗口资源控件树和旧 TDButton hover/disabled/透明命中状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 绘制 WMain[29] 金币图标，金币文本改用 FormatLegacyGold，并用 _bagGoldRect 排除窗口拖动区域。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包金币图标与文本格式迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DGold 资源选择规则阶段落地项和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DGold 资源选择规则阶段落地项和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.md",
+      "summary": "后续记录已补充 DBackgroundBackgroundClick 丢金币输入和 CM_DROPGOLD 协议发送。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-drop-gold-dialog.json",
+      "summary": "后续记录已补充 DBackgroundBackgroundClick 丢金币输入和 CM_DROPGOLD 协议发送。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2356-2358",
+      "rules": [
+        "DGold.SetImgIndex(g_WMainImages, 29)",
+        "DGold.Left=18 Top=218"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 使用 WMain[29] 在 bagRect.Left+18、bagRect.Top+218 绘制金币图标。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11061",
+      "rules": [
+        "TextOut(SurfaceX(Left + 72), SurfaceY(Top + 212), GetGoldStr(g_Myself.m_nGold), clWhite)"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 在 bagRect.Left+72、bagRect.Top+212 输出 FormatLegacyGold(_world.MyGold)，颜色为白色。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "239-256",
+      "rules": [
+        "GetGoldStr 按三位插入逗号。"
+      ],
+      "newImplementation": "FormatLegacyGold 使用 InvariantCulture N0 输出非负金币数的三位逗号分组。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "15789-15799",
+      "rules": [
+        "DGoldDirectPaint 只在 WLib.Images[FaceIndex] 可用时绘制贴图。"
+      ],
+      "newImplementation": "WMain[29] 不可用时跳过金币图标，不使用 _whiteTexture 占位。"
+    }
+  ],
+  "remainingSelfDrawPaths": [
+    "DGoldClick 的 -98 金币移动入口、s_money 和 Items[115] 拖拽图标已在后续 main-bag-classic-gold-drag-state 记录中阶段性迁移。",
+    "DBackgroundBackgroundClick 的丢金币数量输入框与 SendDropGold 协议已在后续 main-bag-classic-drop-gold-dialog 记录中阶段性迁移；旧 DMessageDlg 资源框、按钮贴图和输入框绘制仍未完整迁移。",
+    "交易金币 Index=-97/-98、DealZeroGold 和金币数量变更协议已在后续 main-bag-classic-deal-gold-drag 中阶段性迁移；完整交易窗口资源控件树、拆分输入和旧 DMessageDlg 仍未完整迁移。",
+    "DGold 旧 TDButton down 态已在后续 main-bag-classic-gold-button-state 中阶段迁移，150ms ClickInv 节流已在后续 main-bag-classic-button-clickinv-throttle 中阶段迁移；hover、disabled、透明命中和点击音仍未迁移。",
+    "扩展货币 DBGameGold 与 g_showgamegoldinfo 已在后续 main-bag-classic-gamegold-info 记录中阶段性迁移；背包重量、完整旧提示系统和完整 DItemBagDirectPaint 仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 DMessageDlg 资源框/按钮贴图/输入框绘制、金币拆分和完整交易窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。"
+  ]
+}

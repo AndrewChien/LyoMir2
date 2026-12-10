@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 装备页人物纸娃娃底图、锚点、发型、衣服/武器 GetWStateImg 外观和衣服/武器 reserve[3] 光效。",
+  "status": "main_state_window_paper_doll_effect_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖主角 DStateWin 纸娃娃基础底图、锚点、发型、衣服/武器外观和衣服/武器 reserve[3] 光效；头盔/时装/内力状态图、英雄状态窗、他人状态窗、完整 TDButton 控件树、透明命中、点击音、经络页、连击列表和技能快捷键弹框仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStatePaperDollRules.cs",
+      "summary": "新增旧状态窗纸娃娃底图、锚点、发型、GetWStateImg 资源分段和衣服/武器 reserve[3] 光效规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "状态窗纸娃娃绘制改为使用 LegacyStatePaperDollRules，并绘制衣服/武器 reserve[3] Blend 光效。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStatePaperDollRulesFollowOldDStateWinPaint，覆盖底图、锚点、发型、资源分段和衣服/武器光效索引规则。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 纸娃娃光效阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5408-5425",
+      "rules": [
+        "DStateWin 装备页按性别选择 WMain3[29/30]",
+        "纸娃娃底图位于 Left+38,Top+50",
+        "发型、衣服和武器叠加锚点为 Left+31,Top+94"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules.GetBackgroundImageIndex/GetBackgroundRect/GetOverlayBasePoint。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5419-5425",
+      "rules": [
+        "m_btHairEx <= 0 时绘制 WMain[440 + Hair div 2 + Sex]",
+        "扩展发型分支不走该 WMain 发型图"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules.GetHairImageIndex；Main.cs 解析 FeatureCodec.Hair 中的扩展发型后只在 hairEx <= 0 时绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5431-5556,5580-5739",
+      "rules": [
+        "衣服和武器基础图都通过 frmMain.GetWStateImg(idx, ax, ay) 绘制",
+        "衣服 reserve[3]=1/2 为静态特效，3/4/5/6/7/8 为 200ms 动画特效",
+        "武器 reserve[3]=1/3 为静态特效，2/4/5/6/7..9/10..12/13..15/16 为 200ms 动画特效",
+        "reserve[3]=100..249 自定义四格特效缺帧时重置到第 0 帧"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules.TryGetDressReserveEffectRule/TryGetWeaponReserveEffectRule；Main.cs TryDrawReserveEffect 使用 DrawLegacy Blend 绘制并处理自定义缺帧回退。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "14389-14413",
+      "rules": [
+        "GetWStateImg idx < 10000 取 g_WStateItemImages",
+        "idx < 20000 取 g_WStateItemImages2[idx-10000]",
+        "idx < 30000 取 g_StateEffect[idx-20000]",
+        "idx < 40000 取 g_ShineEffect[idx-30000]",
+        "idx >= 40000 返回 nil"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules.TryResolveWStateImage 保持旧分段并移除无源码依据的 modulo fallback。"
+    }
+  ],
+  "newTests": [
+    "LegacyStatePaperDollRulesFollowOldDStateWinPaint"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 376
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "纸娃娃头盔、斗笠/时装、内力状态图、人物属性字样和英雄/他人状态窗纸娃娃分支仍未完整迁移。",
+    "状态窗装备槽完整 TDButton 捕获、hover/down/disabled、透明像素命中、点击音和提示仍未完整迁移。",
+    "本轮只绘制衣服/武器纸娃娃 reserve[3] 光效；装备槽普通图标、头盔、英雄/他人状态窗等其它同类光效仍需继续按旧源码补齐。",
+    "真实 DrawBlend 像素效果、旧调色板混合差异和全部资源缺失边界仍未截图级对照。"
+  ]
+}

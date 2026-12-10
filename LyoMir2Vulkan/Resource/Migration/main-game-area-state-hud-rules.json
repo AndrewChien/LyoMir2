@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏场景右上区域状态 HUD：g_nAreaStateValue bit 2 的攻城区域文字，以及 bit 0/1 的 WMain[150+i] 区域状态图标。",
+  "status": "main_game_area_state_hud_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DrawScrn 中 g_nAreaStateValue 的攻城区域文字和右上区域状态图标绘制；PK 值、安全区文字、底栏完整控件树和全部状态图标仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "29, 1933",
+      "summary": "AREASTATEICONBASE=150，并定义 g_nAreaStateValue。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "1149, 9730-9731",
+      "summary": "客户端初始化 g_nAreaStateValue=0；SM_AREASTATE 将 msg.Recog 写入 g_nAreaStateValue。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "1352-1369",
+      "summary": "小地图绘制后，bit 2 用 BoldText(0,0,'攻城区域',clWhite,clBlack)；bit 0/1 取 g_WMainImages.Images[AREASTATEICONBASE+i]，仅 d<>nil 时累积宽度并绘制到 SCREENWIDTH-k,0。"
+    },
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "476",
+      "summary": "SM_INSAFEZONEFLAG 协议号与安全区可跑状态分开；本轮不改变其状态写入。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyAreaStateHudRules.cs",
+      "summary": "新增区域状态 HUD 规则：bit 2 文本、WMain 图标基址 150、bit 0/1 右对齐累积宽度和缺图不占位。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Play 场景渲染在小地图后接入区域状态 HUD，追加旧攻城区域文字，并按旧 WMain[150+i] 绘制右上图标，缺图时不使用白图或占位 fallback。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增区域状态 HUD 行为测试，覆盖 bit 2 文本、bit 0/1 图标索引、右对齐累积宽度和缺图跳过。"
+    }
+  ],
+  "coveredState": [
+    "SM_AREASTATE 已由现有 MirServerConfigMessageHandlers 写入 MirWorldState.AreaStateValue。",
+    "bit 2 追加攻城区域文本，坐标 0,0，前景 clWhite、背景 clBlack、旧 BoldText 描边模式。",
+    "bit 0/1 图标使用 WMain 图像 150/151，按旧 for i=0..1 顺序从屏幕右侧向左累计宽度。",
+    "缺失 WMain 区域状态图标时跳过绘制且不保留宽度，保持旧 d<>nil 分支语义。"
+  ],
+  "notCompleted": [
+    "SM_INSAFEZONEFLAG 的安全区跑动穿越语义已由 main-game-safe-zone-run-rules.json 阶段覆盖；PK/安全区底栏文字和完整安全区状态 UI 尚未迁移。",
+    "其它状态图标、图标提示、透明命中和遮挡热区仍属于主 HUD 后续待办。",
+    "真实旧 8 位调色板和旧 BoldText 像素级字体度量仍依赖当前统一文本规则阶段成果，没有把根计划文字统一项标记完成。"
+  ]
+}

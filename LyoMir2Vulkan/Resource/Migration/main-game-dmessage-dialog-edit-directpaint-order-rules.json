@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 的 DxDlgEdit DirectPaint 绘制顺序和光标 overlay。",
+  "status": "main_game_dmessage_edit_directpaint_order_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 LegacyDMessageClassic1 输入框的 DirectPaint 绘制顺序和光标 overlay；旧字体栅格、GBK 字节级光标、IME、MiniCaret、密码、非透明输入框、完整 TDHint 控件树和 ShowModal 焦点链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3699-3726",
+      "summary": "TDxCustomEdit.DirectPaint 可见且启用时每 400ms 翻转 FShowCaret，并夹取 FCurPos。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3788-3792",
+      "summary": "按 FontManager.Default.TextWidth(CopyAnisText(tmpword, 1, FCurPos)) 计算光标前宽度，并更新 FStartTextX。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3797-3805",
+      "summary": "透明输入框先绘制 clBlue、Alpha 255 的选区背景。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3813-3842",
+      "summary": "普通文字后，选区存在时在选区裁剪矩形内再次绘制文字，使用 FFontSelColor。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3993-4008",
+      "summary": "聚焦且 FShowCaret 为真时最后绘制 FCaretColor 光标矩形。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4901-4905",
+      "summary": "DMsgDlgDirectPaint 在 ViewDlgEdit=True 时显示 DxDlgEdit 并设置焦点。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 EditCaretBlinkMs 与输入框绘制顺序常量。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "LegacyDMessageClassic1 光标矩形改为文字渲染结束后的 overlay pass。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "文本渲染阶段结束后调用 legacy text prompt 光标 overlay。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "补充 DirectPaint 绘制顺序和 400ms 光标节奏断言。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整迁移项保持未勾选。"
+    }
+  ],
+  "renderOrder": [
+    {
+      "order": 0,
+      "name": "selectionBackground",
+      "legacyRule": "FillRectAlpha clBlue 255 before text."
+    },
+    {
+      "order": 1,
+      "name": "normalText",
+      "legacyRule": "DrawInRect full text clipped to edit bounds."
+    },
+    {
+      "order": 2,
+      "name": "selectedText",
+      "legacyRule": "DrawInRect selected range with FFontSelColor."
+    },
+    {
+      "order": 3,
+      "name": "caret",
+      "legacyRule": "FillRectAlpha FCaretColor after text when FShowCaret is true."
+    }
+  ],
+  "coveredState": [
+    "LegacyDMessageClassic1 输入框选区蓝底仍在文字前绘制。",
+    "输入框文字继续按旧输入框裁剪矩形绘制。",
+    "选区内文字已在选区裁剪范围内按默认 FFontSelColor=clWhite 再绘制一次。",
+    "光标矩形改为文字渲染结束后 overlay 绘制，避免被文字覆盖。",
+    "光标闪烁间隔统一为 400ms。",
+    "输入框横向滚动继续使用已有 FStartTextX 阶段规则。"
+  ],
+  "notCompleted": [
+    "旧 FontManager.Default / FontManager.GetFont('宋体',9,[]) 的真实纹理栅格、字宽、抗锯齿和缓存仍未复刻。",
+    "旧 CopyAnisText / AnsiTextLength / ByteType 的 GBK 字节级光标命中仍未完整接入 UiTextInput。",
+    "IME 组合输入、候选框、MiniCaret、密码输入、非透明输入框、输入提示、完整 TDHint 控件树和完整焦点链仍未完成。",
+    "DMsgDlg.ShowModal 阻塞式事件循环和所有游戏内调用点仍未完整迁移。"
+  ]
+}

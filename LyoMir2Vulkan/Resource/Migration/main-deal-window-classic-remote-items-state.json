@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口对方交易物品数组 g_DealRemoteItems 的同名可重叠合并、同名同 MakeIndex 非重叠重复清理和 20 项容量边界；后续固定槽记录补齐旧数组空洞保留语义。",
+  "status": "main_deal_window_classic_remote_items_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖对方交易数组的远端 add/del/数量回包后的规范化；后续固定槽记录已阶段覆盖旧数组空洞位置保持，后续 add 扫描记录已补齐同名可重叠项更新 MakeIndex 后继续写空槽的旧顺序；旧 DDRGrid 完整控件树、远端格完整 hover/tooltip、点击音和透明真实命中仍未迁移。旧源码已确认 20 槽只是远端内部数组容量，DDRGrid 只可见 5x2 格；已确认旧端无交易结束按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 NormalizeDealRemoteItems；远端 add、del 和未确认交易结束时的远端数量回包更新后，按旧 DDRGridGridPaint 规则合并同名可重叠物并清理同名同 MakeIndex 的非重叠重复项。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮远端交易数组阶段性迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.md",
+      "summary": "同步交易窗口远端数组已覆盖/未覆盖边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步交易格状态记录中的远端数组阶段覆盖范围。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-counter-change-state.md",
+      "summary": "同步数量回包对远端数组规范化的阶段覆盖范围。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口审查记录。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-fixed-slots-state.md",
+      "summary": "后续补充旧 g_DealRemoteItems 固定 20 槽与空洞保留语义。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "13963-13981",
+      "rules": [
+        "ClientGetDealRemoteAddItem 解码 TClientItem 后调用 AddDealRemoteItem。",
+        "ClientGetDealRemoteDelItem 解码 TClientItem 后调用 DelDealRemoteItem。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 仍把 SM_DEALREMOTEADDITEM / SM_DEALREMOTEDELITEM 分派到 MirWorldState 的远端 add/del 方法。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "751-763",
+      "rules": [
+        "AddDealRemoteItem 扫描 20 项。",
+        "同名且 ci.s.Overlap > 0 时更新已有远端项 MakeIndex。",
+        "更新同名槽后继续扫描。",
+        "遇到空项写入新远端物品。"
+      ],
+      "newImplementation": "TryApplyDealRemoteAddItem 已由后续 add 扫描记录修正为旧顺序：同名可重叠物先更新已有槽 MakeIndex，继续扫描并把本次物品写入第一个空名槽；随后调用 NormalizeDealRemoteItems 按旧绘制前规则合并 Dura 并清理重复项。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "765-775",
+      "rules": [
+        "DelDealRemoteItem 按同名且 MakeIndex 相同清空远端交易项。"
+      ],
+      "newImplementation": "TryApplyDealRemoteDelItem 按同名同 MakeIndex 清空远端交易项，并继续规范化远端数组。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13739-13751",
+      "rules": [
+        "DDRGridGridPaint 绘制前扫描 g_DealRemoteItems[0..19]。",
+        "同名可重叠物把后项 Dura 累加到前项，并清空后项。",
+        "非重叠物同名且 MakeIndex 相同时清空后项。"
+      ],
+      "newImplementation": "NormalizeDealRemoteItems 对 _dealRemoteItems 执行同名可重叠累加和非重叠同名同 MakeIndex 去重，并限制最多 20 项；后续固定槽记录已让重复后项清空但不压缩。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1984-1998",
+      "rules": [
+        "未确认交易结束时，ChangeItemCount 可更新 g_DealRemoteItems 中同名同 MakeIndex 的可重叠物数量。"
+      ],
+      "newImplementation": "TryApplyCounterItemChange 更新远端交易数量后调用 NormalizeDealRemoteItems，避免数量回包后保留历史重复项。"
+    }
+  ],
+  "implementedStates": [
+    "对方交易物品增加时，同名可重叠槽先更新 MakeIndex，本次物品继续写入第一空槽，随后规范化会合并数量。",
+    "对方交易物品增加时，非重叠同名同 MakeIndex 的重复项会保留前一项、移除后一项。",
+    "对方交易物品删除后，会继续清理历史空名项和重复项。",
+    "未确认交易结束时，SM_COUNTERITEMCHANGE 更新远端交易可重叠物数量后会继续清理远端数组重复项。",
+    "远端交易数组仍限制为 20 项。",
+    "后续固定槽记录已让删除、数量归零和重复清理保留空洞，不再压缩后续槽位。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 g_DealRemoteItems 固定 20 槽和空洞保留语义已由后续记录阶段覆盖；20 槽为内部数组容量。",
+    "旧 DDRGrid 初始化为 Width=36*5, Height=33*2，旧 TDGrid 绘制/命中只使用当前 5x2 可见格，不存在额外 20 项显示或翻页 UI 待迁移。",
+    "远端格 hover 提示、旧 DScreen.ShowHint、套装提示、透明真实命中和 TDGrid 完整事件仍未迁移。",
+    "确认后的远端格内容修改屏蔽状态、按钮/格子点击音和完整同步音效仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 DDRGrid 控件树。",
+    "本轮没有完整迁移远端完整提示系统。",
+    "本轮没有完整迁移远端格透明真实命中和完整事件。"
+  ]
+}

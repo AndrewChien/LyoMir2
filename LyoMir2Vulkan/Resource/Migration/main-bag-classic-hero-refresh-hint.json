@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典英雄背包 DHeroItemBagDirectPaint 的固定 ALT+B 刷新英雄包裹提示。",
+  "status": "main_bag_classic_hero_refresh_hint_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典英雄背包 DHeroItemBagDirectPaint 的固定刷新提示；后续记录已阶段性补回 DCloseHeroBag 的 150ms ClickInv 节流，但英雄背包旧物品提示系统、TDGrid 完整事件、通用 TDWindow/TDButton 控件树、按钮 hover/disabled/透明命中、点击音、分页、重量和完整物品操作状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 英雄背包分支在 WMain3[375] 成功绘制后输出旧 ALT+B 刷新英雄包裹提示。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充英雄背包刷新提示阶段迁移范围，保持背包大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.md",
+      "summary": "同步经典背包窗口记录中的 DHeroItemBagDirectPaint 提示覆盖范围。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.json",
+      "summary": "同步经典背包窗口记录中的 DHeroItemBagDirectPaint 提示覆盖范围。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DHeroItemBag 资源审查条目的固定提示状态。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DHeroItemBag 资源审查条目的固定提示状态。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17796-17838",
+      "rules": [
+        "DHeroItemBagDirectPaint 在背景贴图可用时绘制 DHeroItemBag 背景。",
+        "TextOut(SurfaceX(Left + 13), SurfaceY(Top + d.Height - 54), 'ALT+B 刷新英雄包裹', clWhite)。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 在 heroRect.Left+13、heroRect.Top+heroH-54 输出同一文本和白色。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17796-17838",
+      "rules": [
+        "GetMouseItemInfo 分支处于注释状态，默认不显示英雄背包底部物品摘要。"
+      ],
+      "newImplementation": "新端不在英雄背包底部新增物品摘要，物品详情仍走 tooltip 通道。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2391-2393",
+      "rules": [
+        "DHeroItemBag.SetImgIndex(g_WMain3Images, 375)。"
+      ],
+      "newImplementation": "只有 WMain3[375] 背景资源成功绘制后才输出刷新提示。"
+    }
+  ],
+  "implementedStates": [
+    "英雄背包背景成功绘制时输出 ALT+B 刷新英雄包裹。",
+    "提示坐标使用旧 Left+13, Top+d.Height-54。",
+    "提示颜色使用 clWhite 等价白色。",
+    "背景资源缺失时不绘制孤立提示，也不回退临时面板。",
+    "没有新增旧端注释掉的英雄背包底部物品摘要。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 GetMouseItemInfo 完整物品提示系统、图片段、对比框和字体语义仍未迁移。",
+    "英雄背包 TDGrid 完整事件、分页、拖拽、丢弃、使用、右键、仓库/交易/摆摊联动仍未完整迁移。",
+    "DCloseHeroBag 的 150ms ClickInv 已由后续经典背包手写按钮节流记录阶段覆盖；DHeroItemBag 通用 TDWindow/TDButton 控件树、hover、disabled、透明真实命中和完整点击音类别仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移英雄背包窗口。",
+    "本轮没有完整迁移旧 DHeroItemBagDirectPaint 的注释提示分支。",
+    "本轮没有完整迁移背包 TDGrid 控件树。"
+  ]
+}

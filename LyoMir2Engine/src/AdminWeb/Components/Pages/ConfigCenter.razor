@@ -1,0 +1,2344 @@
+@page "/modules/config"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.IO
+@using System.Text.Json
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject IAdminAuditLogReader AuditLogReader
+
+<PageTitle>配置中心</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>配置中心</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+@if (overview is null)
+{
+    <AdminStatePanel Message="正在加载配置中心。" />
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">配置模块</div>
+            <div class="metric-value">@overview.Summary.ExistingModuleCount/@overview.Summary.ModuleCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">配置分组</div>
+            <div class="metric-value">@overview.Summary.SectionCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">配置项</div>
+            <div class="metric-value">@overview.Summary.ItemCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">可编辑项</div>
+            <div class="metric-value">@overview.Summary.EditableItemCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已知默认值</div>
+            <div class="metric-value">@overview.Summary.KnownDefaultItemCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">业务开关</div>
+            <div class="metric-value">@overview.Summary.BusinessSwitchItemCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待保存变更</div>
+            <div class="metric-value">@ChangedItemCount</div>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>服务模块</h2>
+                <span class="muted">运行配置</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>模块</th>
+                            <th>状态</th>
+                            <th>配置项</th>
+                            <th>最近更新</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var module in overview.Modules)
+                        {
+                            <tr class="@(module.ModuleKey == selectedModuleKey ? "selected-row" : null)" @onclick="() => SelectModule(module.ModuleKey)">
+                                <td>
+                                    <strong>@module.DisplayName</strong>
+                                    <div class="muted">@module.Description</div>
+                                </td>
+                                <td>
+                                    @if (module.Exists)
+                                    {
+                                        <span class="status status-ok">已接入</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status status-warning">未发现</span>
+                                    }
+                                </td>
+                                <td>@module.Sections.Sum(section => section.Items.Count)</td>
+                                <td>@FormatTime(module.LastModifiedUtc)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>当前模块</h2>
+                <span class="muted">@SelectedModule?.DisplayName</span>
+            </div>
+            <div class="surface-body">
+                @if (SelectedModule is null)
+                {
+                    <AdminStatePanel RenderSurface="false"
+                                     State="empty"
+                                     Title="未选中模块"
+                                     StatusText="待选择"
+                                     Message="请选择一个配置模块。" />
+                }
+                else if (!SelectedModule.Exists)
+                {
+                    <div class="notice warning">@SelectedModule.MissingReason</div>
+                }
+                else
+                {
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>模块名称</span>
+                            <input class="cell-input" value="@SelectedModule.DisplayName" readonly />
+                        </label>
+                        <label class="field">
+                            <span>配置文件</span>
+                            <input class="cell-input" value="@FormatPathTail(SelectedModule.SourcePath)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>配置项</span>
+                            <input class="cell-input" value="@SelectedModule.Sections.Sum(section => section.Items.Count)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>可编辑项</span>
+                            <input class="cell-input" value="@SelectedModule.Sections.Sum(section => section.Items.Count(item => item.IsEditable))" readonly />
+                        </label>
+                        <label class="field">
+                            <span>已知默认值</span>
+                            <input class="cell-input" value="@SelectedModule.Sections.Sum(section => section.Items.Count(item => item.HasKnownDefaultValue))" readonly />
+                        </label>
+                        <label class="field">
+                            <span>业务开关</span>
+                            <input class="cell-input" value="@SelectedModule.Sections.Sum(section => section.Items.Count(item => item.IsBusinessSwitch))" readonly />
+                        </label>
+                        <label class="field">
+                            <span>版本摘要</span>
+                            <input class="cell-input" value="@ShortHash(SelectedModule.Sha256)" readonly />
+                        </label>
+                    </div>
+                    <div class="muted">@SelectedModule.Impact</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (SelectedModule is not null && SelectedModule.Exists)
+    {
+        @if (RuntimeConfigBackupBatchRows.Count > 0)
+        {
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>运行配置批次恢复</h2>
+                    <span class="muted">同一手动备份批次内的服务配置文件</span>
+                </div>
+                <div class="surface-body">
+                    <div class="muted">用于一次性回退同一批次内的多份服务端运行配置；执行前会逐文件预览并弹框提示。</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>批次</th>
+                                <th>覆盖模块</th>
+                                <th>文件数</th>
+                                <th>最近时间</th>
+                                <th>说明</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in RuntimeConfigBackupBatchRows)
+                            {
+                                <tr>
+                                    <td class="code-cell">@row.BatchName</td>
+                                    <td>@row.ModuleSummary</td>
+                                    <td>@row.FileCount</td>
+                                    <td>@row.LatestAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>@row.Summary</td>
+                                    <td>
+                                        <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                            <Authorized>
+                                                <button class="secondary-button" @onclick="() => PreviewBatchRestoreAsync(row)" disabled="@isBusy">预览批次恢复</button>
+                                            </Authorized>
+                                            <NotAuthorized>
+                                                <span class="muted">只读</span>
+                                            </NotAuthorized>
+                                        </AuthorizeView>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>当前模块备份恢复</h2>
+                <span class="muted">保存前备份与手动运行配置备份</span>
+            </div>
+            <div class="surface-body">
+                <div class="toolbar">
+                    <button class="secondary-button" @onclick="ReloadRuntimeConfigBackupsAsync" disabled="@isBusy">刷新备份记录</button>
+                    <a class="secondary-button" href="/modules/backups">进入备份中心</a>
+                </div>
+                <div class="muted">这里只展示当前配置模块对应文件的最近备份；恢复前必须先预览差异，并通过弹框提示。</div>
+            </div>
+            @if (SelectedRuntimeConfigBackupEntries.Count == 0)
+            {
+                <div class="surface-body">
+                    <div class="empty">当前模块还没有可恢复的运行配置备份。</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>备份时间</th>
+                                <th>来源</th>
+                                <th>批次</th>
+                                <th>备份文件</th>
+                                <th>执行人</th>
+                                <th>说明</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in SelectedRuntimeConfigBackupEntries)
+                            {
+                                <tr>
+                                    <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>@item.ActionName</td>
+                                    <td class="code-cell">@item.BatchName</td>
+                                    <td class="code-cell">@FormatPathTail(item.BackupPath)</td>
+                                    <td>@item.Actor</td>
+                                    <td>@item.Summary</td>
+                                    <td>
+                                        <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                            <Authorized>
+                                                <button class="secondary-button" @onclick="() => PreviewRestoreAsync(item)" disabled="@isBusy">预览恢复</button>
+                                            </Authorized>
+                                            <NotAuthorized>
+                                                <span class="muted">只读</span>
+                                            </NotAuthorized>
+                                        </AuthorizeView>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        @if (SelectedDatabaseConnection is not null)
+        {
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>数据库连接安全维护</h2>
+                    <span class="muted">脱敏预览与连接校验</span>
+                </div>
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>当前类型</span>
+                            <input class="cell-input" value="@SelectedDatabaseConnection.Provider" readonly />
+                        </label>
+                        <label class="field">
+                            <span>当前连接</span>
+                            <input class="cell-input" value="@SelectedDatabaseConnection.ActiveConnectionSummary" readonly />
+                        </label>
+                        <label class="field">
+                            <span>MySQL 摘要</span>
+                            <input class="cell-input" value="@SelectedDatabaseConnection.MySqlConnectionSummary" readonly />
+                        </label>
+                        <label class="field">
+                            <span>SQLite 摘要</span>
+                            <input class="cell-input" value="@SelectedDatabaseConnection.SqliteConnectionSummary" readonly />
+                        </label>
+                        <label class="field">
+                            <span>可维护键</span>
+                            <input class="cell-input" value="@FormatEditableDatabaseKeys(SelectedDatabaseConnection)" readonly />
+                        </label>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(SelectedDatabaseConnection.BlockReason))
+                    {
+                        <div class="notice warning">@SelectedDatabaseConnection.BlockReason</div>
+                    }
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>目标数据库类型</span>
+                            <select class="cell-input" @bind="databaseConnectionProvider" disabled="@(!SelectedDatabaseConnection.CanEdit || isBusy)">
+                                <option value="Sqlite">SQLite</option>
+                                <option value="MySql">MySQL</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>MySQL 连接串</span>
+                            <textarea class="cell-input" rows="3" @bind="databaseMySqlConnectionString" @bind:event="oninput" disabled="@(!SelectedDatabaseConnection.CanEdit || isBusy)" placeholder="留空表示保留当前 MySQL 连接串"></textarea>
+                        </label>
+                        <label class="field">
+                            <span>SQLite 连接串</span>
+                            <textarea class="cell-input" rows="3" @bind="databaseSqliteConnectionString" @bind:event="oninput" disabled="@(!SelectedDatabaseConnection.CanEdit || isBusy)" placeholder="留空表示保留当前 SQLite 连接串"></textarea>
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="ResetDatabaseConnectionEditor" disabled="@isBusy">重置数据库连接编辑</button>
+                        <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                            <Authorized>
+                                <button class="secondary-button" @onclick="PreviewDatabaseConnectionAsync" disabled="@(!SelectedDatabaseConnection.CanEdit || isBusy)">预览数据库连接变更</button>
+                                <button class="action-button" @onclick="PrepareDatabaseConnectionSaveAsync" disabled="@(isBusy || databaseConnectionPreview is null || !databaseConnectionPreview.CanSave)">保存数据库连接</button>
+                            </Authorized>
+                            <NotAuthorized>
+                                <span class="muted">当前账号只读，不能维护数据库连接。</span>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                    <div class="muted">连接串留空表示保留当前值；页面不会回填或展示明文密码。保存前会校验即将生效的连接、自动备份并写入记录。</div>
+                </div>
+            </div>
+        }
+
+        @if (SelectedBusinessSwitchItems.Count > 0)
+        {
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>业务开关工作台</h2>
+                    <span class="muted">当前模块可识别的布尔配置</span>
+                </div>
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>开关总数</span>
+                            <input class="cell-input" value="@SelectedBusinessSwitchItems.Count" readonly />
+                        </label>
+                        <label class="field">
+                            <span>可切换</span>
+                            <input class="cell-input" value="@SelectedBusinessSwitchItems.Count(CanToggleSwitch)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>当前开启</span>
+                            <input class="cell-input" value="@SelectedBusinessSwitchItems.Count(IsSwitchEnabled)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>待保存</span>
+                            <input class="cell-input" value="@SelectedBusinessSwitchItems.Count(IsItemChanged)" readonly />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="secondary-button" @onclick="ResetBusinessSwitches" disabled="@isBusy || SelectedBusinessSwitchItems.All(item => !IsItemChanged(item))">重置开关变更</button>
+                        <button class="secondary-button" @onclick="PreviewAsync" disabled="@(isBusy || ChangedItemCount == 0)">预览全部变更</button>
+                        <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                            <Authorized>
+                                <button class="action-button" @onclick="PrepareSaveAsync" disabled="@(isBusy || !CanSaveSelectedConfiguration)">保存配置</button>
+                            </Authorized>
+                            <NotAuthorized>
+                                <span class="muted">当前账号只读，不能保存开关。</span>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                    <div class="muted">开关值会按原配置格式保存为 TRUE/FALSE 或 1/0；保存前仍需生成差异预览并弹框提示。</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>分组</th>
+                                <th>开关</th>
+                                <th>配置键</th>
+                                <th>当前状态</th>
+                                <th>目标状态</th>
+                                <th>默认</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in SelectedBusinessSwitchItems)
+                            {
+                                <tr class="@(IsItemChanged(item) ? "changed-row" : null)">
+                                    <td>@item.Section</td>
+                                    <td>@item.DisplayName</td>
+                                    <td class="code-cell">@item.Key</td>
+                                    <td>@FormatSwitchState(item.Value)</td>
+                                    <td>
+                                        <label class="switch-control">
+                                            <input type="checkbox"
+                                                   checked="@IsSwitchEnabled(item)"
+                                                   disabled="@(!CanToggleSwitch(item) || isBusy)"
+                                                   @onchange="eventArgs => SetSwitchValue(item, eventArgs.Value is bool enabled && enabled)" />
+                                            <span class="switch-track">
+                                                <span class="switch-thumb"></span>
+                                            </span>
+                                            <span>@FormatSwitchState(GetEditValue(item))</span>
+                                        </label>
+                                        @if (!item.IsEditable)
+                                        {
+                                            <div class="muted">@item.ReadOnlyReason</div>
+                                        }
+                                        else if (!CanToggleSwitch(item))
+                                        {
+                                            <div class="muted">当前值不适合直接开关，请在配置项维护中编辑。</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>@FormatDefaultValue(item)</div>
+                                        @if (item.HasKnownDefaultValue && !item.IsSensitive)
+                                        {
+                                            <div class="muted">@FormatDefaultComparison(item)</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>@item.Description</div>
+                                        <div class="muted">@item.ValidationHint</div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>配置项维护</h2>
+                <span class="muted">保存前会自动备份并写入记录</span>
+            </div>
+            <div class="surface-body">
+                <div class="toolbar">
+                    <input class="text-input" @bind="filter" @bind:event="oninput" placeholder="按分组、名称、配置键或说明筛选" />
+                    <button class="secondary-button" @onclick="ResetSelectedModule" disabled="@isBusy">重置未保存变更</button>
+                    <button class="secondary-button" @onclick="PreviewAsync" disabled="@(isBusy || ChangedItemCount == 0)">预览变更</button>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <button class="action-button" @onclick="PrepareSaveAsync" disabled="@(isBusy || !CanSaveSelectedConfiguration)">保存配置</button>
+                        </Authorized>
+                        <NotAuthorized>
+                            <span class="muted">当前账号只读，不能保存配置。</span>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </div>
+                <div class="muted">敏感连接串、重复键等高风险项只读展示；如需调整，请走受控维护流程。</div>
+            </div>
+
+            @foreach (var configSection in FilteredSections)
+            {
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>@configSection.DisplayName</strong>
+                        <span class="muted">@configSection.Items.Count 项</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>配置项</th>
+                                    <th>配置键</th>
+                                    <th>当前值</th>
+                                    <th>默认值</th>
+                                    <th>新值</th>
+                                    <th>类型</th>
+                                    <th>分类</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in configSection.Items)
+                                {
+                                    <tr class="@(IsItemChanged(item) ? "changed-row" : null)">
+                                        <td>@item.DisplayName</td>
+                                        <td class="code-cell">@item.Key</td>
+                                        <td class="code-cell">@FormatItemValue(item)</td>
+                                        <td class="code-cell">
+                                            <div>@FormatDefaultValue(item)</div>
+                                            @if (item.HasKnownDefaultValue && !item.IsSensitive)
+                                            {
+                                                <div class="muted">@FormatDefaultComparison(item)</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <input class="@GetInputClass(item)"
+                                                   value="@GetEditValue(item)"
+                                                   disabled="@(!item.IsEditable || isBusy)"
+                                                   @oninput="eventArgs => SetEditValue(item, eventArgs.Value?.ToString() ?? string.Empty)" />
+                                        </td>
+                                        <td>@item.ValueKind</td>
+                                        <td>
+                                            <div>@item.OperationalCategory</div>
+                                            @if (item.IsBusinessSwitch)
+                                            {
+                                                <span class="status status-warning">开关</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div>@item.Description</div>
+                                            <div class="muted">@item.ValidationHint</div>
+                                            <div class="muted">默认来源：@item.DefaultValueSource</div>
+                                            @if (!string.IsNullOrWhiteSpace(item.ReadOnlyReason))
+                                            {
+                                                <div class="muted">只读原因：@item.ReadOnlyReason</div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (preview is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>变更预览</h2>
+                @if (preview.CanSave)
+                {
+                    <span class="status status-ok">可保存</span>
+                }
+                else
+                {
+                    <span class="status status-warning">需处理</span>
+                }
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@preview.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>变更项</span>
+                        <input class="cell-input" value="@preview.ChangeCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>当前版本</span>
+                        <input class="cell-input" value="@ShortHash(preview.CurrentSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>影响范围</span>
+                        <input class="cell-input" value="@preview.Impact" readonly />
+                    </label>
+                </div>
+                @if (!preview.CanSave)
+                {
+                    <div class="notice warning">@preview.BlockReason</div>
+                }
+            </div>
+            @if (preview.Changes.Count > 0)
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>分组</th>
+                                <th>配置项</th>
+                                <th>原值</th>
+                                <th>新值</th>
+                                <th>类型</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var change in preview.Changes)
+                            {
+                                <tr>
+                                    <td>@change.Section</td>
+                                    <td>@change.DisplayName</td>
+                                    <td class="code-cell">@change.BeforeValue</td>
+                                    <td class="code-cell">@change.AfterValue</td>
+                                    <td>@change.ValueKind</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+
+    @if (databaseConnectionPreview is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>数据库连接变更预览</h2>
+                @if (databaseConnectionPreview.CanSave)
+                {
+                    <span class="status status-ok">可保存</span>
+                }
+                else
+                {
+                    <span class="status status-warning">需处理</span>
+                }
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@databaseConnectionPreview.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>目标类型</span>
+                        <input class="cell-input" value="@databaseConnectionPreview.Provider" readonly />
+                    </label>
+                    <label class="field">
+                        <span>变更项</span>
+                        <input class="cell-input" value="@databaseConnectionPreview.ChangeCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>当前版本</span>
+                        <input class="cell-input" value="@ShortHash(databaseConnectionPreview.CurrentSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>连接摘要</span>
+                        <input class="cell-input" value="@databaseConnectionPreview.ActiveConnectionSummary" readonly />
+                    </label>
+                    <label class="field">
+                        <span>校验结果</span>
+                        <input class="cell-input" value="@databaseConnectionPreview.ValidationSummary" readonly />
+                    </label>
+                </div>
+                @if (!databaseConnectionPreview.CanSave)
+                {
+                    <div class="notice warning">@databaseConnectionPreview.BlockReason</div>
+                }
+            </div>
+            @if (databaseConnectionPreview.Changes.Count > 0)
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>分组</th>
+                                <th>配置项</th>
+                                <th>原值</th>
+                                <th>新值</th>
+                                <th>类型</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var change in databaseConnectionPreview.Changes)
+                            {
+                                <tr>
+                                    <td>@change.Section</td>
+                                    <td>@change.DisplayName</td>
+                                    <td class="code-cell">@change.BeforeValue</td>
+                                    <td class="code-cell">@change.AfterValue</td>
+                                    <td>@change.ValueKind</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+
+    @if (restorePreview is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行配置恢复预览</h2>
+                @if (restorePreview.CanRestore)
+                {
+                    <span class="status status-ok">可恢复</span>
+                }
+                else
+                {
+                    <span class="status status-warning">需处理</span>
+                }
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@restorePreview.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>恢复目标</span>
+                        <input class="cell-input" value="@FormatPathTail(restorePreview.SourcePath)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>当前版本</span>
+                        <input class="cell-input" value="@ShortHash(restorePreview.CurrentSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>备份版本</span>
+                        <input class="cell-input" value="@ShortHash(restorePreview.BackupSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>当前大小</span>
+                        <input class="cell-input" value="@FormatSize(restorePreview.CurrentSizeBytes)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>备份大小</span>
+                        <input class="cell-input" value="@FormatSize(restorePreview.BackupSizeBytes)" readonly />
+                    </label>
+                </div>
+                <div class="notice warning">@restorePreview.Impact</div>
+                <div class="muted">@restorePreview.DiffSummary</div>
+                @if (!restorePreview.CanRestore)
+                {
+                    <div class="notice error">@restorePreview.BlockReason</div>
+                }
+                <div class="toolbar">
+                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                        <Authorized>
+                            <button class="action-button" @onclick="PrepareRestoreAsync" disabled="@(isBusy || !restorePreview.CanRestore)">恢复此备份</button>
+                        </Authorized>
+                    </AuthorizeView>
+                    <button class="secondary-button" @onclick="ClearRestorePreview" disabled="@isBusy">取消预览</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (restoreBatchPreview is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>运行配置批次恢复预览</h2>
+                @if (restoreBatchPreview.CanRestore)
+                {
+                    <span class="status status-ok">可恢复</span>
+                }
+                else
+                {
+                    <span class="status status-warning">需处理</span>
+                }
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>批次</span>
+                        <input class="cell-input" value="@restoreBatchPreview.BatchName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>文件数</span>
+                        <input class="cell-input" value="@restoreBatchPreview.RequestedFileCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>可恢复</span>
+                        <input class="cell-input" value="@restoreBatchPreview.RestorableFileCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>阻塞</span>
+                        <input class="cell-input" value="@restoreBatchPreview.BlockedFileCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>当前总大小</span>
+                        <input class="cell-input" value="@FormatSize(restoreBatchPreview.CurrentSizeBytes)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>备份总大小</span>
+                        <input class="cell-input" value="@FormatSize(restoreBatchPreview.BackupSizeBytes)" readonly />
+                    </label>
+                </div>
+                <div class="notice warning">@restoreBatchPreview.Impact</div>
+                @if (!restoreBatchPreview.CanRestore)
+                {
+                    <div class="notice error">@restoreBatchPreview.BlockReason</div>
+                }
+                <div class="toolbar">
+                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                        <Authorized>
+                            <button class="action-button" @onclick="PrepareBatchRestoreAsync" disabled="@(isBusy || !restoreBatchPreview.CanRestore)">恢复本批次</button>
+                        </Authorized>
+                    </AuthorizeView>
+                    <button class="secondary-button" @onclick="ClearRestoreBatchPreview" disabled="@isBusy">取消预览</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>模块</th>
+                            <th>恢复目标</th>
+                            <th>当前行数</th>
+                            <th>备份行数</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var file in restoreBatchPreview.Files)
+                        {
+                            <tr>
+                                <td>@GetRuntimeModuleName(file.SourcePath)</td>
+                                <td class="code-cell">@FormatPathTail(file.SourcePath)</td>
+                                <td>@file.CurrentLineCount</td>
+                                <td>@file.BackupLineCount</td>
+                                <td>@(file.CanRestore ? "可恢复" : file.BlockReason)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (pendingChallenge is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                                  Busy="@isBusy"
+                                  Title="@GetPendingActionTitle()"
+                                  StatusText="敏感操作"
+                                  ConfirmText="@GetPendingActionButtonText()"
+                                  OnConfirm="ConfirmPendingActionAsync"
+                                  OnCancel="CancelPendingAction" />
+    }
+
+    @if (saveResult is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>保存结果</h2>
+                <span class="status status-ok">已完成</span>
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@saveResult.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存项</span>
+                        <input class="cell-input" value="@saveResult.ChangeCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存前版本</span>
+                        <input class="cell-input" value="@ShortHash(saveResult.BeforeSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存后版本</span>
+                        <input class="cell-input" value="@ShortHash(saveResult.AfterSha256)" readonly />
+                    </label>
+                </div>
+                <div class="muted">保存前备份已生成，已回显本次变更。</div>
+            </div>
+        </div>
+    }
+
+    @if (databaseConnectionSaveResult is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>数据库连接保存结果</h2>
+                <span class="status status-ok">已完成</span>
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@databaseConnectionSaveResult.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>数据库类型</span>
+                        <input class="cell-input" value="@databaseConnectionSaveResult.Provider" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存项</span>
+                        <input class="cell-input" value="@databaseConnectionSaveResult.ChangeCount" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存前版本</span>
+                        <input class="cell-input" value="@ShortHash(databaseConnectionSaveResult.BeforeSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>保存后版本</span>
+                        <input class="cell-input" value="@ShortHash(databaseConnectionSaveResult.AfterSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>校验结果</span>
+                        <input class="cell-input" value="@databaseConnectionSaveResult.ValidationSummary" readonly />
+                    </label>
+                    <label class="field">
+                        <span>连接摘要</span>
+                        <input class="cell-input" value="@databaseConnectionSaveResult.ActiveConnectionSummary" readonly />
+                    </label>
+                </div>
+                <div class="muted">保存前备份已生成，页面只展示脱敏摘要。</div>
+            </div>
+        </div>
+    }
+
+    @if (restoreBatchResult is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>批次恢复结果</h2>
+                <span class="status status-ok">已完成</span>
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>批次</span>
+                        <input class="cell-input" value="@restoreBatchResult.BatchName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@restoreBatchResult.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>已恢复</span>
+                        <input class="cell-input" value="@($"{restoreBatchResult.RestoredFileCount}/{restoreBatchResult.RequestedFileCount}")" readonly />
+                    </label>
+                    <label class="field">
+                        <span>恢复时间</span>
+                        <input class="cell-input" value="@restoreBatchResult.RestoredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly />
+                    </label>
+                </div>
+                <div class="muted">@restoreBatchResult.Summary</div>
+            </div>
+        </div>
+    }
+
+    @if (restoreResult is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>恢复结果</h2>
+                <span class="status status-ok">已完成</span>
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field">
+                        <span>模块</span>
+                        <input class="cell-input" value="@restoreResult.ModuleName" readonly />
+                    </label>
+                    <label class="field">
+                        <span>恢复目标</span>
+                        <input class="cell-input" value="@FormatPathTail(restoreResult.SourcePath)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>恢复前版本</span>
+                        <input class="cell-input" value="@ShortHash(restoreResult.BeforeSha256)" readonly />
+                    </label>
+                    <label class="field">
+                        <span>恢复后版本</span>
+                        <input class="cell-input" value="@ShortHash(restoreResult.AfterSha256)" readonly />
+                    </label>
+                </div>
+                <div class="muted">恢复前已再次备份当前文件，结果区已记录本次恢复。</div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private readonly Dictionary<string, string> editValues = new(StringComparer.OrdinalIgnoreCase);
+    private readonly string subtitle = "面向运营人员和 GM 的服务配置集中维护。";
+    private IReadOnlyList<RuntimeConfigBackupEntry> runtimeConfigBackupEntries = Array.Empty<RuntimeConfigBackupEntry>();
+    private AdminRuntimeConfigOverviewDto? overview;
+    private AdminRuntimeConfigPreviewDto? preview;
+    private AdminRuntimeConfigSaveResultDto? saveResult;
+    private AdminRuntimeDatabaseConnectionPreviewDto? databaseConnectionPreview;
+    private AdminRuntimeDatabaseConnectionSaveResultDto? databaseConnectionSaveResult;
+    private AdminConfigRestorePreviewDto? restorePreview;
+    private AdminConfigRestoreResultDto? restoreResult;
+    private AdminConfigRestoreBatchPreviewDto? restoreBatchPreview;
+    private AdminConfigRestoreBatchResultDto? restoreBatchResult;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private AdminRuntimeConfigPreviewRequestDto? pendingSaveRequest;
+    private AdminRuntimeDatabaseConnectionPreviewRequestDto? pendingDatabaseConnectionSaveRequest;
+    private AdminConfigRestorePreviewDto? pendingRestorePreview;
+    private AdminConfigRestoreBatchPreviewDto? pendingRestoreBatchPreview;
+    private string selectedModuleKey = string.Empty;
+    private string databaseConnectionProvider = "Sqlite";
+    private string databaseMySqlConnectionString = string.Empty;
+    private string databaseSqliteConnectionString = string.Empty;
+    private string filter = string.Empty;
+    private string? error;
+    private string? notice;
+    private bool isBusy;
+
+    private AdminRuntimeConfigModuleDto? SelectedModule =>
+        overview?.Modules.FirstOrDefault(module => string.Equals(module.ModuleKey, selectedModuleKey, StringComparison.OrdinalIgnoreCase));
+
+    private AdminRuntimeDatabaseConnectionDto? SelectedDatabaseConnection => SelectedModule?.DatabaseConnection;
+
+    private int ChangedItemCount => BuildChangedItems().Count;
+
+    private bool CanSaveSelectedConfiguration =>
+        SelectedModule is not null
+        && ChangedItemCount > 0
+        && (preview is null || preview.CanSave);
+
+    private IReadOnlyList<RuntimeConfigBackupEntry> SelectedRuntimeConfigBackupEntries
+    {
+        get
+        {
+            var sourcePath = SelectedModule?.SourcePath;
+            if (string.IsNullOrWhiteSpace(sourcePath))
+            {
+                return Array.Empty<RuntimeConfigBackupEntry>();
+            }
+
+            return runtimeConfigBackupEntries
+                .Where(entry => IsSamePath(entry.SourcePath, sourcePath))
+                .OrderByDescending(entry => entry.OccurredAtUtc)
+                .Take(12)
+                .ToArray();
+        }
+    }
+
+    private IReadOnlyList<RuntimeConfigBackupBatchRow> RuntimeConfigBackupBatchRows => runtimeConfigBackupEntries
+        .Where(entry => !string.IsNullOrWhiteSpace(entry.BatchName))
+        .GroupBy(entry => entry.BatchName, StringComparer.OrdinalIgnoreCase)
+        .Select(group =>
+        {
+            var files = group
+                .GroupBy(entry => entry.SourcePath, StringComparer.OrdinalIgnoreCase)
+                .Select(duplicates => duplicates.OrderByDescending(entry => entry.OccurredAtUtc).First())
+                .OrderBy(entry => entry.SourcePath, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var modules = files
+                .Select(file => GetRuntimeModuleName(file.SourcePath))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(module => module, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            return new RuntimeConfigBackupBatchRow(
+                group.Key,
+                string.Join("、", modules),
+                files.Length,
+                files.Max(file => file.OccurredAtUtc),
+                $"同一批次内 {files.Length} 个运行配置文件，可整体预览后恢复。",
+                files);
+        })
+        .Where(row => row.FileCount > 1)
+        .OrderByDescending(row => row.LatestAtUtc)
+        .Take(12)
+        .ToArray();
+
+    private IReadOnlyList<AdminRuntimeConfigItemDto> SelectedBusinessSwitchItems =>
+        SelectedModule?.Sections
+            .SelectMany(static section => section.Items)
+            .Where(static item => item.IsBusinessSwitch)
+            .OrderBy(static item => item.Section, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(static item => item.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(static item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .ToArray()
+        ?? Array.Empty<AdminRuntimeConfigItemDto>();
+
+    private IEnumerable<AdminRuntimeConfigSectionDto> FilteredSections
+    {
+        get
+        {
+            if (SelectedModule is null)
+            {
+                return Array.Empty<AdminRuntimeConfigSectionDto>();
+            }
+
+            var keyword = (filter ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return SelectedModule.Sections;
+            }
+
+            return SelectedModule.Sections
+                .Select(section => new AdminRuntimeConfigSectionDto
+                {
+                    Name = section.Name,
+                    DisplayName = section.DisplayName,
+                    Items = section.Items
+                        .Where(item => ContainsKeyword(section.DisplayName, keyword)
+                            || ContainsKeyword(item.DisplayName, keyword)
+                            || ContainsKeyword(item.Key, keyword)
+                            || ContainsKeyword(item.Description, keyword)
+                            || ContainsKeyword(item.DefaultValue, keyword)
+                            || ContainsKeyword(item.DefaultValueSource, keyword)
+                            || ContainsKeyword(item.OperationalCategory, keyword))
+                        .ToArray()
+                })
+                .Where(section => section.Items.Count > 0)
+                .ToArray();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            overview = await Http.GetFromJsonAsync<AdminRuntimeConfigOverviewDto>("/api/admin/runtime-configs");
+            if (overview is null)
+            {
+                throw new InvalidOperationException("未收到配置中心数据。");
+            }
+
+            runtimeConfigBackupEntries = await LoadRuntimeConfigBackupEntriesAsync();
+            if (string.IsNullOrWhiteSpace(selectedModuleKey)
+                || overview.Modules.All(module => !string.Equals(module.ModuleKey, selectedModuleKey, StringComparison.OrdinalIgnoreCase)))
+            {
+                selectedModuleKey = overview.Modules.FirstOrDefault(module => module.Exists)?.ModuleKey
+                    ?? overview.Modules.FirstOrDefault()?.ModuleKey
+                    ?? string.Empty;
+            }
+
+            InitializeEditorValues();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void SelectModule(string moduleKey)
+    {
+        selectedModuleKey = moduleKey;
+        preview = null;
+        saveResult = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        error = null;
+        notice = null;
+        InitializeEditorValues();
+    }
+
+    private void ResetSelectedModule()
+    {
+        preview = null;
+        saveResult = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        error = null;
+        notice = null;
+        InitializeEditorValues();
+    }
+
+    private void ResetBusinessSwitches()
+    {
+        if (SelectedModule is null)
+        {
+            return;
+        }
+
+        foreach (var item in SelectedBusinessSwitchItems.Where(static item => item.IsEditable))
+        {
+            editValues[BuildItemId(item)] = item.Value;
+        }
+
+        preview = null;
+        saveResult = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        error = null;
+        notice = null;
+    }
+
+    private void InitializeEditorValues()
+    {
+        editValues.Clear();
+        databaseConnectionProvider = SelectedDatabaseConnection?.Provider is { Length: > 0 } provider ? provider : "Sqlite";
+        databaseMySqlConnectionString = string.Empty;
+        databaseSqliteConnectionString = string.Empty;
+        if (SelectedModule is null)
+        {
+            return;
+        }
+
+        foreach (var item in SelectedModule.Sections.SelectMany(section => section.Items))
+        {
+            if (item.IsEditable)
+            {
+                editValues[BuildItemId(item)] = item.Value;
+            }
+        }
+    }
+
+    private async Task PreviewAsync()
+    {
+        if (SelectedModule is null)
+        {
+            error = "请选择配置模块。";
+            return;
+        }
+
+        var changes = BuildChangedItems();
+        if (changes.Count == 0)
+        {
+            error = "没有需要预览的配置变更。";
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        try
+        {
+            var request = new AdminRuntimeConfigPreviewRequestDto
+            {
+                ModuleKey = SelectedModule.ModuleKey,
+                ExpectedSha256 = SelectedModule.Sha256,
+                Items = changes
+            };
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime-configs/preview");
+            httpRequest.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            httpRequest.Content = JsonContent.Create(request);
+            using var response = await Http.SendAsync(httpRequest);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置变更预览失败。");
+            }
+
+            preview = await response.Content.ReadFromJsonAsync<AdminRuntimeConfigPreviewDto>()
+                ?? throw new InvalidOperationException("未收到配置变更预览结果。");
+            if (!preview.CanSave)
+            {
+                error = preview.BlockReason;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void ResetDatabaseConnectionEditor()
+    {
+        databaseConnectionProvider = SelectedDatabaseConnection?.Provider is { Length: > 0 } provider ? provider : "Sqlite";
+        databaseMySqlConnectionString = string.Empty;
+        databaseSqliteConnectionString = string.Empty;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        if (pendingSaveRequest is null && pendingRestorePreview is null && pendingRestoreBatchPreview is null)
+        {
+            pendingChallenge = null;
+        }
+
+        error = null;
+        notice = null;
+    }
+
+    private async Task PreviewDatabaseConnectionAsync()
+    {
+        if (SelectedModule is null || SelectedDatabaseConnection is null)
+        {
+            error = "请选择带数据库连接配置的模块。";
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        preview = null;
+        saveResult = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        try
+        {
+            var request = BuildDatabaseConnectionRequest();
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime-configs/database-connection/preview");
+            httpRequest.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            httpRequest.Content = JsonContent.Create(request);
+            using var response = await Http.SendAsync(httpRequest);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "数据库连接变更预览失败。");
+            }
+
+            databaseConnectionPreview = await response.Content.ReadFromJsonAsync<AdminRuntimeDatabaseConnectionPreviewDto>()
+                ?? throw new InvalidOperationException("未收到数据库连接变更预览结果。");
+            if (!databaseConnectionPreview.CanSave)
+            {
+                error = databaseConnectionPreview.BlockReason;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareDatabaseConnectionSaveAsync()
+    {
+        if (SelectedModule is null || databaseConnectionPreview is null || !databaseConnectionPreview.CanSave)
+        {
+            error = "请先生成可保存的数据库连接预览。";
+            return;
+        }
+
+        pendingDatabaseConnectionSaveRequest = BuildDatabaseConnectionRequest();
+        pendingSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.ConfigWrite,
+                Target = BuildRuntimeDatabaseConnectionTarget(SelectedModule.ModuleKey),
+                Summary = $"即将保存 {SelectedModule.DisplayName} 数据库连接。",
+                Detail = $"本次将保存 {databaseConnectionPreview.ChangeCount} 个数据库连接配置项。保存前会重新校验连接、自动备份当前配置文件，页面只展示脱敏摘要。"
+            });
+        error = null;
+        notice = null;
+    }
+
+    private async Task ConfirmDatabaseConnectionSaveAsync()
+    {
+        if (pendingChallenge is null || pendingDatabaseConnectionSaveRequest is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime-configs/database-connection/save");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingDatabaseConnectionSaveRequest);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "数据库连接保存失败。");
+            }
+
+            databaseConnectionSaveResult = await response.Content.ReadFromJsonAsync<AdminRuntimeDatabaseConnectionSaveResultDto>()
+                ?? throw new InvalidOperationException("未收到数据库连接保存结果。");
+            databaseConnectionPreview = null;
+            pendingChallenge = null;
+            pendingDatabaseConnectionSaveRequest = null;
+            var moduleKey = databaseConnectionSaveResult.ModuleKey;
+            await ReloadAsync();
+            selectedModuleKey = moduleKey;
+            InitializeEditorValues();
+            notice = $"已保存 {databaseConnectionSaveResult.ModuleName} 数据库连接配置 {databaseConnectionSaveResult.ChangeCount} 项。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareSaveAsync()
+    {
+        if (SelectedModule is null)
+        {
+            error = "请选择配置模块。";
+            return;
+        }
+
+        if (ChangedItemCount == 0)
+        {
+            error = "没有需要保存的配置变更。";
+            return;
+        }
+
+        if (preview is null || !preview.CanSave)
+        {
+            await PreviewAsync();
+            if (preview is null || !preview.CanSave)
+            {
+                return;
+            }
+        }
+
+        var changes = BuildChangedItems();
+        pendingSaveRequest = new AdminRuntimeConfigPreviewRequestDto
+        {
+            ModuleKey = SelectedModule.ModuleKey,
+            ExpectedSha256 = SelectedModule.Sha256,
+            Items = changes
+        };
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.ConfigWrite,
+                Target = BuildRuntimeConfigTarget(SelectedModule.ModuleKey),
+                Summary = $"即将保存 {SelectedModule.DisplayName} 配置。",
+                Detail = $"本次将保存 {preview.ChangeCount} 个配置项。保存前会自动备份当前配置文件，保存后回显执行结果。"
+            });
+        error = null;
+        notice = null;
+    }
+
+    private async Task ConfirmSaveAsync()
+    {
+        if (pendingChallenge is null || pendingSaveRequest is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime-configs/save");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingSaveRequest);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置保存失败。");
+            }
+
+            saveResult = await response.Content.ReadFromJsonAsync<AdminRuntimeConfigSaveResultDto>()
+                ?? throw new InvalidOperationException("未收到配置保存结果。");
+            preview = null;
+            pendingChallenge = null;
+            pendingSaveRequest = null;
+            pendingDatabaseConnectionSaveRequest = null;
+            pendingRestorePreview = null;
+            pendingRestoreBatchPreview = null;
+            var moduleKey = saveResult.ModuleKey;
+            await ReloadAsync();
+            selectedModuleKey = moduleKey;
+            InitializeEditorValues();
+            notice = $"已保存 {saveResult.ModuleName} 配置 {saveResult.ChangeCount} 项。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ConfirmPendingActionAsync()
+    {
+        if (pendingRestorePreview is not null)
+        {
+            await ConfirmRestoreAsync();
+            return;
+        }
+
+        if (pendingRestoreBatchPreview is not null)
+        {
+            await ConfirmBatchRestoreAsync();
+            return;
+        }
+
+        if (pendingDatabaseConnectionSaveRequest is not null)
+        {
+            await ConfirmDatabaseConnectionSaveAsync();
+            return;
+        }
+
+        await ConfirmSaveAsync();
+    }
+
+    private async Task PreviewRestoreAsync(RuntimeConfigBackupEntry entry)
+    {
+        if (SelectedModule is null || !IsSamePath(entry.SourcePath, SelectedModule.SourcePath))
+        {
+            error = "备份记录不属于当前配置模块。";
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        preview = null;
+        saveResult = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        restoreResult = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/preview");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestorePreviewRequestDto
+            {
+                BackupPath = entry.BackupPath,
+                SourcePath = entry.SourcePath
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "运行配置恢复预览失败。");
+            }
+
+            restorePreview = await response.Content.ReadFromJsonAsync<AdminConfigRestorePreviewDto>()
+                ?? throw new InvalidOperationException("未收到运行配置恢复预览结果。");
+            if (!restorePreview.CanRestore)
+            {
+                error = restorePreview.BlockReason;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareRestoreAsync()
+    {
+        if (restorePreview is null || !restorePreview.CanRestore)
+        {
+            error = "请先生成可恢复的备份预览。";
+            return;
+        }
+
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = restorePreview;
+        pendingRestoreBatchPreview = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RuntimeConfigRestore:" + restorePreview.SourcePath,
+                Summary = "即将从备份恢复运行配置。",
+                Detail = restorePreview.ModuleName + "；目标：" + restorePreview.SourcePath + "。影响：" + restorePreview.Impact + " 执行前会再次备份当前文件，执行后回显执行结果。"
+            });
+        error = null;
+        notice = null;
+    }
+
+    private async Task ConfirmRestoreAsync()
+    {
+        if (pendingChallenge is null || pendingRestorePreview is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestoreApplyRequestDto
+            {
+                BackupPath = pendingRestorePreview.BackupPath,
+                SourcePath = pendingRestorePreview.SourcePath,
+                ExpectedBackupSha256 = pendingRestorePreview.BackupSha256
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "运行配置恢复失败。");
+            }
+
+            restoreResult = await response.Content.ReadFromJsonAsync<AdminConfigRestoreResultDto>()
+                ?? throw new InvalidOperationException("未收到运行配置恢复结果。");
+            restorePreview = null;
+            pendingChallenge = null;
+            pendingRestorePreview = null;
+            pendingDatabaseConnectionSaveRequest = null;
+            pendingRestoreBatchPreview = null;
+            var moduleKey = selectedModuleKey;
+            await ReloadAsync();
+            selectedModuleKey = moduleKey;
+            InitializeEditorValues();
+            notice = "已完成运行配置恢复。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PreviewBatchRestoreAsync(RuntimeConfigBackupBatchRow row)
+    {
+        if (row.Files.Count == 0)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        preview = null;
+        saveResult = null;
+        databaseConnectionPreview = null;
+        databaseConnectionSaveResult = null;
+        restorePreview = null;
+        restoreResult = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/batch-preview");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestoreBatchPreviewRequestDto
+            {
+                BatchName = row.BatchName,
+                ModuleName = "服务端运行配置",
+                Files = row.Files.Select(file => new AdminConfigRestorePreviewRequestDto
+                {
+                    BackupPath = file.BackupPath,
+                    SourcePath = file.SourcePath
+                }).ToArray()
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "运行配置批次恢复预览失败。");
+            }
+
+            restoreBatchPreview = await response.Content.ReadFromJsonAsync<AdminConfigRestoreBatchPreviewDto>()
+                ?? throw new InvalidOperationException("未收到运行配置批次恢复预览结果。");
+            if (!restoreBatchPreview.CanRestore)
+            {
+                error = restoreBatchPreview.BlockReason;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareBatchRestoreAsync()
+    {
+        if (restoreBatchPreview is null || !restoreBatchPreview.CanRestore)
+        {
+            error = "请先生成可恢复的批次预览。";
+            return;
+        }
+
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = restoreBatchPreview;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RuntimeConfigBatchRestore:" + restoreBatchPreview.BatchName,
+                Summary = "即将按备份批次恢复运行配置。",
+                Detail = restoreBatchPreview.ModuleName + "；批次：" + restoreBatchPreview.BatchName + "；文件数：" + restoreBatchPreview.RequestedFileCount + "。影响：" + restoreBatchPreview.Impact + " 执行前会逐个备份当前文件，执行后回显执行结果。"
+            });
+        error = null;
+        notice = null;
+    }
+
+    private async Task ConfirmBatchRestoreAsync()
+    {
+        if (pendingChallenge is null || pendingRestoreBatchPreview is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/batch");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestoreBatchApplyRequestDto
+            {
+                BatchName = pendingRestoreBatchPreview.BatchName,
+                ModuleName = pendingRestoreBatchPreview.ModuleName,
+                Files = pendingRestoreBatchPreview.Files.Select(file => new AdminConfigRestoreApplyRequestDto
+                {
+                    BackupPath = file.BackupPath,
+                    SourcePath = file.SourcePath,
+                    ExpectedBackupSha256 = file.BackupSha256
+                }).ToArray()
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "运行配置批次恢复失败。");
+            }
+
+            restoreBatchResult = await response.Content.ReadFromJsonAsync<AdminConfigRestoreBatchResultDto>()
+                ?? throw new InvalidOperationException("未收到运行配置批次恢复结果。");
+            restoreBatchPreview = null;
+            pendingChallenge = null;
+            pendingDatabaseConnectionSaveRequest = null;
+            pendingRestoreBatchPreview = null;
+            var moduleKey = selectedModuleKey;
+            await ReloadAsync();
+            selectedModuleKey = moduleKey;
+            InitializeEditorValues();
+            notice = "已完成运行配置批次恢复。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ReloadRuntimeConfigBackupsAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            runtimeConfigBackupEntries = await LoadRuntimeConfigBackupEntriesAsync();
+            notice = "已刷新运行配置备份记录。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void ClearRestorePreview()
+    {
+        restorePreview = null;
+        pendingRestorePreview = null;
+        if (pendingSaveRequest is null && pendingDatabaseConnectionSaveRequest is null)
+        {
+            pendingChallenge = null;
+        }
+
+        error = null;
+    }
+
+    private void ClearRestoreBatchPreview()
+    {
+        restoreBatchPreview = null;
+        pendingRestoreBatchPreview = null;
+        if (pendingSaveRequest is null && pendingDatabaseConnectionSaveRequest is null && pendingRestorePreview is null)
+        {
+            pendingChallenge = null;
+        }
+
+        error = null;
+    }
+
+    private void CancelPendingAction()
+    {
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+        error = null;
+    }
+
+    private string GetPendingActionTitle()
+    {
+        if (pendingRestoreBatchPreview is not null)
+        {
+            return "批次恢复确认";
+        }
+
+        if (pendingDatabaseConnectionSaveRequest is not null)
+        {
+            return "数据库连接保存确认";
+        }
+
+        return pendingRestorePreview is null ? "保存确认" : "恢复确认";
+    }
+
+    private string GetPendingActionButtonText()
+    {
+        if (pendingRestoreBatchPreview is not null)
+        {
+            return "确认批次恢复";
+        }
+
+        if (pendingDatabaseConnectionSaveRequest is not null)
+        {
+            return "确认保存数据库连接";
+        }
+
+        return pendingRestorePreview is null ? "确认保存" : "确认恢复";
+    }
+
+    private async Task<IReadOnlyList<RuntimeConfigBackupEntry>> LoadRuntimeConfigBackupEntriesAsync()
+    {
+        var page = await AuditLogReader.GetRecentAsync(300, CancellationToken.None);
+        return page.Items
+            .SelectMany(ToRuntimeConfigBackupEntries)
+            .OrderByDescending(static item => item.OccurredAtUtc)
+            .Take(300)
+            .ToArray();
+    }
+
+    private static IEnumerable<RuntimeConfigBackupEntry> ToRuntimeConfigBackupEntries(AdminAuditLogEntryDto entry)
+    {
+        if (entry.Action is "BackupRuntimeConfigurationFiles")
+        {
+            var result = TryReadConfigBackupResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files)
+                {
+                    yield return new RuntimeConfigBackupEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(file.BackupPath),
+                        "手动备份",
+                        file.SourcePath,
+                        file.BackupPath,
+                        file.Sha256,
+                        entry.Actor,
+                        $"本批次共备份 {result.BackedUpFileCount} 个运行配置文件。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "SaveRuntimeConfiguration")
+        {
+            var result = TryReadRuntimeConfigSaveResult(entry.AfterSnapshot);
+            if (result?.PreSaveBackup is not null)
+            {
+                yield return new RuntimeConfigBackupEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(result.PreSaveBackup.BackupPath),
+                    "保存前自动备份",
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.BackupPath,
+                    result.PreSaveBackup.Sha256,
+                    entry.Actor,
+                    $"保存 {result.ModuleName} 前生成，变更 {result.ChangeCount} 项。");
+            }
+        }
+
+        if (entry.Action is "SaveRuntimeDatabaseConnection")
+        {
+            var result = TryReadRuntimeDatabaseConnectionSaveResult(entry.AfterSnapshot);
+            if (result?.PreSaveBackup is not null)
+            {
+                yield return new RuntimeConfigBackupEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(result.PreSaveBackup.BackupPath),
+                    "数据库连接保存前自动备份",
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.BackupPath,
+                    result.PreSaveBackup.Sha256,
+                    entry.Actor,
+                    $"保存 {result.ModuleName} 数据库连接前生成，变更 {result.ChangeCount} 项。");
+            }
+        }
+    }
+
+    private static AdminConfigBackupResultDto? TryReadConfigBackupResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<AdminConfigBackupResultDto>(
+                json,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminRuntimeConfigSaveResultDto? TryReadRuntimeConfigSaveResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<AdminRuntimeConfigSaveResultDto>(
+                json,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminRuntimeDatabaseConnectionSaveResultDto? TryReadRuntimeDatabaseConnectionSaveResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<AdminRuntimeDatabaseConnectionSaveResultDto>(
+                json,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string GetBackupBatchName(string backupPath)
+    {
+        if (string.IsNullOrWhiteSpace(backupPath))
+        {
+            return string.Empty;
+        }
+
+        var normalized = backupPath.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+        var parts = normalized.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        return parts.FirstOrDefault(part => part.Contains('-', StringComparison.Ordinal) && part[..Math.Min(part.Length, 14)].All(char.IsDigit)) ?? string.Empty;
+    }
+
+    private AdminRuntimeDatabaseConnectionPreviewRequestDto BuildDatabaseConnectionRequest()
+    {
+        if (SelectedModule is null)
+        {
+            throw new InvalidOperationException("请选择配置模块。");
+        }
+
+        return new AdminRuntimeDatabaseConnectionPreviewRequestDto
+        {
+            ModuleKey = SelectedModule.ModuleKey,
+            ExpectedSha256 = SelectedModule.Sha256,
+            Provider = databaseConnectionProvider,
+            MySqlConnectionString = databaseMySqlConnectionString,
+            SqliteConnectionString = databaseSqliteConnectionString
+        };
+    }
+
+    private IReadOnlyList<AdminRuntimeConfigUpdateItemDto> BuildChangedItems()
+    {
+        if (SelectedModule is null)
+        {
+            return Array.Empty<AdminRuntimeConfigUpdateItemDto>();
+        }
+
+        return SelectedModule.Sections
+            .SelectMany(section => section.Items)
+            .Where(item => item.IsEditable)
+            .Select(item => new
+            {
+                Item = item,
+                Value = GetEditValue(item)
+            })
+            .Where(pair => !string.Equals(pair.Item.Value, pair.Value, StringComparison.Ordinal))
+            .Select(pair => new AdminRuntimeConfigUpdateItemDto
+            {
+                Section = pair.Item.Section,
+                Key = pair.Item.Key,
+                Value = pair.Value
+            })
+            .ToArray();
+    }
+
+    private string GetEditValue(AdminRuntimeConfigItemDto item)
+    {
+        return editValues.TryGetValue(BuildItemId(item), out var value) ? value : item.Value;
+    }
+
+    private void SetEditValue(AdminRuntimeConfigItemDto item, string value)
+    {
+        if (!item.IsEditable)
+        {
+            return;
+        }
+
+        editValues[BuildItemId(item)] = value;
+        preview = null;
+        databaseConnectionPreview = null;
+        restorePreview = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+    }
+
+    private void SetSwitchValue(AdminRuntimeConfigItemDto item, bool enabled)
+    {
+        if (!CanToggleSwitch(item))
+        {
+            return;
+        }
+
+        var currentValue = GetEditValue(item);
+        editValues[BuildItemId(item)] = UsesNumericSwitchValue(currentValue, item.Value)
+            ? (enabled ? "1" : "0")
+            : (enabled ? "TRUE" : "FALSE");
+        preview = null;
+        databaseConnectionPreview = null;
+        restorePreview = null;
+        restoreBatchPreview = null;
+        restoreBatchResult = null;
+        pendingChallenge = null;
+        pendingSaveRequest = null;
+        pendingDatabaseConnectionSaveRequest = null;
+        pendingRestorePreview = null;
+        pendingRestoreBatchPreview = null;
+    }
+
+    private bool IsItemChanged(AdminRuntimeConfigItemDto item)
+    {
+        return item.IsEditable && !string.Equals(item.Value, GetEditValue(item), StringComparison.Ordinal);
+    }
+
+    private bool IsSwitchEnabled(AdminRuntimeConfigItemDto item)
+    {
+        return TryParseSwitchValue(GetEditValue(item), out var enabled) && enabled;
+    }
+
+    private bool CanToggleSwitch(AdminRuntimeConfigItemDto item)
+    {
+        return item.IsEditable && TryParseSwitchValue(GetEditValue(item), out _);
+    }
+
+    private string GetInputClass(AdminRuntimeConfigItemDto item)
+    {
+        return IsItemChanged(item) ? "cell-input changed-input" : "cell-input";
+    }
+
+    private static string BuildItemId(AdminRuntimeConfigItemDto item)
+    {
+        return item.Section + "\u001f" + item.Key;
+    }
+
+    private static string BuildRuntimeConfigTarget(string moduleKey)
+    {
+        return "RuntimeConfig:" + (moduleKey ?? string.Empty).Trim().ToLowerInvariant();
+    }
+
+    private static string BuildRuntimeDatabaseConnectionTarget(string moduleKey)
+    {
+        return BuildRuntimeConfigTarget(moduleKey) + ":DatabaseConnection";
+    }
+
+    private static string FormatItemValue(AdminRuntimeConfigItemDto item)
+    {
+        if (item.IsSensitive)
+        {
+            return "已隐藏";
+        }
+
+        return string.IsNullOrWhiteSpace(item.Value) ? "-" : item.Value;
+    }
+
+    private static string FormatDefaultValue(AdminRuntimeConfigItemDto item)
+    {
+        if (!item.HasKnownDefaultValue)
+        {
+            return "未建立";
+        }
+
+        if (item.IsSensitive)
+        {
+            return "已隐藏";
+        }
+
+        return string.IsNullOrWhiteSpace(item.DefaultValue) ? "-" : item.DefaultValue;
+    }
+
+    private static string FormatDefaultComparison(AdminRuntimeConfigItemDto item)
+    {
+        return item.CurrentDiffersFromDefault ? "不同于默认" : "与默认一致";
+    }
+
+    private static string FormatEditableDatabaseKeys(AdminRuntimeDatabaseConnectionDto databaseConnection)
+    {
+        return databaseConnection.EditableKeys.Count == 0
+            ? "-"
+            : string.Join("、", databaseConnection.EditableKeys);
+    }
+
+    private static string FormatSwitchState(string value)
+    {
+        if (!TryParseSwitchValue(value, out var enabled))
+        {
+            return "未识别";
+        }
+
+        return enabled ? "开启" : "关闭";
+    }
+
+    private static string FormatTime(DateTimeOffset? utc)
+    {
+        return utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatSize(long sizeBytes)
+    {
+        if (sizeBytes >= 1024 * 1024)
+        {
+            return (sizeBytes / 1024d / 1024d).ToString("0.##") + " MB";
+        }
+
+        if (sizeBytes >= 1024)
+        {
+            return (sizeBytes / 1024d).ToString("0.##") + " KB";
+        }
+
+        return sizeBytes + " B";
+    }
+
+    private static string FormatPathTail(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return "-";
+        }
+
+        var normalized = path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+        var parts = normalized.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length <= 3)
+        {
+            return normalized;
+        }
+
+        return string.Join(Path.DirectorySeparatorChar, parts[^3..]);
+    }
+
+    private string GetRuntimeModuleName(string sourcePath)
+    {
+        return overview?.Modules.FirstOrDefault(module => IsSamePath(module.SourcePath, sourcePath))?.DisplayName
+            ?? FormatPathTail(sourcePath);
+    }
+
+    private static string ShortHash(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value[..Math.Min(12, value.Length)];
+    }
+
+    private static bool ContainsKeyword(string value, string keyword)
+    {
+        return value.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool TryParseSwitchValue(string value, out bool enabled)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        if (string.Equals(normalized, "TRUE", StringComparison.OrdinalIgnoreCase) || normalized == "1")
+        {
+            enabled = true;
+            return true;
+        }
+
+        if (string.Equals(normalized, "FALSE", StringComparison.OrdinalIgnoreCase) || normalized == "0")
+        {
+            enabled = false;
+            return true;
+        }
+
+        enabled = false;
+        return false;
+    }
+
+    private static bool UsesNumericSwitchValue(string currentValue, string originalValue)
+    {
+        return IsNumericSwitchValue(currentValue) || IsNumericSwitchValue(originalValue);
+    }
+
+    private static bool IsNumericSwitchValue(string value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        return normalized is "0" or "1";
+    }
+
+    private static bool IsSamePath(string left, string right)
+    {
+        if (string.IsNullOrWhiteSpace(left) || string.IsNullOrWhiteSpace(right))
+        {
+            return false;
+        }
+
+        try
+        {
+            return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (ArgumentException)
+        {
+            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (NotSupportedException)
+        {
+            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private sealed record RuntimeConfigBackupEntry(DateTimeOffset OccurredAtUtc, string BatchName, string ActionName, string SourcePath, string BackupPath, string BackupSha256, string Actor, string Summary);
+
+    private sealed record RuntimeConfigBackupBatchRow(string BatchName, string ModuleSummary, int FileCount, DateTimeOffset LatestAtUtc, string Summary, IReadOnlyList<RuntimeConfigBackupEntry> Files);
+}

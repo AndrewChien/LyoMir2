@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "readOnlyPolicy": "只读参考，禁止在迁移过程中修改此目录下任何文件。",
+  "encodingNote": "旧 Delphi/Pascal 源码按系统默认 ANSI/GBK 读取以避免中文注释和字符串乱码；本索引文件为 UTF-8。",
+  "files": [
+    {
+      "relativePath": "MirClient/ClMain.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\ClMain.pas",
+      "bytes": 514689,
+      "lines": 15882,
+      "sha256": "64E903E69B7325B953A1C486B5F0EE3D281D1E2738ED50D38E5DB3D1F0B9D329",
+      "coveredTopics": [
+        "主窗体生命周期",
+        "输入事件链",
+        "窗口/全屏切换",
+        "渲染主循环",
+        "声音触发入口"
+      ]
+    },
+    {
+      "relativePath": "MirClient/IntroScn.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\IntroScn.pas",
+      "bytes": 51213,
+      "lines": 1608,
+      "sha256": "C55F0DD690A09C67558854A4EE2C09A5E6D8E07AC3CEFC1DBDEB0AC0E5E3EF61",
+      "coveredTopics": [
+        "登陆/公告/选服/选角场景入口",
+        "登陆场景控件坐标和资源索引"
+      ]
+    },
+    {
+      "relativePath": "MirClient/PlayScn.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\PlayScn.pas",
+      "bytes": 137656,
+      "lines": 3527,
+      "sha256": "CB51C9C8D11C1F101328D12377B3583E7A01F9D11602D5AD86D959019D2B5059",
+      "coveredTopics": [
+        "游戏场景绘制",
+        "地图/角色/对象/灯光处理",
+        "HUD 入口逻辑"
+      ]
+    },
+    {
+      "relativePath": "MirClient/DrawScrn.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\DrawScrn.pas",
+      "bytes": 53972,
+      "lines": 1414,
+      "sha256": "78E48356488E2E47C8846CBC8046367CBB56C09BCA8BC00DEEC8402C14FCA0AB",
+      "coveredTopics": [
+        "DScreen 场景绘制层级",
+        "聊天/系统消息/顶部底部提示绘制"
+      ]
+    },
+    {
+      "relativePath": "MirClient/FState.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\FState.pas",
+      "bytes": 1101480,
+      "lines": 26278,
+      "sha256": "AED26A0C5B41A11462EF068FE4B8E640EAB9C4A294B7E2C0CDDD489AD22A59C8",
+      "coveredTopics": [
+        "窗口实例定义",
+        "背包/角色状态/商人/仓库/交易/行会/任务等弹框逻辑",
+        "旧 UI 控件组合"
+      ]
+    },
+    {
+      "relativePath": "MirClient/SoundUtil.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\SoundUtil.pas",
+      "bytes": 37444,
+      "lines": 1224,
+      "sha256": "AD286C8AA8C42BC852AE18BEE05F2BEA051FEE0FED51DCFA833A0519F65E56F4",
+      "coveredTopics": [
+        "BGM 常量",
+        "sound2.lst 加载",
+        "音效播放/循环/音量/距离衰减"
+      ]
+    },
+    {
+      "relativePath": "MirClient/MShare.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\MShare.pas",
+      "bytes": 171166,
+      "lines": 4278,
+      "sha256": "1055F679B8113973D5897753BF4C904E2B959C78302265870C0FF42D2E88B4B9",
+      "coveredTopics": [
+        "全局常量",
+        "逻辑分辨率",
+        "资源文件名",
+        "资源初始化",
+        "装备/状态/颜色/动作常量"
+      ]
+    },
+    {
+      "relativePath": "SceneUI/DWinCtl.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\SceneUI\\DWinCtl.pas",
+      "bytes": 168316,
+      "lines": 5357,
+      "sha256": "02325AB34A5EDEEAE36047BD22C3318BE35FD0AACF8074E5D529CAAD8C7FBAF2",
+      "coveredTopics": [
+        "TDControl/TDButton/TDCheckBox",
+        "控件树和事件分发",
+        "点击音类别",
+        "真实区域命中和绘制顺序"
+      ]
+    },
+    {
+      "relativePath": "SceneUI/WIL.pas",
+      "absolutePath": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\SceneUI\\WIL.pas",
+      "bytes": 68226,
+      "lines": 2179,
+      "sha256": "5F2701FEFB002126FB9674B1767467B6FFC74A89A167CA4800746F21342C0FC5",
+      "coveredTopics": [
+        "WIL/WIS/WZL/PackData 选择",
+        "调色板",
+        "透明像素",
+        "图片偏移 m_wPx/m_wPy",
+        "微端资源查找"
+      ]
+    }
+  ]
+}

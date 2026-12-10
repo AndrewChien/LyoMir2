@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 TDragonStatue race 84/87 在 SM_LIGHTING 第 4 帧创建 NewMagic(Self,90,90,...,mtExplosion,False,30,...) 的视觉和创建音效子集。",
+  "status": "actor_dragon_statue_newmagic_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "第 7 阶段：完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 TDragonStatue effect 90 mtExplosion 固定特效、g_WDragonImg[350..383]、DrawBlend、源格落点和构造音 8208 子集；完整 AxeMon 特殊怪、完整 TMagicEff、完整声音表和完整 OpenAL/BASS 语义仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/AxeMon.pas:2775-2889",
+      "rule": "TDragonStatue.Run 在 SM_LIGHTING 动作推进到第 4 帧时先调用 NewMagic(Self,90,90,...,mtExplosion,False,30,bofly)，随后播放 8222。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:858-913,985",
+      "rule": "TMagicEff.Create(id=90, mtExplosion) 设置 bt80=1、ImgLib=g_WDragonImg、EffectBase=350、MagExplosionBase=350、ExplosionFrame=34，并在构造阶段播放 8208。"
+    },
+    {
+      "source": "MirClient/MagicEff.pas:1260-1335",
+      "rule": "固定特效绘制使用 MagExplosionBase + curframe 并走 Surface.DrawBlend。"
+    }
+  ],
+  "implementedRules": {
+    "class": "TDragonStatue",
+    "races": [84, 87],
+    "action": "SM_LIGHTING",
+    "triggerFrame": 4,
+    "newMagic": {
+      "serverMagicId": 90,
+      "effectNumber": 90,
+      "effectType": "mtExplosion",
+      "recusion": false,
+      "aniTime": 30,
+      "useSourceCell": true,
+      "spawnSoundId": 8208
+    },
+    "atlas": {
+      "archive": "g_WDragonImg",
+      "startIndex": 350,
+      "frames": 34,
+      "frameTimeMs": 50,
+      "draw": "DrawBlend"
+    },
+    "runtime": "Main.TryTickActorFrameMagicEffects creates the source-cell MapMagicEffect before TryTickActorFrameSfx plays the existing 8222 frame cue."
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyMonsterMagicEffectRules.cs",
+      "summary": "新增 TDragonStatue NewMagic 90 mtExplosion 决策、UseSourceCell 和 SpawnSoundId 元数据。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "地图魔法决策支持源格落点和创建时声音播放。"
+    },
+    {
+      "file": "MirClient.Core/Effects/MapMagicEffectAtlas.cs",
+      "summary": "effect 90 mtExplosion 声明旧 DrawBlend 路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyDragonStatueLightingNewMagicFollowsOldRunBranch。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacyDragonStatueLightingNewMagicFollowsOldRunBranch"],
+    "expectedPassedChecks": 277
+  },
+  "notCompleted": [
+    "旧 ServerMagicId=90 全局 m_EffectList 去重未迁移。",
+    "旧 anitime=30 尚未作为新端固定特效计时来源单独接入。",
+    "旧 light 字段、完整 TMagicEff 生命周期、完整 AxeMon 特殊怪、完整 Actor 声音表和完整 OpenAL/BASS 语义仍未完成。"
+  ]
+}

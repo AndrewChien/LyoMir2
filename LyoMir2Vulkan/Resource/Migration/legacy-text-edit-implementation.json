@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core.LegacyUi 中实现并继续校准旧 TDxCustomEdit/TDEdit 的 core 输入框行为，覆盖 GBK 字节光标、选择、输入、删除、Ctrl+A/C/X/V、KeyPressEx 菜单命令入口、密码显示文本、只数字输入、NumberOnly Ctrl 快捷键屏蔽、Shift+Home/End 选择端点、SetFocus 子输入框兜底和基础热键录入状态；本轮继续覆盖 TDHint MouseDown 保持父输入框焦点的旧焦点分支以及 TDxCustomEdit.SetFocus 的子输入框兜底聚焦分支。",
+  "status": "text_edit_core_partial",
+  "todoStatus": {
+    "rootPlanItem": "实现旧输入框行为：可输入字符范围、光标、选中、退格、删除、Tab/Enter、密码遮罩、IME/中文输入兼容性。",
+    "checked": false,
+    "reason": "当前只完成 core 层文本编辑模型、KeyPressEx、TDHint 菜单命令、父输入框焦点保持、SetFocus 子输入框兜底和部分自动化验证；尚未接入实际窗口、DirectPaint 绘制、旧字体宽度 hit-test、IME 组合窗口、真实右键菜单窗口和系统剪贴板绑定，因此不能标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyAnsiText.cs",
+      "summary": "新增旧 ANSI/GBK 字节长度、字节切片、删除、插入、截断和光标移动工具。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyCustomControl.cs",
+      "summary": "新增 TDCustomControl core 基类，覆盖 Enabled/Transparent/FrameHot/Frame*、捕获和点击音事件。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyTextEdit.cs",
+      "summary": "新增并校准 TDxCustomEdit/TDEdit core 输入框，覆盖字节光标、选择、输入、删除、KeyPressEx、剪贴板委托、密码显示、NumberOnly Ctrl 快捷键屏蔽、Shift+Home/End 选择端点、SetFocus 子输入框兜底和热键录入基础状态。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+      "summary": "TDHint 输入框菜单 0..3 分支调用 MirLegacyTextEdit.KeyPressEx，全选直接选择完整 GBK 字节范围，保留 Tag=1 跳过命令、禁用项直接返回和点击菜单保持父输入框焦点。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyInput.cs",
+      "summary": "新增输入框对齐枚举和旧按键常量，并让 KeyPress 事件携带 Shift/Ctrl/Alt 状态。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+      "summary": "将 Caption 改为 virtual，使输入框通过基类引用赋值时也能走文本状态同步；提供 MouseDown 焦点目标钩子供 TDHint 保持父输入框焦点。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "418-487",
+      "rules": ["TDxCustomEdit 保存 Alignment、IsHotKey、HotKey、MaxLength、PasswordChar、Text、SelStart/SelEnd/SelLength 和 OnTextChanged"],
+      "newImplementation": "MirLegacyTextEdit state properties and TextChanged event"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "488-508",
+      "rules": ["TDEdit 发布 TDxCustomEdit 输入框属性，并继承 TDCustomControl 的 enabled、transparent、frame 和点击音状态"],
+      "newImplementation": "MirLegacyTextEdit inherits MirLegacyCustomControl"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1632-1746",
+      "rules": ["TDCustomControl 默认 Enabled=True Transparent=True FrameVisible=True", "MouseDown 捕获", "MouseUp 释放捕获并触发点击音和 OnClick"],
+      "newImplementation": "MirLegacyCustomControl"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2871-2908",
+      "rules": ["TDxCustomEdit 默认 EnableFocus=True、RightClick=True、Transparent=True、Enabled=True、ShowCaret=True、选择区=-1"],
+      "newImplementation": "MirLegacyTextEdit constructor defaults"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2968-2980",
+      "rules": ["TDxCustomEdit.SetFocus 在自身不可聚焦但可见且当前无 FocusedControl 时，按 DControls 0..Count-1 顺序尝试子输入框聚焦，直到有焦点为止"],
+      "newImplementation": "MirLegacyTextEdit.SetFocus child edit fallback"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2990-3037",
+      "rules": ["ChangeCurPos 以 AnsiTextLength/ByteType 移动光标，中文字符跨 2 字节", "boLast 时移动到文本末尾"],
+      "newImplementation": "MirLegacyAnsiText.MoveByteIndex and MirLegacyTextEdit.ChangeCurPos"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3039-3360",
+      "rules": ["KeyPress 支持 Backspace、普通字符输入、只数字输入、MaxLength 字节限制、Ctrl+A/C/X/V", "FNomberOnly 数字输入框不进入 Ctrl 快捷键分支", "PasswordChar 非空时禁止复制/剪切"],
+      "newImplementation": "MirLegacyTextEdit.KeyPress"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3362-3508",
+      "rules": ["KeyPressEx 支持 #1 全选、#3 复制、#8 删除选区、#22 粘贴、#24 剪切", "KeyPressEx 不依赖普通焦点分发", "FNomberOnly 数字输入框不进入 Ctrl 类命令分支"],
+      "newImplementation": "MirLegacyTextEdit.KeyPressEx"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3509-3517",
+      "rules": ["Leave 清空 SelStart/SelEnd"],
+      "newImplementation": "MirLegacyTextEdit.OnLeave"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "3541-3698",
+      "rules": ["KeyDown 支持 Left/Right/Home/End、Shift 扩展选择、Shift+Home/End 不移动旧 FCurPos、Delete 删除选区或前删下一个 GBK 字符和热键录入"],
+      "newImplementation": "MirLegacyTextEdit.KeyDown"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "4024-4085",
+      "rules": ["MouseMove/MouseDown/MouseUp 使用 FClickX/FStartTextX 更新点击选择状态"],
+      "newImplementation": "MirLegacyTextEdit mouse selection with HitTestByteIndex hook"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1176-1191",
+      "rules": ["TDHint MouseDown 命中时如果 ParentControl 非空则 SetDFocus(ParentControl)", "点击提示菜单不触发父输入框 Leave/Enter 抖动"],
+      "newImplementation": "MirLegacyUiControl.GetMouseDownFocusTarget + MirLegacyHint override"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "23742-23826",
+      "rules": ["右键菜单依赖 IsHotKey/NomberOnly、Caption、SelStart/SelEnd、DxHint 状态和 Tag=0/1 命令分支", "提示菜单点击保持 ParentControl 焦点"],
+      "newImplementation": "MirLegacyTextEdit exposes matching state; MirLegacyHint covers core menu commands and focus target, real window wiring remains pending"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 MirLegacyTextEdit 接入登陆、注册、改密、创建角色、聊天、数量输入等实际窗口。",
+    "尚未迁移 TDxCustomEdit.DirectPaint 的透明/非透明边框、选区背景、密码遮罩绘制、输入提示、MiniCaret 和 400ms 光标闪烁绘制。",
+    "尚未用旧 FontManager.Default.TextWidth 实现像素到 GBK 字节位置的真实 hit-test；当前通过 HitTestByteIndex 委托留给渲染/字体层接入。",
+    "尚未实现 IME 组合窗口定位和中文输入法候选状态；当前只保证内部文本按 GBK 字节长度和光标语义维护。",
+    "尚未把右键 TDHint 剪切/复制/粘贴/退格/全选菜单接入真实窗口；core 层提示菜单剪切/复制/粘贴/退格/全选、Tag=1、禁用项和父输入框焦点保持已在 MirClient.Core.LegacyUi.Tests 覆盖。",
+    "已新增自动化测试覆盖中文退格、选择替换、密码框剪贴板禁止、最大字节长度、NumberOnly Ctrl 快捷键屏蔽、Delete 前删 GBK 整字/选区、Home/End、Shift+Home/End、SetFocus 子输入框兜底和 TDHint 菜单命令及父输入框焦点保持；尚未覆盖真实 IME 输入过程、系统剪贴板和旧字体宽度 hit-test。"
+  ]
+}

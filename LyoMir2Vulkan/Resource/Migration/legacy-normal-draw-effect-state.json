@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-05-25",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 TNormalDrawEffect 的运行时参数子集，接入 SM_WWJATTACK 动作开始创建的 g_WMagic4Images 普通特效、旧 DrawEff 坐标偏移、第 2 帧延迟音和严格大于帧边界；后续接入 THumActor.RunFrameAction 中可由动作/帧/方向推导的同帧普通特效和即时文件音子集。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮接入 SM_WWJATTACK 的 TNormalDrawEffect(... SoundIdx=10512) 子集；后续接入 THumActor.RunFrameAction 可推导普通特效/文件音子集，由 actor-heavy-hit-map-effect-state 接入 SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集，由 actor-special-skill-hero-char-effect-state 接入 m_boSSkill THeroCharEffect 子集，并由 actor-human-new-magic-trigger-state 接入 EffectNumber=111 m_boNewMagic/bss 早触发子集。其它 TNormalDrawEffect、THeroCharEffect 调用点、完整施法链和特殊 Actor 类仍未迁移。"
+    },
+    {
+      "item": "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。",
+      "checked": false,
+      "reason": "当前只覆盖一个人形攻击动作开始普通特效和部分 THumActor.RunFrameAction 同帧普通特效子集，完整 MagicEff/NormalDrawEffect/THeroCharEffect 体系仍未完成。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/magiceff.pas:1973-2012",
+      "rule": "TNormalDrawEffect.Create 保存 ImgLib、EffectBase、frame、NextFrameTime、boBlend 和 FSoundIdx；DrawEff 按 ScreenXYfromMCXY 后减半格绘制；Run 在 curframe-start=2 播放 FSoundIdx，FSoundIdx=10512 时额外播放 122。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:585-622; MirClient/Actor2.pas:571-608",
+      "rule": "SM_WWJATTACK 动作开始创建 TNormalDrawEffect(m_nCurrX, m_nCurrY, g_WMagic4Images, m_btDir * 20 + 10, 20, 110, True, 10512)，设置 MagOwner 并播放 10510。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:1106-1181; MirClient/Actor2.pas:1027-1102",
+      "rule": "THumActor.RunFrameAction 中 SM_SMITELONGHIT 二阶段、SM_SMITEWIDEHIT2、SM_SMITELONGHIT2、SM_SMITEHIT、SM_HERO_LONGHIT2、SM_HERO_LONGHIT 的同帧普通特效和即时文件音分支。"
+    }
+  ],
+  "implementedSubset": {
+    "action": "SM_WWJATTACK",
+    "archive": "Magic4",
+    "startIndex": "dir * 20 + 10",
+    "frames": 20,
+    "frameTimeMs": 110,
+    "blend": true,
+    "soundId": 10512,
+    "soundTriggerFrame": 2,
+    "extraSoundIdWhen10512": 122
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Effects/LegacyNormalDrawEffect.cs",
+      "summary": "新增旧普通特效运行时结构、WWJ 参数常量、延迟音触发规则、10512 额外 122 分支和严格大于帧边界 helper。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameNormalEffectRules.cs",
+      "summary": "后续新增 THumActor.RunFrameAction 同帧普通特效和即时文件音子集规则，覆盖 CboEffect、Magic2、Magic5 中可由动作/帧/方向推导的分支。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 legacy normal draw effect 列表、实例 ID、Add/Tick/Clear 生命周期，以及地图加载/清对象清理；生命周期按旧端精确总时长边界保留最后帧。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_WWJATTACK 人形动作开始时创建旧参数普通特效；对象层绘制按旧半格偏移和 DrawBlend 语义；主循环按实例去重触发延迟音；后续新增 TryTickActorFrameNormalEffects 按旧动作帧创建 RunFrameAction 普通特效。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyNormalDrawEffectFollowsOldWwjAttackBranch，覆盖 WWJ 旧参数、延迟音边界、生命周期和地图加载清理；后续新增 LegacyActorFrameNormalEffectsFollowOldRunFrameAction 覆盖人形同帧普通特效子集。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyNormalDrawEffectFollowsOldWwjAttackBranch"
+    ],
+    "expectedPassedChecks": 249
+  },
+  "notCompleted": [
+    "SM_WSJATTACK/SM_WTJATTACK 动作开始 THeroCharEffect 子集已由 Resource/Migration/legacy-hero-char-effect-state.json 阶段覆盖；完整 THeroCharEffect 仍未迁移。",
+    "旧 THumActor.RunFrameAction 中可直接推导的 SM_SMITELONGHIT、SM_SMITEWIDEHIT2、SM_SMITELONGHIT2、SM_SMITEHIT、HERO_LONGHIT 普通特效和文件音子集已由 actor-frame-normal-effect-state 阶段覆盖；SM_HEAVYHIT TMapEffect、矿石事件和 s_strike_stone 子集已由 actor-heavy-hit-map-effect-state 阶段覆盖；m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集已由 actor-special-skill-hero-char-effect-state 阶段覆盖；EffectNumber=111 m_boNewMagic/bss 早触发子集已由 actor-human-new-magic-trigger-state 阶段覆盖，但完整施法链和其它同帧分支仍未迁移。",
+    "Effect.MagOwner 完整跟随、目标绑定和 owner 生命周期仍未迁移。",
+    "AxeMon.pas、HerbActor.pas、HumanActor.pas、Actor2.pas 其它特殊 Actor 类仍未完整覆盖。",
+    "完整 MagicEff/TNormalDrawEffect/THeroCharEffect 的帧源、播放顺序、叠加方式和销毁时机仍未完成。"
+  ]
+}

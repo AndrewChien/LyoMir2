@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性对齐普通游戏场景左/右键点击地面的移动语义：普通地面移动不使用寻路到最终点击点，而是按旧端直接方向推进一段，按住鼠标才持续刷新目标。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端与服务端源码实现地图坐标、鼠标寻路、攻击、拾取、NPC 点击、门点击、技能目标选择、右键/左键/Shift/Ctrl/Alt 组合行为。",
+      "checked": false,
+      "reason": "本轮只覆盖普通地面左/右键移动从完整寻路改为直接方向单段移动；旧门交互、左右回退、骑马跑、助跑计数、完整动作确认门控和服务端拒绝回滚仍未完成。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "ClMain.pas:FormMouseMove",
+      "rule": "鼠标左/右键按住且 GetTickCount - m_dwMouseDownTime >= 300 时调用 _DXDrawMouseDown(..., boClick=False)，用于继续刷新普通鼠标移动目标。"
+    },
+    {
+      "source": "ClMain.pas:FormMouseUp",
+      "rule": "鼠标释放时在窗口未消费的情况下执行 g_nTargetX := -1，停止普通鼠标目标。"
+    },
+    {
+      "source": "ClMain.pas:_DXDrawMouseDown 左键空地分支",
+      "rule": "普通左键空地按 Ctrl 决定 caRun/caWalk，然后设置 g_nTargetX/Y 为当前鼠标地图格。"
+    },
+    {
+      "source": "ClMain.pas:_DXDrawMouseDown 右键空地分支",
+      "rule": "右键空地设置 g_ChrAction := caRun 和 g_nTargetX/Y；相邻格只转向。"
+    },
+    {
+      "source": "ClMain.pas 行动循环",
+      "rule": "g_nTargetX >= 0 时使用 GetNextDirection 直接计算方向，走路尝试 GetNextPosXY 一格，跑步尝试 GetNextRunXY 两格；普通地面移动未调用 Map.FindPath。"
+    },
+    {
+      "source": "ClMain.pas 中键小地图和 TimerAutoMove 分支",
+      "rule": "Map.FindPath 用于明确的自动移动分支，例如中键小地图自动移动、NPC 自动移动和 TimerAutoMove。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/AutoMoveSystem.cs",
+      "summary": "新增 TryStartLegacyMouseStep，按旧 GetNextDirection 直接方向生成一格走路或两格跑步段，不使用 MirPathFinder。"
+    },
+    {
+      "file": "MirClient.Core/Systems/AutoMoveStartSystem.cs",
+      "summary": "新增 TryStartLegacyMouseMoveStep，供 Main.cs 普通地面鼠标移动入口调用。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "普通左/右键地面移动和按住移动 Tick 改用旧式单段移动入口，保留其它自动移动分支的完整寻路。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 legacy mouse move step does not pathfind to click target，覆盖普通鼠标移动不保存完整点击目标路径。"
+    }
+  ],
+  "covered": [
+    "左键远距离点击只生成下一格走路段。",
+    "右键远距离点击只生成同方向两格跑步段。",
+    "跑步两格目标被阻挡时回退为一格走路。",
+    "走路下一格被阻挡时不通过寻路绕行。",
+    "鼠标按住后继续通过 Tick 刷新旧式单段移动目标。",
+    "中键小地图、NPC 命令、挂机和拾取走近继续使用完整寻路。"
+  ],
+  "notCompleted": [
+    "旧 CheckDoorAction 门交互尚未接入普通鼠标单段移动。",
+    "旧 PrivDir/NextDir 左右方向回退尚未完整迁移。",
+    "骑马跑、助跑计数和跑步区域/对象细分限制尚未完整迁移。",
+    "CanNextAction、ServerAcceptNextAction、IsUnLockAction、CanWalk/CanRun 的旧门控尚未完整复刻。",
+    "服务端拒绝移动和地图/actor 阻挡变化后的完整本地回滚仍未迁移。"
+  ],
+  "verification": [
+    {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "tests": 319
+    },
+    {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0
+    }
+  ]
+}

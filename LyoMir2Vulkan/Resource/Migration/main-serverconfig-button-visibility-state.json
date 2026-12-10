@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_SERVERCONFIG 中旧 TClientConf 按钮开关集合的客户端解析，并接入已有真实入口的可见门控。",
+  "status": "main_serverconfig_button_visibility_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "背包与英雄背包：资源、格子、分页、金币、扩展货币、重量、物品光效、拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步、仓库/交易/摆摊/寄售联动和 CancelItemMoving 全来源。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只补齐按钮集合的客户端解析，并仅对已有真实入口的灵媒背景和背包刷新按钮接入可见门控；后续已阶段接入 Button_Friend 的真实好友窗口入口和 Button_PlusAbil 的属性调整窗口阶段入口，也已保存 boForbidDoubleHit/Spell/Run 旧字段状态，但服务端发送、动作消费、完整好友系统、属性调整完整控件树、灵媒完整交互和背包完整控件树仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "2978-3011",
+      "summary": "旧 TClientConf 在 boAutoPuckUpItem 后依次定义 Button_DetectBox/Button_Mission/Button_Shop/Button_Friend/Button_PlusAbil/Button_baoguo。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "15026-15038",
+      "summary": "SM_SERVERCONFIG 解码后写入 g_Button_* 并控制 DBDetectBox/DBMissionOpen/DButtonShop/DBotFriend/DBotPlusAbil/DRefurbishItem.Visible。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8865-8872",
+      "summary": "g_Button_DetectBox 为真时绘制 g_Wui[896] 灵媒窗体背景。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2365-2373,21639-21651",
+      "summary": "DRefurbishItem 使用 WMain[1614/1615]，点击按旧节流发送 CM_QUERYBAGITEMS,0。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16488-16501,13355-13358",
+      "summary": "DBotFriend 切换好友窗口，DBotPlusAbil 打开属性调整窗口。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 DetectBox/Mission/Shop/Friend/PlusAbil/baoguo 六个按钮开关状态；短包扩展位和旧 Delphi 偏移均可解析。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增 ShouldShowClientConfigButton，未收到配置或未携带字段时兼容显示，显式 false 才隐藏。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Button_DetectBox 门控 ui1/Wui[896] 绘制；Button_baoguo 门控 DRefurbishItem 绘制、热区和捕获状态；后续 main-friend-window-classic-resource-state 已接入 Button_Friend 对 DBotFriend 的阶段入口门控；后续 main-adjust-ability-classic-resource-state 已接入 Button_PlusAbil/DBotPlusAbil 属性调整阶段入口，最终按旧 g_nBonusPoint>0 分支显示。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 SM_SERVERCONFIG 解析测试，覆盖短包、短包扩展位和旧 Delphi 布局下六个按钮开关的 true/false 状态。"
+    }
+  ],
+  "coveredState": [
+    "短 SM_SERVERCONFIG 未携带按钮扩展位时继续兼容显示。",
+    "短 SM_SERVERCONFIG 后可选扩展位按 DetectBox/Mission/Shop/Friend/PlusAbil/baoguo 顺序逐位读取。",
+    "旧 Delphi TClientConf 全量布局按偏移 42..47 读取按钮开关集合。",
+    "Button_DetectBox=false 时不绘制底栏灵媒窗体背景。",
+    "Button_baoguo=false 时不绘制主背包 DRefurbishItem，不建立热区并清理捕获状态。",
+    "Button_Mission/Button_Shop 继续沿用前序阶段的入口隐藏消费。",
+    "Button_Friend 已由后续 main-friend-window-classic-resource-state 阶段接入真实好友窗口入口；Button_PlusAbil 已由后续 main-adjust-ability-classic-resource-state 阶段接入真实属性调整窗口入口，但旧 g_nBonusPoint>0 分支会覆盖最终可见性。",
+    "boForbidDoubleHit/Spell/Run 的旧字段状态保存由后续阶段 main-serverconfig-forbid-double-state 继续覆盖。"
+  ],
+  "notCompleted": [
+    "当前 C# 服务端仍未发送按钮开关集合，端到端同步未完成。",
+    "boForbidDoubleHit/Spell/Run 虽已保存旧布局状态，但当前 C# 短包未发送，动作消费仍未完成。",
+    "DBDetectBox 只覆盖背景可见性，完整灵媒窗口交互、检测物品移动、提示和 CancelItemMoving 分支仍未迁移。",
+    "DBotFriend/OpenFriendDlg 已由后续阶段接入基础入口和本地好友/黑名单列表，但完整好友系统、透明真实命中、服务端同步和黑名单拒收仍未迁移。",
+    "DBotPlusAbil/OpenAdjustAbility 已阶段接入属性点增减、提示和 CM_ADJUST_BONUS 发送，但完整 TDWindow/TDButton 控件树、透明真实命中、hover/down/disabled、MouseUp 同控件释放和服务端失败回退仍未迁移。",
+    "DRefurbishItem 仍缺透明真实命中、hover/disabled、完整点击音、通用 TDButton 控件树和背包完整状态机。"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "CapturedAtUtc": "2026-07-12T08:04:50.739516+00:00",
+  "MachineName": "DESKTOP-CFPCBVO",
+  "RuntimeVersion": "8.0.28",
+  "Framework": ".NET 8.0.28",
+  "OperatingSystem": "Microsoft Windows 10.0.26200",
+  "InputPath": "G:\\DotnetGames\\LyoMir2\\LyoMir2\\GameSvr\\DataAssets\\Envir\\MonGen.txt",
+  "InputSha256": "9A52CCB5ED3FA7B1C1473AD0528077928CDE595D0FB3DFAB90F58846E536EFAA",
+  "EntityCount": 26992,
+  "MapCount": 223,
+  "CellSize": 8,
+  "QueryRadius": 12,
+  "QueryIterations": 20000,
+  "MoveIterations": 20000,
+  "Candidates": [
+    {
+      "Name": "uniform-grid-intrusive",
+      "Build": {
+        "MedianMilliseconds": 9.1506,
+        "MedianAllocatedBytes": 2899664
+      },
+      "Query": {
+        "MedianMilliseconds": 26.3356,
+        "MedianAllocatedBytes": 0
+      },
+      "Move": {
+        "MedianMilliseconds": 2.6743,
+        "MedianAllocatedBytes": 0
+      },
+      "RetainedManagedBytes": 2703200,
+      "Validation": {
+        "Count": 200024,
+        "Hash": 7862376039757053697
+      }
+    },
+    {
+      "Name": "chunked-bitmap",
+      "Build": {
+        "MedianMilliseconds": 7.6602,
+        "MedianAllocatedBytes": 4032072
+      },
+      "Query": {
+        "MedianMilliseconds": 15.9475,
+        "MedianAllocatedBytes": 0
+      },
+      "Move": {
+        "MedianMilliseconds": 1.8902,
+        "MedianAllocatedBytes": 248400
+      },
+      "RetainedManagedBytes": 3711488,
+      "Validation": {
+        "Count": 200024,
+        "Hash": 7862376039757053697
+      }
+    },
+    {
+      "Name": "sparse-hash-set",
+      "Build": {
+        "MedianMilliseconds": 5.2443,
+        "MedianAllocatedBytes": 3746272
+      },
+      "Query": {
+        "MedianMilliseconds": 30.6794,
+        "MedianAllocatedBytes": 0
+      },
+      "Move": {
+        "MedianMilliseconds": 2.1986,
+        "MedianAllocatedBytes": 193200
+      },
+      "RetainedManagedBytes": 3256904,
+      "Validation": {
+        "Count": 200024,
+        "Hash": 7862376039757053697
+      }
+    }
+  ]
+}

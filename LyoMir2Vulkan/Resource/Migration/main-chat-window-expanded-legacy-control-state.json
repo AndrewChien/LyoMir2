@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "完成展开聊天窗口 DBChatWin 的整行复制、私聊回复、空行清空、右键边界和 DBHideChat/DMBChat 子控件入口迁移。",
+  "status": "main_chat_window_expanded_legacy_control_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "展开聊天窗口 DBChatWin 的整行复制、私聊回复和关闭按钮完全由 Legacy 控件树驱动。"
+    ],
+    "checked": true,
+    "reason": "游戏内展开聊天区的左键行点击已先经 MirLegacyUiManager 分发到真实 DBChatWin MirLegacyButton.MouseDowned；Ctrl 复制整行、普通点击生成私聊回复、范围内无行清空输入文本均在该事件内完成。TryHandleInGameChatMouseDown 不再保留展开区宿主选行兜底，RightClick=False 的旧边界无法绕过真实控件树；DBHideChat 和 DMBChat 保持 DBChatWin 子控件并由各自 Clicked/MouseMoved 事件驱动。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24452-24455",
+      "summary": "DBChatWinInRealArea 返回 True，真实命中仍由控件树进入 DBChatWin。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24457-24491",
+      "summary": "DBChatWinMouseDown 在旧命中区内计算 ChatBoardTop 行号；Ctrl 写整行，普通点击写 '/' + ExtractUserName + ' '，范围内无行则清空 DEdChat.Text。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "21038-21041",
+      "summary": "DBHideChatClick 只翻转 DBChat.Visible。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12313-12321",
+      "summary": "DMBChatMouseMove 在 ChatStrs.Count>=2 且 Position 小于行数时回写 ChatBoardTop。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBChatWin/DBHideChat/DMBChat",
+      "summary": "DBHideChat 和 DMBChat 挂在 DBChatWin 下；DBChatWin/DBHideChat 的 RightClick 均保持默认 False。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DBChatWin.MouseDowned 负责展开聊天行选择、Ctrl 整行复制、普通私聊回复和空行清空；展开命中点在真实 Legacy 控件未处理时不再回落到 Main.cs 宿主选行路径。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DBHideChat 继续作为 DBChatWin 子 MirLegacyButton 通过 Clicked 切换 _chatPanelVisible；DMBChat 继续作为 DBChatWin 子 MirLegacyMoveButton 通过 MouseMoved 回写 _chatBoardTop。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 real DBChatWin 桥接测试，覆盖私聊回复、Ctrl 整行复制、范围内无行清空、RightClick=False 不绕过以及 DBHideChat 子控件优先触发。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选 DBChatWin 展开聊天窗口控件树迁移项；滚轮、Prev/Next、滑块和 IME/右键菜单后续项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "DBChatWin 展开区左键点击由 MirLegacyUiManager -> DBChatWin.MouseDowned 进入，不再由 TryHandleInGameChatMouseDown 手工解析。",
+    "普通点击仍复用旧 ExtractUserName 规则生成私聊回复输入文本。",
+    "Ctrl 点击写入完整聊天行。",
+    "命中旧范围但超出 ChatStrs.Count 时清空聊天输入文本，即使输入框当前未显示。",
+    "DBChatWin 右键保持旧 RightClick=False，不触发宿主层私聊回复兜底。",
+    "DBHideChat 和 DMBChat 均保持 DBChatWin 子控件身份，分别由真实 Clicked/MouseMoved 事件驱动。"
+  ],
+  "notCompleted": [
+    "聊天滚轮、DBChatPrev/DBChatNext 按钮和 DBDBChatScroll 滑块统一回写同一个旧 TopLine 仍由下一条待办跟踪。",
+    "聊天输入 WinForms IME 代理移除、组合输入取消/提交/焦点丢失同步仍由后续待办跟踪。",
+    "聊天右键菜单键盘选择、Enter 执行和 Esc 关闭仍由后续待办跟踪。"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

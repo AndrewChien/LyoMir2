@@ -1,0 +1,1179 @@
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\bin\Release\net11.0\GameSvr.ScriptCompatibilityTests.dll (.NETCoreApp,Version=v11.0)的测试运行
+H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\bin\Release\net11.0\Robot.Core.Tests.dll (.NETCoreApp,Version=v11.0)的测试运行
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\bin\Release\net11.0\GameSvr.Simulation.Tests.dll (.NETCoreApp,Version=v11.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+总共 1 个测试文件与指定模式相匹配。
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.43]     Robot.Core.Tests.RobotSvrCiIntegrationTests.DedicatedWorkflowBuildsTestsAndSmokeRunsRobotSvr [FAIL]
+  失败 Robot.Core.Tests.RobotSvrCiIntegrationTests.DedicatedWorkflowBuildsTestsAndSmokeRunsRobotSvr [4 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\.github\workflows\robotsvr-ci.yml'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at Robot.Core.Tests.RobotSvrCiIntegrationTests.DedicatedWorkflowBuildsTestsAndSmokeRunsRobotSvr() in H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\RobotSvrCiIntegrationTests.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.44]     Robot.Core.Tests.RobotSvrCiIntegrationTests.SolutionBuildsRobotSvrInReleaseConfigurations [FAIL]
+  失败 Robot.Core.Tests.RobotSvrCiIntegrationTests.SolutionBuildsRobotSvrInReleaseConfigurations [16 ms]
+  错误消息:
+   Assert.Contains() Failure: Sub-string not found
+String:    "\r\nMicrosoft Visual Studio Solution File, "···
+Not found: "= "RobotSvr", "RobotSvr\\RobotSvr.csproj""
+  堆栈跟踪:
+     at Robot.Core.Tests.RobotSvrCiIntegrationTests.SolutionBuildsRobotSvrInReleaseConfigurations() in H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\RobotSvrCiIntegrationTests.cs:line 13
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+结果文件: H:\GameSource\LyoMir2\LyoMir2\artifacts\tests\net11-final\lyo_DESKTOP-CFPCBVO_2026-12-10_13_04_11_net11.0.trx
+
+已通过! - 失败:     0，通过:   161，已跳过:     0，总计:   161，持续时间: 260 ms - GameSvr.Simulation.Tests.dll (net11.0)
+[xUnit.net 00:00:01.76]     Robot.Core.Tests.M8RobotSvrAcceptanceTests.HeadlessHostAndM8AcceptanceDoNotRestoreLegacyClientAuthority [FAIL]
+  失败 Robot.Core.Tests.M8RobotSvrAcceptanceTests.HeadlessHostAndM8AcceptanceDoNotRestoreLegacyClientAuthority [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at Robot.Core.Tests.M8RobotSvrAcceptanceTests.HeadlessHostAndM8AcceptanceDoNotRestoreLegacyClientAuthority() in H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\M8RobotSvrAcceptanceTests.cs:line 77
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:03.08]     GameSvr.ScriptCompatibilityTests.Phase2SharedBroadcastPayloadTests.DefaultProductionSourceHasNoPerObserverBodyCopy [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2SharedBroadcastPayloadTests.DefaultProductionSourceHasNoPerObserverBodyCopy [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Simulation\BroadcastOutputPipeline.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.Phase2SharedBroadcastPayloadTests.Read(String root, String[] path) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2SharedBroadcastPayloadTests.cs:line 419
+   at GameSvr.ScriptCompatibilityTests.Phase2SharedBroadcastPayloadTests.DefaultProductionSourceHasNoPerObserverBodyCopy() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2SharedBroadcastPayloadTests.cs:line 283
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.41]     GameSvr.ScriptCompatibilityTests.TBaseObjectEcsFacadeProductionTests.ProductionUserEngineInstallsBothFacadeRoutesAndLegacyApiStaysStorageOpaque [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.TBaseObjectEcsFacadeProductionTests.ProductionUserEngineInstallsBothFacadeRoutesAndLegacyApiStaysStorageOpaque [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\UsrSystem\UsrEngn.PlayerEcsProjection.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.TBaseObjectEcsFacadeProductionTests.ProductionUserEngineInstallsBothFacadeRoutesAndLegacyApiStaysStorageOpaque() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TBaseObjectEcsFacadeProductionTests.cs:line 107
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.95]     GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.DedicatedRobotHostEndpointAvoidsSerializingFullRobotListsAndRemainsAuthorized [FAIL]
+[xUnit.net 00:00:03.95]     GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.RuntimeTuningRoutesKeepProcessOwnershipAuthorizationAndAuditBoundaries [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.DedicatedRobotHostEndpointAvoidsSerializingFullRobotListsAndRemainsAuthorized [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameAdminRobotService.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 126
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.DedicatedRobotHostEndpointAvoidsSerializingFullRobotListsAndRemainsAuthorized() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 93
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.RuntimeTuningRoutesKeepProcessOwnershipAuthorizationAndAuditBoundaries [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameAdminHostedService.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 126
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.RuntimeTuningRoutesKeepProcessOwnershipAuthorizationAndAuditBoundaries() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 57
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.95]     GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.BlazorDashboardIsAuthorizedRefreshableResponsiveAndCoversRequiredViews [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.BlazorDashboardIsAuthorizedRefreshableResponsiveAndCoversRequiredViews [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\AdminWeb\Components\Pages\Observability.razor'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 126
+   at GameSvr.ScriptCompatibilityTests.ObservabilityDashboardTests.BlazorDashboardIsAuthorizedRefreshableResponsiveAndCoversRequiredViews() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObservabilityDashboardTests.cs:line 11
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.46]     GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.ConfirmedProductionHotPathsContainNoLinqTemporaryBoxingOrReflectionDispatch [FAIL]
+[xUnit.net 00:00:04.46]     GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Phase1EvidenceDocumentsMeasuredScopeAndLoggingBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.ConfirmedProductionHotPathsContainNoLinqTemporaryBoxingOrReflectionDispatch [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\RobotPlay\RobotPlayObject.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1HotPathCleanupAcceptanceTests.cs:line 204
+   at GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.ConfirmedProductionHotPathsContainNoLinqTemporaryBoxingOrReflectionDispatch() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1HotPathCleanupAcceptanceTests.cs:line 94
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Phase1EvidenceDocumentsMeasuredScopeAndLoggingBoundary [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Architecture\ADR\ADR-0097-phase1-hot-path-cleanup.md'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1HotPathCleanupAcceptanceTests.cs:line 204
+   at GameSvr.ScriptCompatibilityTests.Phase1HotPathCleanupAcceptanceTests.Phase1EvidenceDocumentsMeasuredScopeAndLoggingBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1HotPathCleanupAcceptanceTests.cs:line 134
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.70]     GameSvr.ScriptCompatibilityTests.GameOverloadAuditLedgerTests.AuditRoutesRemainAuthenticatedAndPageAccessProtected [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.GameOverloadAuditLedgerTests.AuditRoutesRemainAuthenticatedAndPageAccessProtected [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameAdminHostedService.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.GameOverloadAuditLedgerTests.Read(String root, String[] path) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameOverloadAuditLedgerTests.cs:line 246
+   at GameSvr.ScriptCompatibilityTests.GameOverloadAuditLedgerTests.AuditRoutesRemainAuthenticatedAndPageAccessProtected() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameOverloadAuditLedgerTests.cs:line 182
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.43]     GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.MultiProducerTelemetryUsesBoundedStripedCounters [FAIL]
+[xUnit.net 00:00:05.44]     GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.CounterImplementationForbidsUnboundedThreadRegistration [FAIL]
+[xUnit.net 00:00:05.44]     GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.ExactOccupancyMetricsRemainSingleAtomicValues [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.MultiProducerTelemetryUsesBoundedStripedCounters [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Scripting\ScriptCacheMetrics.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.Read(String root, String relativePath) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 67
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.MultiProducerTelemetryUsesBoundedStripedCounters() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 18
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.CounterImplementationForbidsUnboundedThreadRegistration [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule\Common\StripedLongCounterSet.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.Read(String root, String relativePath) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 67
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.CounterImplementationForbidsUnboundedThreadRegistration() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 55
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.ExactOccupancyMetricsRemainSingleAtomicValues [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Diagnostics\GameServerMetrics.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.Read(String root, String relativePath) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 67
+   at GameSvr.ScriptCompatibilityTests.ShardedCounterMigrationTests.ExactOccupancyMetricsRemainSingleAtomicValues() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ShardedCounterMigrationTests.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.45]     GameSvr.ScriptCompatibilityTests.BoundedBoundaryAcceptanceTests.ActiveRuntimeContainsNoUnboundedChannelAndKeepsFourBoundedDomains [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.BoundedBoundaryAcceptanceTests.ActiveRuntimeContainsNoUnboundedChannelAndKeepsFourBoundedDomains [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule'.
+  堆栈跟踪:
+     at System.IO.Enumeration.FileSystemEnumerator`1.CreateDirectoryHandle(String path, Boolean ignoreNotFound)
+   at System.IO.Enumeration.FileSystemEnumerator`1.Init()
+   at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options, String expression)
+   at System.IO.Enumeration.FileSystemEnumerable`1..ctor(String directory, FindTransform transform, EnumerationOptions options, Boolean isNormalized, String expression)
+   at System.IO.Enumeration.FileSystemEnumerableFactory.UserFiles(String directory, String expression, EnumerationOptions options)
+   at System.IO.Directory.InternalEnumeratePaths(String path, String searchPattern, SearchTarget searchTarget, EnumerationOptions enumerationOptions)
+   at GameSvr.ScriptCompatibilityTests.BoundedBoundaryAcceptanceTests.ActiveRuntimeContainsNoUnboundedChannelAndKeepsFourBoundedDomains() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\BoundedBoundaryAcceptanceTests.cs:line 81
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.50]     GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.MagicFirePayloadUsesManagedExplicitLittleEndianEncoding [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.MagicFirePayloadUsesManagedExplicitLittleEndianEncoding [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Players\TPlayObject.Message.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.MagicFirePayloadUsesManagedExplicitLittleEndianEncoding() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\UnsafeIntrinsicsPolicyTests.cs:line 85
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.50]     GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.AllSolutionProjectsDisableUnsafeCompilation [FAIL]
+[xUnit.net 00:00:05.92]     GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.IntrinsicsRemainAnIsolatedGuardedBenchmarkWithManagedFallbacks [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.AllSolutionProjectsDisableUnsafeCompilation [3 ms]
+  错误消息:
+   Assert.Equal() Failure: Values differ
+Expected: 29
+Actual:   28
+  堆栈跟踪:
+     at GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.AllSolutionProjectsDisableUnsafeCompilation() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\UnsafeIntrinsicsPolicyTests.cs:line 18
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.IntrinsicsRemainAnIsolatedGuardedBenchmarkWithManagedFallbacks [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Benchmarks\VectorizationEvaluation.cs'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.UnsafeIntrinsicsPolicyTests.IntrinsicsRemainAnIsolatedGuardedBenchmarkWithManagedFallbacks() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\UnsafeIntrinsicsPolicyTests.cs:line 102
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+结果文件: H:\GameSource\LyoMir2\LyoMir2\artifacts\tests\net11-final\lyo_DESKTOP-CFPCBVO_2026-12-10_13_04_11_net11.0[1].trx
+
+失败!  - 失败:     3，通过:   130，已跳过:     0，总计:   133，持续时间: 8 s - Robot.Core.Tests.dll (net11.0)
+[xUnit.net 00:00:12.19]     GameSvr.ScriptCompatibilityTests.LockExternalCallGuardTests.ProductionLocksDoNotExecuteIoNetworkLoggingScriptsOrCallbacks [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.LockExternalCallGuardTests.ProductionLocksDoNotExecuteIoNetworkLoggingScriptsOrCallbacks [5 s]
+  错误消息:
+   发现持锁执行脚本、日志、文件/数据库/网络 IO、资源释放或外部回调：
+src/GameGate/Services/ClientThread.cs:151:17 ???? _receiveStateMachine.Dispose
+  堆栈跟踪:
+     at GameSvr.ScriptCompatibilityTests.LockExternalCallGuardTests.ProductionLocksDoNotExecuteIoNetworkLoggingScriptsOrCallbacks() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\LockExternalCallGuardTests.cs:line 108
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:12.61]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.OptInProfileKeepsGlobalizationAndDeploymentPolicyExplicit [FAIL]
+[xUnit.net 00:00:12.61]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.GameServerAotGuardMatchesItsDynamicCodeRequirements [FAIL]
+[xUnit.net 00:00:12.62]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CombinedLoadRunnerCannotBypassTheGameServerBoundary [FAIL]
+[xUnit.net 00:00:12.62]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.AotSensitiveCodeUsesStaticMetadataInsteadOfRuntimeReflection [FAIL]
+[xUnit.net 00:00:12.62]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CommittedEvaluationKeepsWarningsSizesAndBoundariesAuditable [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.OptInProfileKeepsGlobalizationAndDeploymentPolicyExplicit [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\AotEvaluation\NativeAotEvaluation.props'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.OptInProfileKeepsGlobalizationAndDeploymentPolicyExplicit() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 40
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.GameServerAotGuardMatchesItsDynamicCodeRequirements [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameSvr.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.GameServerAotGuardMatchesItsDynamicCodeRequirements() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 57
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CombinedLoadRunnerCannotBypassTheGameServerBoundary [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\LoadTests\Performance.LoadTests.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CombinedLoadRunnerCannotBypassTheGameServerBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 76
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.AotSensitiveCodeUsesStaticMetadataInsteadOfRuntimeReflection [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\RobotSvr\Host\RobotSvrJsonContext.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.AotSensitiveCodeUsesStaticMetadataInsteadOfRuntimeReflection() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 105
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CommittedEvaluationKeepsWarningsSizesAndBoundariesAuditable [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\native-aot-evaluation-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CommittedEvaluationKeepsWarningsSizesAndBoundariesAuditable() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 127
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:12.62]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.SystemModuleDoesNotInheritExecutableAotProperties [FAIL]
+[xUnit.net 00:00:12.62]     GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CandidateProjectsImportOnlyTheExplicitOptInProfile [FAIL]
+[xUnit.net 00:00:12.63]     GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.SensitiveProtocolPoolBuffersAreClearedBeforeReturn [FAIL]
+[xUnit.net 00:00:12.63]     GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.CustomObjectPoolsAreBoundedResettableAndRejectDuplicateReturns [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.SystemModuleDoesNotInheritExecutableAotProperties [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule\SystemModule.csproj'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.SystemModuleDoesNotInheritExecutableAotProperties() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 93
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CandidateProjectsImportOnlyTheExplicitOptInProfile [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\LoginGate\LoginGate.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.NativeAotEvaluationTests.CandidateProjectsImportOnlyTheExplicitOptInProfile() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\NativeAotEvaluationTests.cs:line 24
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.SensitiveProtocolPoolBuffersAreClearedBeforeReturn [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule\EDcode.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObjectPoolArchitectureTests.cs:line 91
+   at GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.SensitiveProtocolPoolBuffersAreClearedBeforeReturn() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObjectPoolArchitectureTests.cs:line 70
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.CustomObjectPoolsAreBoundedResettableAndRejectDuplicateReturns [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule\Sockets\SocketAsyncEventArgPool.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObjectPoolArchitectureTests.cs:line 91
+   at GameSvr.ScriptCompatibilityTests.ObjectPoolArchitectureTests.CustomObjectPoolsAreBoundedResettableAndRejectDuplicateReturns() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\ObjectPoolArchitectureTests.cs:line 12
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.11]     GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.AcceptanceEvidenceKeepsScopeAndRollbackExplicit [FAIL]
+[xUnit.net 00:00:13.11]     GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.ProductionTickUsesBoundedInputDeferredStructuralAndBatchedOutputBoundaries [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.AcceptanceEvidenceKeepsScopeAndRollbackExplicit [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureTickBoundaryAcceptanceTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.AcceptanceEvidenceKeepsScopeAndRollbackExplicit() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureTickBoundaryAcceptanceTests.cs:line 50
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.ProductionTickUsesBoundedInputDeferredStructuralAndBatchedOutputBoundaries [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\UsrSystem\UsrEngn.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureTickBoundaryAcceptanceTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureTickBoundaryAcceptanceTests.ProductionTickUsesBoundedInputDeferredStructuralAndBatchedOutputBoundaries() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureTickBoundaryAcceptanceTests.cs:line 9
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.13]     GameSvr.ScriptCompatibilityTests.RobotLinearityGateTests.CommittedReportEnforcesThreeTierCpuMemoryThreadAndTimerLinearity [FAIL]
+[xUnit.net 00:00:13.15]     GameSvr.ScriptCompatibilityTests.Phase2PooledReceiveStateMachineTests.EvidencePinsSchemaBenchmarkRollbackAndHonestTodoBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.RobotLinearityGateTests.CommittedReportEnforcesThreeTierCpuMemoryThreadAndTimerLinearity [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Baselines\robot-linearity-gate-20260716.json'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at GameSvr.ScriptCompatibilityTests.RobotLinearityGateTests.CommittedReportEnforcesThreeTierCpuMemoryThreadAndTimerLinearity() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLinearityGateTests.cs:line 100
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.Phase2PooledReceiveStateMachineTests.EvidencePinsSchemaBenchmarkRollbackAndHonestTodoBoundary [3 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2PooledReceiveStateMachineTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2PooledReceiveStateMachineTests.cs:line 389
+   at GameSvr.ScriptCompatibilityTests.Phase2PooledReceiveStateMachineTests.EvidencePinsSchemaBenchmarkRollbackAndHonestTodoBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2PooledReceiveStateMachineTests.cs:line 285
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.18]     GameSvr.ScriptCompatibilityTests.Phase2NetworkThreadIsolationTests.EvidenceRecordsSafetyCostRollbackBoundaryAndCompletionScope [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2NetworkThreadIsolationTests.EvidenceRecordsSafetyCostRollbackBoundaryAndCompletionScope [1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2NetworkThreadIsolationTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2NetworkThreadIsolationTests.cs:line 389
+   at GameSvr.ScriptCompatibilityTests.Phase2NetworkThreadIsolationTests.EvidenceRecordsSafetyCostRollbackBoundaryAndCompletionScope() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2NetworkThreadIsolationTests.cs:line 350
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.22]     GameSvr.ScriptCompatibilityTests.M9PersistenceGlobalServiceAcceptanceTests.M9CompletionRecordsPermanentOwnershipBoundaries [FAIL]
+[xUnit.net 00:00:13.29]     GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsIngressBoundaryAcceptanceTests.AcceptanceEvidenceRecordsCostRollbackAndUnfinishedShardBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M9PersistenceGlobalServiceAcceptanceTests.M9CompletionRecordsPermanentOwnershipBoundaries [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M9PersistenceGlobalServiceAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M9PersistenceGlobalServiceAcceptanceTests.cs:line 181
+   at GameSvr.ScriptCompatibilityTests.M9PersistenceGlobalServiceAcceptanceTests.M9CompletionRecordsPermanentOwnershipBoundaries() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M9PersistenceGlobalServiceAcceptanceTests.cs:line 164
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsIngressBoundaryAcceptanceTests.AcceptanceEvidenceRecordsCostRollbackAndUnfinishedShardBoundary [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsIngressBoundaryAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureEcsIngressBoundaryAcceptanceTests.cs:line 137
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsIngressBoundaryAcceptanceTests.AcceptanceEvidenceRecordsCostRollbackAndUnfinishedShardBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureEcsIngressBoundaryAcceptanceTests.cs:line 122
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.95]     GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.RealMonGenDataParsesExpectedRowsAndMonsterCount [FAIL]
+[xUnit.net 00:00:13.95]     GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "chunk") [FAIL]
+[xUnit.net 00:00:13.95]     GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "default") [FAIL]
+[xUnit.net 00:00:13.95]     GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "arch") [FAIL]
+[xUnit.net 00:00:13.96]     GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.ThreeCandidatesProduceIdenticalStateForSameRealMonsterFlow [FAIL]
+[xUnit.net 00:00:13.96]     GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.RawGatesBoundariesManagedSolutionOperationsAndCiSupportAcceptance [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.RealMonGenDataParsesExpectedRowsAndMonsterCount [62 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\tests\src\GameSvr\DataAssets\Envir\MonGen.txt'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Performance.EcsComparison.MonsterWorkloadLoader.Load(String path) in H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\MonsterWorkloadLoader.cs:line 20
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.LoadWorkload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.RealMonGenDataParsesExpectedRowsAndMonsterCount() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 10
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "chunk") [2 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\tests\src\GameSvr\DataAssets\Envir\MonGen.txt'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Performance.EcsComparison.MonsterWorkloadLoader.Load(String path) in H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\MonsterWorkloadLoader.cs:line 20
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.LoadWorkload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(String candidateName) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 55
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  失败 GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "default") [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\tests\src\GameSvr\DataAssets\Envir\MonGen.txt'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Performance.EcsComparison.MonsterWorkloadLoader.Load(String path) in H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\MonsterWorkloadLoader.cs:line 20
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.LoadWorkload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(String candidateName) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 55
+   at InvokeStub_MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(candidateName: "arch") [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\tests\src\GameSvr\DataAssets\Envir\MonGen.txt'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Performance.EcsComparison.MonsterWorkloadLoader.Load(String path) in H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\MonsterWorkloadLoader.cs:line 20
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.LoadWorkload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(String candidateName) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 55
+   at InvokeStub_MonsterEcsCandidateTests.StructuralChangeRoundTripRestoresActiveArchetype(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.ThreeCandidatesProduceIdenticalStateForSameRealMonsterFlow [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\tests\src\GameSvr\DataAssets\Envir\MonGen.txt'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Performance.EcsComparison.MonsterWorkloadLoader.Load(String path) in H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\MonsterWorkloadLoader.cs:line 20
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.LoadWorkload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 77
+   at GameSvr.ScriptCompatibilityTests.MonsterEcsCandidateTests.ThreeCandidatesProduceIdenticalStateForSameRealMonsterFlow() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\MonsterEcsCandidateTests.cs:line 23
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.RawGatesBoundariesManagedSolutionOperationsAndCiSupportAcceptance [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Baselines\final-performance-gate-20260716.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 206
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.ParseJson(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 203
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.RawGatesBoundariesManagedSolutionOperationsAndCiSupportAcceptance() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 112
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:13.96]     GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.CompletedCriteriaHaveEvidenceAndOperationalDrillsAreComplete [FAIL]
+[xUnit.net 00:00:13.96]     GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.OperationalRecoveryBaselineProvesAllInScopeScenariosAndExcludesLongSoak [FAIL]
+[xUnit.net 00:00:14.00]     GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayLogsUseTheSameHardCapacityAndExposeDrops [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.CompletedCriteriaHaveEvidenceAndOperationalDrillsAreComplete [1 ms]
+  错误消息:
+   极致性能与统一假人架构改造TODO.md
+  堆栈跟踪:
+     at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.AssertEvidenceExists(String root, JsonElement evidence) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 198
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.AssertCompletedEvidence(String root, JsonElement criteria) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 182
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.CompletedCriteriaHaveEvidenceAndOperationalDrillsAreComplete() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 22
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.OperationalRecoveryBaselineProvesAllInScopeScenariosAndExcludesLongSoak [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Baselines\operational-recovery-drill-20260716.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 206
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.ParseJson(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 203
+   at GameSvr.ScriptCompatibilityTests.FinalArchitectureAcceptanceTests.OperationalRecoveryBaselineProvesAllInScopeScenariosAndExcludesLongSoak() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\FinalArchitectureAcceptanceTests.cs:line 50
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayLogsUseTheSameHardCapacityAndExposeDrops [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameGate\LogQueue.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M1RuntimeHygieneTests.cs:line 124
+   at GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayLogsUseTheSameHardCapacityAndExposeDrops() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M1RuntimeHygieneTests.cs:line 68
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:14.00]     GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayConsumersReportDropDeltasWithoutRecursiveEnqueue [FAIL]
+[xUnit.net 00:00:14.52]     GameSvr.ScriptCompatibilityTests.LockClassificationInventoryTests.ProductionLocksAreCompletelyClassifiedAndUseCanonicalDiagnosticsWrappers [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayConsumersReportDropDeltasWithoutRecursiveEnqueue [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameGate\TimedService.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M1RuntimeHygieneTests.cs:line 124
+   at GameSvr.ScriptCompatibilityTests.M1RuntimeHygieneTests.GatewayConsumersReportDropDeltasWithoutRecursiveEnqueue() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M1RuntimeHygieneTests.cs:line 91
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.LockClassificationInventoryTests.ProductionLocksAreCompletelyClassifiedAndUseCanonicalDiagnosticsWrappers [518 ms]
+  错误消息:
+   System.IO.InvalidDataException : Build/publish/Server/Mir200/Envir/CSharpScripts/SystemScripts/00Default/OfflineRobotSupport.cs:171:17 发现未分类的新 lock：Build/publish/Server/Mir200/Envir/CSharpScripts/SystemScripts/00Default/OfflineRobotSupport.cs|ScheduleLock
+  堆栈跟踪:
+     at GameSvr.ScriptCompatibilityTests.LockClassificationInventoryTests.ScanProductionLocks(String root, IReadOnlyDictionary`2 expectedEntries) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\LockClassificationInventoryTests.cs:line 128
+   at GameSvr.ScriptCompatibilityTests.LockClassificationInventoryTests.ProductionLocksAreCompletelyClassifiedAndUseCanonicalDiagnosticsWrappers() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\LockClassificationInventoryTests.cs:line 49
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:14.63]     GameSvr.ScriptCompatibilityTests.Phase1CachingAcceptanceTests.ActiveProductionSourcesUseSharedLegacyEncodingCache [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1CachingAcceptanceTests.ActiveProductionSourcesUseSharedLegacyEncodingCache [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\SystemModule'.
+  堆栈跟踪:
+     at System.IO.Enumeration.FileSystemEnumerator`1.Init()
+   at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options, String expression)
+   at System.IO.Enumeration.FileSystemEnumerableFactory.UserFiles(String directory, String expression, EnumerationOptions options)
+   at System.IO.Directory.EnumerateFiles(String path, String searchPattern, SearchOption searchOption)
+   at GameSvr.ScriptCompatibilityTests.Phase1CachingAcceptanceTests.ActiveProductionSourcesUseSharedLegacyEncodingCache() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1CachingAcceptanceTests.cs:line 42
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:15.00]     GameSvr.ScriptCompatibilityTests.M3MapShardPocAcceptanceTests.PocAcceptanceTracksCrossMapProductionMigrationWithoutClaimingFullWorld [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M3MapShardPocAcceptanceTests.PocAcceptanceTracksCrossMapProductionMigrationWithoutClaimingFullWorld [1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M3MapShardPocAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M3MapShardPocAcceptanceTests.cs:line 110
+   at GameSvr.ScriptCompatibilityTests.M3MapShardPocAcceptanceTests.PocAcceptanceTracksCrossMapProductionMigrationWithoutClaimingFullWorld() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M3MapShardPocAcceptanceTests.cs:line 79
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:15.05]     GameSvr.ScriptCompatibilityTests.LegacyScriptDifferentialReplayTests.ReferenceSourceFingerprintsAndMarkersAreFrozen [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.LegacyScriptDifferentialReplayTests.ReferenceSourceFingerprintsAndMarkersAreFrozen [< 1 ms]
+  错误消息:
+   冻结的旧引擎源码不存在：01-OpenMir2-C禁止修改/src/Modules/ScriptEngine/ScriptParsers.cs
+  堆栈跟踪:
+     at GameSvr.ScriptCompatibilityTests.LegacyScriptDifferentialReplayTests.ReferenceSourceFingerprintsAndMarkersAreFrozen() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\LegacyScriptDifferentialReplayTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:15.43]     GameSvr.ScriptCompatibilityTests.M5AuthorityAcceptanceTests.M5AcceptanceRecordsItsHistoricalMigrationBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M5AuthorityAcceptanceTests.M5AcceptanceRecordsItsHistoricalMigrationBoundary [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M5AuthorityAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M5AuthorityAcceptanceTests.cs:line 50
+   at GameSvr.ScriptCompatibilityTests.M5AuthorityAcceptanceTests.M5AcceptanceRecordsItsHistoricalMigrationBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M5AuthorityAcceptanceTests.cs:line 44
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:15.48]     GameSvr.ScriptCompatibilityTests.Phase2InternalGatewayFramingAcceptanceTests.EvidenceRecordsRolloutOwnershipAndMeasuredFramingCost [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2InternalGatewayFramingAcceptanceTests.EvidenceRecordsRolloutOwnershipAndMeasuredFramingCost [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2InternalGatewayFramingAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2InternalGatewayFramingAcceptanceTests.cs:line 321
+   at GameSvr.ScriptCompatibilityTests.Phase2InternalGatewayFramingAcceptanceTests.EvidenceRecordsRolloutOwnershipAndMeasuredFramingCost() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2InternalGatewayFramingAcceptanceTests.cs:line 274
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:15.49]     GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.EvaluationIncludesPortableVectorExplicitAvx2PackingAndFallbacks [FAIL]
+[xUnit.net 00:00:15.49]     GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportRejectsPackingForCurrentDistanceAndVisibilityLayouts [FAIL]
+[xUnit.net 00:00:15.49]     GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportKeepsCorrectnessHardwareAndMeasurementPolicyAuditable [FAIL]
+[xUnit.net 00:00:15.49]     GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.AbilityResultIsRecordedOnlyAsAnIdealizedUpperBound [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.EvaluationIncludesPortableVectorExplicitAvx2PackingAndFallbacks [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Benchmarks\Performance.Benchmarks.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.EvaluationIncludesPortableVectorExplicitAvx2PackingAndFallbacks() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 35
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportRejectsPackingForCurrentDistanceAndVisibilityLayouts [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\vectorization-evaluation-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.LoadReport() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 158
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportRejectsPackingForCurrentDistanceAndVisibilityLayouts() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 102
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportKeepsCorrectnessHardwareAndMeasurementPolicyAuditable [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\vectorization-evaluation-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.LoadReport() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 158
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.CommittedReportKeepsCorrectnessHardwareAndMeasurementPolicyAuditable() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 57
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.AbilityResultIsRecordedOnlyAsAnIdealizedUpperBound [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\vectorization-evaluation-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.LoadReport() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 158
+   at GameSvr.ScriptCompatibilityTests.VectorizationEvaluationTests.AbilityResultIsRecordedOnlyAsAnIdealizedUpperBound() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\VectorizationEvaluationTests.cs:line 127
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:17.60]     GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.BenchmarkHostExposesMinimalStartupAndDynamicCodeProofs [FAIL]
+[xUnit.net 00:00:17.60]     GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportProvesStartupMemoryAndDeploymentTradeoffs [FAIL]
+[xUnit.net 00:00:17.60]     GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportKeepsThroughputSemanticsAndAllRawSamples [FAIL]
+[xUnit.net 00:00:17.60]     GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.ComparisonCompileSliceRemovesUnusedThirdPartyCandidatesOnlyWhenExplicit [FAIL]
+[xUnit.net 00:00:17.60]     GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.WindowsMeasurementScriptKeepsTheThreeModesComparableAndAuditable [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.BenchmarkHostExposesMinimalStartupAndDynamicCodeProofs [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\EcsComparison\Program.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.BenchmarkHostExposesMinimalStartupAndDynamicCodeProofs() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 55
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportProvesStartupMemoryAndDeploymentTradeoffs [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\runtime-mode-comparison-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.LoadReport() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 207
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportProvesStartupMemoryAndDeploymentTradeoffs() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 96
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportKeepsThroughputSemanticsAndAllRawSamples [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\runtime-mode-comparison-20260714.json'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.LoadReport() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 207
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.CommittedReportKeepsThroughputSemanticsAndAllRawSamples() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 145
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.ComparisonCompileSliceRemovesUnusedThirdPartyCandidatesOnlyWhenExplicit [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.ComparisonCompileSliceRemovesUnusedThirdPartyCandidatesOnlyWhenExplicit() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 15
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.WindowsMeasurementScriptKeepsTheThreeModesComparableAndAuditable [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Tools\Measure-RuntimeModes.ps1'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at GameSvr.ScriptCompatibilityTests.RuntimeModeComparisonTests.WindowsMeasurementScriptKeepsTheThreeModesComparableAndAuditable() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RuntimeModeComparisonTests.cs:line 75
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:17.66]     GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.AutomaticRuntimeFlushDoesNotRebuildTheFullCharacterSnapshot [FAIL]
+[xUnit.net 00:00:17.76]     GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleDataContractsHaveExactlyOneSourceDefinition [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.AutomaticRuntimeFlushDoesNotRebuildTheFullCharacterSnapshot [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Scripting\RobotLifecycleService.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 377
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.AutomaticRuntimeFlushDoesNotRebuildTheFullCharacterSnapshot() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 345
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleDataContractsHaveExactlyOneSourceDefinition [101 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Scripting\RobotLifecycleModels.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 377
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleDataContractsHaveExactlyOneSourceDefinition() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 337
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:17.76]     GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.ProductionEntrypointsUseLifecycleFacadeAndUserEngineNoLongerOwnsLegacyStateFields [FAIL]
+[xUnit.net 00:00:17.77]     GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleFacadeIsTheOnlyProductionOwnerOfQueuePersistenceAndHotReload [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.ProductionEntrypointsUseLifecycleFacadeAndUserEngineNoLongerOwnsLegacyStateFields [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameApp.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 377
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.ProductionEntrypointsUseLifecycleFacadeAndUserEngineNoLongerOwnsLegacyStateFields() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 235
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleFacadeIsTheOnlyProductionOwnerOfQueuePersistenceAndHotReload [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Scripting\RobotLifecycleService.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 377
+   at GameSvr.ScriptCompatibilityTests.RobotLifecycleServiceTests.LifecycleFacadeIsTheOnlyProductionOwnerOfQueuePersistenceAndHotReload() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\RobotLifecycleServiceTests.cs:line 297
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.21]     GameSvr.ScriptCompatibilityTests.M7InProcessRobotCoreAcceptanceTests.M7AcceptanceKeepsLegacyRetirementSeparate [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M7InProcessRobotCoreAcceptanceTests.M7AcceptanceKeepsLegacyRetirementSeparate [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M7InProcessRobotCoreAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M7InProcessRobotCoreAcceptanceTests.cs:line 78
+   at GameSvr.ScriptCompatibilityTests.M7InProcessRobotCoreAcceptanceTests.M7AcceptanceKeepsLegacyRetirementSeparate() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M7InProcessRobotCoreAcceptanceTests.cs:line 71
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.38]     GameSvr.ScriptCompatibilityTests.Phase3WorldTickStageTests.StageSplitPreservesLegacyWorldCallOrderAndMetrics [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase3WorldTickStageTests.StageSplitPreservesLegacyWorldCallOrderAndMetrics [1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase3WorldTickStageTests.StageSplitPreservesLegacyWorldCallOrderAndMetrics() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase3WorldTickStageTests.cs:line 86
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.45]     GameSvr.ScriptCompatibilityTests.Phase1PooledBufferAcceptanceTests.EveryPoolDomainDefinesCapacityAndClearPolicy [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1PooledBufferAcceptanceTests.EveryPoolDomainDefinesCapacityAndClearPolicy [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameGate\SendQueue.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase1PooledBufferAcceptanceTests.EveryPoolDomainDefinesCapacityAndClearPolicy() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1PooledBufferAcceptanceTests.cs:line 277
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.47]     GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: ["DBSvr", "DB", "SqlSaveResilience.cs"]) [FAIL]
+[xUnit.net 00:00:19.47]     GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: ["LoginSvr", "DB", "LoginSqlSaveResilience.cs"]) [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: ["DBSvr", "DB", "SqlSaveResilience.cs"]) [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\DBSvr\DB\SqlSaveResilience.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(String[] pathParts) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\PersistenceResilienceSourceTests.cs:line 13
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  失败 GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(pathParts: ["LoginSvr", "DB", "LoginSqlSaveResilience.cs"]) [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\LoginSvr\DB\LoginSqlSaveResilience.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(String[] pathParts) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\PersistenceResilienceSourceTests.cs:line 13
+   at InvokeStub_PersistenceResilienceSourceTests.SavePathsUseTransientOnlyBackoffSingleProbeCircuitAndQuarantine(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.64]     GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.EcsRolloutMatrixRemainsWhileRobotCoreIsPermanentlyAuthoritative [FAIL]
+[xUnit.net 00:00:19.64]     GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentRobotStaircaseProvesAllThreeBoundedCapacityTiers [FAIL]
+[xUnit.net 00:00:19.64]     GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentCapacityModelProvesCpuMemoryAndRobotLowerBounds [FAIL]
+[xUnit.net 00:00:19.64]     GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.M10CompletionRecordsCapacityFaultRecoveryAndRollbackBoundaries [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.EcsRolloutMatrixRemainsWhileRobotCoreIsPermanentlyAuthoritative [5 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\RobotPlay\RobotPlayObject.SharedCore.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.ReadText(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 188
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.EcsRolloutMatrixRemainsWhileRobotCoreIsPermanentlyAuthoritative() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 146
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentRobotStaircaseProvesAllThreeBoundedCapacityTiers [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\m10-robot-staircase-20260714.json'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.AssertUtf8WithoutBomAndLfOnly(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 171
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentRobotStaircaseProvesAllThreeBoundedCapacityTiers() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 14
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentCapacityModelProvesCpuMemoryAndRobotLowerBounds [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Results\m10-capacity-model-20260714.json'.
+  堆栈跟踪:
+     at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.AssertUtf8WithoutBomAndLfOnly(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 171
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.CurrentCapacityModelProvesCpuMemoryAndRobotLowerBounds() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 53
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.M10CompletionRecordsCapacityFaultRecoveryAndRollbackBoundaries [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.ReadText(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 188
+   at GameSvr.ScriptCompatibilityTests.M10CapacityFaultRecoveryRollbackAcceptanceTests.M10CompletionRecordsCapacityFaultRecoveryAndRollbackBoundaries() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M10CapacityFaultRecoveryRollbackAcceptanceTests.cs:line 154
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.70]     GameSvr.ScriptCompatibilityTests.Phase1CompactCollectionAcceptanceTests.CompletionEvidenceRecordsAcceptedDesignMeasuredResultAndCheckedTodo [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1CompactCollectionAcceptanceTests.CompletionEvidenceRecordsAcceptedDesignMeasuredResultAndCheckedTodo [1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase1CompactCollectionAcceptanceTests.CompletionEvidenceRecordsAcceptedDesignMeasuredResultAndCheckedTodo() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1CompactCollectionAcceptanceTests.cs:line 134
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:21.13]     GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.RobotRunUsesOnlySharedHighLevelDecisionAndHostMaintenance [FAIL]
+[xUnit.net 00:00:21.13]     GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.M11CompletionHasAcceptedDesignReportAndCheckedTodo [FAIL]
+[xUnit.net 00:00:21.13]     GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.GameSvrPerceptionProjectsRecoveryLootAndHostDirectives [FAIL]
+[xUnit.net 00:00:21.13]     GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.AuthoritativeDecisionHasOneBoundedWorldInputCallChain [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.RobotRunUsesOnlySharedHighLevelDecisionAndHostMaintenance [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\RobotPlay\RobotPlayObject.Base.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 300
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.RobotRunUsesOnlySharedHighLevelDecisionAndHostMaintenance() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 45
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.M11CompletionHasAcceptedDesignReportAndCheckedTodo [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Architecture\ADR\ADR-0096-m11-authoritative-robot-core-retirement.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 300
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.M11CompletionHasAcceptedDesignReportAndCheckedTodo() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 219
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.GameSvrPerceptionProjectsRecoveryLootAndHostDirectives [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\RobotPlay\RobotPlayObject.SharedCore.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 300
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.GameSvrPerceptionProjectsRecoveryLootAndHostDirectives() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 92
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.AuthoritativeDecisionHasOneBoundedWorldInputCallChain [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\RobotPlay\RobotPlayObject.Base.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 300
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.AuthoritativeDecisionHasOneBoundedWorldInputCallChain() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 67
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:21.13]     GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.ProductionSourcesContainNoRetiredRobotSymbols [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.ProductionSourcesContainNoRetiredRobotSymbols [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr'.
+  堆栈跟踪:
+     at System.IO.Enumeration.FileSystemEnumerator`1.Init()
+   at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options, String expression)
+   at System.IO.Enumeration.FileSystemEnumerableFactory.UserFiles(String directory, String expression, EnumerationOptions options)
+   at System.IO.Directory.EnumerateFiles(String path, String searchPattern, SearchOption searchOption)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.EnumerateProductionSources(String root)+MoveNext() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 263
+   at System.Linq.Enumerable.<ToArray>g__EnumerableToArray|333_0[TSource](IEnumerable`1 source)
+   at GameSvr.ScriptCompatibilityTests.M11AuthoritativeRobotCoreRetirementAcceptanceTests.ProductionSourcesContainNoRetiredRobotSymbols() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M11AuthoritativeRobotCoreRetirementAcceptanceTests.cs:line 28
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:21.25]     GameSvr.ScriptCompatibilityTests.Phase2GatewayFlowControlTests.EvidencePinsSchemaSafetyCostAndHonestTodoBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2GatewayFlowControlTests.EvidencePinsSchemaSafetyCostAndHonestTodoBoundary [1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2GatewayFlowControlTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2GatewayFlowControlTests.cs:line 627
+   at GameSvr.ScriptCompatibilityTests.Phase2GatewayFlowControlTests.EvidencePinsSchemaSafetyCostAndHonestTodoBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2GatewayFlowControlTests.cs:line 594
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:25.66]     GameSvr.ScriptCompatibilityTests.Phase2OutputCoalescingTests.ProductionSourceInventoryAdrAndReportKeepTheSafetyBoundary [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2OutputCoalescingTests.ProductionSourceInventoryAdrAndReportKeepTheSafetyBoundary [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\Simulation\WorldCommandBuffer.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2OutputCoalescingTests.Read(String root, String[] path) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2OutputCoalescingTests.cs:line 504
+   at GameSvr.ScriptCompatibilityTests.Phase2OutputCoalescingTests.ProductionSourceInventoryAdrAndReportKeepTheSafetyBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2OutputCoalescingTests.cs:line 317
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:25.74]     GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ProtocolSpanEvidenceDocumentsMeasuredScopeAndPhaseTwoBoundary [FAIL]
+[xUnit.net 00:00:25.83]     GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ActiveProtocolIngressUsesSpanCodecsWithoutRangeCopies [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ProtocolSpanEvidenceDocumentsMeasuredScopeAndPhaseTwoBoundary [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Architecture\ADR\ADR-0100-phase1-span-protocol-parsing.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1ProtocolSpanAcceptanceTests.cs:line 348
+   at GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ProtocolSpanEvidenceDocumentsMeasuredScopeAndPhaseTwoBoundary() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1ProtocolSpanAcceptanceTests.cs:line 247
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ActiveProtocolIngressUsesSpanCodecsWithoutRangeCopies [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\LoginGate\ClientSession.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.Read(String root, String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1ProtocolSpanAcceptanceTests.cs:line 348
+   at GameSvr.ScriptCompatibilityTests.Phase1ProtocolSpanAcceptanceTests.ActiveProtocolIngressUsesSpanCodecsWithoutRangeCopies() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1ProtocolSpanAcceptanceTests.cs:line 206
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:26.14]     GameSvr.ScriptCompatibilityTests.GameOverloadProtectionTests.ProductionIntegrationKeepsMonitorWorldAndGateOwnershipBoundaries [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.GameOverloadProtectionTests.ProductionIntegrationKeepsMonitorWorldAndGateOwnershipBoundaries [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameSvr\GameAdminMetricsMonitorService.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path, Encoding encoding)
+   at GameSvr.ScriptCompatibilityTests.GameOverloadProtectionTests.Read(String root, String[] path) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameOverloadProtectionTests.cs:line 317
+   at GameSvr.ScriptCompatibilityTests.GameOverloadProtectionTests.ProductionIntegrationKeepsMonitorWorldAndGateOwnershipBoundaries() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameOverloadProtectionTests.cs:line 280
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:26.19]     GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsDomainBoundaryAcceptanceTests.AcceptanceEvidenceKeepsPerformanceRollbackAndFutureExpansionRule [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsDomainBoundaryAcceptanceTests.AcceptanceEvidenceKeepsPerformanceRollbackAndFutureExpansionRule [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsDomainBoundaryAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureEcsDomainBoundaryAcceptanceTests.cs:line 129
+   at GameSvr.ScriptCompatibilityTests.TargetArchitectureEcsDomainBoundaryAcceptanceTests.AcceptanceEvidenceKeepsPerformanceRollbackAndFutureExpansionRule() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TargetArchitectureEcsDomainBoundaryAcceptanceTests.cs:line 109
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:26.20]     GameSvr.ScriptCompatibilityTests.Phase2ModernClientSocketTransportTests.ArchitectureInventoryAndPerformanceEvidenceDescribeTheCompletedMigration [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase2ModernClientSocketTransportTests.ArchitectureInventoryAndPerformanceEvidenceDescribeTheCompletedMigration [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase2ModernClientSocketTransportTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2ModernClientSocketTransportTests.cs:line 416
+   at GameSvr.ScriptCompatibilityTests.Phase2ModernClientSocketTransportTests.ArchitectureInventoryAndPerformanceEvidenceDescribeTheCompletedMigration() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase2ModernClientSocketTransportTests.cs:line 345
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:28.81]     GameSvr.ScriptCompatibilityTests.M6AuthorityAcceptanceTests.M6AcceptanceKeepsPlayerComplexDomainsSeparate [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.M6AuthorityAcceptanceTests.M6AcceptanceKeepsPlayerComplexDomainsSeparate [< 1 ms]
+  错误消息:
+   System.IO.FileNotFoundException : Could not find file 'H:\GameSource\LyoMir2\LyoMir2\极致性能与统一假人架构改造TODO.md'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.M6AuthorityAcceptanceTests.Read(String[] segments) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M6AuthorityAcceptanceTests.cs:line 98
+   at GameSvr.ScriptCompatibilityTests.M6AuthorityAcceptanceTests.M6AcceptanceKeepsPlayerComplexDomainsSeparate() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\M6AuthorityAcceptanceTests.cs:line 91
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:28.92]     GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.CustomButtonCommandsParseAndRunAsObservableImplemented [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.CustomButtonCommandsParseAndRunAsObservableImplemented [3 ms]
+  错误消息:
+   System.Text.Json.JsonReaderException : 'A' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 1.
+  堆栈跟踪:
+     at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+   at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, Byte[] extraRentedArrayPoolBytes, PooledByteBufferWriter extraPooledByteBufferWriter, Boolean allowDuplicateProperties)
+   at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 json, JsonDocumentOptions options)
+   at System.Text.Json.JsonDocument.Parse(String json, JsonDocumentOptions options)
+   at GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.ExtractStructuredLogMessages(String output) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TxtParserCompatibilityTests.cs:line 65236
+   at GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.CustomButtonCommandsParseAndRunAsObservableImplemented() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TxtParserCompatibilityTests.cs:line 8855
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:30.98]     GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.SendMoveHintMsgParsesTailControlsAsObservableCompatibleNoOp [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.SendMoveHintMsgParsesTailControlsAsObservableCompatibleNoOp [1 ms]
+  错误消息:
+   System.Text.Json.JsonReaderException : 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 1.
+  堆栈跟踪:
+     at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+   at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, Byte[] extraRentedArrayPoolBytes, PooledByteBufferWriter extraPooledByteBufferWriter, Boolean allowDuplicateProperties)
+   at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 json, JsonDocumentOptions options)
+   at System.Text.Json.JsonDocument.Parse(String json, JsonDocumentOptions options)
+   at GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.ExtractStructuredLogMessages(String output) in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TxtParserCompatibilityTests.cs:line 65236
+   at GameSvr.ScriptCompatibilityTests.TxtParserCompatibilityTests.SendMoveHintMsgParsesTailControlsAsObservableCompatibleNoOp() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\TxtParserCompatibilityTests.cs:line 9693
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:32.65]     GameSvr.ScriptCompatibilityTests.Phase1StructuredLoggingAcceptanceTests.ProductionHostsUseSharedStructuredPipelines [FAIL]
+[xUnit.net 00:00:32.66]     GameSvr.ScriptCompatibilityTests.SourceGeneratorEvaluationTests.DecisionsKeepGeneratorScopeNarrowAndDoNotInstallAnAnalyzer [FAIL]
+  失败 GameSvr.ScriptCompatibilityTests.Phase1StructuredLoggingAcceptanceTests.ProductionHostsUseSharedStructuredPipelines [< 1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\GameGate\LogQueue.cs'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.ReadAllText(String path)
+   at GameSvr.ScriptCompatibilityTests.Phase1StructuredLoggingAcceptanceTests.ProductionHostsUseSharedStructuredPipelines() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\Phase1StructuredLoggingAcceptanceTests.cs:line 230
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失败 GameSvr.ScriptCompatibilityTests.SourceGeneratorEvaluationTests.DecisionsKeepGeneratorScopeNarrowAndDoNotInstallAnAnalyzer [1 ms]
+  错误消息:
+   System.IO.DirectoryNotFoundException : Could not find a part of the path 'H:\GameSource\LyoMir2\LyoMir2\Performance\Benchmarks\Performance.Benchmarks.csproj'.
+  堆栈跟踪:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize)
+   at System.Xml.XmlDownloadManager.GetStream(Uri uri, ICredentials credentials, IWebProxy proxy)
+   at System.Xml.XmlTextReaderImpl.FinishInitUriString()
+   at System.Xml.XmlReaderSettings.CreateReader(String inputUri, XmlParserContext inputContext)
+   at System.Xml.Linq.XDocument.Load(String uri, LoadOptions options)
+   at GameSvr.ScriptCompatibilityTests.SourceGeneratorEvaluationTests.DecisionsKeepGeneratorScopeNarrowAndDoNotInstallAnAnalyzer() in H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\SourceGeneratorEvaluationTests.cs:line 132
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+结果文件: H:\GameSource\LyoMir2\LyoMir2\artifacts\tests\net11-final\lyo_DESKTOP-CFPCBVO_2026-12-10_13_04_13_net11.0.trx
+
+失败!  - 失败:    88，通过:  2373，已跳过:     0，总计:  2461，持续时间: 29 s - GameSvr.ScriptCompatibilityTests.dll (net11.0)

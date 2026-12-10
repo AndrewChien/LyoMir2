@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏底栏聊天板点击行后填充 DEdChat 输入文本的旧行为。",
+  "status": "main_game_chat_board_click_input_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖底栏 DBottomMouseDown 点击聊天板填充输入框文本；完整聊天窗口、DEdChat/IME、选区、右键菜单、频道和滚动条仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1327-1338",
+      "summary": "ExtractUserName 使用 GetValidStr3 两段截取用户名，并过滤以 /、(、空格、[ 开头的结果。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4598-4620",
+      "summary": "DBottomMouseDown 使用固定底栏聊天板命中区，按 ChatBoardTop 和 12px 行高取 ChatStrs 行，Ctrl 填整行，普通点击填私聊前缀。"
+    },
+    {
+      "source": "Common/HUtil32.pas",
+      "lines": "1110-1175",
+      "summary": "GetValidStr3 跳过连续分隔符，取到非空片段后返回剩余字符串。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+      "summary": "新增旧聊天板点击热区、包含式边界命中、行索引计算、旧用户名提取和点击输入文本构造。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天板 MouseDown 改为单击即按旧规则填输入框；命中空行只清空文本；移除双击私聊门槛和右键复制拦截。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增规则测试覆盖热区、边界、行索引、Ctrl 整行、普通点击私聊前缀和用户名提取。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整聊天/HUD 项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "底栏聊天板点击热区按旧 x=208..582、y=SCREENHEIGHT-130..SCREENHEIGHT-22 固定范围命中。",
+    "聊天行索引按 ChatBoardTop + ((Y - (SCREENHEIGHT - 130)) div 12) 计算。",
+    "普通单击已有聊天行立即打开输入框并填 /用户名 空格，不再等待双击。",
+    "Ctrl 单击已有聊天行填整条 ChatStrs 文本。",
+    "命中区内但没有对应聊天行时清空当前输入文本，不强行显示输入框。"
+  ],
+  "notCompleted": [
+    "DBChat 大聊天窗口、聊天记录列表和频道页点击行为尚未完整迁移。",
+    "DEdChat 的 ANSI/GBK 光标索引、IME、选区、右键菜单、横向滚动和完整焦点链尚未完整迁移。",
+    "聊天复制/粘贴、频道过滤、滚动条联动和大聊天模式仍属于后续待办。",
+    "聊天板选择高亮和 Ctrl+C 复制仍是新端阶段功能，不代表旧控件树完整等价。"
+  ]
+}

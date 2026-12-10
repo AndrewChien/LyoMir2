@@ -1,0 +1,32 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>根</th>
+                <th>文件</th>
+                <th>结构化</th>
+                <th>编码</th>
+                <th>大小</th>
+                <th>修改时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    <td>@item.RootKind</td>
+                    <td class="code-cell">@item.RelativePath</td>
+                    <td>@(item.IsKnownStructuredFile ? "是" : "否")</td>
+                    <td>@item.EncodingRisk</td>
+                    <td>@item.SizeBytes</td>
+                    <td>@item.LastModifiedUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminDataFileDto> Items { get; set; } = Array.Empty<AdminDataFileDto>();
+}

@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "调整 MirClient/Main.cs 经典主背包 DBGameGold 图标、DItemBagDirectPaint 底部扩展货币信息分支，并同步后续 DBGameGold 鼠标捕获/释放消费事件阶段覆盖。",
+  "status": "main_bag_classic_gamegold_info_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前覆盖经典主背包 DBGameGold 的旧 WMain2[182] 图标、悬停扩展货币显示、底部刷新提示，并由后续记录阶段性接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费事件顺序和 150ms ClickInv 节流；旧 down 视觉、hover、disabled、透明真实命中、点击音、扩展货币按钮业务、物品提示、重量和完整背包状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 绘制 WMain2[182]，按 _bagGameGoldRect 热区切换底部扩展货币三行或刷新提示，并移除底部悬停物品摘要。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续将 DBGameGold 纳入经典背包按钮捕获链，MouseUp 同区域时只消费事件，不触发未证实的点击业务或点击音。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包 DBGameGold 与底部信息区迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DBGameGold 资源选择规则阶段落地项和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DBGameGold 资源选择规则阶段落地项和未完成边界。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2360-2363",
+      "rules": [
+        "DBGameGold.SetImgIndex(g_WMain2Images, 182)",
+        "DBGameGold.Left=218 Top=207"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 使用 WMain2[182] 在 bagRect.Left+218、bagRect.Top+207 绘制扩展货币按钮。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "22068-22072",
+      "rules": [
+        "DBGameGoldMouseMove 设置 g_showgamegoldinfo=True。"
+      ],
+      "newImplementation": "鼠标位于 _bagGameGoldRect 时显示扩展货币信息。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11564-11567",
+      "rules": [
+        "DItemGridMouseMove 设置 g_showgamegoldinfo=False。"
+      ],
+      "newImplementation": "鼠标不在 _bagGameGoldRect 时底部信息区恢复刷新提示，不再显示非旧端物品摘要。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11085-11091",
+      "rules": [
+        "g_showgamegoldinfo=True 时显示金刚石数、灵符数量、元宝数量。",
+        "g_showgamegoldinfo=False 时显示 CTRL+B 刷新包裹；g_boHero=True 时显示 ALT+B  刷新英雄包裹。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 在 bagRect.Left+77、bagRect.Top+243 起输出扩展货币或刷新提示。"
+    }
+  ],
+  "remainingSelfDrawPaths": [
+    "DBGameGold 已阶段接入旧 TDButton 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费事件顺序和 150ms ClickInv 节流；down 视觉、hover、disabled、透明命中和点击音状态机仍未完整迁移。",
+    "扩展货币按钮点击业务未迁移；当前旧源码检索未发现独立 DBGameGoldClick 链路，本轮不臆造协议发送。",
+    "旧 TDxHintMgr/GetMouseItemInfo 全量物品提示文本、图片段和装备对比框仍未接入。",
+    "背包重量、金币拆分、TDGrid 事件、物品光效和完整物品操作状态机仍未迁移；金币拖拽、丢金币协议和交易金币联动已在后续记录中阶段性迁移，但完整背包/交易窗口仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移物品提示、重量、拖拽或物品操作状态机。"
+  ]
+}

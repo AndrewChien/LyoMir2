@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "补齐游戏主界面聊天板消息分发的旧拒收、黑名单、好友私聊色、行会消息和系统中心色分支。",
+  "status": "main_chat_board_message_dispatch_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "聊天板消息分发补齐拒绝私聊、黑名单、好友色、行会色和系统色剩余分支。"
+    ],
+    "checked": true,
+    "reason": "MirChatGroupGuildMessageHandlers 与 MirSystemNoticeMessageHandlers 已按旧 ClMain 共用消息分支顺序执行：拒收早退、解码、65023 中心色 remap、Header.Tag 中央消息、黑名单过滤、私聊好友色/记录、聊天板写入、行会缓存和头顶说话；Main 注册时已接入 DBRefuse 状态、本地好友名单、本地黑名单、AddLegacyChatBoardLine、AddLegacyWhisperRecord 和 AddSystemCenterMessage。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10394-10418",
+      "summary": "SM_HEAR/SM_CRY/SM_GROUPMESSAGE/SM_GUILDMESSAGE/SM_WHISPER/SM_SYSMESSAGE 共用分支先按 DBRefuseSay/Cry/Whisper/Guild 早退，随后解码；Header.Tag 中央消息前把 msg.param=65023 remap 为 64024。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10420-10447",
+      "summary": "解码后先用 ExtractUserName 与 m_BlockList 黑名单过滤；SM_WHISPER 对好友名单命中者使用 clWhite/GetRGB(253)，否则保留 msg.param 的低高字节调色板；普通消息写入 AddChatBoardString。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10448-10455",
+      "summary": "SM_GUILDMESSAGE 在写聊天板后调用 FrmDlg.AddGuildChat；SM_HEAR 在写聊天板后按 Recog 查找 actor 并调用 Actor.Say。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "15766-15777",
+      "summary": "AddGuildChat 维护 GuildChats 缓存，超过 500 行时删除 0..100 共 101 行，行会聊天页可见时同步 GuildStrs。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Messages/MirChatGroupGuildMessageHandlers.cs",
+      "summary": "聊天/私聊/组队/行会消息处理器保持旧拒收与黑名单顺序；Header.Tag 中央消息现在在回调前归一 65023 到 64024；普通分支继续保留 msg.param 调色板、好友私聊色、私聊记录、行会缓存和头顶说话回调。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirSystemNoticeMessageHandlers.cs",
+      "summary": "SM_SYSMESSAGE 的 Header.Tag 中央消息同样在处理器层归一 65023 到 64024；非中心系统消息继续走聊天板调色板参数，并在聊天板前执行黑名单过滤。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "运行期注册已经把 AddLegacyChatBoardLine、AddSystemCenterMessage、AddLegacyWhisperRecord、DBRefuse 四状态、本地 Friends.txt 和 BlackList.txt 名单全部传入消息处理器。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "更新聊天和系统 Header.Tag 测试，锁定处理器层 65023 到 64024 的旧中心色 remap；既有拒收、黑名单、好友色、行会缓存和系统聊天板调色板测试继续覆盖。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选聊天板消息分发迁移项；DBChatWin 控件树、整行复制/私聊回复/关闭按钮、滚轮和滑块仍保持后续待办。"
+    }
+  ],
+  "coveredState": [
+    "SM_HEAR 受 DBRefuseSay 门控，写聊天板后触发 actor 头顶说话回调。",
+    "SM_CRY 受 DBRefuseCry 门控，写聊天板时保留 msg.param 调色板。",
+    "SM_WHISPER 受 DBRefuseWhisper 门控，黑名单过滤在私聊记录前执行，好友发送者使用旧 0xFDFF 色参并写入本地私聊记录。",
+    "SM_GUILDMESSAGE 受 DBRefuseGuild 门控，黑名单过滤在行会缓存前执行，普通通过分支写聊天板并追加行会聊天缓存。",
+    "SM_GROUPMESSAGE 不受 DBRefuseSay 注释掉的旧逻辑影响，仍按 msg.param 写聊天板。",
+    "SM_SYSMESSAGE 非中心分支执行黑名单过滤后写聊天板；中心分支跳过聊天板并应用 65023 到 64024 的旧系统色 remap。",
+    "Header.Tag 中央消息在聊天处理器和系统消息处理器层都先做 65023 到 64024 remap，再调用中心消息回调。"
+  ],
+  "notCompleted": [
+    "展开聊天窗口 DBChatWin 的整行复制、私聊回复和关闭按钮完整 Legacy 控件树仍由后续待办跟踪。",
+    "聊天滚轮、Prev/Next 按钮和滑块拖动统一回写同一个旧 TopLine 仍由后续待办跟踪。",
+    "好友/黑名单服务端同步、师徒页和好友窗口完整 TDWindow/TDButton 控件树仍属于好友系统后续范围。"
+  ],
+  "tests": [
+    "MirClient.Core.LegacyUi.Tests: system notice center message uses legacy tag gate",
+    "MirClient.Core.LegacyUi.Tests: system notice chat board uses legacy palette param",
+    "MirClient.Core.LegacyUi.Tests: chat center message uses legacy tag gate",
+    "MirClient.Core.LegacyUi.Tests: chat message uses legacy palette param",
+    "MirClient.Core.LegacyUi.Tests: chat receive gates follow legacy refuse and block list",
+    "MirClient.Core.LegacyUi.Tests: whisper message friend color and record follows legacy branch",
+    "MirClient.Core.LegacyUi.Tests: guild chat cache trims legacy overflow batch",
+    "MirClient.Core.LegacyUi.Tests: 549 项 Legacy UI 行为检查通过"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

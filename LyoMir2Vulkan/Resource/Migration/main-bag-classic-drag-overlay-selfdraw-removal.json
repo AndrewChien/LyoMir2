@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 中经典背包拖拽物品图标成功解析时的 _whiteTexture 白边和半透明绘制 fallback，按旧 DrawMovingObject 主图与数量位置阶段性调整。",
+  "status": "main_bag_classic_drag_overlay_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖经典背包拖拽物品主图直接绘制和叠加数量位置；旧金币拖拽和 reserve[3] 光效已在后续记录中阶段性迁移；粗体黑边文字、完整拖拽事件顺序和服务端状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DrawDragOverlay 直接绘制拖拽物品图标，移除 _whiteTexture 白边与 0.85 透明色；叠加物品数量改为鼠标右下 +14,+2 的黑边粗体文本。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包拖拽物品绘制替换的阶段性范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "更新 DItemGrid/DHeroItemGrid/DrawMovingObject 落地项和当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "更新 DItemGrid/DHeroItemGrid/DrawMovingObject 落地项和当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "1520-1536",
+      "rules": [
+        "DrawMovingObject 在 g_boItemMoving 时使用 GetWBagItemImg(g_MovingItem.Item.S.looks) 取得图标。",
+        "图标 d <> nil 时绘制到 P.X - d.ClientRect.Right div 2, P.Y - d.ClientRect.Bottom div 2。",
+        "旧端没有额外白色边框，也没有半透明覆盖色。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawDragOverlay 按鼠标坐标居中直接绘制拖拽物品图标，不再绘制 _whiteTexture 白边或 0.85 透明图标。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "1538-1546",
+      "rules": [
+        "叠加物品数量用 FontManager.Default.TextOut 生成文本后 DrawBoldText(P.X + 14, P.Y + 2, clLime, clblack)。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawDragOverlay 在叠加物品拖拽时把数量输出到鼠标右下 +14,+2 的绿色文本位置。"
+    }
+  ],
+  "stoppedSelfDrawPaths": [
+    "拖拽物品图标成功解析时不再绘制 _whiteTexture 白色边框。",
+    "拖拽物品图标不再以 0.85 透明度绘制，改为直接绘制旧资源贴图。",
+    "叠加物品拖拽数量不再沿用格子内数量位置，改按鼠标右下偏移输出。"
+  ],
+  "remainingSelfDrawPaths": [
+    "旧金币拖拽 g_WBagItemImages[115] 已在后续 main-bag-classic-gold-drag-state 记录中阶段性迁移。",
+    "旧 reserve[3] 光效、WMain/WMain2/WMain3/Wui/StateEffect/WStateItem 拖拽叠加已在后续 main-bag-classic-reserve3-effect 记录中阶段性迁移；完整拖拽事件状态机仍未完成。",
+    "数量文本已改为黑边粗体绘制，但仍未完全等价旧 FontManager.Default.TextOut 与 DrawBoldText 的细节。",
+    "g_boItemMoving/g_MovingItem/g_WaitingUseItem 的完整事件顺序、点击音、拆分、丢弃、装备、英雄交换、仓库/交易/摆摊/寄售联动仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移完整事件状态机。",
+    "Main.cs 仍有其它窗口背景、按钮、槽位、页签、滚动条、语音气泡和资源缺失兜底临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

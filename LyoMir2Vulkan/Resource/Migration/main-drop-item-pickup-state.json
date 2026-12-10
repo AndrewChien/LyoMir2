@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性修正游戏场景掉落物点击命中和 CM_PICKUP 发包坐标语义，优先解决点击后很难拾取到掉落物的问题。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端与服务端源码实现地图坐标、鼠标寻路、攻击、拾取、NPC 点击、门点击、技能目标选择、右键/左键/Shift/Ctrl/Alt 组合行为。",
+      "checked": false,
+      "reason": "本轮只覆盖掉落物点击命中扩展、聊天栏前置判断复用、手动/pending/普通自动/挂机拾取到达格后按当前角色坐标发送 CM_PICKUP；旧 GetDropItems 像素级命中、CXYfromMouseXY 完全等价、服务端失败回退、动作确认门控和完整自动挂机状态仍未完成。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "ClMain.pas:TfrmMain.SendPickup",
+      "rule": "SendPickup 使用 MakeDefaultMsg(CM_PICKUP, 0, g_MySelf.m_nCurrX, g_MySelf.m_nCurrY, 0)，拾取坐标来自主角当前格。"
+    },
+    {
+      "source": "ClMain.pas 左键游戏场景分支",
+      "rule": "鼠标屏幕坐标经 g_PlayScene.CXYfromMouseXY 转地图格，鼠标格等于主角当前格时调用 SendPickup。"
+    },
+    {
+      "source": "ClMain.pas:TfrmMain.FormMouseMove",
+      "rule": "鼠标移动时调用 g_PlayScene.GetDropItems(X, Y, itemnames) 收集鼠标下方掉落物并显示提示。"
+    },
+    {
+      "source": "PlayScn.pas:GetDropItems/GetXYDropItems",
+      "rule": "旧端同时存在屏幕命中掉落物和地图格当前格掉落物查询；普通自动拾取扫描当前人物所在格。"
+    },
+    {
+      "source": "PlayScn.pas:DropItemsShow",
+      "rule": "掉落物名称显示在物品屏幕点上方约 23 像素，点击可见名称时鼠标转地图格可能落在掉落物格上方。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 TryResolveDropItemClickTarget，综合旧格邻域命中、物品图标区域和掉落物名称区域选择点击目标。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天栏吞点击前置判断改为复用 TryResolveDropItemClickTarget，避免点击掉落物名称时被聊天面板抢先消费。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "手动点击掉落物、pending pickup、普通自动拾取和挂机拾取均改为到达目标格后用当前角色坐标发送 CM_PICKUP。"
+    }
+  ],
+  "covered": [
+    "手动点击掉落物可命中可见图标区域。",
+    "手动点击掉落物可命中已显示的物品名称区域。",
+    "旧名称绘制在格子上方导致的鼠标格上移，仍通过旧邻域评分兼容。",
+    "聊天栏鼠标按下不会优先吞掉已命中的掉落物点击。",
+    "pending pickup 不再相邻格抢发拾取包。",
+    "手动拾取立即发送分支要求角色当前格等于掉落物格。",
+    "普通自动拾取显式使用角色当前格发送 CM_PICKUP。",
+    "自动挂机拾取到达掉落物格后才发送 CM_PICKUP。",
+    "没有命中旧邻域或可见区域时不误选任意掉落物。"
+  ],
+  "notCompleted": [
+    "旧 PlayScn.GetDropItems 的逐像素透明命中和多物品堆叠优先级尚未复刻。",
+    "旧 CXYfromMouseXY 与新端 TryResolveMapCell 尚未完成像素级等价校准。",
+    "对象层震屏偏移当前未参与掉落物点击命中推导。",
+    "服务端拾取失败、包裹满和物品消失后的完整 pending 回退仍未迁移。",
+    "旧 CanNextAction/ServerAcceptNextAction 对拾取动作的完整确认门控尚未迁移。",
+    "自动挂机拾取的完整 TimerAutoPlay 状态副作用、提示生命周期和服务端校正回滚仍未完整迁移。"
+  ],
+  "verification": [
+    {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed",
+      "errors": 0
+    }
+  ]
+}

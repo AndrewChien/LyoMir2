@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口对方交易数组 g_DealRemoteItems 的固定 20 槽和空洞保留语义。",
+  "status": "main_deal_window_classic_remote_fixed_slots_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 g_DealRemoteItems 固定 20 槽、删除/重复清理保留空洞和新增写入第一个空槽；后续已阶段覆盖远端可见前 5x2 格基础提示锚点和拖拽中屏蔽，并进一步补齐同名可重叠 add 更新 MakeIndex 后继续扫描写空槽的旧顺序；旧 GetMouseItemInfoHint 全量文本、套装提示、旧 TDGrid 完整事件、透明真实命中、点击音仍未迁移。旧源码已确认经典窗口只绘制 5x2 可见格，20 槽只是内部数组容量；已确认旧端无交易结束按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "将 _dealRemoteItems 从紧凑 List<ClientItem> 改为固定 20 槽 ClientItem[]；远端 add 写入第一个空名槽，del/数量归零/重复清理清空槽位但不压缩。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充本轮固定 20 槽迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-remote-items-state.md",
+      "summary": "更新上一轮远端数组规范化记录，说明固定槽语义已由本轮补齐。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-resource.md",
+      "summary": "同步交易窗口远端数组已覆盖/未覆盖边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-state.md",
+      "summary": "同步交易格记录中的远端数组固定槽状态。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-grid-tooltip-state.md",
+      "summary": "后续补充远端可见交易格基础提示锚点和拖拽中屏蔽，仍保留完整提示未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易窗口审查记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13373-13378",
+      "rules": [
+        "OpenDealDlg 初始化时 FillChar 清空 g_DealRemoteItems[0..19]。"
+      ],
+      "newImplementation": "OpenDeal、CancelDealAndRestoreGold、CloseDeal 和 Reset 均清空固定 20 槽数组。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "751-763",
+      "rules": [
+        "AddDealRemoteItem 扫描 20 项。",
+        "同名且 ci.s.Overlap > 0 时更新已有槽 MakeIndex 后继续扫描。",
+        "遇到第一个空名槽写入新物品。"
+      ],
+      "newImplementation": "TryApplyDealRemoteAddItem 使用固定数组扫描，同名可重叠项先更新已有槽 MakeIndex，随后继续扫描并把本次物品写入第一个 NameString 为空的槽。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "765-775",
+      "rules": [
+        "DelDealRemoteItem 按同名同 MakeIndex 清空对应槽，不移动后续槽。"
+      ],
+      "newImplementation": "TryApplyDealRemoteDelItem 将匹配槽置为 default，不压缩后续槽。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13739-13751",
+      "rules": [
+        "DDRGridGridPaint 绘制前合并/去重时 FillChar 清空后项。"
+      ],
+      "newImplementation": "NormalizeDealRemoteItems 对重复后项置 default，保留空洞。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1984-1998",
+      "rules": [
+        "远端数量回包 Count < 1 时清空该项。"
+      ],
+      "newImplementation": "TryApplyDealRemoteCounterItemChange 在数量归零时将固定槽置为 default。"
+    }
+  ],
+  "implementedStates": [
+    "对方交易数组固定为 20 槽，不再随 add/del 压缩长度。",
+    "对方交易物品新增时写入第一个空名槽。",
+    "对方交易物品删除时只清空匹配槽，后续槽位索引保持不变。",
+    "远端同名可重叠合并和非重叠重复清理会清空后项并保留空洞。",
+    "未确认交易结束时远端数量回包归零会清空匹配槽。"
+  ],
+  "remainingSelfDrawPaths": [
+    "经典 DDealRemoteDlg 只绘制旧窗口可见前 5x2 格是旧端真实行为，20 槽为内部数组容量，不另列显示/翻页待办。",
+    "远端可见前 5x2 格基础提示锚点和拖拽中屏蔽已阶段覆盖；旧 GetMouseItemInfoHint 全量文本、DScreen.ShowHint 全参数语义、套装提示、透明真实命中和 TDGrid 完整事件仍未迁移。",
+    "确认后的远端格内容修改屏蔽状态、按钮/格子点击音和完整同步音效仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 DDRGrid 控件树。",
+    "本轮没有完整迁移远端格透明真实命中和完整事件。",
+    "本轮没有完整迁移远端完整提示系统。"
+  ]
+}

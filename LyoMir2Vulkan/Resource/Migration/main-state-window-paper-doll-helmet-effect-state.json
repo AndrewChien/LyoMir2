@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DStateWin 装备页人物纸娃娃普通头盔基础图和 U_HELMET reserve[3]/Shape 光效子集。",
+  "status": "main_state_window_paper_doll_helmet_effect_partial",
+  "todoStatus": {
+    "rootPlanItem": "角色状态窗口：装备槽、人物纸娃娃、属性页、技能页、经络页、连击列表、英雄状态、他人状态、装备拖拽、技能快捷键设置弹框和协议链。",
+    "checked": false,
+    "reason": "当前只覆盖新端已有 U_HELMET 槽位可表达的纸娃娃普通头盔基础图和三类头盔光效；旧 U_HELMETEX/斗笠压制、时装、内力状态图、英雄/他人状态窗纸娃娃、完整 TDButton 控件树、透明命中、点击音、经络页、连击列表和快捷键弹框仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyStatePaperDollRules.cs",
+      "summary": "新增头盔光效资源来源、帧数、间隔、缺帧回退和坐标偏移规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "状态窗纸娃娃在衣服/武器后绘制 U_HELMET 基础图，并接入 g_Wui、g_StateEffect 和 GetWStateImg 自定义头盔 Blend 光效。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStatePaperDollHelmetRulesFollowOldDStateWinPaint，覆盖头盔光效索引、帧数、间隔和偏移规则。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 DStateWin 纸娃娃头盔光效阶段记录，保持角色状态窗口大项未完成。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5747-5765",
+      "rules": [
+        "旧端先绘制 U_HELMETEX 并根据 Source 决定是否压制 U_HELMET 底图",
+        "U_HELMET 基础图通过 frmMain.GetWStateImg(looks, ax, ay) 绘制"
+      ],
+      "newImplementation": "新端当前没有 U_HELMETEX 槽位，因此只绘制已有 U_HELMET 基础图，并明确斗笠压制仍未迁移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5767-5777",
+      "rules": [
+        "Shape=190 或 reserve[3]=4 时使用 g_Wui[220 + idx]",
+        "32 帧，60ms 推进",
+        "坐标为 bbx + ax - 12, bby + ay - 10"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules.TryGetHelmetReserveEffectRule 返回 Ui1/Wui 220、32 帧、60ms 和固定 -12,-10 偏移；Main.cs 按 Blend 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5777-5787",
+      "rules": [
+        "reserve[3]=3 时使用 g_StateEffect[580 + idx]",
+        "10 帧，100ms 推进",
+        "坐标为 bbx + ax - Width div 4, bby + ay - Height div 4"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules 固化 StateEffect 580、10 帧、100ms 和四分之一尺寸偏移；Main.cs 按 Blend 绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "5787-5801",
+      "rules": [
+        "reserve[3]>=100 时使用 GetWStateImg(30000 + (reserve[3]+1-100)*20-20 + idx)",
+        "20 帧，200ms 推进",
+        "缺帧时回到第 0 帧",
+        "坐标为 bbx + ax - 4 - Width div 4, bby + ay - Height div 4"
+      ],
+      "newImplementation": "LegacyStatePaperDollRules 固化 WState 原始索引 30000 起的 20 帧自定义特效、200ms、缺帧回 0 和 -4 - Width/4 偏移；Main.cs 使用 TryResolveWStateImage 分段解析。"
+    }
+  ],
+  "newTests": [
+    "LegacyStatePaperDollHelmetRulesFollowOldDStateWinPaint"
+  ],
+  "verification": {
+    "legacyUiTests": {
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "passed",
+      "passedChecks": 377
+    },
+    "solutionBuild": {
+      "command": "dotnet build LyoMir2Client.sln -c Release",
+      "result": "passed"
+    }
+  },
+  "notCompleted": [
+    "旧 U_HELMETEX / 斗笠装备槽在新端协议常量和装备字典中没有对应项，本轮不猜测新增槽位，也不声明斗笠压制普通头盔已完成。",
+    "时装 U_FASHION、内力状态图、人物属性字样和英雄/他人状态窗纸娃娃分支仍未完整迁移。",
+    "状态窗装备槽完整 TDButton 捕获、hover/down/disabled、透明像素命中、点击音和旧提示仍未完整迁移。",
+    "真实 DrawBlend 像素效果、旧调色板混合差异和全部资源缺失边界仍未截图级对照。"
+  ]
+}

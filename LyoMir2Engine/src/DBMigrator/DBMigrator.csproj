@@ -1,0 +1,66 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	</PropertyGroup>
+
+	<Choose>
+		<When Condition="$(Configuration)=='Release'">
+			<Choose>
+				<When Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+					<PropertyGroup>
+						<DebugSymbols>false</DebugSymbols>
+						<Optimize>true</Optimize>
+						<DefineConstants>TRACE</DefineConstants>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+				<When Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+					<PropertyGroup>
+						<DebugSymbols>false</DebugSymbols>
+						<Optimize>true</Optimize>
+						<DefineConstants>TRACE</DefineConstants>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+				<When Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+					<PropertyGroup>
+						<DebugSymbols>false</DebugSymbols>
+						<Optimize>true</Optimize>
+						<DefineConstants>TRACE</DefineConstants>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+			</Choose>
+		</When>
+		<When Condition="$(Configuration)=='Debug'">
+			<Choose>
+				<When Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+					<PropertyGroup>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+				<When Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+					<PropertyGroup>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+				<When Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+					<PropertyGroup>
+						<OutputPath>bin\$(Configuration)\$(TargetFramework)\</OutputPath>
+					</PropertyGroup>
+				</When>
+			</Choose>
+		</When>
+	</Choose>
+
+	<ItemGroup>
+		<ProjectReference Include="..\DBSvr\DBSvr.csproj" />
+	</ItemGroup>
+
+</Project>

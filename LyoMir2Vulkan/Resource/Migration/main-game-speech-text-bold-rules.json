@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入旧 TActor.Say 与 DrawScrn.pas 的说话文字 4 秒 TTL、200px 换行、MAXSAY=5、14px 行进、clWhite/clGray/clBlack、BoldText 四向描边和摆摊/死亡 Y 坐标公式。",
+  "status": "main_game_speech_text_bold_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐场景文字：角色名、怪物名、NPC 名、英雄名、行会名、称号、摆摊名、气泡、掉落物名称、伤害数字、地图坐标、小地图悬停坐标。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖场景说话文字的阶段换行、坐标、颜色和 BoldText 四向描边；真实旧字体度量、PXL/GDI 栅格、完整聊天/说话来源、半透明气泡残留路径清理和其它场景文字仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor.pas",
+      "lines": "20",
+      "summary": "MAXSAY = 5。"
+    },
+    {
+      "source": "MirClient/Actor.pas",
+      "lines": "3635-3688",
+      "summary": "TActor.Say 设置 m_dwSayTime，按 MAXWIDTH=200 与旧 ANSI 双字节字符追加 temp；FontManager.Default.TextWidth(temp) 大于 200 时，把包含首次超宽字符的 temp 写入 m_SayingArr[n] 与 m_SayWidthsArr[n]，最多 MAXSAY 行。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "1263-1300",
+      "summary": "说话文字只在 t - Actor.m_dwSayTime < 4 * 1000 时绘制；非摆摊、摆摊死亡、摆摊存活且显示 HP、摆摊存活无 HP 分别使用不同 lineCount 乘数和 -35 偏移。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "1269-1295",
+      "summary": "说话文字调用 BoldText，普通前景 clWhite，死亡前景 clGray，背景 clBlack。"
+    },
+    {
+      "source": "SceneUI/uGameEngine.pas",
+      "lines": "846-856",
+      "summary": "DrawBoldText 使用左、右、上、下四向背景 pass 后绘制前景。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySpeechTextRules.cs",
+      "summary": "新增说话文字换行、颜色、描边、TTL 和摆摊/死亡坐标公式。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Actor 绘制阶段使用 LegacySpeechTextRules 生成 NameDrawInfo，旧半透明气泡列表不再填充。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增说话文字规则断言，覆盖 4 秒 TTL、200px 换行、MAXSAY=5、颜色、描边和 Y 坐标公式。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "新增 P0 阶段记录，完整场景文字项保持未勾选。"
+    }
+  ],
+  "layout": {
+    "ttlMs": 4000,
+    "maxLineWidth": 200,
+    "maxLines": 5,
+    "lineHeight": 14,
+    "normalY": "sayY - lineCount * 16 + lineIndex * 14",
+    "stallDeadY": "sayY - lineCount * 14 + lineIndex * 14 - 35",
+    "stallLiveWithHpY": "sayY - lineCount * 16 + lineIndex * 14 - 35",
+    "stallLiveWithoutHpY": "sayY - lineCount * 14 + lineIndex * 14",
+    "x": "sayX - textWidth / 2"
+  },
+  "renderPass": {
+    "drawMode": "BoldOutline",
+    "foregroundNormal": "clWhite",
+    "foregroundDead": "clGray",
+    "outline": "clBlack",
+    "passes": [
+      { "offsetX": -1, "offsetY": 0, "foreground": false },
+      { "offsetX": 1, "offsetY": 0, "foreground": false },
+      { "offsetX": 0, "offsetY": -1, "foreground": false },
+      { "offsetX": 0, "offsetY": 1, "foreground": false },
+      { "offsetX": 0, "offsetY": 0, "foreground": true }
+    ]
+  },
+  "coveredState": [
+    "说话文字 TTL 为旧端 4 秒。",
+    "阶段换行按 200px 宽度和最多 5 行生成。",
+    "分行保留首次导致宽度超出 200px 的字符。",
+    "普通/死亡前景分别使用 clWhite/clGray，描边使用 clBlack。",
+    "绘制 pass 使用旧 BoldText 四向描边。",
+    "非摆摊、摆摊死亡、摆摊存活且显示 HP、摆摊存活无 HP 的 Y 坐标公式已接入。"
+  ],
+  "notCompleted": [
+    "当前宽度仍来自新端 MeasureHalfTextWidth(value) * 2 的阶段度量，不是真实旧 FontManager.Default.TextWidth。",
+    "旧 PXL/GDI 字体纹理、抗锯齿、像素栅格、缩放差异和截图级像素对照尚未完成。",
+    "说话内容来源、聊天命令、自动喊话、NPC/怪物特殊文本和服务端消息链仍未完整审查。",
+    "新端旧半透明 SpeechBubbleDrawInfo 布局与绘制代码仍作为残留路径存在，本轮只停用填充入口，未做清理。",
+    "完整场景文字中的行会名、英雄名细节、伤害数字、地图坐标、小地图悬停坐标和其它文字入口仍未完整迁移。"
+  ]
+}

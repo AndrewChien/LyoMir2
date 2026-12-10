@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "迁移 MirClient/Main.cs 经典主/英雄背包和拖拽物品的旧 reserve[3] 物品光效资源选择、帧节奏和 Blend 绘制。",
+  "status": "main_bag_classic_reserve3_effect_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖经典主/英雄背包格子和拖拽物品 reserve[3] 光效；旧 TDGrid 控件树、交易/摆摊/状态窗等其他窗口同类光效、完整背包状态机和旧 DrawBlend 像素校准仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Protocol/Packets/ClientItems.cs",
+      "summary": "新增 ClientStdItem.ReserveAt(int)，安全读取旧 Reserve[9] 固定缓冲区。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 新增主/英雄背包和拖拽物品 reserve[3] 光效绘制、帧状态和旧资源映射。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包 reserve[3] 光效阶段性迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DItemGrid/DHeroItemGrid/DrawMovingObject reserve[3] 光效阶段覆盖和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源选择审查数据。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11634-11762",
+      "rules": [
+        "主背包 DItemGridGridPaint 仅在 StdMode in [5,6,10,11,15..24,26..30] 时绘制光效。",
+        "Shape=190 或 reserve[3]=4 使用 g_Wui[100+n*40+idx]，60ms，idx 0..31。",
+        "reserve[3]=1 使用 g_WMainImages[640-n*10+idx]，100ms。",
+        "reserve[3]=2 使用 g_WMain2Images[260+idx]，100ms，idx 0..5。",
+        "reserve[3]=3 使用 g_StateEffect[530+n*10+idx]，100ms，idx 0..9。",
+        "reserve[3]=5 使用 g_WStateItemImages[3910+idx]，100ms，idx 0..9。",
+        "reserve[3]=6..10 使用 g_WMain3Images[750+(reserve[3]-6)*2]。",
+        "reserve[3]=100..249 使用 GetWBagItemImg(20000+...)，200ms，idx 0..19，缺帧时回 0。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawClassicBagItemShine 对主背包格子按槽位状态推进并绘制。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18179-18339",
+      "rules": [
+        "英雄背包 DHeroItemGridGridPaint 使用与主背包同类的 reserve[3] 光效分支。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawClassicBagItemShine 对英雄背包格子按槽位状态推进并绘制。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "1554-1696",
+      "rules": [
+        "DrawMovingObject 使用 g_MovingItemShine 独立推进拖拽物品光效帧。",
+        "拖拽物品光效按鼠标中心减光效贴图半宽半高绘制。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawDragOverlay 用 _movingItemShineState 独立推进并绘制拖拽物品光效。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "14335-14360",
+      "rules": [
+        "GetWBagItemImg idx < 10000 使用 Items。",
+        "idx < 20000 使用 Items2。",
+        "idx < 30000 使用 ShineItems。"
+      ],
+      "newImplementation": "reserve[3]=100..249 光效只解析 ShineItems 帧，不退回普通 Items。"
+    }
+  ],
+  "implementedBranches": [
+    {
+      "condition": "Shape=190 或 reserve[3]=4",
+      "archive": "ui1/Wui",
+      "indexRule": "100 + n * 40 + frame",
+      "frameMs": 60,
+      "frameRange": "0..31"
+    },
+    {
+      "condition": "reserve[3]=1",
+      "archive": "WMain",
+      "indexRule": "640 - n * 10 + frame",
+      "frameMs": 100,
+      "frameRange": "0..8+n"
+    },
+    {
+      "condition": "reserve[3]=2",
+      "archive": "WMain2",
+      "indexRule": "260 + frame",
+      "frameMs": 100,
+      "frameRange": "0..5"
+    },
+    {
+      "condition": "reserve[3]=3",
+      "archive": "StateEffect",
+      "indexRule": "530 + n * 10 + frame",
+      "frameMs": 100,
+      "frameRange": "0..9"
+    },
+    {
+      "condition": "reserve[3]=5",
+      "archive": "stateitem",
+      "indexRule": "3910 + frame",
+      "frameMs": 100,
+      "frameRange": "0..9"
+    },
+    {
+      "condition": "reserve[3]=6..10",
+      "archive": "WMain3",
+      "indexRule": "750 + (reserve[3] - 6) * 2",
+      "frameMs": 0,
+      "frameRange": "static"
+    },
+    {
+      "condition": "reserve[3]=100..249",
+      "archive": "ShineItems",
+      "indexRule": "(reserve[3] + 1 - 100) * 20 - 20 + frame",
+      "frameMs": 200,
+      "frameRange": "0..19"
+    }
+  ],
+  "remainingSelfDrawPaths": [
+    "旧 TDGrid 控件树、透明命中、鼠标 down/up、双击、右键、滚轮和分页仍未完整迁移。",
+    "交易格、摆摊格、寄售格、角色状态装备槽、英雄状态窗和他人状态窗等其他窗口的同类光效仍未完整覆盖。",
+    "光效绘制使用当前 DrawLegacy(... Blend) 映射，尚未逐像素校准旧 DrawBlend(..., 1)。",
+    "数量文本仍未完全等价旧 FontManager.Default.TextWidth 与 BoldTextOut 黑边。",
+    "背包完整拆分、丢弃、使用、右键、提示、快捷栏同步、仓库/交易/摆摊/寄售联动和点击音仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移交易、摆摊、状态窗等其他窗口同类光效。",
+    "本轮没有完整迁移旧 TDGrid/TDButton 控件树和完整物品操作状态机。"
+  ]
+}

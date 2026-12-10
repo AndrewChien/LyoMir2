@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 MirClient/Main.cs 任务主窗口 DWMissions、底栏任务入口 DBMissionOpen 的旧端资源和点击状态，并阶段迁移任务命令链接使用旧 g_nCurMerchant 的最近 NPC/商人上下文语义以及旧 SendMerchantDlgSelect 的部分本地命令链；任务窗口只在旧 WMain[280/64/286/287] 与 WMain2[292/294] 可用时绘制，底栏任务入口只在旧 WMain[283/284/285] 可用时绘制；本轮继续补 @@TreasureIdentify 的旧 DWTI 槽位主包裹移出/返包、自动材料、槽内拿起/放回/交换、回包同步和结果动画索引，继续接入 @@SecretProperty 的旧 DWSP 神秘属性窗口入口、旧资源绘制、基础槽位选择、主包裹移出/返包、槽内拿起/放回/交换、CM_SecretProperty 解读/制作发送、SM_SecretProperty 提示回写和已选槽位回包同步，并继续接入 @@ExchangeBook 的旧 dmExchangeBook 装备兑换卷轴碎片窗口、旧 DSellDlg 资源绘制、主包裹移出/返包、槽内拿起/放回/交换、可叠加物数量输入和剩余返包、CM_MERCHANTQUERYEXCHGBOOK 查询、CM_ExchangeBook 发送后预清槽进入等待项、SM_SENDBOOKCNT 报价文案、SM_USEREXCHGITEM_FAIL 失败返包、SM_DELITEM/SM_COUNTERITEMCHANGE 成功回包清等待项和已选槽位/等待项阶段回包同步。",
+  "status": "main_mission_dialog_legacy_merchant_command_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前阶段覆盖任务主窗口 DWMissions 背景、关闭、页签、滚动、标题点击、命令链接发送，底栏 DBMissionOpen 常态/闪烁/按下态、MouseDown/MouseMove/MouseUp 和打开/关闭任务窗，并阶段覆盖旧 g_nCurMerchant 在任务命令链接中的关闭后保留语义，以及旧 SendMerchantDlgSelect 的 @_automove、@@TreasureIdentify、@@SecretProperty、@@ExchangeBook、部分输入型 @@ 和 @closewin 分支；DWTI/DWSP/dmExchangeBook 已阶段覆盖基础槽位移出/返包、槽内拿起/放回/交换和回包同步，dmExchangeBook 已补空槽可叠加物数量输入、发送后等待项预清、失败返包和删除/数量变化成功回包收口；后续已阶段接入 ClientConf.Button_Mission/g_Button_Mission 的客户端可见配置消费，但当前 C# 服务端尚未发送按钮开关集合；页签 caption 来源、旧 BoldTextOut 字体/阴影、完整 COLOR/StringToColor、任务追踪 UI、可接/已接/完成状态全量协议语义、@@dealybme/@buildacus、完整 CancelItemMoving、DWTI/DWSP/dmExchangeBook 全局 g_MovingItem 数据级精确状态、dmExchangeBook 成功/失败全时序、NPC 对话联动完整时序、TDWindow/TDButton 完整事件顺序和 Main.cs 中其它窗口仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawMissionUi 不再要求 _whiteTexture；改为读取旧 WMain[280/64/286/287] 与 WMain2[292/294]；资源不可用时返回 false；新增页签、滚动、标题、命令热区和点击处理；底栏 DBMissionOpen 使用 WMain[283/284/285] 绘制常态、新任务闪烁态和按下态，并接入 MouseDown/MouseMove/MouseUp 打开或关闭任务窗；任务详情命令链接发送改用 MissionMerchantId；任务命令和 NPC 对话命令共用 legacy SendMerchantDlgSelect 阶段入口，覆盖 @_automove、@@TreasureIdentify、@@SecretProperty、@@ExchangeBook、部分输入型 @@ 和 @closewin。"
+    },
+    {
+      "file": "MirClient.Core/Systems/ExchangeBookDialogSystem.cs",
+      "summary": "新增并扩展旧 dmExchangeBook 装备兑换卷轴碎片窗口状态系统，阶段覆盖单槽选择、主包裹移出/返包、槽内拿起/放回/交换、500ms 查询、确定兑换发送预清槽、等待项、报价文案、失败返包、已选槽位同步和删除/数量变化成功回包清等待项。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirMerchantMessageHandlers.cs",
+      "summary": "SM_SENDBOOKCNT 与 SM_USEREXCHGITEM_FAIL 新增窗口回调，驱动 dmExchangeBook 报价和失败状态。"
+    },
+    {
+      "file": "MirClient.Core/Systems/SecretPropertyDialogSystem.cs",
+      "summary": "新增旧 DWSP 神秘属性窗口状态系统，阶段覆盖解读/制作页、槽位选择、主包裹移出/返包、神秘卷轴自动选择、槽内拿起/放回/合法交换、CM_SecretProperty 解读/制作发送、SM_SecretProperty 提示回写和成功/失败动画索引。"
+    },
+    {
+      "file": "MirClient.Core/Systems/TreasureDialogSystem.cs",
+      "summary": "旧 DWTI 阶段覆盖槽位主包裹移出/返包、鉴定卷轴/幸运符自动选择、槽内拿起/放回/合法交换、CM_TreasureIdentify/CM_ExchangeItem 发送、服务器结果提示、成功/失败动画索引和已选槽位回包同步。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "SM_UPDATEITEM/SM_DELITEM/SM_COUNTERITEMCHANGE 新增 DWSP 已选槽位同步回调。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MerchantDialogSystem.cs",
+      "summary": "开放旧 NPC 对话选择 150ms 节流入口，供 Main.cs 在处理本地命令链前保持原商人对话点击冷却。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 LastMerchantId/MissionMerchantId，ApplyMerchantSay、ApplyMerchantMode、仓库列表和商品列表回包刷新最近 NPC/商人上下文；普通 CloseMerchantDialog 只清当前打开对话 id，不清任务命令链接上下文。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MissionSystem.cs",
+      "summary": "拆分旧端标题滚动、详情滚动、选中任务 id、命令按下态和切页默认选择语义。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "增加任务窗口旧选择、标题滚动、详情滚动、任务 merchant 上下文关闭后保留，以及 DWTI/DWSP/dmExchangeBook 槽位移出/返包、槽内拖拽、等待项、失败返包和删除/数量变化成功回包收口的 core 行为测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充任务窗口与底栏任务入口迁移的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-mission-dialog-selfdraw-removal.md",
+      "summary": "新增任务窗口自绘替换的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/main-mission-dialog-selfdraw-removal.json",
+      "summary": "新增任务窗口自绘替换的机器可读记录。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DWMissions 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DWMissions 资源选择规则落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3359-3366",
+      "rules": [
+        "DWMissions.SetImgIndex(g_WMainImages, 280)",
+        "DWMissions.Left = SCREENWIDTH - 328",
+        "DWMissions.Top = 0",
+        "DBMissionsClose.SetImgIndex(g_WMainImages, 64)",
+        "DBMissionsClose.Left = 308",
+        "DBMissionsClose.Top = 4"
+      ],
+      "newImplementation": "Main.TryDrawMissionUi 使用 WMain[280] 实际尺寸作为窗口背景，按 SCREENWIDTH-328,0 放置，并使用 WMain[64] 绘制关闭按钮。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3382-3397",
+      "rules": [
+        "DBMS1..DBMS4 使用 g_WMainImages[286]",
+        "页签 Left = 20 + 56 * index, Top = 40",
+        "PageActive 使用 FaceIndex+1"
+      ],
+      "newImplementation": "TryDrawMissionUi 绘制 WMain[286/287] 页签贴图，按任务分类激活，鼠标点击切换 MissionClass 并重置标题/详情滚动和旧端选择状态。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "3368-3380",
+      "rules": [
+        "DBMUP1/DBMUP2 使用 g_WMain2Images[292]",
+        "DBMDown1/DBMDown2 使用 g_WMain2Images[294]",
+        "标题滚动按钮位于 288,140/160；详情滚动按钮位于 288,305/325",
+        "标题下滚使用 m_MissionIdxTitle + n > 7 条件",
+        "详情下滚使用 m_MissionIdxDesc + 8 < n 条件"
+      ],
+      "newImplementation": "TryDrawMissionUi 绘制 WMain2[292/294] 滚动按钮并建立点击点；MissionSystem 分别维护 TopIndex 与 DetailTopIndex，按旧条件滚动并夹取上限。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11844-11855",
+      "rules": [
+        "ShowMissionDlg 按参数 1-4 触发 DBMS1..DBMS4 点击",
+        "DWMissions.Visible = True"
+      ],
+      "newImplementation": "MissionSystem.Open/SetClass 保留任务分类打开状态；多任务页保持未选中，唯一任务页自动选中，贴近旧 m_MissionSelectIndexStr='blue'/'1' 行为。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11951-11960",
+      "rules": [
+        "CloseMissionDlg 隐藏 DWMissions",
+        "m_MissionIdxTitle = 0",
+        "m_MissionIdxDesc = 0",
+        "释放并清空 m_MissionPoints"
+      ],
+      "newImplementation": "关闭任务窗口时清空新增的任务面板/关闭热区/点击点，并重置标题滚动、详情滚动、选中任务和命令按下态。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/MShare.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:2537-2539,22942-22979; MShare.pas:783-785; ClMain.pas:9084-9130,15028-15029",
+      "rules": [
+        "DBMissionOpen 使用 g_WMainImages[283]",
+        "DBMissionOpen.Left = SCREENWIDTH - 200 + 1",
+        "DBMissionOpen.Top = 64",
+        "Downed 时绘制 FaceIndex + 2",
+        "g_boNewMission 时每 500ms 翻转 g_boFlashMission 并绘制 FaceIndex + Integer(g_boFlashMission)",
+        "DBMissionOpenClick 先清 g_boNewMission，DWMissions.Visible 时 CloseMissionDlg，否则 ShowMissionDlg(1)",
+        "SM_SETMISSION 新增任务且 showDialogFlag=0 时设置 g_boNewMission=True，showDialogFlag<>0 时清闪烁并 ShowMissionDlg(msg.param)",
+        "ClientConf.Button_Mission 控制 g_Button_Mission 可见性"
+      ],
+      "newImplementation": "TryDrawBottomBarUi.DrawMissionButton 使用 WMain[283/284/285] 绘制底栏任务按钮，坐标为 screenW-199,bottomTop+64；_world.NewMissionPending 每 500ms 翻转闪烁，MouseDown 捕获后绘制 WMain[285]，MouseMove 离开/移回更新按下态，MouseUp 同区域按旧 150ms ClickInv 触发；触发时 ClearNewMissionPending，任务窗可见则 CloseMissionDialogFromUi，否则 MissionSystem.Open(1)。后续阶段已接入 ClientConf.Button_Mission/g_Button_Mission 客户端可见配置消费，显式 false 时不绘制、不建热区/提示并清理捕获状态。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26405-26549",
+      "rules": [
+        "DWMissionsDirectPaint 绘制 WLib.Images[FaceIndex]",
+        "任务标题从 Left+27 Top+71 绘制，最多 7 行，行高 16",
+        "选中标题 clRed，未选中标题 clYellow",
+        "任务详情从 Left+27 Top+220 绘制，最多 8 行",
+        "详情文本按反斜杠拆非空行",
+        "详情文本支持 <COLOR=> 与命令链接片段",
+        "标题和命令链接写入 m_MissionPoints 点击点"
+      ],
+      "newImplementation": "Main.TryDrawMissionUi 使用 WMain[280] 背景和旧锚点绘制标题/详情；标题点击点按文本宽度建立，详情按反斜杠拆非空行，并阶段解析 COLOR 和命令链接。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26553-26608",
+      "rules": [
+        "DWMissionsClick 命中 m_MissionPoints 时播放 s_glass_button_click",
+        "命令链接发送 SendMerchantDlgSelect",
+        "标题点击更新 m_MissionSelectIndexStr 并要求重建点击点",
+        "LastestClickTime = GetTickCount + 500",
+        "MouseDown 更新 m_MissionSelectMenuStr 或 m_MissionSelectIndexStr",
+        "MouseUp 清空 m_MissionSelectMenuStr"
+      ],
+      "newImplementation": "任务标题/命令点击播放玻璃音；标题点击更新选中并重置详情滚动；命令点击通过 CM_MERCHANTDLGSELECT 阶段发送到 MissionMerchantId；命中后阻塞 500ms，MouseUp 清理阶段按下命令。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "13336-13343,13424-13584,6222-6278",
+      "rules": [
+        "ClientGetMerchantSay 换 NPC 时写 g_nCurMerchant、ResetMenuDlg、CloseMDlg",
+        "商人商品列表、仓库、出售、修理、寄售等回包继续写 g_nCurMerchant",
+        "CloseAllWindows 隐藏 DMerchantDlg 并 CloseMDlg，但不清 g_nCurMerchant"
+      ],
+      "newImplementation": "MirWorldState 维护 LastMerchantId/MissionMerchantId；ApplyMerchantSay、ApplyMerchantMode、ApplySaveItemList、ApplyMerchantGoodsList 和 ApplyMerchantDetailGoodsList 刷新最近 NPC/商人上下文，CloseMerchantDialog 仍清 CurrentMerchantId 但保留 LastMerchantId。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "26553-26568",
+      "rules": [
+        "DWMissionsClick 命令链接调用 frmMain.SendMerchantDlgSelect(g_nCurMerchant, p.rstr)"
+      ],
+      "newImplementation": "Main 任务命令链接点击改用 _world.MissionMerchantId，优先取最近 NPC/商人上下文，关闭 NPC 对话后仍发送旧端等价 merchant id。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "7130-7428",
+      "rules": [
+        "SendMerchantDlgSelect 先调用 FrmDlg.CancelItemMoving",
+        "@_automove 本地解析坐标和地图名，启动自动走路并 Exit，不发送 CM_MERCHANTDLGSELECT",
+        "@@TreasureIdentify 调用 FrmDlg.OpenDBTI，再把 rstr 改为 rstr + #13 + param 后继续发送",
+        "@@SecretProperty 调用 FrmDlg.OpenDBSP，再把 rstr 改为 rstr + #13 + param 后继续发送",
+        "输入型 @@ 命令先调用 DMessageDlg，再拼接 DlgEditText",
+        "@closewin 先 CloseMDlg，但仍继续发送 CM_MERCHANTDLGSELECT"
+      ],
+      "newImplementation": "Main.SendLegacyMerchantDialogSelectAsync 由任务命令和 NPC 对话命令共用，进入时 ClearItemDrag；@_automove 阶段接入新端 AutoMove 并本地消费；@@TreasureIdentify 打开 TreasureDialogSystem 并追加 \\r 后发送；@@SecretProperty 打开 SecretPropertyDialogSystem 并追加 \\r 后发送；@@buildguildnow/@@ybbuylf/@@givezhh/@@kachu_M2/@@sdmarry/@@BuHero/@@BuHeroEx 阶段弹旧 DMessageDlg 风格输入并发送 命令+\\r+输入；@closewin 先 CloseMerchantDialog 后继续发送原始命令。"
+    },
+    {
+      "file": "MirClient/FState.pas; MirClient/MShare.pas; MirClient/ClMain.pas",
+      "lines": "FState.pas:27485-27834; MShare.pas:4329-4565; ClMain.pas:8198-8315",
+      "rules": [
+        "OpenDBTI 显示 DWTI 宝物鉴定窗口",
+        "CloseDBTI 把 g_TIItems 退回主包裹",
+        "AutoPutOntiBooks/AutoPutOntiCharms 自动放入鉴定卷轴/幸运符",
+        "SM_TreasureIdentify/SM_ExchangeItem 更新提示和成功/失败动画"
+      ],
+      "newImplementation": "@@TreasureIdentify 入口现在由任务/NPC 命令链打开 TreasureDialogSystem；DWTI 绘制沿用旧资源窗口，槽位物品会从主包裹移出并在清槽/切页/关闭返包，自动放入鉴定卷轴/幸运符，阶段支持槽内拿起/放回/合法交换，且跟随物品更新、删除、数量变化和服务器结果回包同步。"
+    },
+    {
+      "file": "MirClient/ClMain.pas; MirClient/FState.pas; MirClient/MShare.pas",
+      "lines": "ClMain.pas:7228-7231; FState.pas:1859-1922,21916-21980,26655-26940,27509-27528; MShare.pas:4446-4552",
+      "rules": [
+        "@@SecretProperty 调用 FrmDlg.OpenDBSP",
+        "DWSP 使用 g_Wui[880] 背景、g_Wui[893] 顶部图、g_Wui[894/895] 精力/幸运条、g_Wui[923/925/926/885] 槽位和解读按钮、WMain2[590] 页签/制作按钮、WMain3[233] 关闭按钮",
+        "解读发送 CM_SecretProperty(itemMakeIndex, LoWord(scrollMakeIndex), HiWord(scrollMakeIndex), 0)",
+        "制作发送 CM_SecretProperty(parchmentMakeIndex, 0, 0, level)",
+        "SM_SecretProperty 回包恢复按钮状态并按 GetSPHintString1/2 更新提示"
+      ],
+      "newImplementation": "Main.HandleLegacyMerchantLocalCommandAsync 打开 SecretPropertyDialogSystem；Main.TryDrawSecretPropertyDialogUi 按旧资源和坐标绘制 DWSP；SecretPropertyDialogSystem 发送 CM_SecretProperty 并接收 SM_SecretProperty 提示回写；选中物品从主包裹移出，清槽/切页/关闭返包，阶段支持槽内拿起/放回/合法交换，并跟随物品更新、删除和数量变化回包同步。"
+    },
+    {
+      "file": "MirClient/ClMain.pas; MirClient/FState.pas",
+      "lines": "ClMain.pas:7222-7227,7264-7271,7294-7302,11011-11066,13467-13472,15233-15239; FState.pas:12585-12704,12848-12858",
+      "rules": [
+        "@@ExchangeBook 显示商人说明并调用 ClientGetSendUserExchgBook(g_nCurMerchant)",
+        "ClientGetSendUserExchgBook 设置 SpotDlgMode=dmExchangeBook 并显示 DSellDlg",
+        "dmExchangeBook 空报价时标题为 请放上装备",
+        "DSellDlgSpotClick 支持槽内拿起、放回、互换并启动查询延迟",
+        "SendQueryExchgBook 发送 CM_MERCHANTQUERYEXCHGBOOK",
+        "DSellDlgOkClick 发送 CM_ExchangeBook 并把 g_SellDlgItem 预清到 g_SellDlgItemSellWait",
+        "SM_SENDBOOKCNT 更新报价或不可兑换提示",
+        "SM_USEREXCHGITEM_FAIL 恢复等待项并按失败码提示",
+        "SM_DELITEM/SM_COUNTERITEMCHANGE 成功回包清等待项并保留背包剩余数量"
+      ],
+      "newImplementation": "Main.HandleLegacyMerchantLocalCommandAsync 打开 ExchangeBookDialogSystem；Main.TryDrawExchangeBookDialogUi 复用旧 DSellDlg 资源绘制 dmExchangeBook；选中物品从主包裹移出，关闭返包，阶段支持槽内拿起/放回/交换、可叠加物数量输入和剩余返包，500ms 后发送 CM_MERCHANTQUERYEXCHGBOOK，确认发送 CM_ExchangeBook 后预清槽进入等待项，并接收 SM_SENDBOOKCNT/SM_USEREXCHGITEM_FAIL 与背包回包同步，失败时恢复等待项到主包裹，成功时由 SM_DELITEM/SM_COUNTERITEMCHANGE 清等待项并保留背包剩余数量。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "任务窗口不再绘制 _whiteTexture 黑色外框、深色内容面板和标题条。",
+    "任务窗口不再使用 C# 动态宽高、左右分栏和快捷键说明文本作为旧窗口替代。",
+    "WMain[280/64/286/287] 或 WMain2[292/294] 不可用时不建立可见任务面板、按钮和点击热区。",
+    "WMain[283/284/285] 不可用时不建立底栏任务按钮热区，不退回临时图形按钮。",
+    "任务窗口遮挡矩形纳入 UI 点击遮挡，避免资源窗口显示时点击穿透到底层地图。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DBMS1..DBMS4 页签 caption 在旧 DFM/源码中的最终中文来源尚未完整审查，本轮只绘贴图和激活态，不凭空写死文本。",
+    "任务标题和详情仍使用当前 _uiTextDrawList 文本路径，未迁移旧 BoldTextOut 字体度量、黑色阴影和真实字体宽度 hit-test。",
+    "COLOR= 只阶段支持常见 #RRGGBB/clLtGray/clDkGray/clYellow/clRed/clWhite，旧 StringToColor 全量名称兼容仍未完成。",
+    "命令链接发送阶段已从 _world.CurrentMerchantId 改为 _world.MissionMerchantId，阶段保留旧 g_nCurMerchant 关闭对话后仍可用于任务链接的语义；旧 SendMerchantDlgSelect 已阶段接入 @_automove、@@TreasureIdentify、@@SecretProperty、@@ExchangeBook、部分输入型 @@ 和 @closewin，但 @@dealybme 的元宝寄售发起窗、@buildacus、未知 @@ 的完整旧阻塞弹框状态机、完整 CancelItemMoving 返包分支和真实 DMessageDlg 控件状态仍未迁移。",
+    "DWTI 已阶段覆盖旧资源显示、基础槽位选择、主包裹移出/返包、槽内点击拿起/放回/交换、物品更新/删除/数量变化同步、自动放入鉴定卷轴/幸运符、鉴定/更换发送和回包提示/动画索引；全局 g_MovingItem.Index 数据级精确来源、非法物品旧 CancelItemMoving 回包、按钮 disabled/normal 状态、透明真实命中、完整音效和说明页仍未完整迁移。",
+    "DWSP 已阶段覆盖旧资源显示、基础槽位选择、主包裹移出/返包、槽内点击拿起/放回/交换、物品更新/删除/数量变化同步、解读/制作发送和回包提示；全局 g_MovingItem.Index 数据级精确来源、非法物品 CancelItemMoving 返包、按钮 disabled/normal 状态、透明真实命中、点击音、DBSPenergy/DBSPLuck 的旧提示框、完整 GetSecretAbil/GetEvaMysteryAbil 精确计数和 UnionHitShield/warpower-up 音效仍未完整迁移。",
+    "dmExchangeBook 已阶段覆盖旧资源显示、基础槽位选择、主包裹移出/返包、槽内点击拿起/放回/交换、可叠加物数量输入与剩余返包、物品更新/删除/数量变化同步、500ms 查询、确定兑换发送、报价文案、发送后等待项预清、失败返包和删除/数量变化成功回包清等待项；全局 g_MovingItem.Index=-99 数据级精确来源、完整阻塞式 DMessageDlg 事件循环、完整 CancelItemMoving、成功/失败全时序、按钮状态、透明真实命中和点击音仍未完整迁移。",
+    "底栏 DBMissionOpen 已接入基础 MouseDown/MouseMove/MouseUp、150ms ClickInv 和 ClientConf.Button_Mission/g_Button_Mission 客户端可见配置消费；但当前 C# 服务端尚未发送按钮开关集合，透明像素命中、hover/disabled、完整控件冒泡遮挡仍未迁移。",
+    "m_MissionSelectMenuStr 的 MouseDown/MouseUp 按下高亮生命周期仅阶段模拟，真实 TDWindow 事件顺序、拖动、置顶和透明真实命中仍未完整迁移。",
+    "任务追踪 UI、可接/已接/完成状态全量协议语义和 NPC 对话联动完整时序仍未迁移完成。",
+    "Main.cs 其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍有临时绘制。"
+  ],
+  "notCompleted": [
+    "尚未完整迁移 DWMissions 的页签 caption、旧字体阴影、完整颜色解析和鼠标事件状态机。",
+    "尚未完整迁移 DBMissionOpen 的端到端服务端按钮开关同步、透明像素命中、hover/disabled 和完整 TDButton 冒泡遮挡。",
+    "尚未完整迁移旧 SendMerchantDlgSelect 中的 @@dealybme、@buildacus、未知 @@ 阻塞输入、完整 CancelItemMoving、任务追踪、可接/已接/完成状态和 NPC 对话联动完整时序；@@ExchangeBook 只完成 dmExchangeBook 阶段窗口、空槽可叠加物数量输入、发送后等待项预清、失败返包和删除/数量变化成功回包收口，未完成全量旧 DSellDlgSpotClick 和成功/失败全时序。",
+    "尚未完整迁移 DWTI 的旧 g_TIItems 与全局 g_MovingItem.Index 数据级精确状态、按钮全状态、透明命中、说明页和成功/失败音效。",
+    "尚未完整迁移 DWSP 的旧 g_SpItems 与全局 g_MovingItem.Index 数据级精确状态、按钮全状态、点击音、精力/幸运旧提示框和成功/失败音效。",
+    "尚未完成所有 Main.cs 自绘窗口替换，因此根计划保持未勾选。"
+  ]
+}

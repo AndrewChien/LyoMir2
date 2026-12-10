@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-25",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 THumActor.RunFrameAction 中 SM_HEAVYHIT 在 m_boDigFragment 为真且 frame=5 时创建 TMapEffect、播放 s_strike_stone 并递增 ET_PILESTONES 的子集。",
+  "status": "actor_heavy_hit_map_effect_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 SM_HEAVYHIT 的 m_boDigFragment TMapEffect/s_strike_stone/ET_PILESTONES 子集；后续已由 actor-special-skill-hero-char-effect-state 覆盖 m_boSSkill THeroCharEffect 子集，并由 actor-human-new-magic-trigger-state 覆盖 EffectNumber=111 m_boNewMagic/bss 早触发子集。完整 TNormalDrawEffect/THeroCharEffect、完整施法链、特殊 Actor 类和完整动作状态机仍未迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/HumanActor.pas:1181-1192",
+      "rule": "SM_HEAVYHIT 在 frame=5 且 m_boDigFragment 为真时清标记、创建 TMapEffect(8*m_btDir,3,m_nCurrX,m_nCurrY)、指定 g_WEffectImg、NextFrameTime=80、播放 s_strike_stone 并递增同格 ET_PILESTONES。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:1102-1113",
+      "rule": "非主角人形 Actor 的同源 SM_HEAVYHIT 分支。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:9978-9994",
+      "rule": "远端 SM_HEAVYHIT 收到非空 body 后设置 Actor.m_boDigFragment := True。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:16319-16320",
+      "rule": "主角收到 +DIG 动作消息后设置 g_MySelf.m_boDigFragment := True。"
+    },
+    {
+      "source": "MirClient/magiceff.pas:1438-1482",
+      "rule": "TMapEffect 使用 EffectBase + curframe、严格大于 NextFrameTime 推进，超过总帧后销毁，DrawBlend 半格偏移绘制。"
+    },
+    {
+      "source": "MirClient/SoundUtil.pas:90",
+      "rule": "s_strike_stone = 91。"
+    }
+  ],
+  "implementedRules": [
+    {
+      "action": "SM_HEAVYHIT",
+      "frame": 5,
+      "requiresDigFragment": true,
+      "archive": "Effect",
+      "startIndex": "dir * 8",
+      "frames": 3,
+      "frameTimeMs": 80,
+      "blend": true,
+      "soundId": 91,
+      "event": "ET_PILESTONES EventParam += 1"
+    },
+    {
+      "source": "+DIG",
+      "effect": "sets self DigFragment"
+    },
+    {
+      "source": "SM_HEAVYHIT body",
+      "effect": "non-empty body sets remote actor DigFragment"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Effects/LegacyMapEffect.cs",
+      "summary": "新增旧 TMapEffect 运行时数据、重击碎石参数和帧索引解析。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameMapEffectRules.cs",
+      "summary": "新增 SM_HEAVYHIT frame=5、m_boDigFragment、s_strike_stone 和矿石事件递增规则。"
+    },
+    {
+      "file": "MirClient.Core/World/ActorMarker.cs",
+      "summary": "新增 DigFragment 状态，用于承接旧 m_boDigFragment。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 LegacyMapEffects 生命周期、+DIG 标记、DigFragment 消费和 ET_PILESTONES 同格递增。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirActorActionMessageHandlers.cs",
+      "summary": "简单动作回调保留 body 是否非空，用于远端 SM_HEAVYHIT 挖矿标记。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "Play 逻辑帧触发 SM_HEAVYHIT 旧地图特效、音效和事件递增，并在对象层按 DrawBlend 半格偏移绘制。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyActorHeavyHitMapEffectFollowsOldRunFrameAction 行为测试。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyActorHeavyHitMapEffectFollowsOldRunFrameAction"
+    ],
+    "expectedPassedChecks": 249
+  },
+  "notCompleted": [
+    "m_boSSkill 触发的 THeroCharEffect(g_cboEffect,3990,15,70,Self) 已由 actor-special-skill-hero-char-effect-state 阶段覆盖 EffectNumber=104..110,112..114 的第 1 帧子集；EffectNumber=111 m_boNewMagic/bss 早触发子集已由 actor-human-new-magic-trigger-state 阶段覆盖，但完整施法链仍未完成。",
+    "旧 SM_SITDOWN frame=5 中同源 m_boDigFragment 分支在当前人形动作表 ActSitdown.frame=2 下不可由新端稳定触达，本轮不声明完成。",
+    "完整 m_boSmite* 内部状态机、m_boMsgMuch、g_boSpeedRate、ServerAcceptNextAction 对实际帧推进的完整影响仍未迁移。",
+    "AxeMon.pas、HerbActor.pas 和其它特殊 Actor 类的逐帧特效/声音/震动分支仍未完整覆盖。"
+  ]
+}

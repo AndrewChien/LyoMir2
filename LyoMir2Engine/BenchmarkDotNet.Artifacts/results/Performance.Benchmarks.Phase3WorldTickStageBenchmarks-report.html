@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Performance.Benchmarks.Phase3WorldTickStageBenchmarks-20260715-104930</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8875/25H2/2025Update/HudsonValley2)
+Intel Core i9-9900 CPU 3.10GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.100-preview.5.26302.115
+  [Host] : .NET 8.0.28 (8.0.28, 8.0.2826.26413), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code>Toolchain=InProcessEmitToolchain  IterationCount=15  WarmupCount=10  
+</code></pre>
+
+<table>
+<thead><tr><th>Method                             </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>LegacyOwnerStageTelemetry</td><td>414.9 ns</td><td>59.98 ns</td><td>56.11 ns</td><td>1.02</td><td>0.19</td><td>-</td><td>NA</td>
+</tr><tr><td>SystemStageTelemetryWithCumulativeBudgets</td><td>1,263.0 ns</td><td>149.09 ns</td><td>139.46 ns</td><td>3.09</td><td>0.52</td><td>-</td><td>NA</td>
+</tr><tr><td>LegacyPlusSystemStageTelemetry</td><td>1,275.2 ns</td><td>110.96 ns</td><td>103.79 ns</td><td>3.12</td><td>0.47</td><td>-</td><td>NA</td>
+</tr></tbody></table>
+</body>
+</html>

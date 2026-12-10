@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段修正商人、仓库和若干物品处理槽位共用堆叠数量 DMessageDlg 输入的数字输入开关与解析规则。",
+  "status": "main_merchant_stack_count_dmessage_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "商人/NPC 对话：头像、对白、命令链接、滚动、购买、出售、修理、特修、仓库、炼药、兑换、关闭、本地特殊命令和服务端刷新。",
+      "仓库窗口：存取、金币、分页、拖拽、锁定/解锁、远程仓库、部分成功剩余数量和失败返包。",
+      "交易窗口：双方物品区、金币输入、锁定、确认、取消、远端添加/删除、同名叠加、失败/取消回滚、完整移动模型、全按钮状态、全提示文本和音效。"
+    ],
+    "checked": false,
+    "reason": "本轮只修正一组数量输入框的数字输入开关和首 token 解析；商人、仓库、交易和完整 DMessageDlg/ViewDlgEdit 仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12434-12449",
+      "summary": "仓库取回可叠加物品时调用 DMessageDlg(Format('你想取回多少 %s ？', [ci.s.Name]), [mbOk, mbCancel, mbAbort], IntToStr(ci.Dura))，随后 GetValidStrVal + Str_ToInt。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12459-12466",
+      "summary": "购买 SubMenu = 2 的可叠加商品时调用 DMessageDlg('你想购买多少' + pg.Name + '？ (0~' + IntToStr(MAX_OVERLAPITEM) + '之间)', [mbOk, mbCancel, mbAbort])，取消、<=0 或超过上限则退出。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "12653-12683",
+      "summary": "商人出售槽放入可叠加物品时调用 DMessageDlg(Format('你想放上多少 %s ？', [g_MovingItem.item.s.Name]), [mbOk, mbCancel, mbAbort], IntToStr(g_MovingItem.item.Dura))，首 token 解析后夹取到物品数量。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "13498-13522",
+      "summary": "交易槽放入可叠加物品使用同一 你想放上多少 文本和 [mbOk, mbCancel, mbAbort]，解析后最多夹取到当前物品数量。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4721-4778",
+      "summary": "DMessageDlg 只有 nt = 1 才临时启用 DxDlgEdit.NomberOnly；上述数量输入均未传 nt=1。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "PromptSpotDialogStackCountAsync 取消 numberOnly 和阶段性 maxGbkBytes=5，改用 ParseLegacyDialogInt 首 token 解析。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "仓库取回数量和商店购买数量取消 numberOnly，并改用 ParseLegacyDialogInt。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DMessageDlg、DxDlgEdit、商人/NPC 对话、仓库和交易窗口迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "仓库取回数量输入保留 Ok+Cancel，但不再强制数字输入。",
+    "商店购买数量输入保留 Ok+Cancel，但不再强制数字输入。",
+    "共用 你想放上多少 输入保留 Ok+Cancel，但不再强制数字输入。",
+    "数量解析从整串解析改为首个空格分隔 token，非法或空值按 0 处理。",
+    "超过当前物品数量或旧最大叠加上限的处理继续沿用已有夹取/退出逻辑。"
+  ],
+  "notCompleted": [
+    "新端共用 PromptSpotDialogStackCountAsync 覆盖了部分旧端不在同一函数中的物品处理槽位，本轮只对齐该共用输入框的 DMessage 行为，不声明所有槽位完整等价。",
+    "商人出售、仓库、交易、绑定/解绑、物品处理和卷轴兑换的完整窗口资源、TDGrid 事件顺序、拖拽来源互斥、点击音和服务端失败弹框仍未完整迁移。",
+    "完整 DMessageDlg 阻塞式 ShowModal、ViewDlgEdit、IME、右键菜单、焦点恢复和全部调用点仍未完整迁移。"
+  ]
+}

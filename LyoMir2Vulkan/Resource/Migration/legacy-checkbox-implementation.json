@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core.LegacyUi 中实现 MirLegacyCheckBox，覆盖旧 TDCheckBox 的 Checked/Arrived/Downed 状态、鼠标捕获、释放切换、点击音类别和 checked 图片索引选择规则。",
+  "status": "checkbox_core_partial",
+  "todoStatus": {
+    "rootPlanItem": "实现 MirLegacyCheckBox，按旧 TDCheckBox 源码实现 checked、hover、down、disabled 和点击音逻辑。",
+    "checked": false,
+    "reason": "当前只完成 core 层复选框类；旧 TDCheckBox 源码未提供独立 disabled 状态，且尚未接入真实窗口、旧资源库尺寸回填、复选框绘制函数和音频播放映射；本轮新增自动化测试覆盖 core 层 checked 图片索引、MouseUp 真实命中后切换 checked 与点击音类别事件、MouseUp 外部释放不切换且不触发事件，以及捕获 MouseMove 移出时继承返回 true 并保持 Arrived=true/Downed=true 的旧状态分支，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyCheckBox.cs",
+      "summary": "新增复选框控件，覆盖旧 TDCheckBox 鼠标状态机、释放切换、点击音事件和 checked 图片索引选择。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "176-195",
+      "rules": ["TDCheckBox 保留 Checked、Arrived、Downed、ClickSound 和 OnClickSound"],
+      "newImplementation": "MirLegacyCheckBox properties and ClickSoundRequested event"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1569-1578",
+      "rules": ["默认 EnableFocus=True", "Checked=False", "Downed=False", "Arrived=False", "ClickSound=csNone"],
+      "newImplementation": "MirLegacyCheckBox constructor defaults"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1579-1591",
+      "rules": ["MouseMove 保存 inherited 结果到 Arrived", "只有 inherited 返回 false 且仍由自身捕获时才按 InRange 更新 Downed", "捕获移出但 inherited 返回 true 时保持 Arrived=true 且不清理 Downed"],
+      "newImplementation": "MirLegacyCheckBox.MouseMove"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1592-1604",
+      "rules": ["MouseDown 先执行 inherited", "非背景且 MouseCaptureControl=nil 时设置 Downed 并 SetDCapture(self)"],
+      "newImplementation": "MirLegacyCheckBox.MouseDown"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1605-1631",
+      "rules": ["MouseUp 释放捕获", "释放仍在 InRange 内时 Checked := not Checked", "切换 Checked 后触发点击音和 OnClick", "最后 Downed=False"],
+      "newImplementation": "MirLegacyCheckBox.MouseUp"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "4189-4206",
+      "rules": ["CheckBox_ShowFashionDirectPaint 使用 WLib.Images[FaceIndex + byte(Checked)]", "Arrived 时文字颜色变白，否则为 silver"],
+      "newImplementation": "MirLegacyCheckBox.GetCurrentImageIndex covers image index selection; text painting remains pending"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 MirLegacyCheckBox 接入角色/英雄时装显示、设置窗口或其他实际 UI。",
+    "尚未把旧 WLib.Images[FaceIndex + byte(Checked)] 相关绘制和文字颜色逻辑迁移到新渲染层。",
+    "尚未把 MirLegacyClickSound 映射到 MirClient.Audio 的实际音效播放。",
+    "尚未实现复选框贴图加载后的尺寸自动回填和真实资源透明像素命中测试。",
+    "已新增 core 层 checked 图片索引、MouseUp 内外释放切换边界、点击音类别事件和捕获 MouseMove 状态测试；尚未覆盖实际窗口和真实资源 hit mask。",
+    "根计划描述中的 disabled 状态需要后续继续审查旧设置窗口或派生控件来源；当前 TDCheckBox 源码未提供禁用状态，不能标记完成。"
+  ]
+}

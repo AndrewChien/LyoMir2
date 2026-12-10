@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDealCloseClick 的本地 CloseDealDlg 显示时序：取消按钮动作检查通过后先隐藏交易窗口热区，再发送 CM_DEALCANCEL；不提前退还交易物品或金币，仍等待 SM_DEALCANCEL。",
+  "status": "main_deal_window_classic_cancel_local_close_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有弹框打开、关闭、拖动、置顶、遮挡、右键、Esc、Enter、Tab、鼠标滚轮行为必须以旧客户端事件顺序为准。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 DDealCloseClick 按旧顺序先本地隐藏交易窗口、再发送取消包的显示时序；CloseDealDlg 调用的旧 ArrangeItembag 包裹数组整理已在后续记录阶段补齐，但取消后完整移动物品状态、CancelItemMoving 全分支、完整提示/音效、服务端成功/取消完整时序和完整 TDButton/TDGrid 控件树仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 _legacyDealLocallyClosed、IsLegacyDealWindowVisible 和 CloseLegacyDealDialogLocally；取消按钮动作检查通过后本地先隐藏交易窗，再发送 CM_DEALCANCEL；本地隐藏仍保留 world 交易数据，等待 SM_DEALCANCEL 退还。"
+    },
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "TrySendCancelAsync 增加 ignoreShortCooldown 参数，旧交易取消路径用该参数跳过新端 120ms 短节流。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充取消本地关闭阶段性迁移范围，保持交易窗口大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-end-button-action-state.md",
+      "summary": "同步上一条按钮动作记录中旧 DDealCloseClick 显示时序的完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-deal-window-classic-end-button-action-state.json",
+      "summary": "同步上一条按钮动作记录中旧 DDealCloseClick 显示时序的完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步经典交易取消本地关闭阶段覆盖。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步经典交易取消本地关闭阶段覆盖。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13382-13387",
+      "rules": [
+        "CloseDealDlg 只设置 DDealDlg.Visible=False 和 DDealRemoteDlg.Visible=False。",
+        "CloseDealDlg 随后调用 ArrangeItembag。",
+        "CloseDealDlg 不清空交易数组或交易金币。"
+      ],
+      "newImplementation": "CloseLegacyDealDialogLocally 只设置 _legacyDealLocallyClosed 并清空交易窗口热区、按钮捕获和格子捕获，不调用 world.CancelDealAndRestoreGold。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13408-13413",
+      "rules": [
+        "DDealCloseClick 冷却可用时先 CloseDealDlg。",
+        "DDealCloseClick 随后调用 frmMain.SendCancelDeal。"
+      ],
+      "newImplementation": "TryReleaseClassicDealButtonAsync 和旧 fallback 取消入口在按钮动作检查通过后先调用 CloseLegacyDealDialogLocally，再调用 TrySendCancelAsync(ignoreShortCooldown: true)。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11358-11370",
+      "rules": [
+        "SM_DEALCANCEL 才 MoveDealItemToBag。",
+        "SM_DEALCANCEL 才把 g_DealDlgItem 加回背包。",
+        "SM_DEALCANCEL 才把 g_nDealGold 加回 g_MySelf.m_nGold。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 收到 SM_DEALCANCEL 后仍执行 RestorePendingDealItem、CancelDealAndRestoreGold 和 onDealClosed；本地隐藏阶段不退还。"
+    }
+  ],
+  "implementedStates": [
+    "取消按钮动作检查通过后，本地立即隐藏双方交易窗口，然后发送 CM_DEALCANCEL。",
+    "本地隐藏后交易窗口矩形、按钮热区、交易格捕获状态和旧 fallback 交易按钮入口不再有效。",
+    "本地隐藏不清空 MirWorldState.DealOpen、本方交易物、对方交易物、本方交易金币或对方交易金币。",
+    "SM_DEALCANCEL 到达后继续由既有消息处理恢复 pending、本方交易物和交易金币。",
+    "新开交易、服务端取消/成功关闭和重连都会复位 _legacyDealLocallyClosed。"
+  ],
+  "remainingSelfDrawPaths": [
+    "CloseDealDlg 调用的旧 ArrangeItembag 包裹数组整理已在后续记录中阶段补齐，但取消后完整移动物品状态仍未完整迁移。",
+    "取消后仍在移动交易物品的旧 g_boItemMoving/g_MovingItem 细节和 CancelItemMoving 全分支仍未完整审查。",
+    "交易取消/成功后的完整提示、音效、状态复位和服务端时序仍需继续审查。",
+    "旧 TDButton/TDGrid 完整控件树、hover/disabled/点击音和透明真实命中仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移交易取消后的移动物品与 CancelItemMoving 全分支。",
+    "本轮没有完整迁移交易取消/成功全时序。"
+  ]
+}

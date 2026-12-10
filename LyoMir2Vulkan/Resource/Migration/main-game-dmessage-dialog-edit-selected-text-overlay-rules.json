@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 的 DxDlgEdit 选区内文字独立裁剪重绘。",
+  "status": "main_game_dmessage_edit_selected_text_overlay_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 LegacyDMessageClassic1 透明输入框选区内文字的二次裁剪绘制；真实字体栅格、非默认 FFontSelColor、IME、MiniCaret、密码/非透明输入框、完整 TDHint 和 ShowModal 焦点链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3797-3805",
+      "summary": "透明输入框先根据 FSelStart/FSelEnd 的旧字节前缀宽度绘制蓝色选区底。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3813-3819",
+      "summary": "普通文字先用输入框完整裁剪矩形绘制。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3822-3842",
+      "summary": "若存在选区，再计算选区裁剪矩形，用 FFontSelColor 对同一 ATextLine 二次 DrawInRect。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "2871-2907",
+      "summary": "TDxCustomEdit.Create 默认 FFontSelColor := clWhite。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 EditSelectedTextRgb，记录默认 FFontSelColor=clWhite 的阶段颜色。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "AppendLegacyTextPromptText 在普通文字后对选区裁剪矩形再次绘制输入文字。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 DirectPaint 规则测试，断言选中文字默认颜色与旧 clWhite 一致。"
+    },
+    {
+      "file": "Resource/Migration/main-game-dmessage-dialog-edit-directpaint-order-rules.md/json",
+      "summary": "修正旧阶段记录中选中文字尚未重绘的过期边界。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DxDlgEdit/ViewDlgEdit 迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "LegacyDMessageClassic1 选区蓝底仍先于文字绘制。",
+    "普通输入文字仍按完整输入框裁剪矩形绘制。",
+    "选区内文字会在选区裁剪矩形中按默认 FFontSelColor=clWhite 二次绘制。",
+    "光标 overlay 仍保持在文字 pass 之后，维持旧 DirectPaint 顺序。"
+  ],
+  "notCompleted": [
+    "FFontSelColor 目前只覆盖默认白色，尚未接入其它调用点可能设置的非默认选中文字颜色。",
+    "真实 FontManager.Default 栅格、抗锯齿、像素宽度和 DrawInRect 裁剪细节仍未做截图或像素级对照。",
+    "IME 组合输入、MiniCaret、密码/非透明输入框、输入提示和完整 TDHint 控件树仍未完整迁移。",
+    "DMsgDlg.ShowModal 阻塞式事件循环、完整 ViewDlgEdit 焦点链和所有游戏内调用点仍未完整迁移。"
+  ]
+}

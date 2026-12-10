@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-05-27",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段补齐 SM_OPENSTALL 成功/关闭分支对 DWHeroStore 与 DWUserStall 的旧窗口可见性语义。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端/服务端源码实现摆摊窗口：摊位名、上架、定价、下架、开摊、收摊、购买、查看他人摊位、提示与确认弹框。",
+      "checked": false,
+      "reason": "本轮只覆盖开关摊回包的窗口可见性；完整物品回滚、购买成功、旧 TDGrid/TDEdit/TDButton 状态和旧 DMessageDlg 阻塞链路仍未完成。"
+    },
+    {
+      "item": "增加协议驱动 UI 状态测试：商人、背包、交易、摆摊、行会、任务弹框收到协议后状态与旧客户端/服务端源码推导一致。",
+      "checked": false,
+      "reason": "本轮只新增 SM_OPENSTALL 可见性子集测试，尚未覆盖完整摆摊协议状态机。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "FState.pas:27302-27340",
+      "rule": "DBStoreBuyClick 发送 CM_OPENSTALL 后只调用 DCloseBagClick；旧 DCloseBagClick 只隐藏 DItemBag，不隐藏 DWHeroStore。"
+    },
+    {
+      "source": "ClMain.pas:8651-8715",
+      "rule": "SM_OPENSTALL 自己开摊成功更新 OnSale、摊位名、方向、坐标和背包 NeedIdentify=5，不隐藏 DWHeroStore。"
+    },
+    {
+      "source": "ClMain.pas:8707-8714",
+      "rule": "SM_OPENSTALL 自己收摊关闭清空 mBlock、FillBagStallItem(0) 并隐藏 DWHeroStore。"
+    },
+    {
+      "source": "ClMain.pas:8716-8722",
+      "rule": "SM_OPENSTALL 他人收摊关闭清空 uBlock、隐藏 DWUserStall 并清 uSelIdx。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/StallSystem.cs",
+      "summary": "开摊发包成功后不再立即隐藏自己的摆摊设置窗；自己收摊关闭回包仍清理并隐藏。"
+    },
+    {
+      "file": "MirClient.Core/Systems/UserStallSystem.cs",
+      "summary": "新增非自己 SM_OPENSTALL 关闭分支隐藏他人摊位窗并清空选择。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_OPENSTALL 回包同时通知自己的摆摊系统与他人摊位系统。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 ClassicStallOpenCloseVisibilityFollowsLegacy。"
+    }
+  ],
+  "covered": [
+    "自己开摊成功回包不隐藏 DWHeroStore。",
+    "自己收摊关闭回包隐藏 DWHeroStore。",
+    "他人收摊关闭回包隐藏 DWUserStall 并清空选择。",
+    "自己关闭回包不误清 DWUserStall。"
+  ],
+  "newTests": [
+    "ClassicStallOpenCloseVisibilityFollowsLegacy"
+  ],
+  "notCompleted": [
+    "SM_OPENSTALL 成功后的完整角色摆摊外观、站位同步和周边玩家状态仍未完整迁移。",
+    "SM_UPDATESTALLITEM 成功/失败物品回滚与购买成功后的背包/货币刷新仍未完整迁移。",
+    "旧 DMessageDlg 阻塞循环、HideAllControls/RestoreHideControls、完整 TDGrid/TDEdit/TDButton 状态仍未完整迁移。"
+  ],
+  "verification": {
+    "testCommand": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "testResult": "passed",
+    "passedChecks": 300,
+    "buildCommand": "dotnet build LyoMir2Client.sln -c Release --no-incremental",
+    "buildResult": "passed",
+    "warnings": 47,
+    "errors": 0
+  }
+}

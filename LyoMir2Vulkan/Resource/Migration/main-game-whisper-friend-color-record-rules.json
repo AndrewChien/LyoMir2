@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-05-29",
+  "scope": "阶段迁移 SM_WHISPER 好友颜色分支与本地私聊记录缓存。",
+  "status": "partial",
+  "todoStatus": {
+    "rootPlanItem": "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。",
+    "checked": false,
+    "reason": "本轮只覆盖 SM_WHISPER 发送人解析、好友颜色参数、本地好友名单读取和私聊记录缓存；后续已阶段接入好友窗口本地列表和增删，并接入 DBRefuseWhisper 接收门控/底栏按钮，但完整好友系统、黑名单服务端同步、完整拒收设置入口、DBChat/DBChatWin/DMBChat、记录列表点击回填、滚动条和完整输入框仍未迁移。"
+  },
+  "legacySources": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "10430-10437",
+      "rules": [
+        "SM_WHISPER 使用 GetValidStr3(Str, str3, [' ', '=', '>']) 解析发送人",
+        "好友名单命中时 AddChatBoardString(Str, clWhite, GetRGB(253))",
+        "未命中时使用 msg.param 的低/高字节调色板"
+      ]
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "10438-10442",
+      "rules": [
+        "私聊追加到 m_xChatRecordList",
+        "超过 5000 条删除第 0 条"
+      ]
+    },
+    {
+      "file": "MirClient/FState.pas; Common/HashList.pas",
+      "lines": "FState.pas:16554-16556; HashList.pas:305-312",
+      "rules": [
+        "好友名单从 Config/<server>.<role>.Friends.txt 读取",
+        "THStringList 默认 CaseSensitive=False，因此 IndexOf 大小写不敏感"
+      ]
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyTextTokenRules.cs",
+      "summary": "新增共享 GetValidStr3 分词 helper。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyWhisperMessageRules.cs",
+      "summary": "新增私聊发送人解析、好友颜色参数 0xFDFF、记录格式和 5000 条上限规则。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirChatGroupGuildMessageHandlers.cs",
+      "summary": "SM_WHISPER 普通分支按好友状态选择好友颜色参数或保留 msg.param，并触发记录缓存回调。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "加载 Config/<server>.<role>.Friends.txt，注册好友判断和私聊记录缓存。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/LegacyNameList.cs",
+      "summary": "增加可传入 comparer 的构造函数，好友名单用大小写不敏感比较。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 WhisperMessageFriendColorAndRecordFollowsLegacyBranch，覆盖颜色、记录和分发回调。"
+    }
+  ],
+  "verified": [
+    "dotnet build LyoMir2Client.sln -c Release",
+    "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release"
+  ],
+  "notCompleted": [
+    "DBRefuseWhisper 接收门控和底栏按钮已由后续阶段接入；m_BlockList、服务端同步和完整拒收/黑名单设置入口仍未完整迁移。",
+    "DFriendDlg 好友窗口已后续阶段接入基础本地列表、增删、滚动、双击填充和保存时机；完整控件树、服务端同步、师徒页、黑名单拒收和聊天窗口联动仍未迁移。",
+    "m_xChatRecordList 对应的旧聊天记录窗口显示、点击回填和基础滚动已有阶段迁移；但完整 TDWindow/TDButton/TDMoveButton 控件树、横向裁剪、透明真实命中、遮挡冒泡、点击音和 DBChat/DBChatWin/DMBChat 联动仍未迁移。",
+    "聊天频道、IME、选区、右键菜单、真实字体度量和完整聊天窗口资源仍未迁移。"
+  ]
+}

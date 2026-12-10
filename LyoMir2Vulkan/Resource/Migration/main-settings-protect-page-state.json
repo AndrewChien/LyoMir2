@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "main-settings-protect-page",
+  "scope": "阶段迁移设置窗口保护页 DWGameConfig tag=2 的旧坐标、复选框、数值输入、随机保护卷轴下拉、角色 .Set Protect 节读写，以及 ClMain 自动保护吃药/随机卷轴触发子集。",
+  "rootPlan": {
+    "file": "ClientParityRestorationPlan.md",
+    "checked": false,
+    "reason": "本轮继续覆盖设置窗口保护页 UI、本地配置持久化、英雄躲避保护配置发送，以及自动保护吃 HP/MP/特殊药品/随机卷轴的背包扫描、计时和提示子集；完整 TDEdit/TDComboBox/TDListBox 控件树、IME/选区/透明命中、点击音节流、与所有背包 pending/叠加/解绑回包的完整联动仍未完整迁移，因此根计划不打勾。"
+  },
+  "legacySources": [
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/MShare.pas",
+      "lines": "308-353",
+      "summary": "定义 g_ptProtect、g_caProtect、g_sRenewBooks、g_gcProtect、g_gnProtectPercent、g_gnProtectTime 和保护文字颜色默认值。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "3062-3111,3249-3283",
+      "summary": "设置保护页 TDEdit 宽高、DCBRenewBookNowBook/DLBRenewBookNowBook 宽高、卷轴列表填充、以及所有编辑框和下拉框相对 g_ptProtect 的坐标。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "22133-22149,23252-23282,23518-23523",
+      "summary": "DWGameConfig tag=2 显示保护页编辑框/卷轴下拉，DirectPaint 绘制标题、复选框和行文字，点击 g_ptProtect 切换保护选项。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/MShare.pas",
+      "lines": "3594-3620",
+      "summary": "LoadUserConfig 读取 Protect 节并发送 CM_HEROSIDESTEP。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/MShare.pas",
+      "lines": "2609-2651",
+      "summary": "IsPersentHP/MP/Spc/Book 与英雄版本均使用 Round(当前/最大*100) 小于 g_gnProtectPercent[n] 判定。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "3489-3699,3779-3861,15147-15166",
+      "summary": "ActorAutoEat/HeroActorAutoEat 每 100ms 检查，按背包从高到低扫描普通药、特殊药、解绑包和随机保护卷轴；主角跳过 NeedIdentify>=4，英雄不套该过滤；HP/MP 缺药可触发特殊药，随机保护只对主角生效。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "4000-4257,4271-4396",
+      "summary": "EatItem/HeroEatItem 从指定背包格开始吃药；StdMode<=3 或 31 且 Overlap>=1、Dura>1 时先 Dura-1，再复制到 g_EatingItem 并清空来源格名称。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClMain.pas",
+      "lines": "3898-3968,10887-10896",
+      "summary": "AutoUnBindItem 对最后一包解绑包也先 Dura-1、清空来源格并设置 m_nEatRetIdx=-1；SM_EAT_FAIL 无 tag 时通过 AddItemBag 恢复该减后 g_EatingItem。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/ClFunc.pas",
+      "lines": "537-568",
+      "summary": "ArrangeItembag 合并同名同 MakeIndex 的叠加物品，并把 46..MAXBAGITEMCL-1 扩展格物品移回 6..45 的首个空格。"
+    },
+    {
+      "file": "00-OldClient禁止修改/Source/MirClient/FState.pas",
+      "lines": "23872-23894,23981-24025",
+      "summary": "打开设置时把 g_gnProtectPercent/g_gnProtectTime 写入编辑框；SaveGameConfig 用 Str_ToInt 和 _MAX 保存 Protect 节并再次发送 CM_HEROSIDESTEP。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacySettingsProtectPageRules.cs",
+      "summary": "固化保护页页号、旧 g_ptProtect 坐标、标题文字、复选框行、TDEdit 矩形、随机卷轴下拉/列表、Str_ToInt fallback 和保存时下限规则。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyProtectAutoEatRules.cs",
+      "summary": "固化旧 ActorCheckHealth/HeroActorCheckHealth 自动保护状态机：100ms 外层节流、15 秒缺药提示节流、普通药最小 AC/MAC 选择、NeedIdentify 差异、nCount>4 解绑包门槛、MP 缺药转特殊药、随机卷轴/卷包名称匹配和英雄特殊药 >= 边界。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "新增 ProtectSettings，按旧键名读取/写入 RenewHP/MP/Special/Book、英雄保护、HeroSidestep、RenewSpecialIsAuto_MP 和 RenewBookNowBookIndex。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "设置窗口第 2 页绘制旧保护页标题、复选框、数值文本、随机卷轴下拉；支持点击切换、数字输入、Enter/Tab 提交、Esc 还原、关闭/切页保存，并在英雄躲避保护保存时发送 CM_HEROSIDESTEP；Play tick 中接入自动保护吃药/随机卷轴决策并通过 BagUseSystem 发 CM_EAT/CM_HEROEAT。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryBeginLegacyEatBagItem，按旧 EatItem(idx)/HeroEatItem(idx) 使用指定格子开始吃药，并在叠加物品 Dura>1 时把减一后的副本作为 g_EatingItem pending。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BagUseSystem.cs",
+      "summary": "TryEatAsync 改为通过旧式按格子开始吃药；TryEatMovingItemAsync 的 pending 也复用叠加 Dura>1 先减一语义。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyEatItemRules.cs",
+      "summary": "集中旧 EatItem/HeroEatItem 的 g_EatingItem pending 生成规则，并固化主角移动物品 StdMode<=4 或 StdMode=31 且 NeedIdentify<4 的旧表达式优先级。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirEquipmentMessageHandlers.cs",
+      "summary": "SM_EAT_OK 末尾调用旧式主背包整理，覆盖吃药成功后同 MakeIndex 叠加合并和扩展格回填。"
+    },
+    {
+      "file": "MirClient.Protocol/Grobal2.cs",
+      "summary": "补充旧协议常量 CM_HEROSIDESTEP=10431。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增规则测试覆盖保护页标题、复选框显隐、编辑框坐标、卷轴列表、保存下限，以及自动保护吃药的背包扫描、缺药转特殊药、解绑包空格门槛、随机卷轴匹配、英雄 NeedIdentify 差异和计时边界。"
+    }
+  ],
+  "coveredBranches": [
+    "无英雄状态下只绘制主角保护 0/1/3/5，隐藏英雄列。",
+    "有英雄状态下绘制 0/1/3/5/7/8/9/10/11，且 11 使用 clLime 与旧文字偏移。",
+    "保护百分比编辑框使用 g_ptProtect[i].Left+60，时间编辑框使用 Left+100，Top 均为 +4。",
+    "随机保护卷轴下拉使用旧七个非空 g_sRenewBooks，列表宽 84、行高 15。",
+    "普通/英雄保护时间保存使用 max(g_nEatItemInvTime, value)，随机保护时间使用 max(200, value)。",
+    "Protect 节沿用旧键名读写，并在保存英雄躲避保护时发 CM_HEROSIDESTEP。",
+    "自动保护按旧 Round 百分比和各自 g_gnProtectTime 判定，主角 HP/MP/特殊药/随机保护使用 >，英雄特殊药使用 >=。",
+    "主角背包扫描跳过 NeedIdentify>=4 并计入 nCount，英雄背包扫描不套 NeedIdentify<4 过滤。",
+    "普通 HP/MP 药按最小 AC/MAC 选择，特殊药按最小 AC 选择；StdMode=31 AniCount=1/2/3 分别作为 HP/MP/特殊药解绑包，且只在 nCount>4 时使用。",
+    "MP 药缺失且 RenewSpecialIsAuto_MP 开启时按旧分支触发特殊药；随机保护卷轴按 g_sRenewBooks 当前项和“包”后缀匹配。",
+    "普通/英雄背包吃叠加药品时按旧端指定格子开始，Overlap>=1 且 Dura>1 时 pending 保存 Dura-1，并在失败回包无 tag 时恢复该减后值。",
+    "SM_EAT_OK 后按旧 ArrangeItembag 合并主背包同名同 MakeIndex 叠加项，并把 46..末尾扩展格剩余物品回填到 6..45 首空格。",
+    "自动解绑最后一包时清空来源格，pending 保存 Dura-1；SM_EAT_FAIL 无 tag 时按 AddItemBag 恢复该减后值。",
+    "移动物品吃药 pending 复用 Dura-1 规则；主角移动物品直接吃药判断保留旧端 StdMode=31 才受 NeedIdentify<4 限制的表达式优先级。",
+    "主角移动物品同源双击和底栏移动物双击改按 EatItem(-1) 分流，StdMode<=4 的 NeedIdentify>=4 移动物不再被普通背包格过滤提前拦截。"
+  ],
+  "remaining": [
+    "自动保护已迁移背包扫描、计时、提示、发包、普通/英雄背包叠加吃药 pending 扣减、移动物品 pending 扣减/直接吃药判断、SM_EAT_OK 主背包整理和解绑包最后一包失败恢复子集；移动物品服务端回包交错和完整失败回滚的所有组合仍未完全验证。",
+    "TDEdit 的真实旧控件渲染、选区、IME、右键菜单、Tab 焦点链和完整键盘行为仍未迁移。",
+    "TDComboBox/TDListBox 的旧资源、滚动、捕获、透明命中和冒泡仍是阶段实现。",
+    "保护页完整提示文本、点击音节流、控件树父子分发和与自动挂机/背包 pending 的全部联动仍未完整迁移。"
+  ],
+  "tests": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "Get-Content Resource/Migration/main-settings-protect-page-state.json -Encoding UTF8 | ConvertFrom-Json",
+    "dotnet build LyoMir2Client.sln -c Release"
+  ]
+}

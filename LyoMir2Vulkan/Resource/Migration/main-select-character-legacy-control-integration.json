@@ -1,0 +1,75 @@
+{
+  "title": "经典选角窗口 legacy 控件接入阶段记录",
+  "updatedAt": "2026-05-24",
+  "legacySources": [
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\IntroScn.pas",
+      "members": [
+        "TSelectChrScene.SelChrSelect1Click",
+        "TSelectChrScene.SelChrSelect2Click",
+        "TSelectChrScene.SelChrStartClick",
+        "TSelectChrScene.SelChrNewChrClick",
+        "TSelectChrScene.SelChrEraseChrClick",
+        "TSelectChrScene.SelChrExitClick",
+        "TSelectChrScene.MakeNewChar",
+        "TSelectChrScene.SelChrNewClose",
+        "TSelectChrScene.SelChrNewOk",
+        "TSelectChrScene.SelChrNewJob",
+        "TSelectChrScene.SelChrNewm_btSex"
+      ]
+    },
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\FState.pas",
+      "members": [
+        "TFrmDlg.Initialize",
+        "TFrmDlg.DscSelect1DirectPaint",
+        "TFrmDlg.DscStartDirectPaint",
+        "TFrmDlg.DccCloseDirectPaint",
+        "TFrmDlg.DBDelCharListDirectPaint",
+        "TFrmDlg.DscSelect1Click"
+      ]
+    }
+  ],
+  "newImplementation": [
+    "MirClient.Core/LegacyUi/MirLegacySelectCharacterRules.cs",
+    "MirClient.Core/LegacyUi/MirLegacySelectCharacterLayoutRules.cs",
+    "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+    "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+    "MirClient/Main.LoginUi.Classic.cs",
+    "MirClient/Main.LoginUi.cs"
+  ],
+  "coveredBranches": [
+    "DSelectChr 主窗口 7 个主要按钮接入实际 MirLegacyButton：左右选择、开始、创建、删除、恢复删除、退出",
+    "左右角色槽本体已新增实际 MirLegacyCustomControl 点击区，单击可选中、双击可进入，不再只能依赖底部按钮热区",
+    "DCreateChr 创建角色弹框接入实际 MirLegacyTextEdit 和按钮组：关闭、确定、职业三选、性别二选、前后发型",
+    "DBDelCharList 恢复删除角色弹框接入关闭按钮、恢复按钮和实际 MirLegacyListBox 列表控件",
+    "DBDelCharList 进一步改成 click-only 行为：hover 不改选中、MouseUp 不自动关闭、空白命中不清空选中，更贴近旧 DBDelCharListClick",
+    "开始游戏按钮保留旧资源差异：默认资源分支仍使用 pressed 图，普通按钮按旧 DirectPaint 语义复绘同图",
+    "创建角色和恢复删除角色的按钮事件已接入现有 Login UI 协议状态机，不再只依赖点击热区",
+    "恢复删除角色列表点击已接入旧玻璃类反馈音和本地选中索引更新",
+    "选角可选判定、建角空槽判定、上下键选择夹取和恢复删除角色列表行命中公式已抽到 MirLegacySelectCharacterRules",
+    "人物槽位置、人物槽文本和创建/恢复弹框坐标公式已抽到 MirLegacySelectCharacterLayoutRules",
+    "上下键切角色现在会真正调用 LoginUiClassicSelectCharacter，驱动 Selected/Unfreezing/AniIndex/EffIndex 与选角音效，不再只改索引",
+    "创建角色弹框 Esc 改为关闭后回到选角，恢复删除角色 Esc 改为回到选角，不再落回通用登录页",
+    "DscStart.tag 已接到 start 按钮对象状态，返回选角时会按旧 g_Logined 逻辑初始化并以 120ms 递减遮罩，Enter、点击和双击在 tag 未清零前会被拦截",
+    "Enter、开始按钮和角色槽双击开始入口统一使用 MirLegacySelectCharacterRules.ResolveStartCharacterSlot/CanStartCharacterSlot，只有未锁定且目标槽有效选中时才会进入；无有效选中时保留旧创建角色提示",
+    "选中角色的 DarkLevel 起始值恢复为旧 SelectChr 的 30，并继续按旧端节奏递减到 0",
+    "恢复删除角色列表的 Up/Down/PageUp/PageDown 先走旧 TDx9CustomListBox.KeyDown，再把控件 ItemSelected 同步回 _uiDeletedSelectedIndex，避免键盘选中行和恢复按钮实际目标脱节；旧控件本身不触发 OnChangeSelect 的行为已补测试",
+    "创建角色职业/性别按钮的 WMain[55..59] 选中图已迁入 MirLegacyButton.Checked/CheckedIndex 状态图，按下时回退基础 FaceIndex，未按下选中时显示选中图，DrawCreateCharacterDialog 不再外部叠画高亮",
+    "恢复删除角色列表可见窗口已收敛到旧 MAXMENU + 5 = 15 行，列表控件高度、行热区、文本绘制统一使用 MirLegacySelectCharacterRules.GetDeletedCharacterVisibleRowCount",
+    "MirLegacyListBox.TopIndex 和 VisibleRowCount 已接入恢复删除角色列表：键盘翻页或外层同步选中超过 15 行窗口时保持选中行可见，文本绘制和行点击热区按 TopIndex 偏移"
+  ],
+  "tests": [
+    {
+      "project": "MirClient.Core.LegacyUi.Tests",
+      "result": "205 项通过"
+    }
+  ],
+  "remainingBranches": [
+    "人物模型区和角色名/等级/职业文本区仍不是实际 legacy 控件，只是继续由现有渲染逻辑绘制",
+    "选角窗口 Enter/开始按钮/角色槽双击的开始门控已阶段复核；完整 Esc 返回链仍未逐项复核到旧端场景级别",
+    "g_ReSelChr 旧淡出门控仍沿用现有渲染分支，未完整核对到旧端场景级流程",
+    "DscCredits 在旧端实际用于恢复删除角色等后续分支，本轮仅接入按钮入口，完整业务链仍依赖现有状态机",
+    "恢复删除角色列表仍未覆盖滚动条、非键盘/选中同步驱动的 TopLine 完整滚动入口、真实文本绘制边界、空列表提示和完整恢复删除业务链的旧场景级时序"
+  ]
+}

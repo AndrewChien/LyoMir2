@@ -1,0 +1,285 @@
+{
+  "generatedAt": "2026-05-19",
+  "lastUpdatedAt": "2026-06-02",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core.LegacyUi 中实现 MirLegacyTooltipManager、MirLegacyTooltipSystem、提示行/段模型和颜色解析，覆盖旧 TDxHintMgr / TDrawScreen.ShowHint 的 core 层提示解析、缓存、布局和分发状态。",
+  "status": "tooltip_core_partial",
+  "todoStatus": {
+    "rootPlanItem": "实现旧提示框行为：物品提示、技能提示、NPC 菜单提示、系统提示、COLOR= 颜色标记、粗体首行、固定宽度、向上/向左展开。",
+    "checked": false,
+    "reason": "当前完成 core 层提示解析、布局、缓存、三路 manager 分发、旧 COLOR=/粗体兼容模型，并已阶段接入 Main 顶层提示背景、图片段、BoldTextOut/DrawBoldText 绘制规则、三路可见提示枚举绘制、主/英雄背包普通格可穿戴物品对比提示的旧式展开布局、主物品 g_ItemWear=1 候选穿戴首行空格、对比框 g_ItemWear=2/3/4 的“(已装备)”首行文本标记，以及 GetMouseItemInfoHint 的药品、堆叠、StdMode=2/4/7 基础说明、装备需求、重量、持久、基础属性、武器 Reserved 星标首行/绑定重写、武器攻击速度 AddOn 正负显示和部分特殊属性文本子集；尚未完成全量 HUD/窗口调用点语义、完整 FontManager 栅格、完整 GetMouseItemInfoHint 文本、套装和穿戴差异色等分支，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyTooltip.cs",
+      "summary": "新增旧提示框 core 模型，覆盖 TDxHintMgr 的缓存、分行、片段解析、颜色/字号/样式、固定物品宽度、坐标展开、边界夹取、背景来源、三路 manager 分发、图片段坐标和提示文字旧描边/粗体绘制模式；后续补入旧 THintMgr 来源、HintLines/TakeOn、固定 148 宽、首行粗体宽高奖励和 g_HintSurface_Olive 背景选择规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "顶层提示背景按 MirLegacyTooltipBackground 分支绘制 WMain[394]、g_HintSurface_B 动态蓝底、g_HintSurface_Olive 动态橄榄底和 g_HintSurface_Y 动态黄底；黄色提示文本不再绘制额外阴影；<u|I=...> 图片段在 ui1/Wui 资源可用时绘制旧 g_wui.Images[Image]，资源缺失时保留文本回退；普通提示文字改用共享旧 BoldTextOut 四向描边，B=BOLD 段使用粗体字体栅格；Main 按 MirLegacyTooltipSystem.EnumerateVisible 的 manager 1/2/3 顺序绘制所有可见提示；主/英雄背包普通格 hover 时可按旧 MAXITEMBOX_WIDTH+5 规则展开当前装备对比提示，主物品按可穿戴状态传入 g_ItemWear=1 候选穿戴语义，对比项按槽位映射 g_ItemWear=2/3/4 的已装备、左、右文本语义。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyItemTooltipCompareRules.cs",
+      "summary": "新增背包物品对比提示规则，固化旧 MAXITEMBOX_WIDTH=177、间距 182、单对比右侧溢出 drawLeft=True、双对比整体左移、manager 1/2/3 分配、可穿戴候选判断，以及武器、戒指、手镯、符/护身符等已装备槽位筛选。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyItemTooltipTextRules.cs",
+      "summary": "新增旧物品提示基础文本规则，阶段覆盖 FState.pas:GetMouseItemInfoHint 中 g_ItemWear=1 候选穿戴首行空格、g_ItemWear=2/3/4 的“(已装备)”/左/右首行文本标记、武器 Reserved bit0 的 (*) 首行和绑定重写、药品 HP/MP、堆叠重量/数量、StdMode=2 持久类说明、StdMode=4 秘技/技能书职业与等级/内功等级说明、StdMode=7 使用/HP/MP/HPMP/经验说明、装备 Need/NeedLevel 文本、1000 缩放持久、破损修理提示、武器/防具基础属性、AddOn 强化后缀、武器攻击速度 AddOn 正负显示、Reserve HP/MP、Source 神圣/强度、内功恢复、暴击、击杀爆率、防爆、吸血、内伤、麻痹抗性和特殊技能冷却行。"
+    },
+    {
+      "file": "MirClient.Protocol/Packets/ClientItems.cs",
+      "summary": "为 ClientStdItem 增加 AddOnAt 只读访问器，供 core 提示文本规则读取旧 AddOn 强化属性数组。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 core 背景来源、旧 THintMgr Olive/TakeOn/HintLines、三路 manager 顺序与广播、背包物品对比展开布局、GetMouseItemInfoHint 基础文本、g_ItemWear=1/2/3/4 文本标记、武器 Reserved 星标、攻击速度 AddOn、装备 Reserved 特殊属性、StdMode=4/7 物品提示、黄底边界夹取、图片段绘制和文字绘制模式测试，覆盖普通提示、ShowItem、ItemWearing、clBlack、<u|I=...>、B=BOLD、B=UNDERLINE、ShowType=1 文本分支、药品/装备/技能书/可使用道具基础物品提示行。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充提示框待办项的阶段性完成范围和未完成边界，保持未勾选。"
+    },
+    {
+      "file": "Resource/Migration/legacy-tooltip-implementation.md",
+      "summary": "新增提示框迁移的人类可读记录。"
+    },
+    {
+      "file": "Resource/Migration/legacy-tooltip-implementation.json",
+      "summary": "新增提示框迁移的机器可读记录。"
+    }
+  ],
+  "implementedTypes": [
+    "MirLegacyTooltipManager",
+    "MirLegacyTooltipSystem",
+    "MirLegacyTooltip",
+    "MirLegacyTooltipLine",
+    "MirLegacyTooltipSegment",
+    "MirLegacyTooltipShowOptions",
+    "MirLegacyTooltipColors",
+    "MirLegacyTooltipStyle",
+    "MirLegacyTooltipBackground",
+    "MirLegacyTooltipSource",
+    "LegacyItemTooltipTextRules"
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/MShare.pas",
+      "lines": "76-81",
+      "rules": [
+        "NEWHINTSYS=True",
+        "MAXITEMBOX_WIDTH=177"
+      ],
+      "newImplementation": "MirLegacyTooltipShowOptions.FixedItemWidth"
+    },
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "750-787",
+      "rules": [
+        "TDrawScreen.ShowHint 按 mgr=1/2/3 调用对应 TDxHintMgr",
+        "mgr 为其它值时依次调用三路 manager 并累加高度",
+        "TDrawScreen.DrawHint 按 m_Hint1、m_Hint2、m_Hint3 顺序绘制可见提示"
+      ],
+      "newImplementation": "MirLegacyTooltipSystem.ShowHint/ShowOldHint/EnumerateVisible and Main render loop visible tooltip enumeration"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "31-37",
+      "rules": [
+        "TDxHintMgr 默认 m_AutoClear=True",
+        "使用 TDictionary<string, pTHintStrings> 缓存提示"
+      ],
+      "newImplementation": "MirLegacyTooltipManager.AutoClear and Tooltips"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "58-70",
+      "rules": [
+        "ClearHint 只把 Show=True 的提示置为 False"
+      ],
+      "newImplementation": "MirLegacyTooltipManager.ClearHint"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "73-90",
+      "rules": [
+        "空字符串直接返回 0",
+        "Color=clBlack 时 ShowType=1",
+        "AutoClear 为真时 ShowHint 前先 ClearHint"
+      ],
+      "newImplementation": "MirLegacyTooltipManager.ShowHint"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "92-134",
+      "rules": [
+        "缓存 key 为 format('%d%s', [ShowType, Str])",
+        "命中缓存时只刷新 Show、Quad、Brush、X、Y、LastTick",
+        "缓存命中后同样应用 drawUp 和 drawLeft"
+      ],
+      "newImplementation": "MirLegacyTooltip.CacheKey and MoveTo"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "136-160",
+      "rules": [
+        "按反斜杠分行",
+        "行首 '-' 生成 ShowLine 分隔线段",
+        "分隔线宽度按 6+8 计入"
+      ],
+      "newImplementation": "MirLegacyTooltipParser.SplitLegacyLines and ParseLine"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "163-250",
+      "rules": [
+        "解析 <文本|配置> 片段",
+        "I= 设置图片索引",
+        "C= 设置颜色，支持 clLtGray、clDkGray 和 StringToColor",
+        "S= 设置字号",
+        "B=BOLD/UNDERLINE 设置样式",
+        "普通前缀按默认颜色、字号、样式生成文本段"
+      ],
+      "newImplementation": "MirLegacyTooltipParser.ParseCustomSegment"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "250-286",
+      "rules": [
+        "文本宽度按 Length(AnsiString(text))*6 累加",
+        "普通行尾补 8",
+        "ShowItem 时宽度固定 MAXITEMBOX_WIDTH",
+        "高度为 14*行数 + 粗体段数*2 + 6",
+        "drawUp 使 Y 减 Height，drawLeft 使 X 减 Width"
+      ],
+      "newImplementation": "MirLegacyAnsiText.ByteCount and MirLegacyTooltip.MoveTo"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "309-318",
+      "rules": [
+        "隐藏超过 10 秒的提示从缓存中释放"
+      ],
+      "newImplementation": "MirLegacyTooltipManager.HiddenRetention and PurgeExpired"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "324-358",
+      "rules": [
+        "ShowType=0 且 Quad/Brush=False 时使用 g_WMainImages[394]",
+        "ShowType=0 且 Quad/Brush=True 时使用 g_HintSurface_B",
+        "宽高受背景资源尺寸限制",
+        "右下边界按 3 像素余量夹取",
+        "负坐标夹到 0"
+      ],
+      "newImplementation": "MirLegacyTooltip.Background and ApplyScreenLayout"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "361-371",
+      "rules": [
+        "Quad=True 时绘制三层物品提示边框"
+      ],
+      "newImplementation": "MirLegacyTooltip.Quad and documented border color constants"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "374-430",
+      "rules": [
+        "ShowLine 段绘制灰色和黑色双线",
+        "Image>0 且 Text 首字符为 u 时绘制 g_wui.Images[Image]",
+        "文本绘制坐标为 hx+offsetX+4, hy+14*indexY+4",
+        "普通 ShowType=0 文本使用 BoldTextOut(..., pSegment.Color, clBlack)",
+        "B=BOLD 文本使用 fsBold TextOut 后 DrawBoldText(..., pSegment.Color, clBlack)"
+      ],
+      "newImplementation": "MirLegacyTooltipSegment.GetPrimarySeparatorLine, GetShadowSeparatorLine, UsesImagePlaceholder, GetContentOrigin and TryGetImagePlaceholderDraw；MirLegacyTooltipTextRules 固化 BoldOutline/Plain、粗体字体和字号映射；Main.TryDrawLegacyTooltipBackground 使用 ui1/Wui 绘制图片段并让 DrawLegacyTooltipText 跳过已绘制图片段，Main.DrawLegacyTooltipText 使用 LegacyTextRenderingRules 四向描边 pass 绘制普通提示"
+    },
+    {
+      "file": "MirClient/DxHint.pas",
+      "lines": "452-524",
+      "rules": [
+        "ShowType=1 时使用黄色背景语义",
+        "右边界不加 3 像素余量",
+        "Y 只对负值夹到 0",
+        "文本颜色固定黑色绘制"
+      ],
+      "newImplementation": "MirLegacyTooltipBackground.Yellow and ApplyScreenLayout；Main.DrawLegacyTooltipText 对 ShowType=1 直接黑色绘制"
+    },
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "152-217",
+      "rules": [
+        "旧 THintMgr 支持 COLOR= 行级颜色标记",
+        "旧 THintMgr 支持 HintLines 固定宽度 148",
+        "旧 THintMgr 支持首行粗体、额外高度和首行宽度 Length(data)*3 奖励"
+      ],
+      "newImplementation": "MirLegacyTooltipShowOptions.ParseColorMarkers, HintLinesFixedWidth, BoldFirstLine, BoldFirstLineHeightBonus, BoldFirstLineWidthByteBonus and MirLegacyTooltipManager.ShowOldHint"
+    },
+    {
+      "file": "MirClient/DrawScrn.pas",
+      "lines": "229-367",
+      "rules": [
+        "HintColor<>clBlack 且 HintLines/HintBold 为真时进入动态提示面分支",
+        "HintTakeOn 为真时使用 g_HintSurface_Olive，否则使用 g_HintSurface_B",
+        "HintLines 为真时绘制三层边框",
+        "HintColor=clBlack 时优先使用 g_HintSurface_Y，不走 Olive/Blue 分支"
+      ],
+      "newImplementation": "MirLegacyTooltipBackground.Olive, MirLegacyTooltip.Source/HintLines/HintTakeOn/BoldFirstLine, MirLegacyTooltip.DrawTripleFrame and Main.TryDrawLegacyTooltipBackground palette 2 branch"
+    },
+    {
+      "file": "Common/Grobal2.pas",
+      "lines": "1793-1816",
+      "rules": [
+        "THintTextSegment 字段 Text、Image、offsetX、indexY、Size、Color、ShowLine、Bold",
+        "THintStrings 字段 X、Y、Width、Height、Show、ShowType、Quad、Brush、LastTick、Strs"
+      ],
+      "newImplementation": "MirLegacyTooltipSegment and MirLegacyTooltip"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11258-11357, 17951-18042",
+      "rules": [
+        "主背包和英雄背包物品 hover 时，可穿戴物品会额外显示当前装备对比提示",
+        "主物品可穿戴时按 g_ItemWear=1 在物品名同一首行前保留一个空格",
+        "对比已装备槽位按 g_ItemWear=2/3/4 区分普通已装备、左手和右手提示语义",
+        "多个物品提示按 MAXITEMBOX_WIDTH + 5 间距展开",
+        "右侧空间不足且只有一个对比框时主提示和对比提示都使用 drawLeft=True，并以 36+3 偏移右边界",
+        "右侧空间不足且有两个对比框时整体左移到 SCREENWIDTH - 间距 * 框数 + 2，再按 manager 1/2/3 向右排列"
+      ],
+      "newImplementation": "LegacyItemTooltipCompareRules.ResolveLayout/ResolveEquippedComparisonSlots/IsTakeOnCandidate and Main.SetBagItemTooltipWithLegacyComparison/GetLegacyItemTooltipWearState"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "9428-10160",
+      "rules": [
+        "g_ItemWear=1 在物品名同一首行前添加一个空格；g_ItemWear=2/3/4 在物品名之前追加 clLime 的 (已装备)、(已装备) (左)、(已装备) (右) 标记，并在进入物品主体文本前清零",
+        "StdMode=5..6 且 Reserved bit0 非零时重写首行为 (*) 名称，并只保留 Binded=1/2 的已绑定和 Binded=3 的已绑定(!) 分支",
+        "GetMouseItemInfoHint 的药品分支按 Shape 区分 HP/MP 与元气，堆叠物按 Overlap=1 使用 Dura div 10 作为重量并显示数量",
+        "装备分支按 Need/NeedLevel 生成需要等级、攻击力、魔法值、精神力、转生、声望、行会、沙城和会员类需求文本",
+        "装备重量单独成行，持久按 Dura/1000 与 DuraMax/1000 四舍五入显示，Dura=0 时追加 (请修理)",
+        "武器与防具使用不同基础属性标签，AddOn 数组生成强化后缀，武器额外显示神圣/强度、准确、攻击速度、幸运、诅咒，攻击速度 AddOn 按正负速度显示 (+n)/(-n)，装备额外显示体力值、魔法值、内功恢复速度、暴击、击杀爆率、防爆、吸血、内伤、麻痹抗性和特殊技能冷却"
+      ],
+      "newImplementation": "LegacyItemTooltipWearState, LegacyItemTooltipTextRules.BuildBaseLines and Main.BuildItemTooltipText"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "9620-9756, 10080-10140",
+      "rules": [
+        "StdMode=4 先显示堆叠重量/数量，再按 Shape=0/1/2/3/4/99 显示武士/法师/道士/合击/通用秘技文本",
+        "StdMode=4 Shape=0/1/2/3 使用 DuraMax 生成需要等级，Shape=4 使用需要内功等级，Shape=99 按 AniCount=0/1 区分需要等级与需要内功等级",
+        "StdMode=7 先显示重量，Shape=0/1/2/3 使用 Dura/DuraMax 的 1000 缩放文本生成使用次数、HP、MP、HPMP 说明，Shape=4 使用原始 Dura/DuraMax 生成累积经验说明"
+      ],
+      "newImplementation": "LegacyItemTooltipTextRules.AddSkillBookLines/AddStdMode7DuraLines"
+    }
+  ],
+  "notCompleted": [
+    "MirLegacyTooltipSystem 已阶段接入 Main 顶层提示绘制，并按 manager 1/2/3 枚举绘制所有可见提示；主/英雄背包普通格可穿戴物品已阶段接入当前装备对比框，物品提示基础文本已阶段接入旧药品、堆叠、StdMode=2/4/7、需求、持久和基础属性行，但尚未把装备窗口、仓库、交易、摆摊、技能、NPC 菜单、系统提示等真实调用点的普通/物品/穿戴提示语义逐项校正。",
+    "g_WMainImages[394]、g_HintSurface_B、g_HintSurface_Olive、g_HintSurface_Y 已阶段接入；旧 THintMgr 的 HintLines/TakeOn 真实调用点、首行特殊绘制和列表分隔线偏移仍未完整逐项替换。",
+    "尚未像素级复刻 PXL 动态提示面初始化、DrawBlend_Mix、DrawColorAlpha(..., GetRGB(162), True, 100)、GetRGB(2) 橄榄底和黄色提示 Draw 的全部混合细节。",
+    "提示文字已阶段接入旧 BoldTextOut 四向描边、B=BOLD 粗体栅格、B=UNDERLINE 非粗体回退和 ShowType=1 Plain TextOut 分支；尚未像素级复刻 FontManager.GetFont('宋体', Size, Style) 的真实 PXL/GDI 字体栅格、下划线样式和全部度量细节。",
+    "图片段绘制已阶段接入 g_wui.Images[Image] 对应的 ui1/Wui 资源、u 前缀判断、hx+offsetX+4 / hy+14*indexY+4 坐标和 dimg.Width+2 旧值；尚未覆盖 Main Vulkan 图片段绘制的资源存在/缺失自动化测试和旧字体同层混排的完整像素语义。",
+    "FState.pas:GetMouseItemInfoHint 已阶段迁移 g_ItemWear=1 候选穿戴首行空格、g_ItemWear=2/3/4 的“(已装备)”/左/右文本标记、武器 Reserved bit0 首行/绑定重写、药品、堆叠、StdMode=2/4/7 基础说明、装备需求、重量、持久、基础属性、攻击速度 AddOn 正负显示和部分特殊属性文本；clLime 颜色、首行富文本精确格式、StdMode=2 其它 Shape 文案、StdMode=4 角色职业/等级满足状态颜色、所有鉴定/Evaluation 旧颜色与文案、g_ShowSuite/g_SuiteIdx 套装提示、穿戴差异色、英雄角色能力判定颜色、技能提示、NPC 菜单提示和系统提示的所有文本生成分支仍未完整迁移。",
+    "主/英雄背包普通格的可穿戴物品对比提示已阶段接入 MAXITEMBOX_WIDTH + 5 展开、manager 2/3、单/双对比右侧溢出布局、g_ItemWear=1 主物品候选穿戴标记以及 g_ItemWear=2/3/4 已装备文本标记；双戒指、双手镯、符/护身符的旧客户端精确选择细节、其它窗口调用点、真实窗口层叠和遮挡关系仍未完整迁移。",
+    "已新增背景来源、旧 THintMgr Olive/TakeOn、三路 manager 分发、背包对比布局、GetMouseItemInfoHint 基础文本、g_ItemWear=1/2/3/4、武器 Reserved 星标、装备 Reserved 特殊属性、StdMode=4/7 基础文本、黄底边界、图片段和文字绘制模式测试；尚未补齐缓存复用、COLOR=、片段解析和 Main Vulkan 绘制调用的完整测试。",
+    "颜色解析只覆盖 Delphi 常见命名色、$/#/0x/整数文本和 GetRGB(n) 数值保留；尚未建立完整 Delphi StringToColor / 调色板 GetRGB 等价映射。"
+  ]
+}

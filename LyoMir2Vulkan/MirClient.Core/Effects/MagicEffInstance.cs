@@ -1,0 +1,25 @@
+namespace MirClient.Core.Effects;
+
+public readonly record struct MagicEffInstance(
+    byte EffectNumber,
+    byte EffectType,
+    int FromX,
+    int FromY,
+    int ToX,
+    int ToY,
+    int TargetActorId,
+    int MagicLevel,
+    long StartMs,
+    byte Dir16,
+    int TravelDurationMs,
+    int OwnerActorId = 0,
+    int MagicExplosionSoundId = -1,
+    long ExplosionStartMs = 0,
+    float FlyPixelX = 0,
+    float FlyPixelY = 0,
+    float FlyVelocityPixelX = 0,
+    float FlyVelocityPixelY = 0,
+    long LastShiftMs = 0,
+    byte LastDir16 = 0,
+    int CurrentTargetX = 0,
+    int CurrentTargetY = 0);

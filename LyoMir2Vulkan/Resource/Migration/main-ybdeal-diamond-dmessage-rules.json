@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段修正元宝寄售发起窗 DWYBDealDlg 第 10 格金刚石数量输入的 DMessageDlg [mbOk, mbAbort] 可见按钮、提示文本和失败弹框。",
+  "status": "main_ybdeal_diamond_dmessage_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完整迁移 DMessageDlg / DMsgDlgDirectPaint：正文、按钮文本、输入框、骰子框、DialogSize=0/1/2、阻塞式 ShowModal、HideAllControls/RestoreHideControls、按钮完整状态、透明命中、点击音和游戏内所有调用点。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "本轮只修正元宝寄售金刚石槽的 DMessage 输入子集；目标名/元宝数量内嵌 TDEdit 的基础输入已在后续 main-ybdeal-embedded-edit-rules 推进，但 DWYBDealDlg 完整控件树和完整 DMessageDlg/ShowModal 仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26020-26034",
+      "summary": "DGridYBDealGridSelect 在 idx = 9 时调用 DMessageDlg('请输入金刚石数量，在0-9999之间', [mbOk, mbAbort])，读取 DlgEditText 并解析数量。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26029-26031",
+      "summary": "解析异常时显示 DMessageDlg('输入数量有错误.', [mbOk]) 并退出。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26032-26040",
+      "summary": "数量在 0..9999 时写入金刚石和 MakeIndex；越界时清空并显示 [失败]: 请输入合理金刚石数量，在0-9999之间。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26075-26124",
+      "summary": "目标名和元宝数量来自 DEYBDealCharName.Caption / DEYBDealCount.Caption，不是 DMessageDlg。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4749-4778",
+      "summary": "DMessageDlg 只为 mbCancel/mbNo/mbYes/mbOk 生成按钮；mbAbort 只设置 ViewDlgEdit := True 并显示 DxDlgEdit。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "PromptYbDealPostDiamondAsync 改为旧提示文本、UiTextPromptButtons.Ok、解析失败/越界旧资源弹框和合法后写入数量。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DMessageDlg、DxDlgEdit 和特殊物品窗口迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "金刚石槽输入使用旧提示文本。",
+    "[mbOk, mbAbort] 在 LegacyDMessageClassic1 中只显示 Ok。",
+    "解析失败显示 输入数量有错误.。",
+    "小于 0 或大于 9999 显示 [失败]: 请输入合理金刚石数量，在0-9999之间。",
+    "合法 0..9999 数量写入元宝寄售发起窗；0 继续按现有系统语义清空金刚石槽。"
+  ],
+  "notCompleted": [
+    "DEYBDealCharName 和 DEYBDealCount 的基础窗口内输入已在后续阶段推进，但旧 TDEdit 的 IME、选区、鼠标定位、右键菜单和完整事件链仍未完整迁移。",
+    "DWYBDealDlg 的 TDButton/TDGrid/TDEdit 完整事件顺序、透明真实命中、点击音、焦点、IME、Tab 和 Enter/Esc 焦点链仍未完整迁移。",
+    "DGridYBDeal 的 g_MovingItem.Index=-30..-39 数据级来源、非法物品完整 CancelItemMoving 和跨窗口移动互斥仍未完整迁移。",
+    "完整 DMessageDlg 阻塞式 ShowModal、HideAllControls/RestoreHideControls、ViewDlgEdit 和全部调用点仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移普通隐藏消息中的英雄生命周期子集：活英雄普通隐藏不删除、SM_DEATH/SM_NOWDEATH 设置旧 m_boDeath 等价状态、SM_ALIVE 清除死亡状态、死亡英雄普通隐藏可删除，以及 SM_HEROSTATEDISPEAR 不直接 DeleteActor 的可证明边界。",
+  "status": "actor_hide_hero_lifecycle_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖英雄普通隐藏/死亡隐藏和英雄状态消失不删 actor 的子集；召唤物所有权、m_nWaitForRecogId、m_boDelActionAfterFinished 可证明子集和 g_FreeActorList/m_dwDeleteTime 的可映射释放池子集已由后续阶段部分覆盖，但完整 DeleteActor 全局副作用、其它特殊 Actor 类和完整尸体生命周期仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3479-3505",
+      "rule": "DeleteActor(id, boDeath=False) 遇到 g_MySelf.m_HeroObject 或 IsMySlaveObject 且 boDeath=False 时退出，不删除 actor。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3641-3658",
+      "rule": "SM_HIDE 对当前英雄若 m_boDeath=False 直接退出；若已死亡则 DeleteActor(chrid, True)。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2014-2018",
+      "rule": "SM_DEATH/SM_NOWDEATH 设置 m_boDeath=True。"
+    },
+    {
+      "source": "MirClient/Actor.pas:1868-1874",
+      "rule": "SM_ALIVE 清除 m_boDeath、m_boSkeleton 和 m_boItemExplore。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:10580-10599",
+      "rule": "SM_HEROSTATEDISPEAR recog=0 清英雄引用和背包数据，不调用 DeleteActor；recog<>0 只移除 m_SlaveObject 引用。"
+    }
+  ],
+  "implemented": [
+    "ActorMarker 新增 IsDead，作为旧 m_boDeath 的阶段等价状态。",
+    "TryApplyActorAction/TryApplyActorSimpleAction 在 SM_DEATH/SM_NOWDEATH 设置 IsDead，SM_ALIVE 清除 IsDead，后续非复活动作保留死亡状态。",
+    "TryApplyActorStruck 在 hp<=0 时设置 IsDead，避免受击归零后普通隐藏仍误判为活 actor。",
+    "ApplyActorHide 在目标为当前英雄且 IsDead=false 时直接保留 actor，并跳过 onHideActor 和 DeleteActor 映射副作用；IsDead=true 时允许按普通删除路径清理。",
+    "ApplyHeroStateDisappear 不再通过 ApplyActorHide 直接删除英雄或召唤物 actor，只清英雄关联和英雄数据。",
+    "SM_HEROSTATEDISPEAR recog=0 现在会在主界面保存一次主包缓存，再关闭英雄状态窗、英雄包裹窗并清理英雄拖拽中的 UI 状态。",
+    "MirHeroStateMessageHandlers 的 SM_HEROSTATEDISPEAR 现在会回调主界面关闭英雄状态窗、英雄包裹窗并清理英雄拖拽中的 UI 状态。",
+    "新增 2 项 legacy 行为测试固定活英雄隐藏、死亡英雄隐藏、SM_ALIVE 复活清死亡标记和 SM_HEROSTATEDISPEAR 不删 actor 的边界。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyHeroHideKeepsLiveHeroUntilOldDeath",
+      "LegacyHeroStateDisappearUnlinksWithoutDeletingActor"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "旧 g_MySelf.m_SlaveObject 的名字括号归属、召唤物隐藏删除特例和 CleanObjects 保留已阶段迁移；其它所有权来源和完整召唤物生命周期仍未完整迁移。",
+    "m_nWaitForRecogId 的普通隐藏提前退出已由 actor-hide-changeface-delete-target-state 阶段覆盖；m_boDelActionAfterFinished 的 race 83 火龙死亡和 herb-like SM_DIGDOWN 子集已由 actor-hide-delete-after-action-state 阶段覆盖。",
+    "m_dwDeleteTime/g_FreeActorList 的可映射删除快照已由后续 actor-free-list-delete-time-state 覆盖；DeleteActor 对目标、焦点、魔法目标、Delphi 对象指针身份和 TActor.Free 资源释放的完整副作用尚未复刻。",
+    "完整尸体保留、消失、清理 TTL 和服务端交错时序仍未完成。",
+    "SM_HEROSTATEDISPEAR 对 HeroClearBag、SaveBagsData、CloseHeroWindows 的完整 UI 表现仍需逐窗口迁移。"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 DeleteActor/CleanObjects 的目标引用清理副作用：在新端世界状态层清除可映射到已删除 Actor id 的 MagicTarget 和 LastHiterCode，并在 Main 侧清理 selected、auto-hit、挂机目标、自动割肉目标和对应 tooltip/HUD 残留。",
+  "status": "actor_delete_target_reference_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "DeleteActor(id, boDeath=False)：补立即移出 active list、释放 hover/tooltip/魔法锁定和同格占位清理。",
+      "地图切换和场景清空：清空 active/free actor、当前 hover、魔法锁定、自动跟随目标和尸体快照，避免跨地图残留。"
+    ],
+    "checked": false,
+    "reason": "当前阶段覆盖新端可直接验证的 ActorMarker.MagicTarget、ActorMarker.LastHiterCode、Main selected/auto-hit/挂机目标/自动割肉目标以及命中这些运行时目标时的 tooltip/HUD 清理；完整独立 hover/focus 对象、完整 g_MagicLockActor 状态机、同格占位和像素级鼠标命中仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3479-3507",
+      "rule": "DeleteActor 命中 actor 时，如果 g_TargetCret、g_FocusCret、g_MagicTarget 指向该 actor，则置 nil，再按英雄/奴隶保护和 free list 规则删除。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:548-565",
+      "rule": "CleanObjects 删除非保留 actor 后，把 g_TargetCret、g_FocusCret、g_MagicTarget 置 nil，并清空旧 m_EffectList。"
+    },
+    {
+      "source": "MirClient/HeroActor.pas:492-501",
+      "rule": "挂机目标 g_APTagget 若 m_boDelActor 或 m_boDeath，则置 nil 并重新搜索目标。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:3305-3321",
+      "rule": "施法时 g_MagicTarget 若死亡、商人或 IsValidActor 失败，则 g_MagicTarget 和 g_MagicLockActor 均置 nil。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState.RemoveActorCore 在真正删除活动 actor 后调用 ClearActorReferences。",
+    "ClearActorReferences 清除其它 ActorMarker 中指向被删 id 的 MagicTarget，并重置 MagicTriggeredFrameMask，保留 MagicTargetX/Y 供已落地的坐标效果使用。",
+    "ClearActorReferences 清除其它 ActorMarker 中指向被删 id 的 LastHiterCode，但保留 LastMagicStruckSound。",
+    "ApplyActorHide 在活英雄/活奴隶等 SM_HIDE 早退保护分支返回 false 前不执行 ClearActorReferences，对齐旧端未进入 DeleteActor 就直接 Exit 的顺序。",
+    "ApplyClearObjects 在保留主角、英雄、奴隶后调用 ClearMissingActorReferences，避免 retained actor 继续引用已清掉的普通 actor。",
+    "ApplyChangeFaceNow 删除旧 recog id 进入 free actor 快照和删除队列时，同步执行同一套引用清理。",
+    "新增 LegacyActorRuntimeReferenceClearRules 固化 DeleteActor 命中 Main 侧 selected、auto-hit、挂机目标和自动割肉目标时的清理决策。",
+    "Main.HandleHideActor 和 HandleActorDeleted 复用统一运行时引用清理：清选中目标、自动普通攻击目标、挂机目标重试坐标、挂机 HUD 文本、自动挖/割肉状态和命中目标时的 tooltip。",
+    "Main.TickAutoHit 复用 LegacyActorTargetRules 的 live/visible/hold-place 判定，目标死亡、隐藏、HP 归零、不占位或为商人时立即清理自动普通攻击目标。",
+    "Main 绘制选中焦点和英雄守卫热键入口改用 TryGetSelectedTarget 复验，避免过期 selected id 继续显示焦点名或阻断守卫命令。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyDeleteActorClearsActorTargetReferences",
+      "LegacyDeleteActorClearsRuntimeTargetReferences",
+      "LegacyRuntimeTargetLiveGateFollowsOldFocusChecks"
+    ],
+    "updated": [
+      "LegacyProtectedHideKeepsTargetReferencesAndActor"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "新端尚未拆出旧 g_TargetCret/g_FocusCret 的完整鼠标 hover/focus 对象模型，本轮只清理 selected 映射、自动普通攻击映射和命中运行时目标时的 tooltip。",
+    "完整 g_MagicLockActor、MagicEff/MapMagicEffect owner 生命周期、英雄攻击目标、自动跟随目标等跨系统引用仍需逐条接入删除副作用。",
+    "CleanObjects 对 g_FreeActorList、尸体快照、地图切换和重连场景的完整释放语义仍未完成。",
+    "同格占位、地图格 Actor 链表和 Actor.Free 资源释放副作用仍按新端现有模型处理。"
+  ]
+}

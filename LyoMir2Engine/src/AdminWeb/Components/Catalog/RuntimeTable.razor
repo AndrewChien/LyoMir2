@@ -1,0 +1,41 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>对象</th>
+                <th>领域</th>
+                <th>引用</th>
+                <th>首个来源</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                var first = item.SourceReferences.FirstOrDefault();
+                <tr>
+                    <td class="code-cell">@item.Name</td>
+                    <td>@item.Domain</td>
+                    <td>@item.EvidenceCount</td>
+                    <td class="code-cell">@FormatReference(first)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminRuntimeObjectDto> Items { get; set; } = Array.Empty<AdminRuntimeObjectDto>();
+
+    private static string FormatReference(AdminSourceReferenceDto? reference)
+    {
+        if (reference is null)
+        {
+            return string.Empty;
+        }
+
+        return reference.LineNumber > 0
+            ? reference.SourcePath + ":" + reference.LineNumber
+            : reference.SourcePath;
+    }
+}

@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 THumActor/TActor2/TActor 在 NewMagic 真正触发同帧按 PlayScn.NewMagic boFly 播放 m_nMagicFireSound/m_nMagicExplosionSound 的子集。",
+  "status": "actor_human_new_magic_sound_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖人形 NewMagic 同帧发射音/爆炸音子集；完整施法链、完整 Actor/MagicEff 声音时机、特殊 Actor 类和完整音频系统仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/HumanActor.pas:1367-1442",
+      "rule": "人形 bss/m_boNewMagic 早触发或最终兜底帧调用 g_PlayScene.NewMagic 后，飞行类播放 m_nMagicFireSound 于自身坐标，非飞行类播放 m_nMagicExplosionSound 于目标格。"
+    },
+    {
+      "source": "MirClient/Actor2.pas:1303-1371",
+      "rule": "非主角人形 Actor 的同源 NewMagic 后声音分支。"
+    },
+    {
+      "source": "MirClient/Actor.pas:3346-3363",
+      "rule": "普通 Actor 在 NewMagic 后同样按飞行/非飞行分支播放发射音或爆炸音。"
+    },
+    {
+      "source": "MirClient/Actor.pas:2920-2921",
+      "rule": "m_nMagicFireSound = m_nMagicStartSound + 1，m_nMagicExplosionSound = m_nMagicStartSound + 2。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1903-2891",
+      "rule": "boFly 初始为 False；mtReady/mtFly/mtFlyAxe、mtExploBujauk、mtBujaukGroundEffect、mtFireBall 置 True，mtExplosion 的 48 目标回弹分支也会置 True。"
+    }
+  ],
+  "implementedRules": [
+    "SM_MAGICFIRE 回包到达时不再直接播放发射音/爆炸音。",
+    "MirWorldState.TickMagic 在实际触发 NewMagic 的同一 tick 生成 MagicSoundEvent。",
+    "按旧 PlayScn.NewMagic boFly 规则决定发射音/爆炸音，不直接套用新端渲染时间线。",
+    "旧 boFly=True 分支使用 10000 + MagicSerial * 10 + 1，声源为施法者坐标。",
+    "旧 boFly=False 分支使用 10000 + MagicSerial * 10 + 2，声源为目标格。",
+    "EffectNumber=44 即使跳过视觉飞行对象，mtFly 分支仍按 boFly=True 播放发射音。",
+    "EffectNumber=110 的第 6/8/10 帧按旧多次 NewMagic 语义各产生一次声音事件；同帧仍去重。",
+    "晚到 SM_MAGICFIRE 最终帧兜底时产生一次旧发射音。"
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Effects/MagicSoundEvent.cs",
+      "summary": "新增每 tick 魔法声音事件。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyHumanSpellActionRules.cs",
+      "summary": "新增 NewMagicUsesFireSound，按旧 PlayScn.NewMagic boFly 规则决定发射音/爆炸音。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TickMagic 在真实触发 MagicEff/MapMagicEffect 同帧产生 MagicSoundEvent，并提供清理入口。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "消费 MagicSoundEvents 播放并清空，移除 SM_MAGICFIRE 回包即刻播放发射/爆炸音的时机。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyHumanNewMagicSoundFollowsOldTriggerFrame 行为测试。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyHumanNewMagicSoundFollowsOldTriggerFrame"
+    ],
+    "expectedPassedChecks": 250
+  },
+  "notCompleted": [
+    "完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法等待、动作帧冻结和超时恢复仍未完整迁移。",
+    "AxeMon/HerbActor 等特殊 Actor 的 NewMagic 声音时机仍未完整迁移。",
+    "其它 magiceff.pas 特定帧 PlaySoundEx、完整 TNormalDrawEffect/THeroCharEffect 和完整 Actor 声音表仍未完整迁移。",
+    "真实资源覆盖、完整 OpenAL/BASS 混音、停止、延迟和下载协议仍未完整迁移。"
+  ]
+}

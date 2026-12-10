@@ -1,0 +1,13 @@
+﻿{
+  "schemaVersion": 1,
+  "masterResult": "master.json",
+  "deterministicReplay": "deterministic-replay.sample.json",
+  "runnerLabels": ["self-hosted", "Windows", "X64", "lyomir2-performance"],
+  "thresholdsPercent": {
+    "cpuRegression": 50,
+    "allocationRegression": 15,
+    "tickP99Regression": 50,
+    "throughputRegression": 30
+  },
+  "notes": "CPU 与亚毫秒 P99 场景受 Windows 调度噪声影响，门禁采用明显回退阈值；分配门禁保持严格。比较器强制机器、CPU、OS、.NET、GC 和负载一致。"
+}

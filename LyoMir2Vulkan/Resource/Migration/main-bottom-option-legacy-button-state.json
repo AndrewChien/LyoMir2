@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 或旧资源编码读取后核对。",
+  "scope": "迁移游戏主界面底栏设置/声音入口 DOption 为真实 MirLegacyButton 控件宿主。",
+  "status": "main_bottom_option_legacy_button_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "底栏设置按钮改为真实 LegacyButton，命中、捕获、点击音和打开路径按旧端。"
+    ],
+    "checked": true,
+    "reason": "DOption 已由真实 MirLegacyButton/MirLegacyUiManager 驱动，绘制、透明命中、鼠标捕获、MouseMove 按下态、MouseUp 同按钮释放、150ms ClickInv、csGlass 点击音和 OpenSoundOption(False) 对应的声音开关路径均接入实际调用。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2525-2527",
+      "summary": "DOption 使用 g_WMainImages[11]，Left=SCREENWIDTH-36，Top=12。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9055-9069",
+      "summary": "DMyStateDirectPaint 由 DOption 复用，仅在 TDButton.Downed 时把同一个 FaceIndex 图像叠绘到自身位置。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9177-9195",
+      "summary": "DMyStateClick 对 DOption 分支调用 OpenSoundOption(False)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4037-4057",
+      "summary": "OpenSoundOption(False) 切换声音静音状态，写入 EffectSound，并追加游戏声音开关提示。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 DOption 专属 MirLegacyButton/MirLegacyUiManager；底栏绘制时同步坐标、尺寸和 HitMask，输入事件改由 LegacyButton MouseDown/MouseMove/MouseUp 驱动，Clicked 事件直接执行 ApplyLegacyEffectSoundOption(!_effectSoundEnabled)，对齐旧 OpenSoundOption(False)。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 DOption 真实 LegacyButton 控件规格测试，锁定 WMain[11] Face/Move/Down、150ms ClickInv、csGlass 点击音和透明命中需求。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选底栏设置按钮真实 LegacyButton 迁移项。"
+    }
+  ],
+  "coveredState": [
+    "DOption 仍按 SCREENWIDTH-36、DBottom.Top+12 和资源 WMain[11] 同步。",
+    "按钮命中使用真实 MirLegacyButton 的 HitMask，不再由手写 Rect/opaque 点击路径承担。",
+    "MouseDown 后由 LegacyButton 捕获鼠标，MouseMove 由控件更新 Downed，MouseUp 同按钮释放才触发 Clicked。",
+    "点击音由 MirLegacyButton.ClickSoundRequested 触发，业务开关由 MirLegacyButton.Clicked 进入 ExecuteBottomHudButtonClick(Option)，并切换 EffectSound 而不是打开 DWGameConfig。",
+    "按下绘制保持旧 DMyStateDirectPaint 的同 FaceIndex 叠绘语义。"
+  ],
+  "notCompleted": [
+    "本轮只完成 DOption；底栏行会、组队、好友、排行仍按根计划保持未勾选。",
+    "英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标仍未完整迁移，本轮不勾选该项。",
+    "底栏摆摊、小退、退出按钮及旧确认弹框仍由后续待办跟踪。"
+  ]
+}

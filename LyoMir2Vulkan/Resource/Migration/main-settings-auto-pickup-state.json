@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性接入旧客户端物品设置页 PickUpAllItem/AutoPickUp 两个开关和普通当前格自动拾取分支：读写角色 .Set 的 Basic/AutoPickUp 与 Basic/PickUpAllItem，按旧 g_ptItemsA/g_ptAutoPickUp 坐标绘制和点击，按旧 100ms 严格门控只拾取当前格符合规则的掉落物。",
+  "status": "settings_item_page_auto_pickup_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端与服务端源码实现自动行走、自动战斗、自动拾取、技能释放、普通攻击失败反馈和服务端校正后的状态回滚规则。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖物品页两个复选框和普通当前格自动拾取；过滤列表编辑器、完整物品页、完整自动拾取确认门控/失败回退和旧 DWGameConfig 完整控件树仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/MShare.pas:499-500",
+      "rule": "g_boAutoPickUp=True，g_boPickUpAll=False。"
+    },
+    {
+      "source": "MirClient/MShare.pas:3565-3567",
+      "rule": "读取角色 .Set 的 Basic/AutoPickUp 与 Basic/PickUpAllItem。"
+    },
+    {
+      "source": "MirClient/MShare.pas 物品设置常量区",
+      "rule": "g_ptItemsA 为 219,217,299,233；g_ptAutoPickUp 为 292,217,372,233。"
+    },
+    {
+      "source": "MirClient/FState.pas:23416 附近",
+      "rule": "物品页绘制全部拾取/自动拾取，复选框贴图 X 使用 Left + rect.Left + 2。"
+    },
+    {
+      "source": "MirClient/FState.pas:23607 附近",
+      "rule": "点击 g_ptItemsA/g_ptAutoPickUp 切换状态并播放 s_norm_button_click。"
+    },
+    {
+      "source": "MirClient/FState.pas:23961 附近",
+      "rule": "保存设置时写回 Basic/PickUpAllItem 与 Basic/AutoPickUp。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:5987-6014",
+      "rule": "普通自动拾取在 g_boAutoPickUp 开启且 GetTickCount - g_dwAutoPickupTick > 100 时，只扫描当前格 GetXYDropItems，g_boPickUpAll 或 DropItem.boPickUp 时 SendPickup。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/LegacyAutoPickupRules.cs",
+      "summary": "新增旧 100ms 严格 tick 门控、g_ptItemsA/g_ptAutoPickUp 坐标常量和当前格掉落物选择规则。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 新增 AutoPickUp，按旧 Basic/AutoPickUp 读写并默认开启。"
+    },
+    {
+      "file": "MirClient.Core/Systems/PickupSystem.cs",
+      "summary": "TryPickupAsync 新增 useThrottle 可选参数，普通自动拾取可跳过新端通用 250ms 拾取节流。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "加载/保存 AutoPickUp，设置页第 7 页绘制和点击全部拾取/自动拾取，主循环接入普通当前格自动拾取 tick。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 legacy auto pickup rules follow old current-cell tick 行为测试。"
+    }
+  ],
+  "newRules": {
+    "autoPickupDefault": true,
+    "pickUpAllDefault": false,
+    "pickupIntervalMs": 100,
+    "strictPickupGate": "nowMs - lastPickupTickMs > 100",
+    "currentCellOnly": true,
+    "settingsRects": {
+      "pickUpAll": {
+        "left": 219,
+        "top": 217,
+        "right": 299,
+        "bottom": 233
+      },
+      "autoPickUp": {
+        "left": 292,
+        "top": 217,
+        "right": 372,
+        "bottom": 233
+      }
+    },
+    "checkTextureOffsetX": 2,
+    "config": {
+      "section": "Basic",
+      "keys": [
+        "AutoPickUp",
+        "PickUpAllItem"
+      ]
+    }
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyAutoPickupRulesFollowOldCurrentCellTick"
+    ],
+    "expectedPassedChecks": 278
+  },
+  "notCompleted": [
+    "物品过滤列表完整页、g_caItems 8 行规则编辑器、滚动条、列表编辑和过滤确认窗口仍未完整迁移。",
+    "普通自动拾取只处理当前格，不替代 TimerAutoPlay 的走近拾取；完整自动挂机拾取状态机仍未完成。",
+    "完整 ServerAcceptNextAction/CanNextAction、拾取失败后的状态回退、服务端拒绝后的重试/清理仍未完整迁移。",
+    "旧 DWGameConfig 第 7 页完整控件树、悬停 hint、文字颜色变化、透明命中、hover/down 和 z-order 仍未完整迁移。"
+  ]
+}

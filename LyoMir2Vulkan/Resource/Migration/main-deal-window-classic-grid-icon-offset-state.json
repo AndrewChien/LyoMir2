@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 DDGrid/DDRGrid 的旧 DDGridGridPaint/DDRGridGridPaint 物品图标偏移公式：按 Rect.Left + (ColWidth - d.Width) div 2 - 1、Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制完整图标，不裁切到 36x32。",
+  "status": "main_deal_window_classic_grid_icon_offset_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。",
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。"
+    ],
+    "checked": false,
+    "reason": "本轮只补双方交易格普通物品图标的旧绘制偏移和完整贴图尺寸绘制；旧 TDGrid 完整控件树、透明真实命中、hover/selected、双击、滚轮、完整提示系统和完整交易物品状态机仍未迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/ClassicDealGridHitTest.cs",
+      "summary": "新增 ClassicDealGridIconRect 和 GetLegacyIconRect，集中表达旧 DDGridGridPaint/DDRGridGridPaint 图标偏移公式。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "交易窗口双方 DDGrid/DDRGrid 物品图标改为使用旧偏移公式并绘制整张贴图，不再先裁切到 36x32。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增经典交易格图标偏移行为断言，覆盖普通尺寸和大于槽位尺寸两种情况。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易格图标偏移阶段记录，保持交易窗口与 TDGrid 大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13542-13563",
+      "rules": [
+        "DDGridGridPaint 使用 Rect.Left + (ColWidth - d.Width) div 2 - 1 绘制 X。",
+        "DDGridGridPaint 使用 Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制 Y。",
+        "使用 d.ClientRect 绘制完整物品图标。"
+      ],
+      "newImplementation": "Main.DrawDealItems 对我方交易格调用 ClassicDealGridHitTest.GetLegacyIconRect，并用 DrawLegacy 绘制完整贴图。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13732-13770",
+      "rules": [
+        "DDRGridGridPaint 使用与 DDGridGridPaint 相同的物品图标偏移公式。",
+        "使用 d.ClientRect 绘制完整远端物品图标。"
+      ],
+      "newImplementation": "Main.DrawDealItems 对远端交易格复用 ClassicDealGridHitTest.GetLegacyIconRect。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2072-2087",
+      "rules": [
+        "TDGrid.DirectPaint 每格 Rect 按 ColWidth=36、RowHeight=32 推进。"
+      ],
+      "newImplementation": "新端保持交易格 36x32 槽位与 180x66 控件消费区，只修正物品图标在槽内的旧偏移。"
+    }
+  ],
+  "implementedStates": [
+    "双方交易格物品图标使用旧 -1/+1 偏移。",
+    "双方交易格物品图标按完整贴图宽高绘制，不再裁切到 36x32。",
+    "交易格 RowHeight=32 绘制槽位、Height=33*2 控件消费区和底部额外 2 像素消费语义保持不变。",
+    "行为测试新增经典交易格图标偏移断言，当前预期检查数为 141。"
+  ],
+  "verification": {
+    "expectedChecksAfterThisChange": 141
+  },
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 TDGrid 控件树。",
+    "本轮没有迁移旧 TDGrid hover/selected 绘制、透明真实命中、双击、滚轮、焦点和完整遮挡/冒泡顺序。",
+    "本轮没有迁移旧 GetMouseItemInfoHint 全量文本、套装提示、g_MouseItem 生命周期和完整交易物品状态机。"
+  ]
+}

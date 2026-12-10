@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏背景板选择与拼接规则：NewopUI/opUI 完整资源门槛、动态底栏 BuildBottomWinSurface 绘制顺序、非英雄右侧 WMain3[291] 裁剪覆盖，以及 WMain3[371] 经典兜底。",
+  "status": "main_game_bottom_board_layout_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖底栏背景板模式选择、动态拼接和经典板兜底；头像、PK/安全区、其它状态图标、完整提示热区、透明命中和全量遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2419-2439",
+      "summary": "只有 g_opui.Images[0,1,2,3,10,11,12,13,14,15,16,17] 全部不为空时设置 g_WinBottomType=g_WinBottomRetry；否则使用 g_WMain3Images[BOTTOMBOARD800=371]，并按 d.Height 或 251 设置 DBottom.Top。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1348-1353",
+      "summary": "BuildBottomWinSurface 先调用 FillRectAlpha(IntRectBDS(100, SCREENHEIGHT-120, SCREENWIDTH, SCREENHEIGHT-40), $F8FCF8, 255)。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1356-1367",
+      "summary": "HeroSys 为真时绘制 g_opui[1] 到 SCREENWIDTH-d.Width、SCREENHEIGHT-d.Height；HeroSys 为假时先绘制 g_opui[1]，再把 WMain3[291] 的右侧 163 像素绘制到 SCREENWIDTH-163。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1370-1418",
+      "summary": "动态底栏依次绘制 opUI[0] 左下、opUI[2] 居中并加 11 像素、opUI[10/12/13/14/15/17] 固定列，以及 opUI[11/16] 按 n=(SCREENWIDTH-241-194) div 48 从 i=1 平铺。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8792-8804",
+      "summary": "DBottomDirectPaint 在 g_WinBottomType 不是 retry 时绘制 WMain3[371]；retry 时调用 BuildBottomWinSurface。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBoardLayoutRules.cs",
+      "summary": "新增底栏背景规则，固化 NewopUI/opUI 完整资源门槛、动态图块坐标、平铺数量、非英雄右侧裁剪和经典 WMain3[371] 兜底位置。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawBottomBarUi 改为先按旧门槛解析动态底栏，动态资源不完整时才绘制 WMain3[371]；不再因 WMain3 宽度等于屏幕宽度而优先经典板，也不再在经典板上叠绘 opUI[2]/[10..17]。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏 opUI 解析增加 opUI 小写兜底；NewopUI/opUI 缺失但 WMain3 存在时仍可绘制经典底栏。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomBoardLayoutRules 行为测试，覆盖完整资源门槛、模式选择、alpha 底色、动态拼接坐标、平铺数量、非英雄裁剪和经典板兜底。"
+    }
+  ],
+  "coveredState": [
+    "NewopUI/opUI 的 0、1、2、3、10、11、12、13、14、15、16、17 全部存在时才进入动态底栏。",
+    "动态底栏按旧 BuildBottomWinSurface 顺序绘制 alpha 底色、右侧 opUI[1]、非英雄 WMain3[291] 右 163 像素、左侧 opUI[0]、中央 opUI[2] 和 10..17 图块。",
+    "opUI[11] 与 opUI[16] 使用旧公式按 48 像素步长从 i=1 平铺，不按纹理宽度改写步长。",
+    "动态底栏资源不完整时改为 WMain3[371] 经典兜底，绘制到 0、SCREENHEIGHT-d.Height，不再要求底板宽度等于当前屏幕宽度。",
+    "缺少 NewopUI/opUI 但存在 WMain3 时，底栏背景仍可绘制经典板；依赖 opUI 的聊天拉伸条、滚动条、摆摊按钮、龙影剑气和英雄荣耀继续按旧缺图不画。"
+  ],
+  "notCompleted": [
+    "本轮没有迁移头像或人物肖像资源；旧端底栏背景拼接中未发现独立头像绘制分支。",
+    "SM_INSAFEZONEFLAG 对应的安全区底栏 UI 旧绘制入口仍未确认，不能标为完成。",
+    "底栏控件树仍未完整迁移到 TDWindow/TDButton，透明像素命中、hover/disabled、父子冒泡和完整点击音仍需后续逐项收口。",
+    "快捷栏完整技能/物品交互、所有提示热区和全量遮挡顺序仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

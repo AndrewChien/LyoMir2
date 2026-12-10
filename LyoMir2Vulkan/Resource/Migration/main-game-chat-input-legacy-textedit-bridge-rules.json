@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 证据按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段固化聊天输入框从 WinForms IME 承载向真实 Legacy 控件桥接的规则，覆盖 DBottom -> DEdChat、DBChat -> DBChatStatus/DBChatWin/DBChatRange、DBChatWin -> DBHideChat/DMBChat 以及 DBChatPrev/DBChatNext/DBDBChatScroll 的父子关系、运行时矩形、滚动条几何、密码遮罩、剪贴板同步和焦点切换。",
+  "status": "main_game_chat_input_legacy_controls_bridge_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天输入框：IME、选区、光标、右键菜单、历史、私聊回复、密码遮罩、频道前缀、展开聊天窗口和滚动条联动。",
+      "把 DWinCtl.pas 的控件树、焦点、捕获、模态、浮动、隐藏、鼠标/键盘分发、DirectPaint 顺序落到可复用框架，减少 Main.cs 临时自绘。"
+    ],
+    "checked": false,
+    "reason": "本轮把 DEdChat、DBChatStatus/DBChatRange、DBChatWin、DBHideChat、DMBChat 以及滚动按钮/滚动滑块继续收进真实 Legacy 控件树，开始让 `DBChatWin` 的展开聊天点击、`DBHideChat` 的显隐切换和 `DMBChat` 的拖动位置回写直接走真实 MirLegacyButton/MirLegacyMoveButton 事件；同时把聊天编辑框命中换算改为旧 TDxCustomEdit 的 GBK 字节光标规则，避免中文点选/拖选继续按像素近似，未聚焦 IME 时的普通字符输入也改为先走 MirLegacyTextEdit.KeyPress，以保留旧字节光标、选区替换和 255 字节长度限制，DEdChat 捕获拖选释放也开始按 Legacy 捕获链路处理，右键菜单弹出触发、命中/释放/命令执行、键盘方向选择/Enter 激活/Esc 关闭，以及背景/选中条/禁用灰字/文字坐标 DirectPaint 布局开始接入真实 MirLegacyTextEdit/MirLegacyHint；宿主侧菜单显示矩形、命中区域和键盘/鼠标入口也开始优先回读可见 Hint 的实时边界与选中状态，并已把 DEdChat 与市场 DEditItemFind 的 Hint 覆盖层绘制合并到通用 Legacy Hint 遍历，继续减少 Main.cs 额外菜单缓存；`DBChatPrev/DBChatNext` 的顶部索引更新和 `DBDBChatScroll` 的拖动位置回写也开始直接通过真实 Legacy `Clicked`/`MouseMoved` 事件驱动，聊天输入与聊天滚动控件的 WinForms `MouseMove/MouseUp` 转发则开始统一跟随 MirLegacyUiManager 的捕获控件。IME 主输入、完整 Legacy DirectPaint 控件遍历、聊天面板透明命中与完整消息路由仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DBottom; DEdChat",
+      "summary": "DEdChat 在 DFM 中挂在 DBottom 下，初始 Visible=False，允许 RightClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1545-1556",
+      "summary": "Initialize 运行时把 DEdChat 改写到 Left=210、Top=233+2、Height=12、Width=(SCREENWIDTH div 2 - 207) * 2，并设置 255 字节长度、右键菜单、MiniCaret 和输入提示。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "DEdChat 相关剪贴板/密码命令分支",
+      "summary": "旧端聊天输入框沿用编辑控件的复制、剪切、粘贴、全选和密码显示语义，密码显示按 ANSI 字节数输出遮罩字符。"
+    },
+    {
+      "source": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "DBChatStatus; DBChatRange; 聊天面板按钮偏移",
+      "summary": "DBChatStatus 和 DBChatRange 都是 DBChat 子控件，运行时位置依附聊天输入区域右侧固定偏移，并沿用旧按钮点击音与展开/缩放动作。"
+    },
+    {
+      "source": "MirClient/FState.dfm; MirClient/FState.pas",
+      "lines": "DMBChat; DBChatPrev; DBChatNext; DBDBChatScroll",
+      "summary": "DMBChat 挂在 DBChatWin 下，滚动按钮与滚动滑块挂在 DBottom 下；运行时滚动条几何和滑块位置依赖旧聊天行数、屏幕高度与固定资源尺寸。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1416; 2434-2449",
+      "summary": "父窗口添加子控件后由 DControls 顺序参与焦点和 DirectPaint；WinManager 负责顶层窗口焦点切换与释放。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增聊天 Legacy UI 桥接字段和 EnsureChatLegacyUi/CreateChatLegacyEdit/SyncChatLegacyUiFromState，把 DEdChat 以真实 MirLegacyTextEdit 子控件形式挂到 DBottom 下，并把 DBottom/DBChat 作为屏幕坐标桥接容器、把 `DBChatWin -> DBHideChat/DMBChat` 的旧子树补回真实 Legacy 控件层级，同步聊天文本、密码遮罩、焦点、剪贴板、旧 TDxCustomEdit 的 GBK 字节点击命中、未聚焦 IME 时的普通字符 KeyPress 分发、DEdChat 捕获拖选释放、右键 MouseUp 弹出触发，以及右键编辑菜单 MirLegacyHint 子控件；聊天右键菜单绘制开始读取 MirLegacyHint.BuildPaintLayout() 的背景、选中条和文字布局，菜单显示矩形、命中区域以及键盘/鼠标菜单入口也开始优先回读可见 Hint 的实时边界与选中状态，并与市场查找框共用 TryDrawLegacyHintOverlays 通用覆盖层遍历，`DBChatWin` 的展开聊天点击、`DBHideChat` 的显隐切换、`DMBChat` 的拖动位置回写以及 `DBChatPrev/DBChatNext` / `DBDBChatScroll` 的状态更新都开始直接通过真实 Legacy 事件回写聊天输入或聊天顶部索引。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyChatInputTextEditBridgeFollowsOldDEdChat、LegacyChatInputHitTestUsesOldGbkByteCaret、LegacyChatInputPlainCharactersUseLegacyTextEdit、LegacyChatInputContextMenuUsesLegacyHint、LegacyChatWindowButtonsBridgeFollowsOldDBChatStatusAndDBChatRange、LegacyChatWindowExpandedBridgeUsesRealDBChatWin 和 LegacyChatScrollControlsBridgeFollowsOldDfm，断言 DEdChat、`DBChatWin -> DBHideChat/DMBChat`、聊天状态/范围按钮以及聊天滚动/拖动控件的旧父子关系、运行时偏移、GBK 字节命中、普通字符分发、右键 MouseUp 弹出触发、右键 Hint 命令执行、Hint DirectPaint 布局、键盘激活当前 Hint 项、捕获释放、展开聊天点击、隐藏按钮切换、滚动几何状态，以及滚动按钮 `Clicked` / MoveButton `MouseMoved` 对聊天顶部索引的回写。"
+    }
+  ],
+  "coveredState": [
+    "DBottom -> DEdChat 的旧父子关系已通过 MirLegacyUiControl/MirLegacyTextEdit 建立。",
+    "DBChat -> DBChatStatus/DBChatWin/DBChatRange 的旧父子关系已通过 MirLegacyUiControl/MirLegacyButton 建立。",
+    "DBChatWin -> DBHideChat/DMBChat 以及 DBChatPrev/DBChatNext/DBDBChatScroll 已实例化为真实 Legacy Button/MoveButton 对象并同步到聊天控件树。",
+    "DEdChat 运行时矩形统一复用 LegacyChatPanelControlTreeRules.GetEditSurfaceRect。",
+    "DBChatStatus/DBChatRange 运行时矩形统一复用 LegacyChatPanelControlTreeRules.GetChatWindowButtonSurfaceRect。",
+    "滚动按钮与滚动滑块会复用旧滚动条绘制后写回的屏幕矩形和 ScrollMaxPosition/ScrollSlotLength 状态。",
+    "聊天状态/范围按钮以及聊天滚动按钮/滑块已开始参与 MirLegacyUiManager 的鼠标 Down/Move/Up 与部分释放分发链路。",
+    "聊天滚轮与滑块拖动后的聊天顶部索引变化会同步刷新 Legacy 滑块位置状态，减少 Main.cs 与旧控件树的双轨漂移。",
+    "DBChatPrev/DBChatNext 的聊天顶部索引更新已开始通过真实 MirLegacyButton.Clicked 执行，而不是继续完全依赖宿主侧独立 Release 按钮状态机。",
+    "DBChatWin 的展开聊天点击已开始通过真实 MirLegacyButton.MouseDowned 回写旧私聊回复/整行复制输入，DBHideChat 的显隐切换也开始通过真实 MirLegacyButton.Clicked 驱动。",
+    "DMBChat 的聊天顶部索引回写已开始直接消费真实 MirLegacyMoveButton.MouseMoved/Position；DBDBChatScroll 的聊天顶部索引回写以及 renderControl 对聊天输入框、展开按钮、滚动按钮和滚动滑块的 Move/Up 转发也开始统一跟随 MirLegacyUiManager.MouseCaptureControl。",
+    "DEdChat 的鼠标点选/拖选命中开始复用旧 TDxCustomEdit 的 GBK 字节光标换算，不再按 1 像素≈1 字节近似。",
+    "DEdChat 左键按下获得 Legacy 捕获时会同步 renderControl 捕获；拖选后即便在输入框外释放，也会派发 MouseUp 给 MirLegacyTextEdit、释放捕获并保留字节选区。",
+    "DEdChat 右键 MouseUp 弹出菜单的触发点已挂到 MirLegacyTextEdit.MouseUpped；菜单已实例化为 MirLegacyHint 子控件，菜单项禁用状态、MouseMove/MouseDown/MouseUp 和剪切/复制/粘贴/删除/全选命令开始通过 MirLegacyUiManager 与 MirLegacyTextEdit 执行。",
+    "DEdChat 右键菜单的背景、选中条、禁用灰字和文字坐标绘制布局已从 MirLegacyHint.BuildPaintLayout() 读取，避免菜单视觉状态继续在 Main.cs 内按索引硬编码。",
+    "DEdChat 右键菜单的显示矩形、命中区域以及键盘/鼠标菜单入口开始优先从 MirLegacyUiManager paint order 中回读可见 MirLegacyHint 的实时 Left/Top/Width/Height 与 ItemSelected，而不是额外依赖独立宿主矩形缓存。",
+    "DEdChat 右键菜单覆盖层绘制已和市场 DEditItemFind 的真实 Hint 共用 TryDrawLegacyHintOverlays，从 Legacy manager paint order 收集可见 MirLegacyHint 后统一绘制背景、选中条和文字。",
+    "DEdChat 右键菜单打开时，Esc 会只关闭菜单而不清空聊天输入，方向键/PageUp/PageDown 会更新 MirLegacyHint.ItemSelected，Enter 会通过 MirLegacyHint.ActivateSelected() 激活当前项并回写聊天输入状态。",
+    "未聚焦 IME 时的普通字符输入先交给 MirLegacyTextEdit.KeyPress，保留旧字节光标、选区替换和 MaxLength 字节限制后再反同步到 WinForms IME 代理。",
+    "聊天输入打开/关闭时会同步 Legacy 焦点 SetFocus/ReleaseFocus。",
+    "聊天文本、密码遮罩和剪贴板委托会在 WinForms 输入框与 Legacy 编辑控件之间双向同步。",
+    "密码显示遵循旧端 ANSI 字节数遮罩，而不是简单按 .NET 字符数遮罩。"
+  ],
+  "notCompleted": [
+    "WinForms _chatImeTextBox 仍承担 IME 主输入承载，真实 Legacy 编辑控件尚未接管全部键盘输入链路。",
+    "DEdChat 的鼠标选区、捕获释放、右键菜单命令、菜单键盘分发以及菜单矩形/命中/绘制布局虽已开始复用 Legacy 字节命中、捕获链路和 MirLegacyHint，菜单覆盖层也已进入通用 Legacy Hint 遍历；但它仍由主 Vulkan 渲染路径消费 Hint 布局绘制，尚未进入完整 Legacy DirectPaint 控件遍历；IME 主输入和完整消息分发也尚未完全改为 MirLegacyUiManager 驱动。",
+    "DMBChat、DBChatPrev、DBChatNext、DBDBChatScroll 虽已开始通过真实 Legacy Clicked/MouseMoved 事件和统一捕获链路回写聊天顶部索引，但透明命中、滚轮与剩余释放细节仍有部分 Main.cs 阶段实现未清理。",
+    "聊天展开窗口虽然已开始通过真实 DBChatWin/DBHideChat 事件处理旧聊天点击和显隐切换，但 DirectPaint 顺序、透明命中和父子冒泡仍主要停留在 Main.cs 的阶段实现。"
+  ]
+}

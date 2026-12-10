@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移聊天输入发送历史 g_SendSayList/g_SendSayListIdx 的提交、去重、导航和清理规则。",
+  "status": "main_game_chat_input_send_history_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖聊天输入发送历史子集：原始文本提交、非空判定、去重、Ctrl+Up/Ctrl+Down 导航和回到选择角色时的清理。旧 DBChat/DBChatWin/DMBChat 控件树、输入法、私聊、复制粘贴、滚动条和完整频道行为仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas",
+      "lines": "418-431",
+      "summary": "DEdChat 回车发送后只把非空文本加入 g_SendSayList，且 indexof 不存在时才 Add。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "2456-2474,2956-2981",
+      "summary": "Ctrl+Up/Ctrl+Down 只移动 g_SendSayListIdx，并按当前索引回填 DEdChat.Text。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "6239-6240",
+      "summary": "关闭所有窗口时将 g_SendSayListIdx 置 0 并清空 g_SendSayList。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "6802-6940",
+      "summary": "SendSay 直接发送原始 Str，只有空串才提前返回，不会先 Trim。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatInputHistoryRules.cs",
+      "summary": "新增原始提交、原文去重、历史索引移动纯规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SubmitChatInput 改为发送原始文本并追加去重历史；Ctrl+Up/Ctrl+Down 改为统一导航规则；回到选择角色时清空发送历史。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增聊天输入发送历史规则测试。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整聊天输入项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "空字符串不提交。",
+    "发送文本保留原始内容，不再 Trim。",
+    "历史按原文去重。",
+    "历史不做 50 条截断。",
+    "Ctrl+Up/Ctrl+Down 只移动发送历史索引。",
+    "重连和返回选择角色时清空发送历史。"
+  ],
+  "notCompleted": [
+    "不包含完整聊天频道、私聊、系统频道颜色和聊天板滚动条联动。",
+    "不包含 IME、密码输入、选区、右键菜单和聊天框真实 DirectPaint。",
+    "不包含 DBChat/DBChatWin/DMBChat 控件树和输入框完整焦点链。"
+  ]
+}

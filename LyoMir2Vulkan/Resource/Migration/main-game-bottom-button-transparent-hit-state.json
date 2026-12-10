@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏内底栏按钮的旧 TDControl.InRange 透明像素命中：把已迁移底栏按钮的旧 WMain/WMain3/opUI FaceIndex 固化为命中资源，并在 Main.cs 的 MouseDown、MouseMove、MouseUp 和提示热区中使用资源 BGRA 非零像素判断。",
+  "status": "main_game_bottom_button_transparent_hit_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。",
+      "完成底栏按钮：商城、任务、状态、背包、技能、设置、聊天、行会、组队、好友、排行、摆摊、小退/退出的旧控件树、透明命中、捕获、点击音和冒泡。",
+      "统一旧资源选择、图片偏移、透明像素、调色板颜色、缺图处理和 Vulkan 绘制 API 语义。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖已迁移底栏按钮在当前 Main.cs 自绘路径上的 FaceIndex 透明像素命中；底栏完整 TDButton 控件树、DBHideChat、DBChatStatus/DBChatRange 真实按钮资源、DetectBox、完整遮挡冒泡和所有 HUD 控件仍未完整迁移，因此根计划不能勾选。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "984-1024",
+      "summary": "TDControl.InRange 先做矩形与右键门控，再优先调用 OnInRealArea；没有自定义真实区域且 DisableTransparent=False 时，使用 ImageSurface 或 WLib.Images[FaceIndex] 的 Pixels(localX,localY)>0 判断命中。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2479-2539,2589-2627,2542-2550",
+      "summary": "底栏主按钮、小按钮、任务按钮、摆摊按钮和英雄按钮通过 SetImgIndex 绑定 WMain/WMain3/opUI FaceIndex；DirectPaint 按 Downed 绘制 FaceIndex+1/其它叠加，但命中仍按控件 FaceIndex。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2469-2477,2579-2587",
+      "summary": "DBAotoSay/DBCommand 使用 WMain3[288]/WMain3[284] 作为 FaceIndex；点击命中应遵循对应资源透明像素。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增 LegacyBottomHudButtonResourceLibrary、LegacyBottomHudButtonHitImage 和 TryGetHitImage，集中映射 State/Bag/Magic/Option/Mission/MiniMap/Trade/Guild/Group/Friend/LevelRank/ChatRecord/PlusAbil/Store/Logout/Exit/Shop/拒收/自动喊话/命令/英雄按钮的旧命中 FaceIndex。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 IsLegacyBottomHudButtonRealHit 与 TryResolveBottomHudButtonArchivePath；底栏主按钮、小按钮、任务按钮、拒收按钮、自动喊话/命令按钮、英雄按钮以及对应提示热区改为 TryHitTestArchiveOpaquePixel 判断。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomHudButtonHitImagesFollowOldFaceIndexes，覆盖 WMain/WMain3/opUI 命中资源映射，并确认 DBAttackMode、DBChatStatus、DBChatRange 暂无旧 FaceIndex 时仍走矩形阶段路径。"
+    }
+  ],
+  "coveredState": [
+    "DMyState/DMyBag/DMyMagic/DOption 使用 WMain[8..11] 的非零 BGRA 像素命中。",
+    "DBMissionOpen 使用 WMain[283] 命中；任务闪烁/按下绘制资源不改变命中基准。",
+    "DBotMiniMap/Trade/Guild/Group 使用 WMain[130/132/134/128] 命中；DBotGroup 允许组队 bright 叠加不改变命中基准。",
+    "DBotFriend/DBotLevelRank 使用 WMain3[34/460] 命中；DBChatRecord/DBotPlusAbil/DBotLogout/DBotExit 使用 WMain[1151/140/136/138] 命中。",
+    "DBotStore 使用 NewopUI/opUI[84] 命中，按下态 NewopUI/opUI[85] 只影响绘制。",
+    "DButtonShop 使用 WMain3[297] 命中。",
+    "DBRefuseSay/Cry/Whisper/Guild 使用 WMain3[280/282/284/286] 命中；拒收状态 Tag 切换只影响绘制资源。",
+    "DBAotoSay/DBCommand 使用 WMain3[288/284] 命中。",
+    "DButtonRecallHero/DButtonHeroState/DButtonHeroBag 使用 WMain3[372/373/374] 命中。",
+    "底栏按钮提示热区与 MouseMove pressed 状态共用同一透明像素命中，避免透明区域弹提示或触发释放。"
+  ],
+  "notCompleted": [
+    "DBAttackMode、DBChatStatus、DBChatRange 当前仍为阶段矩形命中；需继续核对其旧控件资源、OnInRealArea 与 DirectPaint 分支。",
+    "DBHideChat 旧默认隐藏按钮未接入完整控件树和透明命中。",
+    "DetectBox 灵媒区域仍按阶段矩形/物品提示处理，尚未完整迁移旧控件树与物品移动状态。",
+    "完整 TDButton hover/disabled、父子冒泡、遮挡顺序和焦点仍未统一到 MirLegacyUiManager。",
+    "真实资源像素命中已使用解码 BGRA，但仍缺少覆盖真实资源偏移 m_wPx/m_wPy 与各窗口缩放/裁剪组合的自动化测试。"
+  ]
+}

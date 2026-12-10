@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "调整 MirClient/Main.cs 经典主/英雄背包 DItemGrid/DHeroItemGrid 的叠加数量文本位置和前景色。",
+  "status": "main_bag_classic_count_text_position_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端字体与文本绘制源码审查并实现字体、字号、描边/阴影、颜色常量、换行、行距、裁剪、对齐方式的调用语义等价。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖经典主/英雄背包叠加数量的右对齐位置和 clSilver 前景色；旧 FontManager 度量、BoldTextOut 粗体黑边和完整背包状态机仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 DrawClassicBagCount，经典主/英雄背包叠加数量按旧 Rect.Left+33-TextWidth、Rect.Top+20 和 clSilver 输出。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包数量文本位置/颜色迁移范围，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "更新 DItemGrid/DHeroItemGrid/DrawMovingObject 的已覆盖规则和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步资源选择审查数据。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11626-11630",
+      "rules": [
+        "主背包叠加物品数量在 Overlap > 0 时绘制。",
+        "X = DItemGrid.SurfaceX(Rect.Left + 33 - FontManager.Default.TextWidth(IntToStr(Dura)))。",
+        "Y = DItemGrid.SurfaceY(Rect.Top + 20)。",
+        "前景色 clSilver，背景描边色 clBlack，绘制函数 BoldTextOut。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawClassicBagCount 对主背包叠加数量按 slotRect.Left + 33 - MeasureTextWidth(text)、slotRect.Top + 20 和 clSilver 前景色输出。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "18200-18204",
+      "rules": [
+        "英雄背包叠加物品数量在 Overlap > 0 时绘制。",
+        "X = DHeroItemGrid.SurfaceX(Rect.Left + 33 - FontManager.Default.TextWidth(IntToStr(Dura)))。",
+        "Y = DHeroItemGrid.SurfaceY(Rect.Top + 20)。",
+        "前景色 clSilver，背景描边色 clBlack，绘制函数 BoldTextOut。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi.DrawClassicBagCount 对英雄背包叠加数量按 slotRect.Left + 33 - MeasureTextWidth(text)、slotRect.Top + 20 和 clSilver 前景色输出。"
+    }
+  ],
+  "remainingSelfDrawPaths": [
+    "文本宽度仍使用新端 VulkanTextRenderer.MeasureTextWidth，未完全等价旧 FontManager.Default.TextWidth。",
+    "文本绘制仍走 _uiTextDrawList 的一层阴影路径，未完全等价旧 BoldTextOut 粗体黑边。",
+    "旧 reserve[3] 光效和金币拖拽已在后续记录中阶段性迁移；TDGrid 事件、拆分、丢弃、使用、右键、提示、快捷栏同步、仓库/交易/摆摊/寄售联动和点击音仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 FontManager 与 BoldTextOut 文本语义。",
+    "本轮没有完整迁移 TDGrid 事件或完整物品操作状态机。"
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "generatedAt": "2026-05-19",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "primarySourceFile": "SceneUI/WIL.pas",
+  "relatedSourceFiles": [
+    "SceneUI/uGameEngine.pas",
+    "SceneUI/uCommon.pas",
+    "SceneUI/uMiniResFileInfo.pas"
+  ],
+  "encodingNote": "旧 Pascal 源码按系统默认 ANSI/GBK 读取；本文件按 UTF-8 保存。",
+  "scope": "WIL.pas 资源加载、WIL/WIS/WZL/PackData 容器、调色板、透明色、m_wPx/m_wPy 图片偏移、小图/分包/加密包查找规则抽取。",
+  "boundary": "本文件只完成旧客户端资源加载规则抽取；新客户端完整容器支持、逐像素对照、Vulkan 绘制语义和资源单元测试仍未完成。",
+  "constants": {
+    "oldFile": "SceneUI/WIL.pas",
+    "lines": "10-13, 282-293",
+    "values": {
+      "CHECK_FREE_LIB_TIME": "10000ms",
+      "FREE_TEXTURE_TIME": "20000ms",
+      "CHECK_FREE_TEXTURE_INTERVAL": "5000ms",
+      "WMImageInfoSize": 16,
+      "WZLImageInfoSize": 16,
+      "PackDataImageInfoSize": 14,
+      "ResDirDefault": "91Resource\\"
+    }
+  },
+  "types": [
+    {
+      "name": "TImageFilePartInfoLite",
+      "lines": "21-27",
+      "fields": [
+        "FPartIndex: array of Word",
+        "FPartRequestTick: array of Cardinal"
+      ]
+    },
+    {
+      "name": "TDXImage",
+      "lines": "29-34",
+      "fields": [
+        "nPx: SmallInt",
+        "nPy: SmallInt",
+        "Surface: TCustomLockableTexture",
+        "dwLatestTime: LongWord"
+      ]
+    },
+    {
+      "name": "TWMImages",
+      "lines": "37-98",
+      "role": "Base image library with filename, image count, index table, file stream, cached TDXImage array, mini-client state and part info."
+    },
+    {
+      "name": "TWMImageLibManager",
+      "lines": "111-147",
+      "role": "Global image library registry, mini-client file mapping, part info, passwords, reload and download callbacks."
+    },
+    {
+      "name": "TWMImageInfo",
+      "lines": "165-172",
+      "sizeBytes": 16,
+      "fields": [
+        "m_nWidth: Word",
+        "m_nHeight: Word",
+        "m_wPx: SmallInt",
+        "m_wPy: SmallInt",
+        "ImageVerSion: LongWord",
+        "nSize: LongWord"
+      ]
+    },
+    {
+      "name": "TWZLImageInfo",
+      "lines": "205-215",
+      "sizeBytes": 16,
+      "fields": [
+        "m_Enc1: Byte",
+        "m_Enc2: Byte",
+        "m_type1: Byte",
+        "m_type2: Byte",
+        "m_nWidth: SmallInt",
+        "m_nHeight: SmallInt",
+        "m_wPx: SmallInt",
+        "m_wPy: SmallInt",
+        "m_Len: Cardinal"
+      ]
+    },
+    {
+      "name": "TPackDataImageInfo",
+      "lines": "240-248",
+      "sizeBytes": 14,
+      "fields": [
+        "m_nWidth: Word",
+        "m_nHeight: Word",
+        "bitCount: Byte",
+        "m_wPx: SmallInt",
+        "m_wPy: SmallInt",
+        "m_Len: LongWord",
+        "GraphicType: TGraphicType"
+      ]
+    }
+  ],
+  "fileResolution": {
+    "nameExpandToFileName": {
+      "oldFile": "SceneUI/WIL.pas",
+      "lines": "432-472",
+      "rules": [
+        "Normalize / to \\ and repeated \\ to \\, then Trim.",
+        "A name beginning with $ maps directly to MIRPath + ResDir + rest.",
+        "Existing input path wins before extension probing.",
+        "Probe extensions in order: original, .wzl, .wil, .wis, .data.",
+        "For each extension, TrySearchFileName probes MIRPath+S, MIRPath+Data\\S, ResDir+Data\\S, MIRPath+ResDir+S, MIRPath+ResDir+Data\\S."
+      ]
+    },
+    "createImages": {
+      "oldFile": "SceneUI/WIL.pas",
+      "lines": "540-593",
+      "rules": [
+        "When MiniOpend is true, GetMiniFileName is checked first; .wzl creates TWZLImages and .data creates TWMPackageImages with MiniCreate=True.",
+        "Existing libraries are reused via TryGetLibSatic.",
+        "Normal extension mapping: .data -> TWMPackageImages, .wil/.wis -> TWILImages, .wzl -> TWZLImages.",
+        "Missing actual files produce TWMVirtualImages placeholder."
+      ]
+    },
+    "createImages2": {
+      "oldFile": "SceneUI/WIL.pas",
+      "lines": "475-513",
+      "rules": [
+        "Fixed-file mode uses the exact filename extension.",
+        "Non-fixed mode probes same-path .wzl, then .wil, then .wis, then .data."
+      ]
+    }
+  },
+  "cacheAndMiniRequest": {
+    "oldFile": "SceneUI/WIL.pas",
+    "procedures": [
+      {
+        "name": "TWMImages.GetCachedImage",
+        "lines": "1007-1074",
+        "rules": [
+          "First access initializes the library and returns nil immediately.",
+          "Index < 0 or index >= ImageCount returns nil.",
+          "Every 10000ms it calls FreeOldMemorys.",
+          "Index position > 0 loads the image from the concrete container.",
+          "Index position = 0 is an empty image.",
+          "Index position = -1 requests mini-client download if MiniOpend and the part was not requested in the last 10000ms.",
+          "Loaded or cached images return nPx/nPy through the var parameters."
+        ]
+      },
+      {
+        "name": "TWMImages.FreeOldMemorys",
+        "lines": "1798-1822",
+        "rules": [
+          "Textures unused for more than FREE_TEXTURE_TIME are freed and the TDXImage record is released."
+        ]
+      }
+    ]
+  },
+  "containers": {
+    "wilWis": {
+      "class": "TWILImages",
+      "header": {
+        "oldFile": "SceneUI/WIL.pas",
+        "lines": "150-189",
+        "records": [
+          "TWMImageHeader: Title string[40], ImageCount, ColorCount, PaletteSize, VerFlag",
+          "TWMIndexHeader: Title string[40], IndexCount, VerFlag",
+          "TWMImageInfo: width, height, m_wPx, m_wPy, ImageVerSion, nSize"
+        ]
+      },
+      "initialize": {
+        "lines": "733-801",
+        "rules": [
+          ".wis sets FImageCount=300000, FBitCount=8 and uses no .wix index file in this active code path.",
+          ".wil reads TWMImageHeader and resolves bit depth from ColorCount and VerFlag.",
+          "VerFlag=0 sets btVersion=1 and seeks back 4 bytes.",
+          "VerFlag=$20 sets btVersion=2 and forces FBitCount=16, BytesPerPixe=2.",
+          "Header.VerFlag <> $20 calls LoadPalette, but LoadPalette is empty; the global palette from uCommon is used."
+        ],
+        "bitDepthRules": [
+          "ColorCount=256 => FBitCount=8, BytesPerPixe=1",
+          "ColorCount=65536 => FBitCount=16, BytesPerPixe=2",
+          "ColorCount=16777216 => FBitCount=24, BytesPerPixe=4 in active code",
+          "ColorCount>16777216 => FBitCount=32, BytesPerPixe=4",
+          "VerFlag=$20 overrides to 16-bit"
+        ]
+      },
+      "index": {
+        "lines": "804-846",
+        "rules": [
+          "The .wix file stores 4-byte offsets after a version-dependent header.",
+          "btVersion=1 reads SizeOf(TWMIndexHeader)-4; other versions read SizeOf(TWMIndexHeader).",
+          "Missing bytes default each offset to 0."
+        ]
+      },
+      "loadImage": {
+        "lines": "852-885",
+        "rules": [
+          "Version 2 reads a 16-byte TWMImageInfo; version 0 reads 12 bytes; version 1 reads 8 bytes.",
+          "nPx/nPy are copied from m_wPx/m_wPy before pixel loading.",
+          "Raw size is WidthBytes(width, FBitCount) * height.",
+          "The active code reads raw pixels directly and calls LoadFromDataEx with MirrorX=false, MirrorY=true."
+        ]
+      },
+      "getSizeWithOffset": {
+        "lines": "714-731",
+        "rules": [
+          "Reads width, height, m_wPx and m_wPy from TWMImageInfo if the position is valid; otherwise returns zeroes."
+        ]
+      }
+    },
+    "wzlWzx": {
+      "class": "TWZLImages",
+      "header": {
+        "oldFile": "SceneUI/WIL.pas",
+        "lines": "192-228",
+        "records": [
+          "TWZLImageHeader is 64 bytes: string[43], IndexCount, Reserved[16]",
+          "TWZXIndexHeader is 48 bytes: string[43], IndexCount",
+          "TWZLImageInfo is 16 bytes"
+        ]
+      },
+      "initialize": {
+        "lines": "1576-1617",
+        "rules": [
+          "Reads TWZLImageHeader from .wzl and uses IndexCount as ImageCount.",
+          "Loads same-name .wzx index file.",
+          "If MiniCreate and the file is missing, requests download of image 0."
+        ]
+      },
+      "index": {
+        "lines": "1684-1720",
+        "rules": [
+          "Reads TWZXIndexHeader, then fills one 4-byte offset per image."
+        ]
+      },
+      "loadImage": {
+        "lines": "1619-1682",
+        "enc1BitDepth": {
+          "3": 8,
+          "5": 16,
+          "6": 24,
+          "7": 32
+        },
+        "rules": [
+          "m_wPx/m_wPy are copied into nPx/nPy.",
+          "m_Len > 0 means zlib-compressed image payload.",
+          "m_Len = 0 means raw width*height*(bitDepth/8) bytes.",
+          "m_Enc2=9 uses LoadAlphaFromDataEx.",
+          "Other branches call LoadFromDataEx with MirrorX=false, MirrorY=true."
+        ]
+      },
+      "getDataSize": {
+        "lines": "1525-1574",
+        "rules": [
+          "Compressed size is m_Len + 16.",
+          "Raw size is width * height * bytesPerPixel + 16."
+        ]
+      }
+    },
+    "packData": {
+      "class": "TWMPackageImages",
+      "header": {
+        "oldFile": "SceneUI/WIL.pas",
+        "lines": "231-279",
+        "records": [
+          "TPackDataHeader: Title string[40], ImageCount, IndexOffSet, XVersion, Password string[16]",
+          "TPackDataImageInfo: width, height, bitCount, m_wPx, m_wPy, m_Len, GraphicType"
+        ],
+        "graphicType": {
+          "oldFile": "SceneUI/uCommon.pas",
+          "line": "24",
+          "values": [
+            "gtDIB=0",
+            "gtPng=1",
+            "gtRealPng=2",
+            "gtNone=3"
+          ]
+        }
+      },
+      "encryption": {
+        "lines": "1203-1210, 1343-1387, 1446-1460",
+        "headerKey": "7BB2FA4F-2A6A-4632-B72F-F98D440E8C36",
+        "imageInfoKey": "CFBA39C1-72A6-4171-9FF0-CF1920DD76F3",
+        "rules": [
+          "ReadFileHeader reads 80 bytes and decodes TPackDataHeader with headerKey.",
+          "Normal client treats XVersion=1 as encrypted.",
+          "XVersion=0 image info is 14 raw bytes.",
+          "XVersion=1 image info is 22 encoded bytes decoded with imageInfoKey to 14 bytes.",
+          "Initialize requires matching password from LibManager.FPassWordList when IsEncrypt is true."
+        ]
+      },
+      "index": {
+        "lines": "1313-1336",
+        "rules": [
+          "Index table starts at FDataHeader.IndexOffSet; if zero, it falls back to SizeOf(TPackDataHeader).",
+          "Each image index is a 4-byte offset."
+        ]
+      },
+      "loadImage": {
+        "lines": "1253-1311",
+        "rules": [
+          "m_wPx/m_wPy are copied into nPx/nPy.",
+          "gtRealPng loads TPngImage directly from the file stream.",
+          "gtPng reads m_Len bytes, zlib-decompresses, and uses LoadFromPng32Data for bitCount=32; otherwise LoadFromDataEx with MirrorY=false.",
+          "Other graphic types read m_Len bytes, zlib-decompress and use LoadFromDataEx with MirrorY=false."
+        ]
+      },
+      "getDataSize": {
+        "lines": "1153-1201",
+        "rules": [
+          "Non-encrypted package uses m_Len plus header size to compute block size.",
+          "Encrypted package sorts index offsets and subtracts current offset from the next larger offset."
+        ]
+      }
+    }
+  },
+  "pixelDecode": {
+    "loadFromDataEx": {
+      "oldFile": "SceneUI/uGameEngine.pas",
+      "lines": "1119-1231",
+      "rules": [
+        "Destination texture format is A8R8G8B8.",
+        "Source row pitch is ADataSize div AHeight.",
+        "MirrorY=true writes source row Y to destination row Height-Y-1.",
+        "8-bit source index 0 becomes transparent; nonzero indexes use uCommon.ColorPalette.",
+        "16-bit source word 0 becomes transparent; nonzero values use ColorTable_R5G6B5_32.",
+        "24-bit zero RGB becomes transparent; nonzero RGB gets alpha 255.",
+        "32-bit zero LongWord becomes transparent; nonzero LongWord is ORed with 0xFF000000, forcing alpha 255."
+      ]
+    },
+    "png": {
+      "oldFile": "SceneUI/uGameEngine.pas",
+      "lines": "1233-1318",
+      "rules": [
+        "LoadFromPng preserves PNG alpha when COLOR_RGBALPHA, otherwise writes alpha 255.",
+        "LoadFromPng32Data copies 32-bit rows directly and preserves source alpha."
+      ]
+    },
+    "wzlAlpha": {
+      "oldFile": "SceneUI/uGameEngine.pas",
+      "lines": "1320-1379",
+      "rules": [
+        "Color plane is decoded as R5G6B5 via ColorTable_R5G6B5_32.",
+        "Alpha data is 4-bit per pixel, multiplied by 16 to 8-bit alpha.",
+        "Destination rows are vertically flipped."
+      ]
+    },
+    "palette": {
+      "oldFile": "SceneUI/uCommon.pas",
+      "lines": "540-560, 187-191",
+      "rules": [
+        "ColorArray is copied to Bit8MainPalette.",
+        "ColorPalette stores ARGB colors from Bit8MainPalette with alpha 255.",
+        "GetRGB(c256) returns a TColor from Bit8MainPalette[c256].",
+        "Transparent color is handled by zero source values before palette lookup."
+      ]
+    }
+  },
+  "offsetSemantics": {
+    "rules": [
+      "m_wPx/m_wPy are stored in WIL, WZL and PackData image headers.",
+      "Concrete LoadDxImage methods copy m_wPx/m_wPy into TDXImage.nPx/nPy.",
+      "TWMImages.GetCachedImage returns nPx/nPy through var parameters for loaded or cached images.",
+      "GetImgSize(index, width, height, px, py) returns zeroes for missing images.",
+      "Decoded image objects in the new client must carry Px/Py and drawing code must apply them according to old call sites."
+    ]
+  },
+  "miniClient": {
+    "oldFile": "SceneUI/uMiniResFileInfo.pas and SceneUI/WIL.pas",
+    "constants": {
+      "MINIDATA_CHECKCODE": "0xFFBBCCDD",
+      "MINIWZL_CHECKCODE": "0xFFCCBBEE"
+    },
+    "rules": [
+      "TImageFilePartInfo.LoadFromStream reads MD5, image count, part count and part end image indexes.",
+      "DATA mini descriptions also carry an 80-byte data header.",
+      "LoadMiniImageFile maps wWZL entries to .wzl and other image entries to .data.",
+      "LoadPartInfoFile stores image-index-to-part mappings and request tick arrays.",
+      "Missing mini image offsets are represented by -1 and can trigger AddDownloadImage with a 10000ms per-part throttle.",
+      "ReLoadImageFile reloads an already-used mini library after a file finishes downloading."
+    ],
+    "lineRefs": [
+      "uMiniResFileInfo.pas:8-55",
+      "uMiniResFileInfo.pas:485-538",
+      "WIL.pas:2084-2148",
+      "WIL.pas:1052-1059",
+      "WIL.pas:2150-2164"
+    ]
+  },
+  "currentClientSnapshot": {
+    "files": [
+      "MirClient.Assets/Wil/WilFile.cs",
+      "MirClient.Assets/Wis/WisFile.cs",
+      "MirClient.Assets/Wzl/WzlFile.cs",
+      "MirClient.Assets/PackData/PackDataFile.cs",
+      "MirClient.Assets/Wil/WilImage.cs",
+      "MirClient.Assets/PackData/PackDataImageInfo.cs"
+    ],
+    "observations": [
+      "WilImage and PackDataImageInfo already carry Px/Py fields.",
+      "WilFile, WzlFile and PackDataFile have container-specific decoders.",
+      "WisFile exists as a separate decoder, but old WIL.pas active .wis branch must still be verified against real resources.",
+      "Further verification is needed for WIL v2 compression behavior, PackData encrypted/plain fallback, WZL alpha nibble order, row orientation and transparent hit-test pixels."
+    ]
+  },
+  "migrationRules": [
+    "Do not treat missing image offset 0 and mini-client pending offset -1 as the same state.",
+    "Preserve Px/Py offsets for every decoded image and propagate them to draw call sites.",
+    "Use the old transparent rules: zero source values become alpha 0 for indexed, 16-bit, 24-bit and normal 32-bit DIB data.",
+    "Do not use per-WIL file palettes; active old code uses the global palette built in uCommon.",
+    "WIL and WZL DIB branches use vertical mirroring; PackData DIB/zlib branches do not.",
+    "PackData XVersion=1 image headers must be decoded with the old key and checked against the configured password.",
+    "WZL m_Enc1 mapping must follow executable code, not stale comments.",
+    "Resource support and pixel parity must remain unchecked until decoded pixels, alpha, orientation and offsets are tested against old output."
+  ],
+  "notCoveredByThisExtraction": [
+    "Proving that the new client supports every old image container and all real files.",
+    "Pixel-level comparison of MirClient.Assets decoders against the old client.",
+    "Vulkan draw-mode parity for alpha, additive, clipping and offset drawing.",
+    "Resource decode unit tests.",
+    "SoundUtil.pas and sound2.lst audio mapping.",
+    "MShare.pas and Grobal2.pas constants extraction."
+  ]
+}

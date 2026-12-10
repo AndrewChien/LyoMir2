@@ -1,0 +1,109 @@
+@if (RenderSurface)
+{
+    <div class="@WrapperClass">
+        <div class="surface-header">
+            <h2>@ResolvedTitle</h2>
+            <span class="@ResolvedStatusClass">@ResolvedStatusText</span>
+        </div>
+        <div class="surface-body @BodyClass">
+            <div>@Message</div>
+            @if (!string.IsNullOrWhiteSpace(Detail))
+            {
+                <div class="muted">@Detail</div>
+            }
+            @if (Actions is not null)
+            {
+                <div class="toolbar">
+                    @Actions
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="@InlineClass">
+        <div class="admin-state-panel-heading">
+            <strong>@ResolvedTitle</strong>
+            <span class="@ResolvedStatusClass">@ResolvedStatusText</span>
+        </div>
+        <div>@Message</div>
+        @if (!string.IsNullOrWhiteSpace(Detail))
+        {
+            <div class="muted">@Detail</div>
+        }
+        @if (Actions is not null)
+        {
+            <div class="toolbar">
+                @Actions
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Detail { get; set; }
+
+    [Parameter]
+    public string State { get; set; } = "loading";
+
+    [Parameter]
+    public string? StatusText { get; set; }
+
+    [Parameter]
+    public string? StatusClass { get; set; }
+
+    [Parameter]
+    public bool Narrow { get; set; }
+
+    [Parameter]
+    public bool RenderSurface { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    private string NormalizedState => State.Trim().ToLowerInvariant();
+
+    private string ResolvedTitle => !string.IsNullOrWhiteSpace(Title)
+        ? Title
+        : NormalizedState switch
+        {
+            "empty" => "暂无内容",
+            "warning" => "需要处理",
+            "error" => "暂时无法显示",
+            _ => "正在加载"
+        };
+
+    private string ResolvedStatusText => !string.IsNullOrWhiteSpace(StatusText)
+        ? StatusText
+        : NormalizedState switch
+        {
+            "empty" => "空状态",
+            "warning" => "提醒",
+            "error" => "异常",
+            _ => "读取中"
+        };
+
+    private string ResolvedStatusClass => !string.IsNullOrWhiteSpace(StatusClass)
+        ? StatusClass
+        : NormalizedState switch
+        {
+            "empty" => "status",
+            "warning" => "status status-warning",
+            "error" => "status status-failed",
+            _ => "status status-warning"
+        };
+
+    private string WrapperClass => Narrow ? "surface admin-state-surface narrow" : "surface admin-state-surface";
+
+    private string BodyClass => "admin-state-panel admin-state-panel-" + NormalizedState;
+
+    private string InlineClass => "admin-state-panel admin-state-panel-inline admin-state-panel-" + NormalizedState;
+}

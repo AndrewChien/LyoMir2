@@ -1,0 +1,525 @@
+@page "/modules/security"
+@using System.Net.Http.Json
+@using System.Text.Json
+@attribute [Authorize(Policy = AdminPermissionNames.SecurityManage)]
+@inject IAdminLocalUserStore UserStore
+@inject IAdminSecretService SecretService
+@inject HttpClient Http
+
+<PageTitle>后台维护</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>后台维护</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="security/change-password">修改密码</a>
+    </div>
+</div>
+
+<AdminFeedbackStack HasAdditionalContent="@(!string.IsNullOrWhiteSpace(secretNotice)
+    || !string.IsNullOrWhiteSpace(secretError)
+    || !string.IsNullOrWhiteSpace(localApiNotice)
+    || !string.IsNullOrWhiteSpace(localApiError))">
+    <AdditionalContent>
+        @if (!string.IsNullOrWhiteSpace(secretNotice))
+        {
+            <div class="notice ok">@secretNotice</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(secretError))
+        {
+            <div class="notice error">@secretError</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(localApiNotice))
+        {
+            <div class="notice ok">@localApiNotice</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(localApiError))
+        {
+            <div class="notice error">@localApiError</div>
+        }
+    </AdditionalContent>
+</AdminFeedbackStack>
+
+@if (overview is null)
+{
+    <AdminStatePanel Message="正在加载后台维护页。" />
+}
+else
+{
+    @if (overview.BootstrapAdminConfigured)
+    {
+        <div class="notice warning">当前仍配置了部署期引导管理员 `@overview.BootstrapAdminUserName`。正式 GM 账号可用后建议清空该配置。</div>
+    }
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">本地 GM</div>
+            <div class="metric-value">@LocalUserCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">引导账号</div>
+            <div class="metric-value">@BootstrapAdminStatus</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">密钥项</div>
+            <div class="metric-value">@(secrets?.Items.Count ?? 0)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">可维护</div>
+            <div class="metric-value">@EditableSecretCount</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>GM 登录账号</h2>
+            <span class="muted">@LoginUsers.Count 项</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>用户名</th>
+                        <th>来源</th>
+                        <th>身份</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>改密时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in LoginUsers)
+                    {
+                        <tr>
+                            <td>@user.UserName</td>
+                            <td>@DescribeUserSource(user)</td>
+                            <td>GM</td>
+                            <td><span class="@(user.IsDisabled ? "status status-warning" : "status status-ok")">@(user.IsDisabled ? "禁用" : "启用")</span></td>
+                            <td>@FormatUserTimestamp(user.CreatedAtUtc, user)</td>
+                            <td>@FormatUserTimestamp(user.LastPasswordChangedAtUtc, user)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (secrets is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>密钥维护</h2>
+                <span class="muted">@secrets.Items.Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>类别</th>
+                            <th>名称</th>
+                            <th>来源</th>
+                            <th>显示值</th>
+                            <th>状态</th>
+                            <th>校验</th>
+                            <th>说明</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in secrets.Items)
+                        {
+                            <tr>
+                                <td>@item.Category</td>
+                                <td class="code-cell">@item.Name</td>
+                                <td class="code-cell">@item.Source</td>
+                                <td class="code-cell">@item.DisplayValue</td>
+                                <td><span class="@(item.IsConfigured ? "status status-ok" : "status status-warning")">@(item.IsConfigured ? "已配置" : "未配置")</span></td>
+                                <td>@item.ValidationMode</td>
+                                <td>@item.Notes</td>
+                                <td>
+                                    <div class="toolbar">
+                                        @if (item.CanEdit)
+                                        {
+                                            <button class="secondary-button" @onclick="() => SelectSecretForEdit(item)" disabled="@isSecretUpdating">@(item.AcceptsManualValue ? "维护" : "清空")</button>
+                                        }
+                                        @if (item.CanReset && item.Name == "Admin.ManagementKey")
+                                        {
+                                            <button class="action-button" @onclick="() => ResetManagementKeyAsync(item.Name)" disabled="@isResetting">重置</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (SelectedSecretEntry is not null)
+            {
+                <div class="surface-body">
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>维护配置</strong>
+                            <span class="muted">@SelectedSecretEntry.Name</span>
+                        </div>
+                        <div class="surface-body">
+                            <div class="field-grid">
+                                @if (SelectedSecretEntry.AcceptsManualValue)
+                                {
+                                    <label class="field field-wide">
+                                        <span>新值</span>
+                                        <input class="text-input" type="password" autocomplete="new-password" @bind="secretNewValue" @bind:event="oninput" disabled="@(isSecretUpdating || secretClearValue)" />
+                                    </label>
+                                }
+                                else
+                                {
+                                    <div class="notice warning">该项只支持清空现有值，不能在后台设置新的部署期引导账号。</div>
+                                }
+                                <label class="field">
+                                    <span>清空该值</span>
+                                    <input type="checkbox" checked="@secretClearValue" @onchange="ToggleSecretClear" disabled="@(!SelectedSecretEntry.CanClear || isSecretUpdating || !SelectedSecretEntry.AcceptsManualValue)" />
+                                </label>
+                            </div>
+                            <div class="toolbar">
+                                <button class="secondary-button" @onclick="PreviewSecretUpdateAsync" disabled="@(!CanPreviewSecretUpdate)">预览</button>
+                                <button class="secondary-button" @onclick="CancelSecretEdit" disabled="@isSecretUpdating">关闭</button>
+                            </div>
+
+                            @if (secretPreview is not null)
+                            {
+                                <AdminResultCard Title="保存预览"
+                                                 StatusText="待保存"
+                                                 Summary="@secretPreview.Summary"
+                                                 Detail="@BuildSecretPreviewDetail(secretPreview)" />
+                                @foreach (var warning in secretPreview.Warnings)
+                                {
+                                    <div class="notice warning">@warning</div>
+                                }
+                                <div class="toolbar">
+                                    <button class="action-button" @onclick="SaveSecretUpdateAsync" disabled="@(!secretPreview.CanSave || isSecretUpdating)">保存</button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>本机管理令牌</h2>
+            <span class="muted">仅限回环地址与短期 Bearer Token</span>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <button class="action-button" @onclick="IssueLocalTokenAsync" disabled="@isIssuingLocalToken">签发本机令牌</button>
+            </div>
+            <div class="muted">当前支持作用域：`self_check.read`、`catalog.read`。令牌有效期 10 分钟，仅展示一次。</div>
+            @if (localToken is not null)
+            {
+                <div class="notice warning">仅本次显示：@localToken.AccessToken</div>
+                <div class="muted">到期时间 @localToken.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private AdminSecurityOverviewDto? overview;
+    private AdminSecretOverviewDto? secrets;
+    private string subtitle = "读取中";
+    private string? secretNotice;
+    private string? secretError;
+    private bool isResetting;
+    private bool isSecretUpdating;
+    private string selectedSecretName = string.Empty;
+    private string secretNewValue = string.Empty;
+    private bool secretClearValue;
+    private AdminSecretUpdatePreviewDto? secretPreview;
+    private AdminLocalApiTokenDto? localToken;
+    private string? localApiNotice;
+    private string? localApiError;
+    private bool isIssuingLocalToken;
+
+    private IReadOnlyList<AdminUserDto> LoginUsers => overview?.Users
+        .Where(user => !string.Equals(user.Source, AdminUserSourceNames.GameAccount, StringComparison.Ordinal))
+        .OrderBy(user => user.UserName, StringComparer.OrdinalIgnoreCase)
+        .ToArray() ?? Array.Empty<AdminUserDto>();
+
+    private int LocalUserCount => LoginUsers.Count(user => string.Equals(user.Source, AdminUserSourceNames.Local, StringComparison.Ordinal));
+
+    private int EditableSecretCount => secrets?.Items.Count(item => item.CanEdit || item.CanReset) ?? 0;
+
+    private string BootstrapAdminStatus => overview?.BootstrapAdminConfigured == true ? "已配置" : "未配置";
+
+    private AdminSecretEntryDto? SelectedSecretEntry => secrets?.Items.FirstOrDefault(item =>
+        string.Equals(item.Name, selectedSecretName, StringComparison.OrdinalIgnoreCase));
+
+    private bool CanPreviewSecretUpdate
+    {
+        get
+        {
+            var selectedEntry = SelectedSecretEntry;
+            return selectedEntry is not null
+                && !isSecretUpdating
+                && ((secretClearValue && selectedEntry.CanClear)
+                    || (selectedEntry.AcceptsManualValue && !string.IsNullOrWhiteSpace(secretNewValue)));
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        overview = await UserStore.GetOverviewAsync();
+        secrets = await SecretService.GetOverviewAsync();
+        subtitle = overview.BootstrapAdminConfigured
+            ? "本地 GM 登录账号、部署期引导账号、密钥和本机令牌"
+            : "本地 GM 登录账号、密钥和本机令牌";
+    }
+
+    private async Task ResetManagementKeyAsync(string secretName)
+    {
+        isResetting = true;
+        secretError = null;
+        secretNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/security/secrets/reset-management-key");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminSecretResetRequestDto
+            {
+                SecretName = secretName
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "管理密钥重置失败。");
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<AdminSecretResetResultDto>() ?? throw new InvalidOperationException("未收到管理密钥重置结果。");
+            secretNotice = "新管理密钥仅展示一次：" + result.NewValue;
+            secrets = await SecretService.GetOverviewAsync();
+        }
+        catch (Exception ex)
+        {
+            secretError = ex.Message;
+        }
+        finally
+        {
+            isResetting = false;
+        }
+    }
+
+    private void SelectSecretForEdit(AdminSecretEntryDto item)
+    {
+        selectedSecretName = item.Name;
+        secretNewValue = string.Empty;
+        secretClearValue = item.CanClear && !item.AcceptsManualValue;
+        secretPreview = null;
+        secretError = null;
+        secretNotice = null;
+    }
+
+    private void ToggleSecretClear(ChangeEventArgs args)
+    {
+        if (SelectedSecretEntry is { CanClear: true, AcceptsManualValue: false })
+        {
+            secretClearValue = true;
+            secretNewValue = string.Empty;
+            secretPreview = null;
+            return;
+        }
+
+        secretClearValue = args.Value switch
+        {
+            bool value => value,
+            string text when bool.TryParse(text, out var parsed) => parsed,
+            _ => false
+        };
+        if (secretClearValue)
+        {
+            secretNewValue = string.Empty;
+        }
+
+        secretPreview = null;
+    }
+
+    private async Task PreviewSecretUpdateAsync()
+    {
+        if (SelectedSecretEntry is null)
+        {
+            return;
+        }
+
+        isSecretUpdating = true;
+        secretError = null;
+        secretNotice = null;
+        secretPreview = null;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync("/api/admin/security/secrets/preview", new AdminSecretUpdatePreviewRequestDto
+            {
+                SecretName = SelectedSecretEntry.Name,
+                NewValue = secretNewValue,
+                ClearValue = secretClearValue
+            });
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置预览失败。");
+            }
+
+            secretPreview = await response.Content.ReadFromJsonAsync<AdminSecretUpdatePreviewDto>() ?? throw new InvalidOperationException("未收到配置预览结果。");
+        }
+        catch (Exception ex)
+        {
+            secretError = ex.Message;
+        }
+        finally
+        {
+            isSecretUpdating = false;
+        }
+    }
+
+    private async Task SaveSecretUpdateAsync()
+    {
+        if (SelectedSecretEntry is null || secretPreview is null || !secretPreview.CanSave)
+        {
+            return;
+        }
+
+        isSecretUpdating = true;
+        secretError = null;
+        secretNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/security/secrets/save");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminSecretUpdateRequestDto
+            {
+                SecretName = SelectedSecretEntry.Name,
+                NewValue = secretNewValue,
+                ClearValue = secretClearValue
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置保存失败。");
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<AdminSecretUpdateResultDto>() ?? throw new InvalidOperationException("未收到配置保存结果。");
+            secretNotice = result.Message + " 当前显示值：" + result.DisplayValue;
+            secretPreview = null;
+            secretNewValue = string.Empty;
+            secrets = await SecretService.GetOverviewAsync();
+            secretClearValue = SelectedSecretEntry is { CanClear: true, AcceptsManualValue: false };
+        }
+        catch (Exception ex)
+        {
+            secretError = ex.Message;
+        }
+        finally
+        {
+            isSecretUpdating = false;
+        }
+    }
+
+    private void CancelSecretEdit()
+    {
+        selectedSecretName = string.Empty;
+        secretNewValue = string.Empty;
+        secretClearValue = false;
+        secretPreview = null;
+        secretError = null;
+    }
+
+    private static string BuildSecretPreviewDetail(AdminSecretUpdatePreviewDto preview)
+    {
+        return "当前值：" + preview.CurrentDisplayValue
+            + Environment.NewLine
+            + "保存后：" + preview.NewDisplayValue
+            + Environment.NewLine
+            + "校验：" + preview.ValidationSummary
+            + (preview.RequiresRestart ? Environment.NewLine + "生效方式：重启 AdminWeb 后生效。" : string.Empty);
+    }
+
+    private static string DescribeUserSource(AdminUserDto user)
+    {
+        return user.Source switch
+        {
+            AdminUserSourceNames.Bootstrap => "部署期引导",
+            _ => "本地账号"
+        };
+    }
+
+    private static string FormatUserTimestamp(DateTimeOffset value, AdminUserDto user)
+    {
+        return string.Equals(user.Source, AdminUserSourceNames.Bootstrap, StringComparison.Ordinal)
+            ? "部署配置"
+            : value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+    }
+
+    private async Task IssueLocalTokenAsync()
+    {
+        isIssuingLocalToken = true;
+        localApiError = null;
+        localApiNotice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/local/token");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminLocalApiIssueRequestDto
+            {
+                Scopes =
+                [
+                    AdminLocalApiScopes.SelfCheckRead,
+                    AdminLocalApiScopes.CatalogRead
+                ]
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "本机管理令牌签发失败。");
+            }
+
+            localToken = await response.Content.ReadFromJsonAsync<AdminLocalApiTokenDto>() ?? throw new InvalidOperationException("未收到本机令牌结果。");
+            localApiNotice = "已签发本机管理令牌，仅允许本机回环地址携带 Bearer Token 调用 /api/admin/local/*。";
+        }
+        catch (Exception ex)
+        {
+            localApiError = ex.Message;
+        }
+        finally
+        {
+            isIssuingLocalToken = false;
+        }
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return document.RootElement.TryGetProperty("message", out var message) ? message.GetString() : null;
+        }
+        catch (JsonException)
+        {
+            return body;
+        }
+    }
+}

@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-06-04",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在停用 MirClient/Main.cs 商人购买、制药、明细菜单的 _whiteTexture 临时矩形 fallback 基础上，继续把 DMenuDlg 的列表行与 DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 接入真实 MirLegacyUiManager / MirLegacyRowSelector / MirLegacyButton，统一旧 WMain 资源矩形、透明像素命中、捕获释放语义，并清理旧 _merchantMenuClickPoints/宿主按钮状态机入口，避免按钮 MouseDown 被无释放路径的临时路径截走；继续把 DMenu 按钮默认 csNone 与列表行 csGlass 声音规则下沉到 MerchantMenuSystem；已补充 DMenuDlg 背景与四按钮的旧 DirectPaint 绘制序列 draw-plan，并让 Main 的菜单绘制路径消费同一套顺序；本轮继续把 DMenuDlg 普通/仓库列头、价格金币名、Grade 文本和 Stock/Grade 持久列布局下沉到 MerchantMenuSystem，Main 只消费 Core 文字行结果。",
+  "status": "main_merchant_menu_text_layout_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前已停用商人购买/制药/明细菜单这一条 fallback，并把菜单按钮/列表捕获桥接到 Legacy 控件树；DMenuDlg 的旧列头、价格、Grade 和仓库 Stock/Grade 文本布局已下沉到 Core，但仍由 Main 的 Vulkan 文本路径提交，且 Main.cs 中其它窗口背景、按钮、边框、面板、槽位、页签、滚动条、语音气泡和资源缺失兜底仍存在 _whiteTexture 或临时绘制，主对话框/确认弹框也仍未完全迁入 Legacy DirectPaint，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "继续把 DMenuDlg 接入真实 Legacy 控件树：绘制阶段把 WMain[385/388/387/386/64] 的矩形与 hit mask 回写到 Legacy 控件，鼠标按下/移动/抬起统一委托给 Legacy 管理器处理列表行、上一页、下一页、操作和关闭，并移除旧 _merchantMenuClickPoints 按钮预按路径；按钮 ClickSound 与列表行点击音改为消费 MerchantMenuSystem 规则；菜单背景与四按钮贴图加载、按钮矩形同步和 SpriteBatch 绘制顺序改为消费 MerchantMenuSystem.BuildClassicImageDrawSequence(...)；本轮 DMenuDlg 列头、价格、持久和选中红字文字行改为消费 MerchantMenuSystem.BuildClassicTextLines(...)。"
+    },
+    {
+      "file": "MirClient.Core/Systems/MerchantMenuSystem.cs",
+      "summary": "新增 DMenuDlg 按钮默认无声与列表行玻璃音规则，并提供 GetClassicButtonClickSound(...) 供 LegacyButton 初始化消费；补入 ClassicMenuDialogImageIndex、旧显示原点和 BuildClassicImageDrawSequence(...)，固定 DMenuDlg 背景先画、Prev/Next/Buy/Close 子按钮按旧创建顺序绘制；本轮新增 BuildClassicTextLines(...)，固定普通/仓库列头、价格金币名、Grade=-1/0 与 Stock/Grade 文本布局。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 merchant menu 资源和文字布局规则测试，锁住 DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 默认 csNone、列表行 csGlass、DMenuDlg WMain[385/388/387/386/64] 的 DirectPaint draw-plan 顺序和偏移，以及普通/仓库 DMenuDlg 文本列、价格金币名、Grade=-1/0 和选中 clRed。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充商人菜单接入 Legacy 控件树后的阶段性范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-merchant-menu-selfdraw-removal.json",
+      "summary": "更新商人菜单从 fallback 到 Legacy 控件树桥接的机器可读记录。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2671-2686",
+      "rules": [
+        "DMenuDlg 使用 g_WMainImages[385]",
+        "DMenuPrev 使用 g_WMainImages[388]",
+        "DMenuNext 使用 g_WMainImages[387]",
+        "DMenuBuy 使用 g_WMainImages[386]",
+        "DMenuClose 使用 g_WMainImages[64]",
+        "DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 局部坐标分别为 43,175 / 90,175 / 215,171 / 291,0",
+        "DMenuDlg 背景先绘制，随后按 DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 子控件创建顺序绘制按钮"
+      ],
+      "newImplementation": "MerchantMenuSystem.BuildClassicImageDrawSequence(...) 固定 WMain 索引 385、388、387、386、64 的旧 DirectPaint 顺序和局部偏移；Main.TryDrawClassicMerchantMenuUi 预取并按该 draw-plan 绘制，同时把按钮矩形和图像索引同步给 merchant menu 的 MirLegacyButton。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1416, 2434-2443",
+      "rules": [
+        "TDControl.DirectPaint 在自身 OnDirectPaint/WLib 绘制后按 DControls 正序绘制可见子控件",
+        "TDWinManager.DirectPaint 按 DWinList 正序绘制可见窗口"
+      ],
+      "newImplementation": "MerchantMenuSystem.BuildClassicImageDrawSequence(...) 与 Main 的绘制循环共同复用同一顺序，测试 MerchantMenuClassicDrawSequenceFollowsLegacyDirectPaint 锁定背景先于四个子按钮。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "984-1024",
+      "rules": [
+        "TDControl.InRange 默认 DisableTransparent=False 时按资源像素非零命中",
+        "透明像素不命中控件"
+      ],
+      "newImplementation": "Main.IsMerchantMenuButtonRealHit 和 SyncMerchantMenuLegacyButtonFromDraw(...) 通过旧 WMain 资源生成 MirLegacyButton.HitMask，按钮 MouseDown/MouseMove/MouseUp 的真实命中开始走 MirLegacyButton/InRange。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "11907-11909",
+      "rules": [
+        "DMenuDlg 显示时 Left=0",
+        "DMenuDlg 显示时 Top=176"
+      ],
+      "newImplementation": "Main.TryDrawClassicMerchantMenuUi 以 panelX=0、panelY=176 为基准并按逻辑尺寸夹取。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12137-12294",
+      "rules": [
+        "菜单内容在 DMenuDlg 局部坐标内绘制",
+        "普通菜单列头为物品列表/费用/持久，局部 x 分别为 19/156/245，y=11",
+        "普通菜单行显示物品名、IntToStr(pg.Price)+g_sGoldName 和 Grade 文本，Grade=-1 时显示 -->>，Grade=0 也绘制",
+        "BoStorageMenu 列头为物品列表/持久，持久列局部 x=156，行显示 Stock/Grade",
+        "选中行文字使用 clRed，未选中行使用 clWhite",
+        "命中区按菜单局部坐标计算",
+        "可见菜单行按旧 MAXMENU 语义保持 10 行"
+      ],
+      "newImplementation": "Main.TryDrawClassicMerchantMenuUi 使用 listX0=14、listY0=32、listW=266、lineH=13 和 maxLines=10 生成显示与命中区，并把列表区域桥接到 MirLegacyRowSelector 统一处理按下/释放选择；文字列改为消费 MerchantMenuSystem.BuildClassicTextLines(...)，由 Core 固定列头、价格金币名、Grade=-1/0、仓库 Stock/Grade 和 clWhite/clRed 规则。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12408-12498",
+      "rules": [
+        "DMenuBuyClick 处理子菜单、制药和购买",
+        "DMenuPrevClick/DMenuNextClick 处理普通菜单和明细菜单翻页"
+      ],
+      "newImplementation": "merchant menu 的 MirLegacyButton.Clicked 与 MirLegacyRowSelector.RowSelected 继续映射 MerchantMenuSystem 的 SelectItem、TryScrollPrev/TryScrollNext、TryDetailPrevAsync/TryDetailNextAsync 和 action。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12534-12537",
+      "rules": [
+        "DMenuCloseClick 隐藏 DMenuDlg"
+      ],
+      "newImplementation": "merchant menu 的 Close MirLegacyButton.Clicked 继续调用 CloseMerchantMenuDialog(...)，把当前商人模式切回 None 并同步隐藏 Legacy 控件树。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1452-1515, 1516-1559",
+      "rules": [
+        "TDButton.MouseDown 在 ClickInv 节流通过后进入捕获并记录 Downed",
+        "TDButton.MouseMove 在捕获时按 InRange 更新 Downed",
+        "TDButton.MouseUp 在命中内释放时回调点击并在节流态下清理 ClickInv",
+        "TDButton.Create 默认 FClickSound=csNone，只有显式 ClickCount 覆盖时才播放其它按钮音"
+      ],
+      "newImplementation": "DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 复用 MirLegacyButton 的捕获、Downed、ClickInv 与 HitMask 语义；宿主层不再通过 _merchantMenuClickPoints 和独立按钮捕获字段预先截获 MouseDown，只负责绘制阶段同步渲染矩形；MerchantMenuSystem.GetClassicButtonClickSound(...) 固定返回旧 TDButton 默认 MirLegacyClickSound.None。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "12210-12218",
+      "rules": [
+        "DMenuDlgClick 在列表命中真实条目时播放 s_glass_button_click",
+        "列表行声音只在 idx < MenuList.Count 后触发"
+      ],
+      "newImplementation": "MerchantMenuSystem.ClassicMenuRowSelectClickSound 固定为 MirLegacyClickSound.Glass，Main 的 MirLegacyRowSelector.RowSelected 只在真实条目选择事件里播放该声音。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "商人菜单不再绘制 _whiteTexture 黑色外框、内容面板和标题条。",
+    "商人菜单上一页、操作、下一页按钮不再绘制 _whiteTexture 双层矩形。",
+    "商品选中和 hover 不再绘制 _whiteTexture 半透明高亮条。",
+    "旧资源不可用或尚未解码时，不再显示 C# fallback 商店标题、按钮文字和临时列布局。",
+    "旧资源不可用或尚未解码时清空 _merchantMenuPanelRect 并隐藏 Legacy 控件树，避免不可见热区残留。",
+    "商人菜单按钮不再通过 _merchantMenuClickPoints、_merchantMenuButtonCaptured/_merchantMenuButtonPressed 和 TryPressMerchantMenuButton 的宿主状态机预按。",
+    "商人菜单按钮命中预检改为直接读取同步后的 MirLegacyButton.InRange/HitMask，MouseUp 释放继续由 MirLegacyUiManager 分发。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DMerchantDlg NPC 主对话框正文、COLOR 和命令排版已阶段下沉到 Core 并桥接运行时 LegacyButton，但旧 FontManager、完整 StringToColor、通用 DirectPaint 和渲染树托管仍未完整迁移。",
+    "DSellDlg 出售/修理窗口、仓库、交易、寄售、摆摊、行会、设置、商城、宝箱等窗口仍有临时矩形或 _whiteTexture fallback。",
+    "商人菜单文本布局已下沉到 Core，但仍使用现有 Vulkan 文本路径提交，旧 FontManager、完整 COLOR/下划线和文字裁剪规则未完整接入。",
+    "商人菜单按钮和列表选择虽然已接入 Legacy 控件树，输入路径已去掉宿主点击点兜底，按钮/列表点击音和背景/按钮 draw-plan 也已按旧规则收口，但窗口背景/按钮贴图仍由窗口专用绘制函数直接提交，尚未纳入通用 Legacy DirectPaint 遍历。",
+    "物品提示、存仓提示、购买数量和确认弹框仍未完整等价。"
+  ],
+  "notCompleted": [
+    "商人对话主框的 NPC 文本、COLOR 标记、命令点击区和滚动行为只阶段覆盖布局/命中/点击，尚未完整迁入旧 FontManager 与通用 Legacy DirectPaint。",
+    "尚未迁移商人出售、修理、仓库、取回、明细购买数量输入和确认框的完整资源与事件状态机。",
+    "尚未接入旧 FontManager 字体度量、完整 COLOR/下划线和文字裁剪规则。",
+    "商人菜单按钮和列表虽已接入 MirLegacyButton / MirLegacyRowSelector，且按钮 MouseDown 不再走宿主点击点状态机，按钮/列表点击音、WMain[385/388/387/386/64] draw-plan 与 DMenuDlg 文本布局也已按旧规则下沉；但文字仍由现有 Vulkan 路径提交，通用 DirectPaint 遍历、hover/disabled 细节和其它商人窗口声音仍未完全收口。",
+    "已新增渲染语义测试验证 DMenuDlg WMain[385/388/387/386/64] 的 draw-plan 顺序与偏移，以及普通/仓库 DMenuDlg 文本布局；但尚未验证完整通用 DirectPaint 遍历和旧 FontManager 文本绘制调用序。"
+  ]
+}

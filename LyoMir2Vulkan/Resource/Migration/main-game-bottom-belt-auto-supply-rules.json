@@ -1,0 +1,240 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_EAT_OK 后主快捷栏同名物品自动补位规则、AutoUnBindItem 解绑包二次 CM_EAT 闭环，补入主包/英雄包拖拽书籍练习确认、HeroEatItem 英雄包槽位/拖拽使用动作判定，接入 EatItem 的 BuildAcus 金针锻造窗口规则、槽位状态、开始发送与回包状态、旧 DirectPaint 页面/进度/动画帧子集、槽位 hover 提示、TDButton 按下/释放/ClickInv 节流子集、Help/Material/Start 按钮可视 Downed、关闭按钮默认 FaceIndex 分支、锻造中空槽遮罩、DrawBlend 子集和按钮/槽位透明像素命中，补齐 SM_HEROEAT_OK 的 ArrangeHeroItembag 数据整理和英雄包非叠加拖拽残留清理回调、SM_HEROEAT_FAIL 英雄叠加返包恢复，接入旧 g_EatingItem/g_dwEatTime/g_dwHeroEatTime 的 5 秒等待清理，补齐 SM_EAT_FAIL 按 m_nEatRetIdx 原槽优先返包，接入失败不匹配时 m_boSupplyItem=False 禁用后续自动补位，并补齐 SM_EAT_OK Recog=0 不处理、继续等待超时的旧分支。",
+  "status": "main_game_bottom_belt_auto_supply_unbind_hero_use_build_acus_directpaint_slot_hint_button_capture_visual_blend_overlay_opaque_hit_close_face_branch_hero_eat_reply_timeout_fail_return_supply_gate_zero_recog_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成快捷栏：物品单击/双击、拖拽放入/交换、英雄包转主包、可使用物品判断、技能键位、提示文本全量和按钮完整事件。",
+      "背包与英雄背包：旧窗口资源、分页、金币/扩展货币、重量、物品光效、数量文字、拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步和 CancelItemMoving 全来源。"
+    ],
+    "checked": false,
+    "reason": "已接入主包吃药成功后的快捷栏同名补位、缺同名时按旧门槛选择解绑包发送二次 CM_EAT、SM_EAT_OK MakeIndex 不一致清包分支和 Recog=0 不处理分支，并补入 HeroEatItem 英雄包槽位/拖拽使用动作判定、主包/英雄包拖拽练习书确认、BuildAcus 金针锻造开窗/槽位/开始/回包状态、旧 DirectPaint 页面/进度/成功失败动画帧子集、槽位旧 hover 提示、TDButton 按下/释放/ClickInv 节流子集、Help/Material/Start 按钮可视 Downed、关闭按钮默认 FaceIndex 分支、锻造中空槽遮罩、已核准 DrawBlend 子集和按钮/槽位透明像素命中、SM_HEROEAT_OK 后英雄包 ArrangeHeroItembag 数据整理和英雄包非叠加拖拽残留清理回调、SM_HEROEAT_FAIL 叠加返包恢复、旧 g_EatingItem 5 秒等待清理、SM_EAT_FAIL 按 m_nEatRetIdx 原槽优先返包，以及失败不匹配后 m_boSupplyItem=False 禁用后续自动补位；BuildAcus 完整帮助/材料说明热区、槽位拖拽 hover 染色和 UI 层跨窗口拖拽残留、完整 m_boSupplyItem/m_nEatRetIdx 交错状态仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3866-3886",
+      "summary": "AutoSupplyBeltItem 只处理 idx 0..5 且 sItem 非空；目标快捷栏格旧 S.Name 为空时，从 MAXBAGITEMCL-1 downto 6 找同名物品移回原快捷槽，找不到才调用 AutoUnBindItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3888-3896",
+      "summary": "AutoSupplyBagItem 从 MAXBAGITEMCL-1 downto 6 只检查是否还有同名物品；仍有同名则退出，否则进入 AutoUnBindItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "3898-3964",
+      "summary": "AutoUnBindItem 要求 sItem 非空、nType 非 0、sItem 属于 g_UnBindItems、0..MAXBAGITEMCL-1-6 至少 5 个空格，再从包尾找 StdMode=31 且 Shape=nType 的解绑包发送 SendEat。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "1378-1391",
+      "summary": "g_UnBindItems 固定包含万年雪霜、疗伤药、强效太阳水、强效金创药、强效魔法药、大小量金创/魔法药及地牢/随机/回城/行会回城卷。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10844-10880",
+      "summary": "SM_EAT_OK 在 msg.Recog 与 g_EatingItem.MakeIndex 不一致时，先从 MAXBAGITEMCL-1 downto 0 清理同 MakeIndex 的包裹项并调用 DelStallItem；未走该分支时才按 m_boSupplyItem 和 m_nEatRetIdx 调 AutoSupplyBeltItem/AutoSupplyBagItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10843-10880",
+      "summary": "SM_EAT_OK 外层由 if msg.Recog <> 0 包裹；Recog=0 时不清 g_EatingItem、不执行 ArrangeItembag，也不会触发 m_boSupplyItem 自动补位，等待后续回包或 5 秒等待清理。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10889-10898",
+      "summary": "SM_EAT_FAIL 仅在 msg.Recog 等于 g_EatingItem.MakeIndex 时按 msg.tag 修正 Dura，并调用 AddItemBag(g_EatingItem, m_nEatRetIdx) 原槽优先返包，之后清 g_EatingItem 与 m_nEatRetIdx；无论是否匹配都会执行 m_boSupplyItem=False。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas",
+      "lines": "300-335",
+      "summary": "AddItemBag(cu, idx) 在 idx>=0 且原格为空时先直接放回该格；原格不可用时才按 StdMode<=3 快捷槽和 6..end 背包规则回填。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "4011-4013, 4280-4282",
+      "summary": "EatItem 和 HeroEatItem 在再次尝试使用前，若 g_EatingItem 非空且 GetTickCount 距 g_dwEatTime/g_dwHeroEatTime 严格大于 5 秒，只清 g_EatingItem.S.Name，不调用 AddItemBag/HeroAddItemBag 返包。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "4105-4122",
+      "summary": "EatItem(-1) 对拖拽 StdMode<=4 或 31 的主包物品进入吃药分支；其中 StdMode=4 且 Shape<50 时弹出“是否确认开始练习 ...？” Yes/No，选择否则 AddItemBag(g_EatingItem) 并退出，不发送 SendEat。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "4271-4407",
+      "summary": "HeroEatItem 对英雄包普通槽只允许 0..MAXBAGITEMCL-1-6；StdMode<=3 或 31 直接 SendHeroEat，非吃药先 GetTakeOnPosition(g_HeroUseItems, True)，不能穿戴且叠加数量大于 1 才 SendDismantleItem(..., 1, 1)；拖拽物品额外允许 StdMode<=4、31、42，其中 StdMode=42 发送 nType=1，StdMode=4 且 Shape<50 会弹英雄练习确认。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10882-10915",
+      "summary": "SM_HEROEAT_OK 不检查 Recog，直接清 g_EatingItem.S.Name 并调用 ArrangeHeroItembag；SM_HEROEAT_FAIL 按 msg.tag 修正 Dura 后 HeroAddItemBag(g_EatingItem)，再清 g_EatingItem.S.Name。"
+    },
+    {
+      "source": "MirClient/ClFunc.pas",
+      "lines": "574-593",
+      "summary": "ArrangeHeroItembag 对英雄包同名同 MakeIndex 重复项执行叠加或清空，并在同 MakeIndex 非叠加物已回包时清理旧 g_MovingItem。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "4069-4110, 4196-4230",
+      "summary": "EatItem 在非吃药/非拆分/非宝箱分支中识别 StdMode=41 且 Shape 10..14 或 30..34 的金针锻造材料；要求 g_BuildAcusesStep<>1、DWBuildAcus.Visible 且 tag in [1,2]，按 10..14 对应槽 0..4、30..34 对应槽 5..7 自动找第一个空槽并触发 DBAcus1Click。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4363-4470",
+      "summary": "DBAcus1Click 校验移动来源不能是 -97/-98 且必须来自主包，叠加材料 Dura<>1 时拒绝；首个材料设置 g_BAFirstShape，后续同 Shape mod 20 族可放入/交换，不同族放入时会把其它不同族材料 AddItemBag 退回，并按 Shape 10/11/12..14/30..34 分别累加 8/14/20/20 成功率。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24195-24244, 25232-25245",
+      "summary": "DBBuildAcusStart 首次点击切到 tag=2，再次点击用 DMessageDlg 确认“是否开始锻造 X级金针？”，确认后 g_BuildAcusesStep=1；DirectPaint 进度到 100 后把 8 个槽位编码为 TClientBuildAcus 并 SendBuildAcus。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "24250-24260",
+      "summary": "DBBuildAcusHelpDirectPaint 为 Help/Material/Start 共用绘制：TDButton Downed=True 时取 WLib.Images[FaceIndex+1]，否则取 FaceIndex。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas, MirClient/FState.pas",
+      "lines": "DWinCtl.pas 1372-1418; FState.pas 1941-1955, 24250-24260",
+      "summary": "TDControl 默认 DirectPaint 只绘制 WLib.Images[FaceIndex]，不根据 Downed/Arrived/OnbtnState 自动换图；BuildAcus 中只有 Help/Material/Start 设置了 DBBuildAcusHelpDirectPaint，关闭按钮 DWBuildAcusClose 只 SetImgIndex(WMain2,148) 且未绑定额外 DirectPaint。旧源码未发现 BuildAcus 按钮被设置为 tdisable。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4474-4555",
+      "summary": "DBAcus1DirectPaint 对槽内物品按槽尺寸居中绘图；空槽按 FaceIndex/g_BAFirstShape 绘制底图，且 g_BuildAcusesStep=1 时在空槽左上叠加 WMain[758]。源码中的拖拽黄/红染色绘制块为注释状态，未按已启用视觉迁移。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4559-4572",
+      "summary": "DBAcus1MouseMove 只处理 tag 0..7，先 ClearHint；槽位有物品时写入 g_MouseItem；tag 0..4 在槽位左上以 clYellow、drawUp=True 显示“金针”，tag 5..7 显示“幸运符”。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "25073-25320",
+      "summary": "DWBuildAcusDirectPaint 开始页主图绘制在 Left+95；成功率标签 WMain[991]、百分号 WMain[990]、数字 WMain[970..979]、锻造中光效 WMain[1030..1037]、成功/失败主动画和成功光效 WMain[1050..1062] 均使用 DrawBlend(..., 1)。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1559",
+      "summary": "TDButton.MouseDown 在非 disabled 且命中时先检查 GetTickCount-ClickInv<=150，未节流才设置 Downed=True 并 SetDCapture；MouseMove 捕获期间移出会取消 Downed；MouseUp 只有 Downed 且仍 InRange 时才更新 ClickInv、触发 OnClickSound/OnClick。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "984-1024, 1499-1559",
+      "summary": "TDControl.InRange 先做矩形和右键门控，再按 OnInRealArea 或透明像素命中；TDButton 的 MouseDown、捕获 MouseMove 和 MouseUp 均依赖 InRange，因此按钮不透明像素外不应触发捕获或释放点击。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "8824-8854",
+      "summary": "SM_BUILDACUS 成功时清空 g_BuildAcuses、进入 step=2 并播放 warpower-up.wav；失败 -5 清空槽位、进入 step=3 并播放 UnionHitShield.wav，其它失败只弹旧失败提示。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBeltAutoSupplyRules.cs",
+      "summary": "新增旧端快捷栏自动补位和解绑包规则：0..5 快捷槽、6..end 包尾倒序同名扫描、g_UnBindItems 名单、至少 5 空格门槛、StdMode=31 且 Shape=nType 的解绑包选择。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomBeltUseRules.cs",
+      "summary": "补入主包拖拽 EatItem(-1) 的直接吃药判定和 StdMode=4/Shape<50 练习书确认文案，区分普通包槽 StdMode=4 走穿戴解析、拖拽 StdMode=4 先确认后 SendEat。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryAutoSupplyBottomBeltItem，按旧端倒序扫描把同名物品从主包 6..end 移到原快捷槽，并重建包裹索引；新增 ShouldAutoUnbindAfter* 和 TryPrepareAutoUnbindPackageUse，在发送前按旧端本地扣减/清格规则准备解绑包 pending；新增 TryRemoveLegacyEatOkMismatchItem 按包尾倒序清理 SM_EAT_OK MakeIndex 不一致时残留的原吃药物品；新增 ApplyLegacyHeroEatOk 调用 ArrangeHeroItembag 数据整理，并修正 RestoreHeroBagItem 对英雄叠加物的返包叠加。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirEquipmentMessageHandlers.cs",
+      "summary": "SM_EAT_OK 先按旧外层 msg.Recog<>0 门控过滤 Recog=0 回包；在清 EatPending 前，处理 msg.Recog 与 pending.MakeIndex 不一致的残留包裹项清理和摆摊槽位回调；未命中且 AutoSupply=true 时再执行主包快捷栏自动补位、AutoSupplyBagItem 和 AutoUnBindItem；SM_EAT_FAIL 仅在 Recog 匹配时返包，不匹配时保留 pending 并关闭 AutoSupply；SM_HEROEAT_OK 清 EatPending 前执行英雄包 ArrangeHeroItembag 数据整理，并触发英雄包整理回调供 UI 层清理旧 g_MovingItem；SM_HEROEAT_FAIL 继续通过 RestoreEatPendingToBag 返包。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BagUseSystem.cs",
+      "summary": "新增 TryEatPreparedAutoUnbindPackageAsync，用准备好的解绑包发送 CM_EAT，Series 使用解绑包 StdMode，发送失败时用 pending 恢复本地扣减；英雄 CM_HEROEAT 的 Param 改由旧端规则统一计算，StdMode=42 时为 1。"
+    },
+    {
+      "file": "MirClient.Core/Systems/InventoryPendingSystem.cs",
+      "summary": "吃药 pending 从通用 10 秒恢复逻辑拆出，按旧 g_dwEatTime/g_dwHeroEatTime 使用 5 秒严格大于门槛；超时只清 EatPending，不自动 Restore/AddItemBag；SM_EAT_FAIL 恢复主包 pending 时使用记录的原槽位作为 AddItemBag(cu, m_nEatRetIdx) 优先格；新增 AutoSupply 标志模拟 m_boSupplyItem，可在失败不匹配后关闭。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroBagUseRules.cs",
+      "summary": "新增 HeroEatItem 规则：英雄包可用槽 0..MAXBAGITEMCL-1-6 并兼容当前 HeroBagSize，上槽直接吃药只接受 StdMode<=3/31，非吃药先穿戴后拆分；拖拽使用额外接受 StdMode<=4/31/42，并提供 StdMode=4 且 Shape<50 的英雄练习确认文案。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "英雄包 Ctrl+点击和拖拽双击入口改为调用 LegacyHeroBagUseRules；主包 Ctrl+点击改用旧 EatItem 动作顺序，避免 StdMode=4 普通槽被直接当作 CM_EAT；主包/英雄包拖拽练习书发送前接入 Yes/No 确认，取消时恢复拖拽物品；SM_HEROEAT_OK 后复用 HandleHeroBagItemsApplied 清理已回到英雄包的非叠加拖拽物。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBuildAcusRules.cs",
+      "summary": "新增 BuildAcus 旧规则：窗口 visible/tag/step 门槛、StdMode=41 与 Shape 10..14/30..34 材料判定、金针/幸运符槽位映射、移动来源限制、叠加材料 Dura 门槛、Shape mod 20 族判定和成功率贡献。"
+    },
+    {
+      "file": "MirClient.Core/Systems/BuildAcusSystem.cs",
+      "summary": "新增 BuildAcus 状态系统：开窗、页签、8 槽材料、自动找槽、放入/交换/不同族退回、取出、开始确认、6ms 进度、TClientBuildAcus 编码、SM_BUILDACUS 成功/失败状态；补入开始页 100ms 帧、成功/失败 120ms 主动画帧和成功 100ms 光效帧计时。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBuildAcusRenderRules.cs",
+      "summary": "新增 BuildAcus 旧 DirectPaint 资源规则：帮助/材料/开始页图片 754/755/1000+frame，帮助/材料页 x=94 与开始页 x=95，只有 Help/Material/Start Downed 使用 FaceIndex+1，Close 保持默认 WMain2[148]，槽位底图随 g_BAFirstShape 切换，锻造中空槽 WMain[758] 遮罩，成功率数字 WMain[970..979] 坐标，759/757 进度条裁剪，金针预览、锻造中叠光、成功/失败主动画、成功光效帧、DrawBlend 子集、DBAcus1MouseMove 的金针/幸运符槽位提示文本，以及 TDButton 150ms ClickInv 节流规则。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirSeriesSkillMessageHandlers.cs",
+      "summary": "SM_BUILDACUS 增加 onBuildAcusResult 回调，让 UI 状态系统按旧端成功/失败分支清槽和切换 step。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "接入 @buildacus 本地开窗、WMain/WMain2 资源窗口绘制、槽位点击/拖拽、主包 EatItem 分支自动放入、开始二次确认、CM_BUILDACUS 发送、SM_BUILDACUS 状态更新和窗口关闭退回材料；绘制层改用旧页面图、成功率数字、进度条源矩形裁剪、金针预览、锻造中叠光和成功/失败动画帧，不再用临时“锻造中/成功/失败”文字替代；开始页主图 x=95，Help/Material/Start 按钮按 Downed 切换 FaceIndex+1，Close 按旧默认 DirectPaint 始终绘制 WMain2[148]，锻造中空槽叠 WMain[758]，成功率文字/数字、锻造中叠光、结果主动画和成功光效改用 DrawLegacyCanvasBlend；槽位 hover 已按旧 DBAcus1MouseMove 在 0..4 显示金针、5..7 显示幸运符，槽内有物品时把槽位名作为物品提示前缀；Help/Material/Start/Close/Slot 点击改为 TDButton 式 MouseDown 捕获、MouseMove 移出取消按下、MouseUp 同控件释放才触发，并使用 150ms ClickInv 节流；点击命中记录实际绘制资源路径和图片号，MouseDown/MouseMove/MouseUp 均按旧资源不透明像素过滤。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增规则测试和回包集成测试，覆盖包尾倒序同名选择、目标槽非空/越界阻挡、AutoSupplyBagItem 同名检查、AutoUnBindItem 名单/空格/解绑包门槛、SM_EAT_OK 后补位、Recog=0 不清 pending 且不自动补位、缺同名时解绑包二次 pending，覆盖 BuildAcus 材料判定、槽位映射、成功率、换族退回、开始确认、TClientBuildAcus 编码、成功清槽、旧 DirectPaint 资源序列、帧计时、页面 x 偏移、Help/Material/Start 按钮 Downed 贴图、Close 默认 FaceIndex、锻造中空槽遮罩、DrawBlend 子集、DBAcus1MouseMove 槽位提示文本和 TDButton ClickInv 节流，覆盖 SM_HEROEAT_OK 英雄包重复叠加整理和整理回调、SM_HEROEAT_FAIL 叠加返包恢复、Eat/HeroEat pending 5 秒清理不返包、SM_EAT_FAIL 按 m_nEatRetIdx 原槽优先恢复，以及失败不匹配后续成功不再自动补位。"
+    }
+  ],
+  "coveredState": [
+    "主包快捷栏 0..5 吃药成功后，若原格为空，会从主包 6..end 倒序寻找同名物品补回原快捷槽。",
+    "同名补位不再经过 AddItemBag，避免改变旧端的来源扫描顺序和补位目标。",
+    "目标快捷栏格非空、slot 不在 0..5 或旧物品名为空时不会补位。",
+    "AutoSupplyBagItem 的“其余包裹仍有同名则不解绑”规则已固化为可测试规则。",
+    "AutoUnBindItem 的 g_UnBindItems 名单、nType 非 0、至少 5 空格、StdMode=31 且 Shape=nType 解绑包倒序选择已固化为可测试规则。",
+    "主包吃药成功后若快捷栏补位失败且包内无同名，或非快捷栏吃药成功后包内无同名，会按旧端门槛准备解绑包并发送二次 CM_EAT。",
+    "叠加解绑包 Dura>1 时按旧端保留原槽并 Dura-1，同时记录 1 个数量用于发送失败或服务端失败恢复；非叠加/最后一个解绑包则清空原格。",
+    "SM_EAT_OK 的 Recog 非 0 且与 pending.MakeIndex 不一致时，会从主包包尾倒序清理仍残留的原 MakeIndex，并回调摆摊系统忘记对应未激活摊位槽；该分支命中后跳过本轮自动补位。",
+    "SM_EAT_OK 的 Recog=0 时已按旧外层门控保持 EatPending/m_boSupplyItem，不清 pending、不补位、不整理背包；后续只通过 5 秒严格大于等待清理收口。",
+    "英雄包槽位使用已按旧端限制到 0..MAXBAGITEMCL-1-6，并兼容当前 HeroBagSize 可见上限。",
+    "英雄包普通槽 StdMode<=3/31 直接走 CM_HEROEAT；NeedIdentify>=4 不再套用主包吃药拦截。",
+    "英雄包普通槽非吃药物品先尝试英雄穿戴，不能穿戴且叠加 Dura>1 时才发送英雄拆分。",
+    "英雄包拖拽物品双击已按旧端额外允许 StdMode<=4、31、42；StdMode=42 发送 CM_HEROEAT 时 Param=1。",
+    "英雄包拖拽 StdMode=4 且 Shape<50 的练习书已接入旧 Yes/No 确认文案；选择否时恢复拖拽物品，选择是才继续发送 CM_HEROEAT。",
+    "SM_HEROEAT_OK 后会按旧端执行英雄包 ArrangeHeroItembag 数据整理，合并或清理同名同 MakeIndex 重复项并重建英雄包索引。",
+    "SM_HEROEAT_OK 的 ArrangeHeroItembag 完成后会通知 UI 层复用英雄包全量回包的 ClearLegacyBagDragIfReturnedToBag 路径，清理已回到英雄包的非叠加拖拽物。",
+    "SM_HEROEAT_FAIL 返包英雄叠加物时允许按旧 HeroAddItemBag 语义与同名同 MakeIndex 叠加格累加 Dura，而不是被英雄包 MakeIndex 索引提前跳过。",
+    "EatItem/HeroEatItem 的吃药等待态按旧端 g_dwEatTime/g_dwHeroEatTime 使用 5 秒严格大于清理门槛；超时后只清 pending，不自动返包，后续失败回包也不会恢复已超时的 g_EatingItem。",
+    "SM_EAT_FAIL 在 pending 未超时且需要恢复主包 g_EatingItem 时，会按旧 m_nEatRetIdx 原格优先放回；原格不可用时才走 AddItemBag 后续快捷栏/背包回填规则。",
+    "SM_EAT_FAIL 的 Recog 与当前 g_EatingItem.MakeIndex 不匹配时，不返包、不清 pending，但会按旧 m_boSupplyItem=False 禁用后续 SM_EAT_OK 的 AutoSupplyBeltItem/AutoSupplyBagItem。",
+    "主包拖拽 StdMode=4 且 Shape<50 的书籍已接入旧 Yes/No 确认文案；选择否时恢复拖拽物品，选择是才继续发送 CM_EAT。",
+    "NPC/商人命令 @buildacus 已按旧 SendMerchantDlgSelect 本地分支打开金针锻造窗口，同时仍发送原 CM_MERCHANTDLGSELECT 命令。",
+    "BuildAcus 窗口在 tag=1/2、step!=1 时接收主包 StdMode=41 且 Shape 10..14/30..34 的材料；Shape 10..14 自动进入槽 0..4，Shape 30..34 自动进入槽 5..7。",
+    "主包 Ctrl+点击/快捷栏 EatItem 分支会在拆分和宝箱分支之后、穿戴解析之前识别 BuildAcus 材料并自动放入第一个匹配空槽；叠加 Dura>1 不会绕过旧拆分分支。",
+    "拖拽材料可直接放入 BuildAcus 槽位；不同 Shape mod 20 族材料放入时会按旧 DBAcus1Click 把其它不同族材料退回主包。",
+    "BuildAcus 成功率按旧 Shape 10=8、11=14、12..14=20、30..34=20 累加并封顶 100。",
+    "BuildAcus 开始按钮保留旧端“先切换 tag=2、再次点击确认”的行为；确认后按旧 6ms 进度推进并编码 8 个 TClientRefineItem 发送 CM_BUILDACUS。",
+    "SM_BUILDACUS code=0 会清空锻造槽并进入成功状态，code=-5 会清空锻造槽并进入失败状态；其它失败码保留消息提示但不清槽。",
+    "BuildAcus 帮助页、材料页、开始页分别绘制旧 WMain[754]、[755]、[1000+frame mod 30]；帮助/材料页内容 x=94，开始页内容 x=95；开始页帧按旧严格大于 100ms 推进。",
+    "BuildAcus 槽位空底图按旧 g_BAFirstShape 对 WMain[790..793]/[785..788]/[791] 分支选择；开始页成功率数字按 WMain[970..979] 坐标输出，成功率条 WMain[759] 和锻造/结果条 WMain[757] 按百分比裁剪。",
+    "BuildAcus 槽位 hover 已按旧 DBAcus1MouseMove 补入提示热区：0..4 号槽显示“金针”，5..7 号槽显示“幸运符”；槽内有物品时使用槽位名作为物品提示前缀，锚点为槽位左上并使用旧黄色上浮提示。",
+    "BuildAcus 的 Help/Material/Start/Close/Slot 热区已从 MouseDown 立即执行改为旧 TDButton 子集：MouseDown 捕获并记录 Downed，MouseMove 移出后取消本次按下，MouseUp 仍在同一控件内才执行点击，并按每个按钮/槽位独立 150ms ClickInv 节流。",
+    "BuildAcus 的 Help/Material/Start/Close/Slot 命中已按旧 TDControl.InRange 子集接入透明像素过滤：点击点记录实际 WMain/WMain2 资源路径和图片号，MouseDown 捕获、MouseMove 按下态更新和 MouseUp 释放点击都要求命中当前贴图的不透明像素。",
+    "BuildAcus 的 Help/Material/Start 按钮 DirectPaint 已按旧 Downed=True 绘制 FaceIndex+1：776/777、774/775、770/771。",
+    "BuildAcus 关闭按钮已按旧默认 TDControl.DirectPaint 保持 WMain2[148]，Downed/Arrived 不切换贴图；旧源码未发现 BuildAcus 按钮被设置为 tdisable，disabled 仅作为 TDButton 输入门控存在，不形成该窗口的可视分支。",
+    "BuildAcus 锻造中空槽已按旧 DBAcus1DirectPaint 在槽底图左上叠加 WMain[758]，槽内有物品时不叠加该遮罩。",
+    "BuildAcus 成功率标签 WMain[991]、百分号 WMain[990]、数字 WMain[970..979]、锻造中金针叠光 WMain[1030..1037]、成功/失败主动画和成功光效 WMain[1050..1062] 已按旧 DrawBlend(..., 1) 走 Vulkan DrawLegacyCanvasBlend/BeBlend 路径。",
+    "BuildAcus 锻造中会按旧 WMain[760..764] 显示金针预览，并叠加 WMain[1030..1037] 循环光效；成功/失败结果按 WMain[1040..1043]/[1070..1073] 和 [1080..1083]/[1100..1103] 主动画帧推进，成功后显示 WMain[761..765] 金针和 WMain[1050..1062] 光效。"
+  ],
+  "notCompleted": [
+    "SM_HEROEAT_OK 的英雄包数据侧 ArrangeHeroItembag 与同名同 MakeIndex 非叠加英雄包拖拽残留清理回调已接入；交易、摊位、装备槽和特殊窗口等跨窗口来源的 g_MovingItem.Index 与完整 CancelItemMoving 仍需继续核对。旧源码当前未发现英雄自动补给分支，后续以 ClMain.pas/ClFunc.pas 为准复查。",
+    "BuildAcus 的旧 DirectPaint 页面图、成功率数字、进度条裁剪、金针预览、成功/失败动画帧、锻造中空槽遮罩、基础槽位 hover 提示、Help/Material/Start Downed 贴图、Close 默认 FaceIndex 分支、DrawBlend 子集、TDButton 按下/释放/节流子集和按钮/槽位透明像素命中已阶段接入；帮助页/材料页说明的真实文本热区、槽位拖拽 hover 染色、按钮与说明区等剩余旧提示热区仍未完整迁移。",
+    "EatItem 的 5 秒 g_EatingItem 等待清理、SM_EAT_OK Recog=0 忽略、SM_EAT_FAIL 原槽返包和失败不匹配禁用自动补位已接入；完整 m_boSupplyItem/m_nEatRetIdx 与主包/英雄包/拖拽/服务端多回包交错状态仍未完整收口。"
+  ]
+}

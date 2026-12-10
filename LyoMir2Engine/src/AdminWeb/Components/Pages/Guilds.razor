@@ -1,0 +1,2482 @@
+@page "/modules/guilds"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+
+<PageTitle>行会与社交</PageTitle>
+
+<AdminPageHeader Title="行会与社交" Subtitle="面向运营人员和 GM 的行会列表、成员职位、联盟与行会战核对。">
+    <Actions>
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </Actions>
+</AdminPageHeader>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>行会查询</h2>
+        <span class="muted">按行会、会长、成员或联盟检索</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <input class="text-input" @bind="keyword" @bind:event="oninput" placeholder="行会名、会长、成员或联盟" />
+            <input class="text-input" type="number" min="1" max="200" @bind="take" />
+            <button class="action-button" @onclick="SearchAsync" disabled="@isBusy">查询</button>
+        </div>
+        <div class="muted">单次最多返回 200 个行会；当前已开放建会、解散、公告整段维护、成长配置维护、联盟关系新增/解除、行会战发起/结束、成员新增/移除、已有成员职位调整和职位新增/删除/改名；行会仓库仍未开放。</div>
+    </div>
+</div>
+
+<AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+    <Authorized>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>新建行会</h2>
+                <span class="muted">写入 GuildList、行会详情文件和成长配置，执行前会生成恢复包</span>
+            </div>
+            <div class="surface-body">
+                <div class="field-grid">
+                    <label class="field field-wide">
+                        <span>行会名称</span>
+                        <input class="text-input" @bind="guildCreateName" @bind:event="oninput" placeholder="新行会名称" disabled="@isOperationBusy" />
+                    </label>
+                    <label class="field field-wide">
+                        <span>掌门人</span>
+                        <input class="text-input" @bind="guildCreateChiefName" @bind:event="oninput" placeholder="掌门人角色名" disabled="@isOperationBusy" />
+                    </label>
+                    <label class="field field-wide">
+                        <span>处理原因</span>
+                        <textarea class="text-input" rows="3" @bind="guildCreateReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                    </label>
+                </div>
+                <div class="toolbar">
+                    <button class="secondary-button" @onclick="PrepareGuildCreateAsync" disabled="@(!CanPrepareGuildCreate())">准备新建行会</button>
+                </div>
+                @if (pendingCreateChallenge is not null)
+                {
+                    <div class="notice warning">@pendingCreateChallenge.Summary</div>
+                    <div class="page-actions">
+                        <button class="action-button" @onclick="ConfirmGuildCreateAsync" disabled="@isOperationBusy">确认新建行会</button>
+                        <button class="secondary-button" @onclick="CancelGuildCreateChallenge" disabled="@isOperationBusy">取消</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+@if (overview is null)
+{
+    <div class="surface">
+        <div class="empty">正在加载行会数据。</div>
+    </div>
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">行会总数</div>
+            <div class="metric-value">@overview.GuildCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">匹配行会</div>
+            <div class="metric-value">@overview.TotalMatchedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">成员总数</div>
+            <div class="metric-value">@overview.TotalMemberCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">职位总数</div>
+            <div class="metric-value">@overview.TotalRankCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">联盟关系</div>
+            <div class="metric-value">@overview.TotalAllyRelationCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">行会战</div>
+            <div class="metric-value">@overview.TotalWarRelationCount</div>
+        </div>
+    </div>
+
+    @if (overview.Warnings.Count > 0)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>来源提示</h2>
+                <span class="muted">@overview.SourceStatus</span>
+            </div>
+            <div class="surface-body">
+                @foreach (var warning in overview.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="admin-workbench">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>行会列表</h2>
+                <span class="muted">@overview.SourceStatus</span>
+            </div>
+            @if (overview.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有行会记录。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>行会</th>
+                                <th>会长</th>
+                                <th>成员</th>
+                                <th>职位</th>
+                                <th>联盟</th>
+                                <th>行会战</th>
+                                <th>仓库</th>
+                                <th>经验</th>
+                                <th>文件</th>
+                                <th>最近更新</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in overview.Items)
+                            {
+                                <tr class="@(IsSelected(item) ? "selected-row" : null)" @onclick="() => LoadGuildAsync(item.GuildName)">
+                                    <td><strong>@FormatEmpty(item.GuildName)</strong></td>
+                                    <td>@FormatEmpty(item.ChiefName)</td>
+                                    <td>@FormatNumber(item.MemberCount)</td>
+                                    <td>@FormatNumber(item.RankCount)</td>
+                                    <td>@FormatNumber(item.AllyGuildCount)</td>
+                                    <td>@FormatNumber(item.WarGuildCount)</td>
+                                    <td>@RenderStorageStatus(item)</td>
+                                    <td>@FormatNumber(item.Experience)</td>
+                                    <td>@RenderFileStatus(item)</td>
+                                    <td>@FormatTime(item.GuildFileLastWriteUtc ?? item.GuildConfigLastWriteUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>行会详情</h2>
+                <span class="muted">成员与关系</span>
+            </div>
+            @if (selectedDetail is null)
+            {
+                <div class="empty">请从左侧列表选择一个行会。</div>
+            }
+            else
+            {
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>行会名称</span>
+                            <input class="cell-input" value="@FormatEmpty(selectedDetail.Guild.GuildName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>会长</span>
+                            <input class="cell-input" value="@FormatEmpty(selectedDetail.Guild.ChiefName)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>成员</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.MemberCount)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>职位</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.RankCount)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>建设度</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.BuildPoint)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>人气度</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.Aurae)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>安定度</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.Stability)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>繁荣度</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.Flourishing)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>掌门道具数</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.ChiefItemCount)" readonly />
+                        </label>
+                        <label class="field">
+                            <span>行会经验</span>
+                            <input class="cell-input" value="@FormatNumber(selectedDetail.Guild.Experience)" readonly />
+                        </label>
+                    </div>
+                    <div class="muted">@selectedDetail.SourceNote</div>
+                </div>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>文件状态</strong>
+                        <span class="muted">@FormatFilePair(selectedDetail.Guild)</span>
+                    </div>
+                    <div class="surface-body">
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>行会文件</span>
+                                <input class="cell-input" value="@(selectedDetail.Guild.GuildFileExists ? "存在" : "缺失")" readonly />
+                            </label>
+                            <label class="field">
+                                <span>行会文件大小</span>
+                                <input class="cell-input" value="@FormatBytes(selectedDetail.Guild.GuildFileSizeBytes)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>行会文件更新</span>
+                                <input class="cell-input" value="@FormatTime(selectedDetail.Guild.GuildFileLastWriteUtc)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>成长配置</span>
+                                <input class="cell-input" value="@(selectedDetail.Guild.GuildConfigExists ? "存在" : "缺失")" readonly />
+                            </label>
+                            <label class="field">
+                                <span>配置大小</span>
+                                <input class="cell-input" value="@FormatBytes(selectedDetail.Guild.GuildConfigSizeBytes)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>配置更新</span>
+                                <input class="cell-input" value="@FormatTime(selectedDetail.Guild.GuildConfigLastWriteUtc)" readonly />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>行会仓库</strong>
+                        <span class="muted">@FormatStorageSummary(selectedDetail.Storage)</span>
+                    </div>
+                    <div class="surface-body">
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>迁移状态</span>
+                                <input class="cell-input" value="@selectedDetail.Storage.Status" readonly />
+                            </label>
+                            <label class="field">
+                                <span>来源类型</span>
+                                <input class="cell-input" value="@FormatEmpty(selectedDetail.Storage.SourceKind)" readonly />
+                            </label>
+                            <label class="field field-wide">
+                                <span>来源路径</span>
+                                <input class="cell-input" value="@FormatEmpty(selectedDetail.Storage.SourcePath)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>仓库金币</span>
+                                <input class="cell-input" value="@FormatNumber(selectedDetail.Storage.Gold)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>物品数量</span>
+                                <input class="cell-input" value="@FormatNumber(selectedDetail.Storage.ItemCount)" readonly />
+                            </label>
+                            <label class="field">
+                                <span>容量</span>
+                                <input class="cell-input" value="@FormatNumber(selectedDetail.Storage.Capacity)" readonly />
+                            </label>
+                        </div>
+                        @if (!selectedDetail.Storage.IsSupported)
+                        {
+                            <div class="notice warning">当前只展示行会仓库来源核查状态；未发现当前 GameSvr 可解析的行会仓库存储格式，因此不开放仓库物品或金币写操作。</div>
+                        }
+                        @foreach (var warning in selectedDetail.Storage.Warnings)
+                        {
+                            <div class="notice warning">@warning</div>
+                        }
+                        @if (selectedDetail.Storage.Items.Count > 0)
+                        {
+                            <div class="table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>槽位</th>
+                                            <th>物品</th>
+                                            <th>物品编号</th>
+                                            <th>MakeIndex</th>
+                                            <th>存入角色ID</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in selectedDetail.Storage.Items)
+                                        {
+                                            <tr>
+                                                <td>@item.Slot</td>
+                                                <td>@FormatEmpty(item.ItemName)</td>
+                                                <td>@item.ItemIndex</td>
+                                                <td>@item.MakeIndex</td>
+                                                <td>@item.OwnerId</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>成长配置维护</strong>
+                                <span class="muted">写入前自动备份当前行会配置并记录记录</span>
+                            </div>
+                            <div class="surface-body">
+                                @if (!selectedDetail.Guild.GuildConfigExists)
+                                {
+                                    <div class="notice warning">当前行会缺少成长配置文件，暂不能在后台维护建设度、人气度、安定度、繁荣度、掌门道具数和行会经验。</div>
+                                }
+                                else
+                                {
+                                    <div class="field-grid">
+                                        <label class="field">
+                                            <span>建设度</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigBuildPoint" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field">
+                                            <span>人气度</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigAurae" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field">
+                                            <span>安定度</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigStability" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field">
+                                            <span>繁荣度</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigFlourishing" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field">
+                                            <span>掌门道具数</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigChiefItemCount" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field">
+                                            <span>行会经验</span>
+                                            <input class="text-input" type="number" min="0" @bind="guildConfigExperience" disabled="@isOperationBusy" />
+                                        </label>
+                                        <label class="field field-wide">
+                                            <span>处置原因</span>
+                                            <textarea class="text-input" rows="3" @bind="guildConfigReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                        </label>
+                                    </div>
+                                    <div class="toolbar">
+                                        <button class="secondary-button" @onclick="PrepareGuildConfigAsync" disabled="@(!CanPrepareGuildConfig())">准备保存成长配置</button>
+                                    </div>
+                                    @if (pendingConfigChallenge is not null)
+                                    {
+                                        <div class="notice warning">@pendingConfigChallenge.Summary</div>
+                                        <div class="page-actions">
+                                            <button class="action-button" @onclick="ConfirmGuildConfigAsync" disabled="@isOperationBusy">确认保存成长配置</button>
+                                            <button class="secondary-button" @onclick="CancelGuildConfigChallenge" disabled="@isOperationBusy">取消</button>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>解散行会</strong>
+                                <span class="muted">移除 GuildList 记录、删除本行会文件，并清理其他行会中的联盟/敌对引用</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>处理原因</span>
+                                        <textarea class="text-input" rows="3" @bind="guildDisbandReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareGuildDisbandAsync" disabled="@(!CanPrepareGuildDisband())">准备解散行会</button>
+                                </div>
+                                @if (pendingDisbandChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingDisbandChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmGuildDisbandAsync" disabled="@isOperationBusy">确认解散行会</button>
+                                        <button class="secondary-button" @onclick="CancelGuildDisbandChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </Authorized>
+                </AuthorizeView>
+
+                <div class="subpanel">
+                    <div class="subpanel-header">
+                        <strong>行会公告</strong>
+                        <span class="muted">@FormatCount(selectedDetail.Notices.Count)</span>
+                    </div>
+                    @if (selectedDetail.Notices.Count == 0)
+                    {
+                        <div class="empty">该行会暂无公告。</div>
+                    }
+                    else
+                    {
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>内容</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (var i = 0; i < selectedDetail.Notices.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>@(i + 1)</td>
+                                            <td>@selectedDetail.Notices[i]</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>公告维护</strong>
+                                <span class="muted">按整段替换当前行会公告；留空将清空公告</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>公告内容</span>
+                                        <textarea class="text-input" rows="6" @bind="guildNoticeText" @bind:event="oninput" disabled="@isOperationBusy" placeholder="每行一条公告"></textarea>
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处置原因</span>
+                                        <textarea class="text-input" rows="3" @bind="guildNoticeReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                    </label>
+                                </div>
+                                <div class="muted">最多 20 条公告；单条公告最多 200 个字符；保存前会备份原行会文件并写入记录。</div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareGuildNoticeAsync" disabled="@(!CanPrepareGuildNotice())">准备保存公告</button>
+                                </div>
+                                @if (pendingNoticeChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingNoticeChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmGuildNoticeAsync" disabled="@isOperationBusy">确认保存公告</button>
+                                        <button class="secondary-button" @onclick="CancelGuildNoticeChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </Authorized>
+                </AuthorizeView>
+            }
+        </div>
+    </div>
+
+    @if (selectedDetail is not null)
+    {
+        <div class="table-two-columns">
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>职位与成员</h2>
+                    <span class="muted">@FormatCount(selectedDetail.Ranks.Count)</span>
+                </div>
+                @if (selectedDetail.Ranks.Count == 0)
+                {
+                    <div class="empty">该行会暂无职位成员数据。</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>职位号</th>
+                                    <th>职位</th>
+                                    <th>成员数</th>
+                                    <th>成员</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rank in selectedDetail.Ranks)
+                                {
+                                    <tr>
+                                        <td>@rank.RankNo</td>
+                                        <td>@FormatEmpty(rank.RankName)</td>
+                                        <td>@rank.MemberCount</td>
+                                        <td>@FormatMembers(rank.Members)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>成员职位调整</strong>
+                                <span class="muted">仅移动已有成员到已存在职位，写入前自动备份行会文件</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>成员名称</span>
+                                        <input class="text-input" list="guild-member-options" @bind="guildMemberName" @bind:event="oninput" placeholder="已有成员名称" disabled="@isOperationBusy" />
+                                    </label>
+                                    <datalist id="guild-member-options">
+                                        @foreach (var member in GetGuildMembers(selectedDetail))
+                                        {
+                                            <option value="@member"></option>
+                                        }
+                                    </datalist>
+                                    <label class="field">
+                                        <span>目标职位</span>
+                                        <select class="text-input" @bind="guildMemberTargetRankNo" disabled="@isOperationBusy">
+                                            @foreach (var rank in selectedDetail.Ranks)
+                                            {
+                                                <option value="@rank.RankNo">@FormatRankOption(rank)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处置原因</span>
+                                        <textarea class="text-input" rows="3" @bind="guildMemberReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareGuildMemberRankAsync" disabled="@(!CanPrepareGuildMemberRank())">调整职位</button>
+                                </div>
+                                @if (pendingMemberRankChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingMemberRankChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmGuildMemberRankAsync" disabled="@isOperationBusy">确认调整职位</button>
+                                        <button class="secondary-button" @onclick="CancelGuildMemberRankChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>成员新增/移除</strong>
+                                <span class="muted">新增到已存在职位，移除时只更新当前行会文件</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>成员名称</span>
+                                        <input class="text-input" list="guild-member-options" @bind="guildMemberManageName" @bind:event="oninput" placeholder="成员名称" disabled="@isOperationBusy" />
+                                    </label>
+                                    <label class="field">
+                                        <span>新增职位</span>
+                                        <select class="text-input" @bind="guildMemberManageRankNo" disabled="@isOperationBusy">
+                                            @foreach (var rank in selectedDetail.Ranks)
+                                            {
+                                                <option value="@rank.RankNo">@FormatRankOption(rank)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>处置原因</span>
+                                        <textarea class="text-input" rows="3" @bind="guildMemberManageReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="() => PrepareGuildMemberAsync(true)" disabled="@(!CanPrepareGuildMember(true))">新增成员</button>
+                                    <button class="secondary-button" @onclick="() => PrepareGuildMemberAsync(false)" disabled="@(!CanPrepareGuildMember(false))">移除成员</button>
+                                </div>
+                                @if (pendingMemberChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingMemberChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmGuildMemberAsync" disabled="@isOperationBusy">确认成员处置</button>
+                                        <button class="secondary-button" @onclick="CancelGuildMemberChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>职位新增/删除/改名</strong>
+                                <span class="muted">删除含成员职位时会先迁移到承接职位</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="segmented">
+                                    <button class="@(guildRankOperation == GuildRankOperationAdd ? "active" : null)" @onclick="() => SetGuildRankOperation(GuildRankOperationAdd)" disabled="@isOperationBusy">新增</button>
+                                    <button class="@(guildRankOperation == GuildRankOperationRename ? "active" : null)" @onclick="() => SetGuildRankOperation(GuildRankOperationRename)" disabled="@isOperationBusy">改名</button>
+                                    <button class="@(guildRankOperation == GuildRankOperationDelete ? "active" : null)" @onclick="() => SetGuildRankOperation(GuildRankOperationDelete)" disabled="@isOperationBusy">删除</button>
+                                </div>
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>职位号</span>
+                                        <input class="text-input" type="number" min="0" max="999" @bind="guildRankNo" disabled="@isOperationBusy" />
+                                    </label>
+                                    @if (guildRankOperation != GuildRankOperationDelete)
+                                    {
+                                        <label class="field field-wide">
+                                            <span>职位名称</span>
+                                            <input class="text-input" @bind="guildRankName" @bind:event="oninput" placeholder="职位名称" disabled="@isOperationBusy" />
+                                        </label>
+                                    }
+                                    @if (guildRankOperation == GuildRankOperationDelete)
+                                    {
+                                        <label class="field">
+                                            <span>成员承接职位</span>
+                                            <select class="text-input" @bind="guildRankMoveMembersToRankNo" disabled="@isOperationBusy">
+                                                @foreach (var rank in selectedDetail.Ranks.Where(rank => rank.RankNo != guildRankNo))
+                                                {
+                                                    <option value="@rank.RankNo">@FormatRankOption(rank)</option>
+                                                }
+                                            </select>
+                                        </label>
+                                    }
+                                    <label class="field field-wide">
+                                        <span>处置原因</span>
+                                        <textarea class="text-input" rows="3" @bind="guildRankReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareGuildRankAsync" disabled="@(!CanPrepareGuildRank())">准备职位处置</button>
+                                </div>
+                                @if (pendingRankChallenge is not null)
+                                {
+                                    <div class="notice warning">@pendingRankChallenge.Summary</div>
+                                    <div class="page-actions">
+                                        <button class="action-button" @onclick="ConfirmGuildRankAsync" disabled="@isOperationBusy">确认职位处置</button>
+                                        <button class="secondary-button" @onclick="CancelGuildRankChallenge" disabled="@isOperationBusy">取消</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="muted">当前账号只能查看职位成员，不能新增、移除、调整成员职位或维护职位。</div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>联盟与战争</h2>
+                    <span class="muted">@FormatRelationSummary(selectedDetail)</span>
+                </div>
+                <div class="table-two-columns">
+                    <div>
+                        <div class="subpanel-header">
+                            <strong>联盟行会</strong>
+                            <span class="muted">@FormatCount(selectedDetail.AllyGuilds.Count)</span>
+                        </div>
+                        @if (selectedDetail.AllyGuilds.Count == 0)
+                        {
+                            <div class="empty">暂无联盟行会。</div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>行会</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var ally in selectedDetail.AllyGuilds)
+                                        {
+                                            <tr>
+                                                <td>@FormatEmpty(ally.GuildName)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                            <Authorized>
+                                <div class="subpanel">
+                                    <div class="subpanel-header">
+                                        <strong>联盟处置</strong>
+                                        <span class="muted">写入前自动备份双方行会文件</span>
+                                    </div>
+                                    <div class="surface-body">
+                                        <div class="field-grid">
+                                            <label class="field field-wide">
+                                                <span>目标行会</span>
+                                                <input class="text-input" @bind="guildAllianceTargetName" @bind:event="oninput" placeholder="目标行会名称" disabled="@isOperationBusy" />
+                                            </label>
+                                            <label class="field field-wide">
+                                                <span>处置原因</span>
+                                                <textarea class="text-input" rows="3" @bind="guildAllianceReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                            </label>
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="() => PrepareGuildAllianceAsync(true)" disabled="@(!CanPrepareGuildAlliance())">建立联盟</button>
+                                            <button class="secondary-button" @onclick="() => PrepareGuildAllianceAsync(false)" disabled="@(!CanPrepareGuildAlliance())">解除联盟</button>
+                                        </div>
+                                        @if (pendingAllianceChallenge is not null)
+                                        {
+                                            <div class="notice warning">@pendingAllianceChallenge.Summary</div>
+                                            <div class="page-actions">
+                                                <button class="action-button" @onclick="ConfirmGuildAllianceAsync" disabled="@isOperationBusy">确认调整联盟</button>
+                                                <button class="secondary-button" @onclick="CancelGuildAllianceChallenge" disabled="@isOperationBusy">取消</button>
+                                            </div>
+                                        }
+                                        @if (lastOperationResult is not null)
+                                        {
+                                            <div class="notice ok">@lastOperationResult.Message</div>
+                                        }
+                                    </div>
+                                </div>
+                            </Authorized>
+                            <NotAuthorized>
+                                <div class="muted">当前账号只能查看联盟关系，不能建立或解除联盟。</div>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                    <div>
+                        <div class="subpanel-header">
+                            <strong>行会战</strong>
+                            <span class="muted">@FormatCount(selectedDetail.WarGuilds.Count)</span>
+                        </div>
+                        @if (selectedDetail.WarGuilds.Count == 0)
+                        {
+                            <div class="empty">暂无行会战记录。</div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>敌对行会</th>
+                                            <th>剩余时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var war in selectedDetail.WarGuilds)
+                                        {
+                                            <tr>
+                                                <td>@FormatEmpty(war.GuildName)</td>
+                                                <td>@FormatDuration(war.RemainingMilliseconds)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                            <Authorized>
+                                <div class="subpanel">
+                                    <div class="subpanel-header">
+                                        <strong>行会战处置</strong>
+                                        <span class="muted">写入前自动备份双方行会文件</span>
+                                    </div>
+                                    <div class="surface-body">
+                                        <div class="field-grid">
+                                            <label class="field field-wide">
+                                                <span>目标行会</span>
+                                                <input class="text-input" @bind="guildWarTargetName" @bind:event="oninput" placeholder="目标行会名称" disabled="@isOperationBusy" />
+                                            </label>
+                                            <label class="field">
+                                                <span>持续分钟</span>
+                                                <input class="text-input" type="number" min="1" max="10080" @bind="guildWarDurationMinutes" disabled="@isOperationBusy" />
+                                            </label>
+                                            <label class="field field-wide">
+                                                <span>处置原因</span>
+                                                <textarea class="text-input" rows="3" @bind="guildWarReason" @bind:event="oninput" disabled="@isOperationBusy"></textarea>
+                                            </label>
+                                        </div>
+                                        <div class="toolbar">
+                                            <button class="secondary-button" @onclick="() => PrepareGuildWarAsync(true)" disabled="@(!CanPrepareGuildWar(true))">发起行会战</button>
+                                            <button class="secondary-button" @onclick="() => PrepareGuildWarAsync(false)" disabled="@(!CanPrepareGuildWar(false))">结束行会战</button>
+                                        </div>
+                                        @if (pendingWarChallenge is not null)
+                                        {
+                                            <div class="notice warning">@pendingWarChallenge.Summary</div>
+                                            <div class="page-actions">
+                                                <button class="action-button" @onclick="ConfirmGuildWarAsync" disabled="@isOperationBusy">确认调整行会战</button>
+                                                <button class="secondary-button" @onclick="CancelGuildWarChallenge" disabled="@isOperationBusy">取消</button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </Authorized>
+                            <NotAuthorized>
+                                <div class="muted">当前账号只能查看行会战记录，不能发起或结束行会战。</div>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (selectedDetail.Warnings.Count > 0)
+        {
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>风险提示</h2>
+                    <span class="muted">@selectedDetail.Warnings.Count 条</span>
+                </div>
+                <div class="surface-body">
+                    @foreach (var warning in selectedDetail.Warnings)
+                    {
+                        <div class="notice warning">@warning</div>
+                    }
+                </div>
+            </div>
+        }
+    }
+}
+
+@code {
+    private const string GuildRankOperationAdd = "Add";
+    private const string GuildRankOperationRename = "Rename";
+    private const string GuildRankOperationDelete = "Delete";
+
+    private AdminGuildSocialOverviewDto? overview;
+    private AdminGuildDetailDto? selectedDetail;
+    private string keyword = string.Empty;
+    private int take = 50;
+    private string? error;
+    private string? notice;
+    private bool isBusy;
+    private bool isOperationBusy;
+    private string guildCreateName = string.Empty;
+    private string guildCreateChiefName = string.Empty;
+    private string guildCreateReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingCreateChallenge;
+    private AdminGuildCreateRequestDto? pendingCreateRequest;
+    private string guildNoticeText = string.Empty;
+    private string guildNoticeReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingNoticeChallenge;
+    private AdminGuildNoticeUpdateRequestDto? pendingNoticeRequest;
+    private int guildConfigBuildPoint;
+    private int guildConfigAurae;
+    private int guildConfigStability;
+    private int guildConfigFlourishing;
+    private int guildConfigChiefItemCount;
+    private long guildConfigExperience;
+    private string guildConfigReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingConfigChallenge;
+    private AdminGuildConfigUpdateRequestDto? pendingConfigRequest;
+    private string guildDisbandReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingDisbandChallenge;
+    private AdminGuildDisbandRequestDto? pendingDisbandRequest;
+    private string guildAllianceTargetName = string.Empty;
+    private string guildAllianceReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingAllianceChallenge;
+    private AdminGuildAllianceUpdateRequestDto? pendingAllianceRequest;
+    private string guildWarTargetName = string.Empty;
+    private int guildWarDurationMinutes = 60;
+    private string guildWarReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingWarChallenge;
+    private AdminGuildWarUpdateRequestDto? pendingWarRequest;
+    private string guildMemberName = string.Empty;
+    private int guildMemberTargetRankNo;
+    private string guildMemberReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingMemberRankChallenge;
+    private AdminGuildMemberRankUpdateRequestDto? pendingMemberRankRequest;
+    private string guildMemberManageName = string.Empty;
+    private int guildMemberManageRankNo;
+    private string guildMemberManageReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingMemberChallenge;
+    private AdminGuildMemberUpdateRequestDto? pendingMemberRequest;
+    private string guildRankOperation = GuildRankOperationAdd;
+    private int guildRankNo;
+    private string guildRankName = string.Empty;
+    private int guildRankMoveMembersToRankNo;
+    private string guildRankReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingRankChallenge;
+    private AdminGuildRankUpdateRequestDto? pendingRankRequest;
+    private AdminGuildOperationResultDto? lastOperationResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchAsync();
+    }
+
+    private Task ReloadAsync()
+    {
+        return SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        isBusy = true;
+        error = null;
+        try
+        {
+            var selectedGuildName = selectedDetail?.Guild.GuildName;
+            overview = await Http.GetFromJsonAsync<AdminGuildSocialOverviewDto>(
+                "/api/admin/guilds?keyword=" + Uri.EscapeDataString(keyword ?? string.Empty)
+                + "&take=" + take.ToString(CultureInfo.InvariantCulture));
+            if (overview is null)
+            {
+                throw new InvalidOperationException("未收到行会查询结果。");
+            }
+
+            if (!string.IsNullOrWhiteSpace(selectedGuildName)
+                && overview.Items.Any(item => string.Equals(item.GuildName, selectedGuildName, StringComparison.OrdinalIgnoreCase)))
+            {
+                await LoadGuildAsync(selectedGuildName, clearError: false);
+            }
+            else if (selectedDetail is not null)
+            {
+                selectedDetail = null;
+                ResetAllianceFields();
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task LoadGuildAsync(string guildName, bool clearError = true)
+    {
+        if (string.IsNullOrWhiteSpace(guildName))
+        {
+            return;
+        }
+
+        isBusy = true;
+        if (clearError)
+        {
+            error = null;
+        }
+
+        try
+        {
+            selectedDetail = await Http.GetFromJsonAsync<AdminGuildDetailDto>("/api/admin/guilds/" + Uri.EscapeDataString(guildName));
+            if (selectedDetail is null)
+            {
+                throw new InvalidOperationException("未收到行会详情。");
+            }
+
+            ResetAllianceFields();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void ResetAllianceFields()
+    {
+        guildNoticeText = selectedDetail is null ? string.Empty : string.Join(Environment.NewLine, selectedDetail.Notices);
+        guildNoticeReason = string.Empty;
+        pendingNoticeChallenge = null;
+        pendingNoticeRequest = null;
+        guildConfigBuildPoint = selectedDetail?.Guild.BuildPoint ?? 0;
+        guildConfigAurae = selectedDetail?.Guild.Aurae ?? 0;
+        guildConfigStability = selectedDetail?.Guild.Stability ?? 0;
+        guildConfigFlourishing = selectedDetail?.Guild.Flourishing ?? 0;
+        guildConfigChiefItemCount = selectedDetail?.Guild.ChiefItemCount ?? 0;
+        guildConfigExperience = selectedDetail?.Guild.Experience ?? 0;
+        guildConfigReason = string.Empty;
+        pendingConfigChallenge = null;
+        pendingConfigRequest = null;
+        guildAllianceTargetName = selectedDetail?.AllyGuilds.FirstOrDefault()?.GuildName ?? string.Empty;
+        guildAllianceReason = string.Empty;
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        guildWarTargetName = selectedDetail?.WarGuilds.FirstOrDefault()?.GuildName ?? string.Empty;
+        guildWarDurationMinutes = 60;
+        guildWarReason = string.Empty;
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        guildMemberName = GetGuildMembers(selectedDetail).FirstOrDefault() ?? string.Empty;
+        guildMemberTargetRankNo = selectedDetail?.Ranks.FirstOrDefault()?.RankNo ?? 0;
+        guildMemberReason = string.Empty;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        guildMemberManageName = string.Empty;
+        guildMemberManageRankNo = selectedDetail?.Ranks.FirstOrDefault()?.RankNo ?? 0;
+        guildMemberManageReason = string.Empty;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        guildRankOperation = GuildRankOperationAdd;
+        guildRankNo = GetNextGuildRankNo(selectedDetail);
+        guildRankName = string.Empty;
+        guildRankMoveMembersToRankNo = selectedDetail?.Ranks.FirstOrDefault()?.RankNo ?? 0;
+        guildRankReason = string.Empty;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        guildDisbandReason = string.Empty;
+        pendingDisbandChallenge = null;
+        pendingDisbandRequest = null;
+        lastOperationResult = null;
+    }
+
+    private void ClearPendingOperationChallenges()
+    {
+        pendingCreateChallenge = null;
+        pendingCreateRequest = null;
+        pendingNoticeChallenge = null;
+        pendingNoticeRequest = null;
+        pendingConfigChallenge = null;
+        pendingConfigRequest = null;
+        pendingDisbandChallenge = null;
+        pendingDisbandRequest = null;
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+    }
+
+    private bool CanPrepareGuildCreate()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && !string.IsNullOrWhiteSpace(guildCreateName)
+            && !string.IsNullOrWhiteSpace(guildCreateChiefName)
+            && !string.IsNullOrWhiteSpace(guildCreateReason);
+    }
+
+    private bool CanPrepareGuildNotice()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildFileExists
+            && !string.IsNullOrWhiteSpace(guildNoticeReason);
+    }
+
+    private async Task PrepareGuildNoticeAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        try
+        {
+            var notices = ParseNoticeLines(guildNoticeText);
+            var reason = NormalizeReason(guildNoticeReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingNoticeRequest = new AdminGuildNoticeUpdateRequestDto
+            {
+                Notices = notices,
+                Reason = reason
+            };
+            pendingNoticeChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Notice", selectedDetail.Guild.GuildName),
+                    Summary = "确认保存行会公告："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + notices.Count.ToString(CultureInfo.InvariantCulture) + " 条"
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildNoticeAsync()
+    {
+        if (selectedDetail is null || pendingNoticeChallenge is null || pendingNoticeRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/notice");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingNoticeChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingNoticeRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会公告维护失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会公告维护结果。");
+            notice = lastOperationResult.Message;
+            guildNoticeReason = string.Empty;
+            pendingNoticeChallenge = null;
+            pendingNoticeRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildNoticeChallenge()
+    {
+        pendingNoticeChallenge = null;
+        pendingNoticeRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildConfig()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildConfigExists
+            && guildConfigBuildPoint >= 0
+            && guildConfigAurae >= 0
+            && guildConfigStability >= 0
+            && guildConfigFlourishing >= 0
+            && guildConfigChiefItemCount >= 0
+            && guildConfigExperience >= 0
+            && !string.IsNullOrWhiteSpace(guildConfigReason);
+    }
+
+    private async Task PrepareGuildConfigAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        try
+        {
+            if (guildConfigBuildPoint < 0
+                || guildConfigAurae < 0
+                || guildConfigStability < 0
+                || guildConfigFlourishing < 0
+                || guildConfigChiefItemCount < 0
+                || guildConfigExperience < 0)
+            {
+                throw new InvalidOperationException("成长配置值不能小于 0。");
+            }
+
+            var reason = NormalizeReason(guildConfigReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingConfigRequest = new AdminGuildConfigUpdateRequestDto
+            {
+                BuildPoint = guildConfigBuildPoint,
+                Aurae = guildConfigAurae,
+                Stability = guildConfigStability,
+                Flourishing = guildConfigFlourishing,
+                ChiefItemCount = guildConfigChiefItemCount,
+                Experience = guildConfigExperience,
+                Reason = reason
+            };
+            pendingConfigChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Config", selectedDetail.Guild.GuildName),
+                    Summary = "确认保存行会成长配置："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / 建设度 " + guildConfigBuildPoint.ToString(CultureInfo.InvariantCulture)
+                        + " / 行会经验 " + guildConfigExperience.ToString(CultureInfo.InvariantCulture)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildConfigAsync()
+    {
+        if (selectedDetail is null || pendingConfigChallenge is null || pendingConfigRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/config");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingConfigChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingConfigRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会成长配置维护失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会成长配置维护结果。");
+            notice = lastOperationResult.Message;
+            guildConfigReason = string.Empty;
+            pendingConfigChallenge = null;
+            pendingConfigRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildConfigChallenge()
+    {
+        pendingConfigChallenge = null;
+        pendingConfigRequest = null;
+        error = null;
+    }
+
+    private async Task PrepareGuildCreateAsync()
+    {
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        try
+        {
+            var guildName = NormalizeGuildInput(guildCreateName, "行会名称不能为空。");
+            var chiefName = NormalizeMemberInput(guildCreateChiefName);
+            var reason = NormalizeReason(guildCreateReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingCreateRequest = new AdminGuildCreateRequestDto
+            {
+                GuildName = guildName,
+                ChiefName = chiefName,
+                Reason = reason
+            };
+            pendingCreateChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Create", guildName),
+                    Summary = "确认新建行会：" + FormatEmpty(guildName)
+                        + " / 掌门人 " + FormatEmpty(chiefName)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildCreateAsync()
+    {
+        if (pendingCreateChallenge is null || pendingCreateRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingCreateChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingCreateRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会新建失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会新建结果。");
+            notice = lastOperationResult.Message;
+            var createdGuildName = lastOperationResult.GuildName;
+            guildCreateName = string.Empty;
+            guildCreateChiefName = string.Empty;
+            guildCreateReason = string.Empty;
+            pendingCreateChallenge = null;
+            pendingCreateRequest = null;
+            await SearchAsync();
+            await LoadGuildAsync(createdGuildName, clearError: false);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildCreateChallenge()
+    {
+        pendingCreateChallenge = null;
+        pendingCreateRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildDisband()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildFileExists
+            && !string.IsNullOrWhiteSpace(guildDisbandReason);
+    }
+
+    private async Task PrepareGuildDisbandAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        try
+        {
+            var guildName = selectedDetail.Guild.GuildName;
+            var reason = NormalizeReason(guildDisbandReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingDisbandRequest = new AdminGuildDisbandRequestDto
+            {
+                Reason = reason
+            };
+            pendingDisbandChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Disband", guildName),
+                    Summary = "确认解散行会：" + FormatEmpty(guildName)
+                        + "；将删除本行会文件并清理其他行会引用；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildDisbandAsync()
+    {
+        if (selectedDetail is null || pendingDisbandChallenge is null || pendingDisbandRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var guildName = selectedDetail.Guild.GuildName;
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(guildName) + "/disband");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingDisbandChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingDisbandRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会解散失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会解散结果。");
+            notice = lastOperationResult.Message;
+            guildDisbandReason = string.Empty;
+            selectedDetail = null;
+            pendingDisbandChallenge = null;
+            pendingDisbandRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildDisbandChallenge()
+    {
+        pendingDisbandChallenge = null;
+        pendingDisbandRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildAlliance()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildFileExists
+            && !string.IsNullOrWhiteSpace(guildAllianceTargetName)
+            && !string.IsNullOrWhiteSpace(guildAllianceReason);
+    }
+
+    private async Task PrepareGuildAllianceAsync(bool isAllied)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        try
+        {
+            var targetName = NormalizeGuildInput(guildAllianceTargetName, "目标行会不能为空。");
+            if (string.Equals(selectedDetail.Guild.GuildName, targetName, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("不能与本行会建立联盟关系。");
+            }
+
+            var reason = NormalizeReason(guildAllianceReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingAllianceRequest = new AdminGuildAllianceUpdateRequestDto
+            {
+                AllyGuildName = targetName,
+                IsAllied = isAllied,
+                Reason = reason
+            };
+            pendingAllianceChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Alliance", selectedDetail.Guild.GuildName),
+                    Summary = "确认" + (isAllied ? "建立" : "解除") + "行会联盟："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + FormatEmpty(targetName)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildAllianceAsync()
+    {
+        if (selectedDetail is null || pendingAllianceChallenge is null || pendingAllianceRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/alliances");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingAllianceChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingAllianceRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会联盟调整失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会联盟调整结果。");
+            notice = lastOperationResult.Message;
+            pendingAllianceChallenge = null;
+            pendingAllianceRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildAllianceChallenge()
+    {
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildWar(bool isWarActive)
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildFileExists
+            && (!isWarActive || guildWarDurationMinutes is >= 1 and <= 10_080)
+            && !string.IsNullOrWhiteSpace(guildWarTargetName)
+            && !string.IsNullOrWhiteSpace(guildWarReason);
+    }
+
+    private async Task PrepareGuildWarAsync(bool isWarActive)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        try
+        {
+            var targetName = NormalizeGuildInput(guildWarTargetName, "目标行会不能为空。");
+            if (string.Equals(selectedDetail.Guild.GuildName, targetName, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("不能对本行会发起行会战。");
+            }
+
+            if (isWarActive && (guildWarDurationMinutes < 1 || guildWarDurationMinutes > 10_080))
+            {
+                throw new InvalidOperationException("行会战持续时间必须在 1 分钟到 10080 分钟之间。");
+            }
+
+            var reason = NormalizeReason(guildWarReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingWarRequest = new AdminGuildWarUpdateRequestDto
+            {
+                TargetGuildName = targetName,
+                IsWarActive = isWarActive,
+                DurationMinutes = isWarActive ? guildWarDurationMinutes : 0,
+                Reason = reason
+            };
+            pendingWarChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("War", selectedDetail.Guild.GuildName),
+                    Summary = "确认" + (isWarActive ? "发起" : "结束") + "行会战："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + FormatEmpty(targetName)
+                        + (isWarActive ? " / " + guildWarDurationMinutes.ToString(CultureInfo.InvariantCulture) + " 分钟" : string.Empty)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildWarAsync()
+    {
+        if (selectedDetail is null || pendingWarChallenge is null || pendingWarRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/wars");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingWarChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingWarRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会战调整失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会战调整结果。");
+            notice = lastOperationResult.Message;
+            pendingWarChallenge = null;
+            pendingWarRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildWarChallenge()
+    {
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildMemberRank()
+    {
+        return !isBusy
+            && !isOperationBusy
+            && selectedDetail is not null
+            && selectedDetail.Guild.GuildFileExists
+            && selectedDetail.Ranks.Any(rank => rank.RankNo == guildMemberTargetRankNo)
+            && !string.IsNullOrWhiteSpace(guildMemberName)
+            && !string.IsNullOrWhiteSpace(guildMemberReason);
+    }
+
+    private async Task PrepareGuildMemberRankAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        try
+        {
+            var memberName = NormalizeMemberInput(guildMemberName);
+            var targetRank = selectedDetail.Ranks.FirstOrDefault(rank => rank.RankNo == guildMemberTargetRankNo)
+                ?? throw new InvalidOperationException("目标职位不存在。");
+            if (!selectedDetail.Ranks.Any(rank => rank.Members.Contains(memberName, StringComparer.OrdinalIgnoreCase)))
+            {
+                throw new InvalidOperationException("该成员不属于当前行会。");
+            }
+
+            var reason = NormalizeReason(guildMemberReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingMemberRankRequest = new AdminGuildMemberRankUpdateRequestDto
+            {
+                MemberName = memberName,
+                TargetRankNo = targetRank.RankNo,
+                Reason = reason
+            };
+            pendingMemberRankChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("MemberRank", selectedDetail.Guild.GuildName),
+                    Summary = "确认调整行会成员职位："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + FormatEmpty(memberName)
+                        + " -> " + FormatRankOption(targetRank)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildMemberRankAsync()
+    {
+        if (selectedDetail is null || pendingMemberRankChallenge is null || pendingMemberRankRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/members/rank");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingMemberRankChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingMemberRankRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "成员职位调整失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到成员职位调整结果。");
+            notice = lastOperationResult.Message;
+            pendingMemberRankChallenge = null;
+            pendingMemberRankRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildMemberRankChallenge()
+    {
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        error = null;
+    }
+
+    private bool CanPrepareGuildMember(bool isMemberActive)
+    {
+        if (isBusy
+            || isOperationBusy
+            || selectedDetail is null
+            || !selectedDetail.Guild.GuildFileExists
+            || string.IsNullOrWhiteSpace(guildMemberManageName)
+            || string.IsNullOrWhiteSpace(guildMemberManageReason))
+        {
+            return false;
+        }
+
+        return isMemberActive
+            ? selectedDetail.Ranks.Any(rank => rank.RankNo == guildMemberManageRankNo)
+            : selectedDetail.Ranks.Any(rank => rank.Members.Contains(guildMemberManageName, StringComparer.OrdinalIgnoreCase));
+    }
+
+    private async Task PrepareGuildMemberAsync(bool isMemberActive)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        try
+        {
+            var memberName = NormalizeMemberInput(guildMemberManageName);
+            var targetRank = selectedDetail.Ranks.FirstOrDefault(rank => rank.RankNo == guildMemberManageRankNo);
+            if (isMemberActive)
+            {
+                if (targetRank is null)
+                {
+                    throw new InvalidOperationException("目标职位不存在。");
+                }
+
+                if (selectedDetail.Ranks.Any(rank => rank.Members.Contains(memberName, StringComparer.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("成员已经在当前行会中。");
+                }
+            }
+            else if (!selectedDetail.Ranks.Any(rank => rank.Members.Contains(memberName, StringComparer.OrdinalIgnoreCase)))
+            {
+                throw new InvalidOperationException("该成员不属于当前行会。");
+            }
+
+            var reason = NormalizeReason(guildMemberManageReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingMemberRequest = new AdminGuildMemberUpdateRequestDto
+            {
+                MemberName = memberName,
+                RankNo = isMemberActive ? targetRank?.RankNo : null,
+                IsMemberActive = isMemberActive,
+                Reason = reason
+            };
+            pendingMemberChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Member", selectedDetail.Guild.GuildName),
+                    Summary = "确认" + (isMemberActive ? "新增" : "移除") + "行会成员："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + FormatEmpty(memberName)
+                        + (isMemberActive && targetRank is not null ? " -> " + FormatRankOption(targetRank) : string.Empty)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildMemberAsync()
+    {
+        if (selectedDetail is null || pendingMemberChallenge is null || pendingMemberRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/members");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingMemberChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingMemberRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会成员处置失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会成员处置结果。");
+            notice = lastOperationResult.Message;
+            pendingMemberChallenge = null;
+            pendingMemberRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildMemberChallenge()
+    {
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        error = null;
+    }
+
+    private void SetGuildRankOperation(string operation)
+    {
+        guildRankOperation = NormalizeGuildRankOperation(operation);
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        if (guildRankOperation == GuildRankOperationAdd)
+        {
+            guildRankNo = GetNextGuildRankNo(selectedDetail);
+            guildRankName = string.Empty;
+        }
+        else
+        {
+            var rank = selectedDetail?.Ranks.FirstOrDefault();
+            guildRankNo = rank?.RankNo ?? 0;
+            guildRankName = rank?.RankName ?? string.Empty;
+        }
+
+        guildRankMoveMembersToRankNo = selectedDetail?.Ranks.FirstOrDefault(rank => rank.RankNo != guildRankNo)?.RankNo ?? 0;
+    }
+
+    private bool CanPrepareGuildRank()
+    {
+        if (isBusy
+            || isOperationBusy
+            || selectedDetail is null
+            || !selectedDetail.Guild.GuildFileExists
+            || guildRankNo is < 0 or > 999
+            || string.IsNullOrWhiteSpace(guildRankReason))
+        {
+            return false;
+        }
+
+        var operation = NormalizeGuildRankOperation(guildRankOperation);
+        var rank = selectedDetail.Ranks.FirstOrDefault(item => item.RankNo == guildRankNo);
+        if (operation == GuildRankOperationAdd)
+        {
+            return rank is null && !string.IsNullOrWhiteSpace(guildRankName);
+        }
+
+        if (rank is null)
+        {
+            return false;
+        }
+
+        if (operation == GuildRankOperationRename)
+        {
+            return !string.IsNullOrWhiteSpace(guildRankName);
+        }
+
+        return rank.MemberCount == 0
+            || selectedDetail.Ranks.Any(item => item.RankNo == guildRankMoveMembersToRankNo && item.RankNo != guildRankNo);
+    }
+
+    private async Task PrepareGuildRankAsync()
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        lastOperationResult = null;
+        ClearPendingOperationChallenges();
+        pendingAllianceChallenge = null;
+        pendingAllianceRequest = null;
+        pendingWarChallenge = null;
+        pendingWarRequest = null;
+        pendingMemberRankChallenge = null;
+        pendingMemberRankRequest = null;
+        pendingMemberChallenge = null;
+        pendingMemberRequest = null;
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        try
+        {
+            var operation = NormalizeGuildRankOperation(guildRankOperation);
+            var rankNo = NormalizeGuildRankNo(guildRankNo);
+            var rank = selectedDetail.Ranks.FirstOrDefault(item => item.RankNo == rankNo);
+            string rankName;
+            int? moveMembersToRankNo = null;
+            if (operation == GuildRankOperationAdd)
+            {
+                if (rank is not null)
+                {
+                    throw new InvalidOperationException("职位号已经存在。");
+                }
+
+                rankName = NormalizeGuildRankName(guildRankName);
+            }
+            else if (operation == GuildRankOperationRename)
+            {
+                if (rank is null)
+                {
+                    throw new InvalidOperationException("职位不存在。");
+                }
+
+                rankName = NormalizeGuildRankName(guildRankName);
+            }
+            else
+            {
+                if (rank is null)
+                {
+                    throw new InvalidOperationException("职位不存在。");
+                }
+
+                rankName = string.Empty;
+                if (rank.MemberCount > 0)
+                {
+                    moveMembersToRankNo = NormalizeGuildRankNo(guildRankMoveMembersToRankNo);
+                    if (moveMembersToRankNo.Value == rankNo)
+                    {
+                        throw new InvalidOperationException("成员承接职位不能是被删除职位。");
+                    }
+
+                    if (!selectedDetail.Ranks.Any(item => item.RankNo == moveMembersToRankNo.Value))
+                    {
+                        throw new InvalidOperationException("成员承接职位不存在。");
+                    }
+                }
+            }
+
+            var reason = NormalizeReason(guildRankReason);
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingRankRequest = new AdminGuildRankUpdateRequestDto
+            {
+                Operation = operation,
+                RankNo = rankNo,
+                RankName = rankName,
+                MoveMembersToRankNo = moveMembersToRankNo,
+                Reason = reason
+            };
+            pendingRankChallenge = await SensitiveActionService.CreateChallengeAsync(
+                authState.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildGuildOperationTarget("Rank", selectedDetail.Guild.GuildName),
+                    Summary = "确认" + FormatGuildRankOperation(operation) + "："
+                        + FormatEmpty(selectedDetail.Guild.GuildName)
+                        + " / " + rankNo.ToString(CultureInfo.InvariantCulture)
+                        + (operation == GuildRankOperationDelete ? string.Empty : " " + rankName)
+                        + (moveMembersToRankNo.HasValue ? " / 成员迁移到 " + moveMembersToRankNo.Value.ToString(CultureInfo.InvariantCulture) : string.Empty)
+                        + "；原因：" + reason,
+                    Detail = reason
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private async Task ConfirmGuildRankAsync()
+    {
+        if (selectedDetail is null || pendingRankChallenge is null || pendingRankRequest is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/guilds/" + Uri.EscapeDataString(selectedDetail.Guild.GuildName) + "/ranks");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRankChallenge.ChallengeId);
+            request.Content = JsonContent.Create(pendingRankRequest);
+            using var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(message) ? "行会职位处置失败。" : message);
+            }
+
+            lastOperationResult = await response.Content.ReadFromJsonAsync<AdminGuildOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到行会职位处置结果。");
+            notice = lastOperationResult.Message;
+            pendingRankChallenge = null;
+            pendingRankRequest = null;
+            await SearchAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelGuildRankChallenge()
+    {
+        pendingRankChallenge = null;
+        pendingRankRequest = null;
+        error = null;
+    }
+
+    private bool IsSelected(AdminGuildListItemDto item)
+    {
+        return selectedDetail is not null
+            && string.Equals(selectedDetail.Guild.GuildName, item.GuildName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static MarkupString RenderFileStatus(AdminGuildListItemDto item)
+    {
+        var ok = item.GuildFileExists && item.GuildConfigExists;
+        var css = ok ? "status status-ok" : "status status-warning";
+        var text = ok ? "完整" : "缺项";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static MarkupString RenderStorageStatus(AdminGuildListItemDto item)
+    {
+        var css = item.StorageSupported ? "status status-ok" : "status status-warning";
+        var text = item.StorageItemCount > 0
+            ? item.StorageItemCount.ToString(CultureInfo.InvariantCulture) + " 件"
+            : "未接入";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static string FormatStorageSummary(AdminGuildStorageDto storage)
+    {
+        return storage.IsSupported
+            ? storage.ItemCount.ToString(CultureInfo.InvariantCulture) + " 件 / " + storage.Capacity.ToString(CultureInfo.InvariantCulture) + " 格"
+            : "未发现可解析仓库源";
+    }
+
+    private static string FormatFilePair(AdminGuildListItemDto item)
+    {
+        if (item.GuildFileExists && item.GuildConfigExists)
+        {
+            return "文件完整";
+        }
+
+        if (!item.GuildFileExists && !item.GuildConfigExists)
+        {
+            return "行会文件和成长配置均缺失";
+        }
+
+        return item.GuildFileExists ? "成长配置缺失" : "行会文件缺失";
+    }
+
+    private static string FormatRelationSummary(AdminGuildDetailDto detail)
+    {
+        return detail.AllyGuilds.Count.ToString(CultureInfo.InvariantCulture)
+            + " 联盟 / "
+            + detail.WarGuilds.Count.ToString(CultureInfo.InvariantCulture)
+            + " 战争";
+    }
+
+    private static string FormatMembers(IReadOnlyList<string> members)
+    {
+        if (members.Count == 0)
+        {
+            return "-";
+        }
+
+        var preview = members.Take(12).ToArray();
+        var suffix = members.Count > preview.Length
+            ? " 等 " + members.Count.ToString(CultureInfo.InvariantCulture) + " 人"
+            : string.Empty;
+        return string.Join(", ", preview) + suffix;
+    }
+
+    private static IEnumerable<string> GetGuildMembers(AdminGuildDetailDto? detail)
+    {
+        return detail?.Ranks
+            .SelectMany(static rank => rank.Members)
+            .Where(static member => !string.IsNullOrWhiteSpace(member))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(static member => member, StringComparer.OrdinalIgnoreCase)
+            ?? Enumerable.Empty<string>();
+    }
+
+    private static string FormatRankOption(AdminGuildRankDto rank)
+    {
+        var rankNo = rank.RankNo.ToString(CultureInfo.InvariantCulture);
+        return string.IsNullOrWhiteSpace(rank.RankName) ? rankNo : rankNo + " " + rank.RankName;
+    }
+
+    private static string FormatGuildRankOperation(string operation)
+    {
+        return NormalizeGuildRankOperation(operation) switch
+        {
+            GuildRankOperationAdd => "新增行会职位",
+            GuildRankOperationRename => "改名行会职位",
+            _ => "删除行会职位"
+        };
+    }
+
+    private static int GetNextGuildRankNo(AdminGuildDetailDto? detail)
+    {
+        var used = detail?.Ranks.Select(static rank => rank.RankNo).ToHashSet() ?? new HashSet<int>();
+        for (var rankNo = 0; rankNo <= 999; rankNo++)
+        {
+            if (!used.Contains(rankNo))
+            {
+                return rankNo;
+            }
+        }
+
+        return 999;
+    }
+
+    private static string FormatDuration(long milliseconds)
+    {
+        if (milliseconds <= 0)
+        {
+            return "-";
+        }
+
+        var span = TimeSpan.FromMilliseconds(milliseconds);
+        if (span.TotalHours >= 1)
+        {
+            return ((int)span.TotalHours).ToString(CultureInfo.InvariantCulture)
+                + " 小时 "
+                + span.Minutes.ToString(CultureInfo.InvariantCulture)
+                + " 分钟";
+        }
+
+        return span.Minutes.ToString(CultureInfo.InvariantCulture)
+            + " 分钟 "
+            + span.Seconds.ToString(CultureInfo.InvariantCulture)
+            + " 秒";
+    }
+
+    private static string FormatTime(DateTimeOffset? utc)
+    {
+        return utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatEmpty(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string FormatNumber(int value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatNumber(long value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatCount(int value)
+    {
+        return value <= 0 ? "无记录" : value.ToString(CultureInfo.InvariantCulture) + " 条";
+    }
+
+    private static string FormatBytes(long value)
+    {
+        if (value <= 0)
+        {
+            return "0 B";
+        }
+
+        if (value < 1024)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture) + " B";
+        }
+
+        return (value / 1024D).ToString("N1", CultureInfo.InvariantCulture) + " KB";
+    }
+
+    private static string NormalizeGuildInput(string? value, string emptyMessage)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException(emptyMessage);
+        }
+
+        if (normalized.Length > 64
+            || normalized.Any(char.IsControl)
+            || normalized.Contains('/')
+            || normalized.Contains('\\'))
+        {
+            throw new InvalidOperationException("行会名称长度或字符不符合要求。");
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeMemberInput(string? value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException("成员名称不能为空。");
+        }
+
+        if (normalized.Length > 64
+            || normalized.Any(char.IsControl)
+            || normalized.Contains('/')
+            || normalized.Contains('\\'))
+        {
+            throw new InvalidOperationException("成员名称长度或字符不符合要求。");
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeGuildRankOperation(string? value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        return normalized switch
+        {
+            GuildRankOperationAdd => GuildRankOperationAdd,
+            GuildRankOperationRename => GuildRankOperationRename,
+            GuildRankOperationDelete => GuildRankOperationDelete,
+            _ => GuildRankOperationAdd
+        };
+    }
+
+    private static int NormalizeGuildRankNo(int value)
+    {
+        if (value < 0 || value > 999)
+        {
+            throw new InvalidOperationException("职位号必须在 0 到 999 之间。");
+        }
+
+        return value;
+    }
+
+    private static string NormalizeGuildRankName(string? value)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException("职位名称不能为空。");
+        }
+
+        if (normalized.Length > 64 || normalized.Any(char.IsControl))
+        {
+            throw new InvalidOperationException("职位名称长度或字符不符合要求。");
+        }
+
+        return normalized;
+    }
+
+    private static string NormalizeReason(string? value)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new InvalidOperationException("处置原因不能为空。");
+        }
+
+        if (normalized.Length > 200)
+        {
+            throw new InvalidOperationException("处置原因不能超过 200 个字符。");
+        }
+
+        return normalized;
+    }
+
+    private static IReadOnlyList<string> ParseNoticeLines(string? value)
+    {
+        var normalized = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+        var lines = normalized
+            .Split('\n', StringSplitOptions.None)
+            .Select(static line => line.Trim())
+            .Where(static line => !string.IsNullOrWhiteSpace(line))
+            .ToArray();
+        if (lines.Length > 20)
+        {
+            throw new InvalidOperationException("行会公告最多只能保留 20 条。");
+        }
+
+        for (var index = 0; index < lines.Length; index++)
+        {
+            if (lines[index].Length > 200 || lines[index].Any(char.IsControl))
+            {
+                throw new InvalidOperationException("第 " + (index + 1).ToString(CultureInfo.InvariantCulture) + " 条公告长度或字符不符合要求。");
+            }
+        }
+
+        return lines;
+    }
+
+    private static string BuildGuildOperationTarget(string operation, string guildName)
+    {
+        return "Guild:" + (operation ?? string.Empty).Trim() + ":" + (guildName ?? string.Empty).Trim();
+    }
+}

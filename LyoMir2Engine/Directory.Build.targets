@@ -1,0 +1,24 @@
+<Project>
+  <!-- SDK 11.0.100 的 net472 静态资源任务混用了 10/11 版依赖。
+       VS 构建时预加载同一 SDK 自带的匹配版本，供 System.Text.Json 使用。 -->
+  <UsingTask TaskName="LyoLoadStaticWebAssetsAsyncInterfaces"
+             TaskFactory="CodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll"
+             Condition="'$(MSBuildRuntimeType)' == 'Full' And '$(NETCoreSdkVersion)' == '11.0.100'">
+    <ParameterGroup>
+      <AssemblyPath ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        System.Reflection.Assembly.LoadFrom(AssemblyPath);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="LyoLoadStaticWebAssetsAsyncInterfaces"
+          BeforeTargets="ResolveStaticWebAssetsConfiguration"
+          Condition="'$(LyoProtectedReferenceProject)' != 'true' And '$(MSBuildRuntimeType)' == 'Full' And '$(NETCoreSdkVersion)' == '11.0.100' And '$(UsingMicrosoftNETSdkStaticWebAssets)' == 'true'">
+    <LyoLoadStaticWebAssetsAsyncInterfaces
+      AssemblyPath="$(StaticWebAssetsSdkDirectoryRoot)..\..\DotnetTools\dotnet-format\BuildHost-net472\Microsoft.Bcl.AsyncInterfaces.dll" />
+  </Target>
+</Project>

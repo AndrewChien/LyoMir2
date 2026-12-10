@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "capturedDate": "2026-07-16",
+  "source": {
+    "runId": "20260716T113518364Z-21248-a56da50c",
+    "planSummaryPath": ".game-test/artifacts/20260716T113518364Z-21248-a56da50c/summary.json",
+    "planSummarySha256": "5E32D5FEF1C434C25B337D5F579993F93A1128549A28C0948CC612D8B17AB4D0",
+    "rawSummaryPath": ".game-test/artifacts/20260716T113518364Z-21248-a56da50c/operational-recovery/summary.json",
+    "rawSummarySha256": "3A2B9CFAD8DED4C2B882B3C472C057694D906CD90C3CD9A994D43FB0416EC326",
+    "repositoryHeadAtExecution": "c54af602",
+    "configuration": "Release",
+    "runtimeIdentifier": "win-x64"
+  },
+  "database": {
+    "product": "MariaDB",
+    "version": "11.4.5-MariaDB",
+    "portablePackage": "mariadb-11.4.5-winx64",
+    "archiveSha256": "B7C11D38657F16B837E68199D73670510AADB78F42DFA5D5FDEA31A7AAB342E3"
+  },
+  "scope": {
+    "topology": ["GameSvr", "DBSvr", "MariaDB", "validation ID server"],
+    "readiness": ["GameSvr admin HTTP", "DBSvr admin HTTP", "DBSvr role TCP", "MariaDB SELECT 1"],
+    "excludedScenarios": [
+      {
+        "id": "24-hour-full-server-soak",
+        "status": "excluded",
+        "reason": "cancelled by user on 2026-07-16"
+      }
+    ]
+  },
+  "gate": {
+    "passed": true,
+    "ownedProcessCleanupPassed": true,
+    "scenarioCount": 5,
+    "boundedFailureHardLimitMilliseconds": 15000
+  },
+  "scenarios": [
+    {
+      "id": "real-socket-disconnection-and-recovery",
+      "passed": true,
+      "measurements": {
+        "worldTickBeforeOutage": 122,
+        "worldTickDuringOutage": 133,
+        "dbRoleConnectionsAfterRecovery": 2
+      },
+      "assertions": [
+        "owned DBSvr process was killed after two real role-data connections existed",
+        "GameSvr remained ready and world Tick advanced while DBSvr was unavailable",
+        "save failed explicitly during outage",
+        "both role-data connections recovered on the original port",
+        "save, load and direct MariaDB row agreed after recovery"
+      ]
+    },
+    {
+      "id": "real-database-outage-and-recovery",
+      "passed": true,
+      "measurements": {
+        "worldTickBeforeOutage": 298,
+        "worldTickDuringOutage": 312,
+        "boundedFailureMilliseconds": 5127
+      },
+      "assertions": [
+        "owned MariaDB process was killed after the initial round trip",
+        "GameSvr and DBSvr remained alive and GameSvr world Tick advanced",
+        "write failed within the hard time limit",
+        "MariaDB restarted with the original datadir and port",
+        "save, load and direct SQL row agreed after recovery"
+      ]
+    },
+    {
+      "id": "production-style-process-restart-recovery",
+      "passed": true,
+      "measurements": {
+        "initialProcessId": 25320,
+        "restartedProcessId": 28144,
+        "dbRoleConnectionsAfterRestart": 2
+      },
+      "assertions": [
+        "owned GameSvr process was killed",
+        "a different GameSvr process became ready",
+        "DBSvr role-data connections recovered",
+        "pre-restart character data was loaded without divergence"
+      ]
+    },
+    {
+      "id": "cross-map-transaction-stage-gate",
+      "passed": true,
+      "measurements": {
+        "maps": 128,
+        "ticks": 512,
+        "replays": 4,
+        "executions": 65536,
+        "workers": 4,
+        "threads": 4,
+        "maxConcurrent": 4,
+        "maxPerMap": 1,
+        "messagesAccepted": 8192,
+        "messagesProcessed": 8192,
+        "transfers": 1024,
+        "routeSwitches": 1024
+      },
+      "deterministicHash": "0x4F5486FEE16EC315"
+    },
+    {
+      "id": "feature-and-checkpoint-rollback",
+      "passed": true,
+      "evidence": [
+        "tests/Performance/Baselines/m10-capacity-fault-recovery-rollback-drill-20260714.json",
+        "tests/Performance/Baselines/m10-capacity-fault-recovery-rollback-drill-20260714.md"
+      ]
+    }
+  ],
+  "rawArtifactHashes": [
+    {"file": "automation-input.json", "length": 2362, "sha256": "0F8D6964C631120E56560439050BCF97FB1675727CAF3668D992F46E0D2BB5A1"},
+    {"file": "cross-map-stage-gate.log", "length": 294, "sha256": "824CA41F61BFCAB8B92E3FB030D1105195F91F3EEEDD59C419CAAE5C65B33C2C"},
+    {"file": "dbsvr-initial.log", "length": 8867, "sha256": "8DBB6F00F74DFD879BA4E51790267687E02693F636D56D25544255655705A7CF"},
+    {"file": "dbsvr-restarted.log", "length": 7746, "sha256": "3F6E412580FE565E3AF91D4E8755195EC676BCC1AAE76711755F337C4804D12D"},
+    {"file": "gamesvr-initial.log", "length": 56483, "sha256": "EDA7DDF8218313FC57FC8AC9A3C3ACF5AB6ED5CF955ECC81E28B2588000792F4"},
+    {"file": "gamesvr-restarted.log", "length": 49560, "sha256": "5A86BEF639D0EF093AF59C814A8D79C25AEB746A534FE39C7E2A514285F85C8D"},
+    {"file": "mariadb-install.log", "length": 63, "sha256": "E1937325809791A4F8467899284B2E59E252387D25B24161C65794A5A93CCBD5"},
+    {"file": "mariadb.log", "length": 4456, "sha256": "1435034A9134FA6B280164C0497A15ADF99613AC5C3FB6278C73C0562B7E9CBF"},
+    {"file": "runner.stderr.log", "length": 0, "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"},
+    {"file": "runner.stdout.log", "length": 2657, "sha256": "76E977BCDC2D1E06DF74C07C4A02A79E79AED6221490D4A3858165BE2035E78B"},
+    {"file": "summary.json", "length": 6354, "sha256": "3A2B9CFAD8DED4C2B882B3C472C057694D906CD90C3CD9A994D43FB0416EC326"}
+  ]
+}

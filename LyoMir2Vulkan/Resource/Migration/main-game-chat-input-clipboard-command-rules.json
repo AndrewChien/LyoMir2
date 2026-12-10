@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移旧 TDxCustomEdit.KeyPressEx 在 DEdChat 上的 Ctrl+A/C/V/X、右键编辑菜单命令、密码态剪切/复制拦截，以及粘贴时按 MaxLength=255 的 GBK 字节裁剪。",
+  "status": "main_game_chat_input_clipboard_command_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成聊天输入框：IME、选区、光标、右键菜单、历史、私聊回复、密码遮罩、频道前缀、展开聊天窗口和滚动条联动。",
+      "完成聊天频道、输入限制、历史、滚动、私聊、复制粘贴、频道颜色、系统消息上下屏和聊天滚轮/滚动条联动。"
+    ],
+    "checked": false,
+    "reason": "本轮只收口聊天输入剪贴板命令的旧门控和运行时接入；IME 组合窗口、ANSI 字节光标/选区、旧 TDHint 自绘菜单、DBChat/DBChatWin/DMBChat 控件树和完整频道链路仍未迁移完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "1545-1558",
+      "summary": "DEdChat 初始化 MaxLength=255、FRightClick=True，并显示 Ctrl+上下浏览历史提示。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3362-3425",
+      "summary": "TDxCustomEdit.KeyPressEx 在非 NumberOnly 下处理 Ctrl+V，先删除选区，再按 FMaxLength-AnsiTextLength+选区长度裁剪 Clipboard.AsText。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3427-3477",
+      "summary": "Ctrl+C/Ctrl+X 只有 FPasswordChar=#0、Caption 非空且存在选区时才写剪贴板；Ctrl+X 同时删除选区；Ctrl+A 选中整段 ANSI 文本。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3479-3495",
+      "summary": "Ctrl+Backspace/DeleteSelection 分支仅在存在选区时删除选中范围。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyChatInputEditRules.cs",
+      "summary": "新增聊天输入编辑命令结果、Ctrl 控制字符映射、密码态菜单门控和剪切/复制/粘贴/删除选区/全选的纯规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "关闭聊天 IME TextBox 默认快捷键；右键菜单和 Ctrl+A/C/V/X 快捷键统一调用旧规则，粘贴时先按 255 GBK 字节裁剪，再同步 _uiChatInput 与 TextBox 选区。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展聊天输入编辑规则测试，覆盖密码态禁止剪切/复制、粘贴裁剪、剪切剪贴板内容和全选结果。"
+    },
+    {
+      "file": "Resource/Migration/main-game-chat-input-edit-context-limit-rules.json",
+      "summary": "更新旧编辑菜单阶段记录中过期的 WinForms 剪贴板说明。"
+    }
+  ],
+  "coveredState": [
+    "Ctrl+A/C/V/X 和右键菜单命令在聊天输入活动时由旧规则层处理。",
+    "密码遮罩态下剪切和复制不写入剪贴板。",
+    "粘贴替换选区时按旧 MaxLength=255 的 GBK 字节预算裁剪。",
+    "剪切会写入选中文本并删除选区，删除选区不写剪贴板。",
+    "全选会把当前 TextBox 选区覆盖为完整文本范围。"
+  ],
+  "verification": {
+    "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "result": "passed",
+    "passedChecks": 449
+  },
+  "notCompleted": [
+    "聊天输入仍借 WinForms TextBox 承载 IME 组合、真实光标移动和系统选区，不是完整 TDxCustomEdit 控件树。",
+    "旧 ANSI 字节级 FCurPos、FSelStart、FSelEnd 与 Vulkan DirectPaint 选区底色仍未完整替换运行时 TextBox 行为。",
+    "TDHint 右键菜单仍用 WinForms ContextMenuStrip 承接，尚未迁入旧控件树、自绘、透明命中、遮挡冒泡和点击音。",
+    "DBChat/DBChatWin/DMBChat 控件树、频道页、聊天记录窗口联动和系统消息全链路仍待继续迁移。"
+  ]
+}

@@ -1,0 +1,3740 @@
+@page "/modules/backups"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Net.Http.Json
+@inject IAdminAuditLogMaintenance AuditLogMaintenance
+@inject IAdminAuditLogReader AuditLogReader
+@inject IAdminBackupHistoryReader BackupHistoryReader
+@inject IAdminFeatureCatalogService CatalogService
+@inject IAdminStartupCheckService StartupCheckService
+@inject AdminProjectOptions AdminOptions
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject GameServerRuntimeProxyService RuntimeProxyService
+@inject HttpClient Http
+
+<PageTitle>备份中心</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>备份中心</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+        <Authorized>
+            <div class="toolbar">
+                <button class="secondary-button" @onclick="PrepareRobotConfigBackupAsync" disabled="@isBusy">备份假人配置</button>
+                <button class="secondary-button" @onclick="PrepareRuntimeConfigBackupAsync" disabled="@isBusy">备份运行配置</button>
+                <button class="secondary-button" @onclick="PrepareAdminSecurityConfigBackupAsync" disabled="@isBusy">备份安全配置</button>
+                <button class="secondary-button" @onclick="PrepareEnvirConfigBackupAsync" disabled="@isBusy">备份 Envir 配置</button>
+                <button class="secondary-button" @onclick="PrepareSqliteDatabaseBackupAsync" disabled="@isBusy">备份 SQLite 数据库</button>
+                <button class="secondary-button" @onclick="PrepareMySqlDatabaseBackupAsync" disabled="@isBusy">备份 MySQL 数据库</button>
+            </div>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="metric-grid">
+    <div class="metric">
+        <div class="metric-label">最近恢复点</div>
+        <div class="metric-value">@runtimeSnapshots.Count</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">最近配置备份记录</div>
+        <div class="metric-value">@configBackupEntries.Count</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">备份历史文件</div>
+        <div class="metric-value">@(backupHistory?.Items.Count ?? 0)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">可回滚类别</div>
+        <div class="metric-value">@GetRollbackSupportedCount()</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">提示动作</div>
+        <div class="metric-value">13</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">配置备份入口</div>
+        <div class="metric-value">已接入</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">配置恢复入口</div>
+        <div class="metric-value">部分接入</div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>备份目录历史</h2>
+        <span class="muted">只读浏览备份目录内真实存在的文件</span>
+    </div>
+    @if (backupHistory is null || backupHistory.Items.Count == 0)
+    {
+        <div class="surface-body">
+            <AdminStatePanel RenderSurface="false"
+                             State="empty"
+                             Title="暂无备份历史"
+                             Message="当前备份目录内还没有可展示的历史备份文件。" />
+        </div>
+    }
+    else
+    {
+        <div class="surface-body">
+            <div class="toolbar">
+                <input class="text-input" @bind="backupHistoryFilter" @bind:event="oninput" placeholder="按批次或备份文件筛选" />
+                <select class="text-input" @bind="backupHistoryKindFilter">
+                    @foreach (var option in GetBackupHistoryKindOptions())
+                    {
+                        <option value="@option">@option</option>
+                    }
+                </select>
+            </div>
+            <div class="muted">备份根目录：@backupHistory.BackupRoot</div>
+            <div class="muted">当前显示最近 @backupHistory.Items.Count 个备份文件，筛选后显示 @FilteredBackupHistoryItems.Count 个；配置文件恢复请从“配置备份列表”先预览再执行。</div>
+            <div class="muted">@GetBackupHistorySummary()</div>
+        </div>
+        @if (FilteredBackupHistoryItems.Count == 0)
+        {
+            <div class="surface-body">
+                <AdminStatePanel RenderSurface="false"
+                                 State="empty"
+                                 Title="筛选结果为空"
+                                 Message="当前筛选条件下没有匹配的备份历史文件。" />
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>批次</th>
+                            <th>类别</th>
+                            <th>文件数</th>
+                            <th>大小</th>
+                            <th>最近时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetBackupHistoryBatchRows())
+                        {
+                            <tr>
+                                <td>@item.BatchName</td>
+                                <td>@item.BackupKind</td>
+                                <td>@item.FileCount</td>
+                                <td>@FormatSize(item.SizeBytes)</td>
+                                <td>@item.LatestAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>类别</th>
+                        <th>批次</th>
+                        <th>备份文件</th>
+                        <th>大小</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in FilteredBackupHistoryItems)
+                    {
+                        <tr>
+                            <td>@item.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.BackupKind</td>
+                            <td>@item.BatchName</td>
+                            <td class="code-cell">@item.RelativePath</td>
+                            <td>@FormatSize(item.SizeBytes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>配置备份列表</h2>
+            <span class="muted">按模块统一浏览真实已发生的配置备份</span>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <input class="text-input" @bind="configBackupFilter" @bind:event="oninput" placeholder="按对象、备份路径或执行人筛选" />
+                <select class="text-input" @bind="configBackupSourceFilter">
+                    @foreach (var option in GetConfigBackupSourceOptions())
+                    {
+                        <option value="@option">@option</option>
+                    }
+                </select>
+            </div>
+            <div class="muted">当前共识别 @configBackupEntries.Count 条配置备份记录，筛选后显示 @FilteredConfigBackupEntries.Count 条。</div>
+            <div class="muted">@GetConfigBackupSummary()</div>
+        </div>
+        @if (FilteredConfigBackupEntries.Count == 0)
+        {
+            <div class="surface-body">
+                <div class="empty">当前筛选条件下没有匹配的配置备份记录。</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>来源模块</th>
+                            <th>来源动作</th>
+                            <th>恢复目标</th>
+                            <th>备份文件</th>
+                            <th>执行人</th>
+                            <th>说明</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in FilteredConfigBackupEntries)
+                        {
+                            <tr>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.SourceModule</td>
+                                <td>@item.ActionName</td>
+                                <td class="code-cell">@GetConfigRestoreTargetDisplay(item)</td>
+                                <td class="code-cell">@item.BackupPath</td>
+                                <td>@item.Actor</td>
+                                <td>@item.Summary</td>
+                                <td>
+                                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                        <Authorized>
+                                            <button class="secondary-button" @onclick="() => PreviewConfigRestoreAsync(item)" disabled="@isBusy || !CanPreviewConfigRestore(item)">预览恢复</button>
+                                        </Authorized>
+                                        <NotAuthorized>
+                                            <span class="muted">只读</span>
+                                        </NotAuthorized>
+                                    </AuthorizeView>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>配置备份覆盖范围</h2>
+            <span class="muted">哪些模块已纳入统一列表，哪些还没有</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>模块</th>
+                        <th>当前覆盖</th>
+                        <th>来源动作</th>
+                        <th>页面可见结果</th>
+                        <th>当前缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetConfigBackupCoverageRows())
+                    {
+                        <tr>
+                            <td>@item.ModuleName</td>
+                            <td>@item.Status</td>
+                            <td>@item.Actions</td>
+                            <td>@item.VisibleResult</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>配置批次恢复</h2>
+        <span class="muted">同一备份批次内的已接入配置文件可跨模块整体预览后恢复</span>
+    </div>
+    @if (ConfigBackupBatchRestoreRows.Count == 0)
+    {
+        <div class="surface-body">
+            <div class="empty">当前还没有可按批次恢复的配置备份。</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>批次</th>
+                        <th>模块</th>
+                        <th>文件数</th>
+                        <th>可恢复</th>
+                        <th>最近时间</th>
+                        <th>说明</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ConfigBackupBatchRestoreRows)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.BatchName</td>
+                            <td>@item.SourceModule</td>
+                            <td>@item.FileCount</td>
+                            <td>@item.RestorableFileCount</td>
+                            <td>@item.LatestAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.Summary</td>
+                            <td>
+                                <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                    <Authorized>
+                                        <button class="secondary-button" @onclick="() => PreviewConfigBatchRestoreAsync(item)" disabled="@isBusy || item.RestorableFileCount == 0">预览批次恢复</button>
+                                    </Authorized>
+                                    <NotAuthorized>
+                                        <span class="muted">只读</span>
+                                    </NotAuthorized>
+                                </AuthorizeView>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (latestConfigBackup is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近配置备份结果</h2>
+            <span class="muted">@latestConfigBackup.ModuleName</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">生成时间：@latestConfigBackup.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">已备份 @latestConfigBackup.BackedUpFileCount 个文件，跳过 @latestConfigBackup.SkippedFileCount 个文件。</div>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>配置文件</th>
+                        <th>备份文件</th>
+                        <th>大小</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in latestConfigBackup.Files)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.SourcePath</td>
+                            <td class="code-cell">@item.BackupPath</td>
+                            <td>@FormatSize(item.SizeBytes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (configRestorePreview is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>配置恢复预览</h2>
+            <span class="muted">@configRestorePreview.ModuleName</span>
+        </div>
+        <div class="surface-body">
+            <div class="form-grid">
+                <label><span>恢复目标</span><input class="cell-input" value="@configRestorePreview.SourcePath" readonly /></label>
+                <label><span>备份文件</span><input class="cell-input" value="@configRestorePreview.BackupPath" readonly /></label>
+                <label><span>当前文件</span><input class="cell-input" value="@FormatExists(configRestorePreview.SourceExists)" readonly /></label>
+                <label><span>备份文件</span><input class="cell-input" value="@FormatExists(configRestorePreview.BackupExists)" readonly /></label>
+                <label><span>当前大小</span><input class="cell-input" value="@FormatSize(configRestorePreview.CurrentSizeBytes)" readonly /></label>
+                <label><span>备份大小</span><input class="cell-input" value="@FormatSize(configRestorePreview.BackupSizeBytes)" readonly /></label>
+                <label><span>当前行数</span><input class="cell-input" value="@configRestorePreview.CurrentLineCount" readonly /></label>
+                <label><span>备份行数</span><input class="cell-input" value="@configRestorePreview.BackupLineCount" readonly /></label>
+            </div>
+            <div class="notice warning">@configRestorePreview.DiffSummary</div>
+            <div class="muted">影响范围：@configRestorePreview.Impact</div>
+            @if (!configRestorePreview.CanRestore)
+            {
+                <div class="notice error">@configRestorePreview.BlockReason</div>
+            }
+            <div class="toolbar">
+                <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                    <Authorized>
+                        <button class="action-button" @onclick="PrepareConfigRestoreAsync" disabled="@isBusy || !configRestorePreview.CanRestore">恢复此配置</button>
+                    </Authorized>
+                </AuthorizeView>
+                <button class="secondary-button" @onclick="ClearConfigRestorePreview" disabled="@isBusy">取消预览</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (latestConfigRestore is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近配置恢复结果</h2>
+            <span class="muted">@latestConfigRestore.ModuleName</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">恢复时间：@latestConfigRestore.RestoredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">恢复目标：@latestConfigRestore.SourcePath</div>
+            <div class="muted">恢复前备份：@(latestConfigRestore.PreRestoreBackup?.BackupPath ?? "恢复前文件不存在，未生成当前文件备份。")</div>
+            <div class="muted">结果摘要：@latestConfigRestore.DiffSummary</div>
+        </div>
+    </div>
+}
+
+@if (configRestoreBatchPreview is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>配置批次恢复预览</h2>
+            <span class="muted">@configRestoreBatchPreview.ModuleName / @configRestoreBatchPreview.BatchName</span>
+        </div>
+        <div class="surface-body">
+            <div class="form-grid">
+                <label><span>文件数</span><input class="cell-input" value="@configRestoreBatchPreview.RequestedFileCount" readonly /></label>
+                <label><span>可恢复</span><input class="cell-input" value="@configRestoreBatchPreview.RestorableFileCount" readonly /></label>
+                <label><span>阻塞</span><input class="cell-input" value="@configRestoreBatchPreview.BlockedFileCount" readonly /></label>
+                <label><span>当前总大小</span><input class="cell-input" value="@FormatSize(configRestoreBatchPreview.CurrentSizeBytes)" readonly /></label>
+                <label><span>备份总大小</span><input class="cell-input" value="@FormatSize(configRestoreBatchPreview.BackupSizeBytes)" readonly /></label>
+            </div>
+            <div class="notice warning">@configRestoreBatchPreview.Impact</div>
+            @if (!configRestoreBatchPreview.CanRestore)
+            {
+                <div class="notice error">@configRestoreBatchPreview.BlockReason</div>
+            }
+            <div class="toolbar">
+                <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                    <Authorized>
+                        <button class="action-button" @onclick="PrepareConfigBatchRestoreAsync" disabled="@isBusy || !configRestoreBatchPreview.CanRestore">恢复本批次</button>
+                    </Authorized>
+                </AuthorizeView>
+                <button class="secondary-button" @onclick="ClearConfigBatchRestorePreview" disabled="@isBusy">取消预览</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>恢复目标</th>
+                        <th>当前文件</th>
+                        <th>当前行数</th>
+                        <th>备份行数</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in configRestoreBatchPreview.Files.Take(30))
+                    {
+                        <tr>
+                            <td class="code-cell">@item.SourcePath</td>
+                            <td>@FormatExists(item.SourceExists)</td>
+                            <td>@item.CurrentLineCount</td>
+                            <td>@item.BackupLineCount</td>
+                            <td>@(item.CanRestore ? "可恢复" : item.BlockReason)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (latestConfigRestoreBatch is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近配置批次恢复结果</h2>
+            <span class="muted">@latestConfigRestoreBatch.ModuleName / @latestConfigRestoreBatch.BatchName</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">恢复时间：@latestConfigRestoreBatch.RestoredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">已恢复 @latestConfigRestoreBatch.RestoredFileCount / @latestConfigRestoreBatch.RequestedFileCount 个配置文件。</div>
+            <div class="muted">结果摘要：@latestConfigRestoreBatch.Summary</div>
+        </div>
+    </div>
+}
+
+@if (latestDatabaseBackup is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近数据库备份结果</h2>
+            <span class="muted">@latestDatabaseBackup.Provider / @latestDatabaseBackup.DatabaseName</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">生成时间：@latestDatabaseBackup.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">已备份 @latestDatabaseBackup.BackedUpFileCount 个文件，跳过 @latestDatabaseBackup.SkippedFileCount 个文件。恢复前请先在数据库备份列表中执行演练。</div>
+            @if (latestDatabaseBackup.TableCount > 0 || latestDatabaseBackup.RowCount > 0)
+            {
+                <div class="muted">覆盖范围：@latestDatabaseBackup.TableCount 张表，@latestDatabaseBackup.RowCount 条数据。</div>
+            }
+            @if (latestDatabaseBackup.Tables.Count > 0)
+            {
+                <div class="muted">涉及表：@FormatTableNames(latestDatabaseBackup.Tables, 8)</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(latestDatabaseBackup.BackupScope) || !string.IsNullOrWhiteSpace(latestDatabaseBackup.Condition))
+            {
+                <div class="muted">备份范围：@latestDatabaseBackup.BackupScope；条件：@latestDatabaseBackup.Condition</div>
+            }
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>数据库文件</th>
+                        <th>备份文件</th>
+                        <th>大小</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in latestDatabaseBackup.Files)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.SourcePath</td>
+                            <td class="code-cell">@item.BackupPath</td>
+                            <td>@FormatSize(item.SizeBytes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>操作前快照来源列表</h2>
+        <span class="muted">只展示当前真实已接入来源</span>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>来源场景</th>
+                    <th>当前记录方式</th>
+                    <th>页面可见结果</th>
+                    <th>当前状态</th>
+                    <th>缺口</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in GetSnapshotLedgerRows())
+                {
+                    <tr>
+                        <td>@item.Scene</td>
+                        <td>@item.RecordMode</td>
+                        <td>@item.VisibleResult</td>
+                        <td>@item.Status</td>
+                        <td>@item.Gap</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>数据库备份与恢复准备度</h2>
+            <span class="muted">当前仅提供范围识别与风险提示</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>项目</th>
+                        <th>当前可见范围</th>
+                        <th>页面入口</th>
+                        <th>当前状态</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetDatabasePreparednessRows())
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td>@item.Scope</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Status</td>
+                            <td>@item.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>数据库影响与风险提示</h2>
+            <span class="muted">执行前必须人工评估</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>对象</th>
+                        <th>影响范围</th>
+                        <th>当前建议</th>
+                        <th>当前缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetDatabaseRiskRows())
+                    {
+                        <tr>
+                            <td>@item.Target</td>
+                            <td>@item.Impact</td>
+                            <td>@item.Advice</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>数据库备份列表</h2>
+            <span class="muted">只展示真实发生过的数据库备份</span>
+        </div>
+        @if (databaseBackupEntries.Count == 0)
+        {
+            <div class="surface-body">
+                <div class="empty">最近记录中还没有数据库备份记录。</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>数据库</th>
+                            <th>类型</th>
+                            <th>文件数</th>
+                            <th>表数</th>
+                            <th>行数</th>
+                            <th>覆盖表</th>
+                            <th>首个备份文件</th>
+                            <th>执行人</th>
+                            <th>恢复演练</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in databaseBackupEntries)
+                        {
+                            <tr>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.DatabaseName</td>
+                                <td>@item.Provider</td>
+                                <td>@item.FileCount</td>
+                                <td>@item.TableCount</td>
+                                <td>@item.RowCount</td>
+                                <td>@FormatTableNames(item.Tables, 4)</td>
+                                <td class="code-cell">@item.FirstBackupPath</td>
+                                <td>@item.Actor</td>
+                                <td>
+                                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                        <Authorized>
+                                            <button class="secondary-button" @onclick="() => ExecuteDatabaseRestoreDrillAsync(item)" disabled="@isBusy || string.IsNullOrWhiteSpace(item.FirstBackupPath)">演练</button>
+                                        </Authorized>
+                                        <NotAuthorized>
+                                            <span class="muted">只读</span>
+                                        </NotAuthorized>
+                                    </AuthorizeView>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>数据库备份覆盖范围</h2>
+            <span class="muted">当前支持与未支持能力</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>范围</th>
+                        <th>当前状态</th>
+                        <th>入口</th>
+                        <th>说明</th>
+                        <th>缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetDatabaseBackupCoverageRows())
+                    {
+                        <tr>
+                            <td>@item.Scope</td>
+                            <td>@item.Status</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Detail</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (latestDatabaseRestoreDrill is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近数据库恢复演练结果</h2>
+            <span class="muted">@latestDatabaseRestoreDrill.Provider / @latestDatabaseRestoreDrill.BackupKind</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">演练时间：@latestDatabaseRestoreDrill.DrilledAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">备份文件：@latestDatabaseRestoreDrill.BackupPath</div>
+            <div class="muted">文件大小：@FormatSize(latestDatabaseRestoreDrill.SizeBytes)，SHA256：@latestDatabaseRestoreDrill.Sha256</div>
+            <div class="muted">识别范围：@latestDatabaseRestoreDrill.TableCount 张表，@latestDatabaseRestoreDrill.RowCount 条数据/写入语句，@latestDatabaseRestoreDrill.StatementCount 条 SQL 语句。</div>
+            <div class="muted">检查状态：@latestDatabaseRestoreDrill.IntegrityStatus</div>
+            <div class="muted">结果摘要：@latestDatabaseRestoreDrill.Summary</div>
+            @if (!string.IsNullOrWhiteSpace(latestDatabaseRestoreDrill.DiffPreview.Summary))
+            {
+                <div class="@GetDatabaseRestoreDiffNoticeClass(latestDatabaseRestoreDrill.DiffPreview)">@latestDatabaseRestoreDrill.DiffPreview.Summary</div>
+                @if (latestDatabaseRestoreDrill.DiffPreview.Available && latestDatabaseRestoreDrill.DiffPreview.Tables.Count > 0)
+                {
+                    <div class="table-wrap compact-table">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>表</th>
+                                    <th>当前行数</th>
+                                    <th>备份行数</th>
+                                    <th>差异</th>
+                                    <th>影响</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in latestDatabaseRestoreDrill.DiffPreview.Tables.Take(12))
+                                {
+                                    <tr>
+                                        <td class="code-cell">@item.TableName</td>
+                                        <td>@FormatOptionalCount(item.CurrentRowCount)</td>
+                                        <td>@FormatOptionalCount(item.BackupRowCount)</td>
+                                        <td>@FormatOptionalCount(item.RowDelta)</td>
+                                        <td>@item.Status</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+            @if (latestDatabaseRestoreDrill.CanRestore)
+            {
+                var runningRestoreServices = GetRunningDatabaseRestoreServices();
+                <div class="@GetDatabaseRestoreServiceNoticeClass()">@BuildDatabaseRestoreServiceStopSummary(databaseRestoreAutoStopServices)</div>
+                @if (runningRestoreServices.Count > 0)
+                {
+                    <div class="table-wrap compact-table">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>仍在运行的服务</th>
+                                    <th>进程数</th>
+                                    <th>端口状态</th>
+                                    <th>停止顺序</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var service in runningRestoreServices.Take(8))
+                                {
+                                    <tr>
+                                        <td>@service.DisplayName</td>
+                                        <td>@service.ProcessCount</td>
+                                        <td>@service.PortStatusText</td>
+                                        <td>@service.StopOrder</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="notice warning">
+                        <label class="field">
+                            <span><input type="checkbox" @bind="databaseRestoreAutoStopServices" disabled="@isBusy" /> 恢复确认时按停止顺序自动停止仍在运行的受管服务</span>
+                        </label>
+                        <div class="muted">自动停服只会在弹框提示后执行；停服后仍有服务运行时恢复会继续被阻断，且不会在恢复后自动重启服务。</div>
+                    </div>
+                }
+            }
+            @if (latestDatabaseRestoreDrill.CanRestore)
+            {
+                <div class="notice warning">恢复会覆盖当前业务数据库或选中表；执行前会再次备份当前目标，并写入恢复记录。</div>
+                <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                    <Authorized>
+                        <button class="action-button" @onclick="PrepareDatabaseRestoreAsync" disabled="@isBusy">恢复此备份</button>
+                    </Authorized>
+                </AuthorizeView>
+            }
+            else
+            {
+                <div class="notice warning">当前备份不允许执行恢复：@latestDatabaseRestoreDrill.BlockReason</div>
+            }
+        </div>
+    </div>
+}
+
+@if (latestDatabaseRestore is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近数据库恢复结果</h2>
+            <span class="muted">@latestDatabaseRestore.Provider / @latestDatabaseRestore.BackupKind</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">恢复时间：@latestDatabaseRestore.RestoredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">备份文件：@latestDatabaseRestore.BackupPath</div>
+            <div class="muted">恢复前备份：@latestDatabaseRestore.PreRestoreBackups.Count 个文件。</div>
+            <div class="muted">执行范围：@latestDatabaseRestore.TableCount 张表，@latestDatabaseRestore.RowCount 条数据/写入语句，@latestDatabaseRestore.StatementCount 条 SQL。</div>
+            @if (latestDatabaseRestore.ServiceStopResult is not null)
+            {
+                <div class="@BuildBulkResultNoticeClass(latestDatabaseRestore.ServiceStopResult)">@BuildDatabaseRestoreServiceStopResultSummary(latestDatabaseRestore.ServiceStopResult)</div>
+            }
+            <div class="notice ok">@latestDatabaseRestore.Summary</div>
+        </div>
+        @if (latestDatabaseRestore.PreRestoreBackups.Count > 0)
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>恢复前对象</th>
+                            <th>恢复前备份文件</th>
+                            <th>大小</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in latestDatabaseRestore.PreRestoreBackups)
+                        {
+                            <tr>
+                                <td class="code-cell">@item.SourcePath</td>
+                                <td class="code-cell">@item.BackupPath</td>
+                                <td>@FormatSize(item.SizeBytes)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>按账号/角色备份</h2>
+        <span class="muted">导出角色主档、能力、技能、背包和仓库等关联数据</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <select class="text-input" @bind="databaseConditionBackupProvider" disabled="@isBusy">
+                <option value="SQLite">SQLite 主库</option>
+                <option value="MySQL">MySQL 业务库</option>
+            </select>
+            <select class="text-input" @bind="databaseConditionBackupKind" disabled="@isBusy">
+                <option value="CharacterName">角色名</option>
+                <option value="Account">账号</option>
+            </select>
+            <input class="text-input" @bind="databaseConditionBackupValue" @bind:event="oninput" placeholder="输入账号或角色名" disabled="@isBusy" />
+            <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                <Authorized>
+                    <button class="action-button" @onclick="PrepareDatabaseConditionalBackupAsync" disabled="@isBusy || string.IsNullOrWhiteSpace(databaseConditionBackupValue)">备份角色数据包</button>
+                </Authorized>
+                <NotAuthorized>
+                    <span class="muted">只读</span>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+        <div class="muted">账号条件会包含该账号下匹配到的未删除角色；角色名条件只导出对应角色。该操作只生成备份包，不执行恢复或数据库写入。</div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>按表备份</h2>
+        <span class="muted">导出选中的业务表，演练通过后可执行表级恢复</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <select class="text-input" @bind="databaseTableBackupProvider" disabled="@isBusy">
+                <option value="SQLite">SQLite 主库</option>
+                <option value="MySQL">MySQL 业务库</option>
+            </select>
+            <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                <Authorized>
+                    <button class="action-button" @onclick="PrepareDatabaseTableBackupAsync" disabled="@isBusy || SelectedDatabaseTableBackupTables.Count == 0">备份选中表</button>
+                </Authorized>
+                <NotAuthorized>
+                    <span class="muted">只读</span>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+        <div class="muted">已选择 @SelectedDatabaseTableBackupTables.Count 张表；单次最多 @MaxDatabaseTableBackupSelection 张。按表备份会进入数据库备份列表，演练通过后可执行恢复；按账号/角色数据包仍只用于核对和人工处置。</div>
+    </div>
+    @if (databaseTableSamples.Count == 0)
+    {
+        <div class="surface-body">
+            <div class="empty">当前没有可选择的业务表。</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>选择</th>
+                        <th>业务表</th>
+                        <th>业务域</th>
+                        <th>提供方范围</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in databaseTableSamples)
+                    {
+                        <tr>
+                            <td>
+                                <input type="checkbox"
+                                       checked="@IsDatabaseTableSelected(item.TableName)"
+                                       disabled="@isBusy"
+                                       @onchange="eventArgs => ToggleDatabaseTableBackupSelection(item.TableName, eventArgs)" />
+                            </td>
+                            <td class="code-cell">@item.TableName</td>
+                            <td>@item.Domain</td>
+                            <td>@item.ProviderScope</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>数据库范围识别样本</h2>
+        <span class="muted">仅展示当前后台已识别到的部分表与连接提示</span>
+    </div>
+    <div class="table-two-columns">
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>数据库表</th>
+                        <th>业务域</th>
+                        <th>提供方范围</th>
+                        <th>证据数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in databaseTableSamples)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.TableName</td>
+                            <td>@item.Domain</td>
+                            <td>@item.ProviderScope</td>
+                            <td>@item.EvidenceCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>连接来源</th>
+                        <th>状态</th>
+                        <th>当前提示</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in databaseConnectionHints)
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td>@item.Status</td>
+                            <td>@item.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>中心说明</h2>
+        <span class="muted">配置备份 / 操作前快照 / 模块恢复 / 记录闭环</span>
+    </div>
+    <div class="surface-body">
+        <div class="muted">本页统一整理后台可用的备份与恢复能力，优先服务运营、客服和值班 GM 的安全操作，不提供源码级调试入口。</div>
+        <div class="muted">当前已接入旧功能已停用、运行态恢复点查看、基于恢复点的单项回滚、部分配置文件恢复，以及数据库备份演练后的受控恢复执行。</div>
+        <div class="muted">所有真正可执行的恢复动作都必须经过弹框提示，并由后台自动写入执行结果，便于后续核对与责任追踪。</div>
+        <div class="muted">业务数据跨模块恢复、更多业务条件备份和更多业务配置恢复仍未页面化，因此相关阶段条目继续保持未勾选。</div>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>备份范围总览</h2>
+            <span class="muted">配置 / 数据库 / 操作前快照</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>范围</th>
+                        <th>当前能力</th>
+                        <th>现有入口</th>
+                        <th>影响范围</th>
+                        <th>当前缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetBackupScopeRows())
+                    {
+                        <tr>
+                            <td>@item.ScopeName</td>
+                            <td>@item.Capability</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Impact</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>操作前快照说明</h2>
+            <span class="muted">当前系统行为</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>场景</th>
+                        <th>当前快照/备份</th>
+                        <th>结果反馈</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetPreOperationSnapshotRows())
+                    {
+                        <tr>
+                            <td>@item.Scene</td>
+                            <td>@item.CurrentBehavior</td>
+                            <td>@item.Feedback</td>
+                            <td>@item.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>备份能力清单</h2>
+            <span class="muted">当前接入范围</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>能力</th>
+                        <th>当前入口</th>
+                        <th>影响范围</th>
+                        <th>状态</th>
+                        <th>缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetBackupCapabilityRows())
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Scope</td>
+                            <td>@item.Status</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>恢复与回滚约束</h2>
+            <span class="muted">执行前须知</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>动作</th>
+                        <th>当前影响范围</th>
+                        <th>确认方式</th>
+                        <th>记录</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetRecoveryPolicyRows())
+                    {
+                        <tr>
+                            <td>@item.Action</td>
+                            <td>@item.Scope</td>
+                            <td>@item.Confirmation</td>
+                            <td>@item.Audit</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>恢复入口边界</h2>
+        <span class="muted">区分可执行恢复、只读核对和未接入能力</span>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>对象</th>
+                    <th>当前入口</th>
+                    <th>当前可执行性</th>
+                    <th>影响范围</th>
+                    <th>执行前要求</th>
+                    <th>当前结论</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in GetRecoveryEntryBoundaryRows())
+                {
+                    <tr>
+                        <td>@item.TargetName</td>
+                        <td class="code-cell">@item.Entry</td>
+                        <td>@item.Executability</td>
+                        <td>@item.Impact</td>
+                        <td>@item.Requirement</td>
+                        <td>@item.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>模块恢复矩阵</h2>
+            <span class="muted">按模块区分可执行恢复与只读观测</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>模块</th>
+                        <th>当前状态</th>
+                        <th>恢复入口</th>
+                        <th>影响范围</th>
+                        <th>确认与记录</th>
+                        <th>当前缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetModuleRecoveryRows())
+                    {
+                        <tr>
+                            <td>@item.ModuleName</td>
+                            <td>@item.Status</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Impact</td>
+                            <td>@item.Governance</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>影响范围提示</h2>
+            <span class="muted">执行恢复前先看清影响边界</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>恢复对象</th>
+                        <th>影响说明</th>
+                        <th>适用人群</th>
+                        <th>当前建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetRecoveryImpactRows())
+                    {
+                        <tr>
+                            <td>@item.TargetName</td>
+                            <td>@item.Impact</td>
+                            <td>@item.Audience</td>
+                            <td>@item.Advice</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>执行前确认清单</h2>
+            <span class="muted">恢复前必须逐项确认</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>动作类型</th>
+                        <th>确认时展示</th>
+                        <th>执行前应核对</th>
+                        <th>当前状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetRecoveryConfirmationRows())
+                    {
+                        <tr>
+                            <td>@item.ActionName</td>
+                            <td>@item.DisplayedSummary</td>
+                            <td>@item.Checkpoints</td>
+                            <td>@item.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="surface">
+        <div class="surface-header">
+            <h2>执行后记录说明</h2>
+            <span class="muted">结果如何被记录</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>动作类型</th>
+                        <th>执行结果内容</th>
+                        <th>当前查询入口</th>
+                        <th>当前缺口</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in GetRecoveryAuditRows())
+                    {
+                        <tr>
+                            <td>@item.ActionName</td>
+                            <td>@item.AuditContent</td>
+                            <td class="code-cell">@item.Entry</td>
+                            <td>@item.Gap</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="table-two-columns">
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近恢复点</h2>
+            <span class="muted">@runtimeSnapshots.Count 项</span>
+        </div>
+        @if (runtimeSnapshots.Count == 0)
+        {
+            <div class="surface-body">
+                <div class="empty">当前还没有运行态恢复点。</div>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>类别</th>
+                            <th>目标</th>
+                            <th>执行人</th>
+                            <th>动作</th>
+                            <th>恢复点</th>
+                            <th>摘要</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var snapshot in runtimeSnapshots)
+                        {
+                            <tr>
+                                <td>@snapshot.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@FormatSnapshotCategory(snapshot.Category)</td>
+                                <td class="code-cell">@snapshot.Target</td>
+                                <td>@snapshot.Actor</td>
+                                <td>@snapshot.Action</td>
+                                <td class="code-cell">@snapshot.SnapshotId</td>
+                                <td>@snapshot.Summary</td>
+                                <td>
+                                    <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                                        <Authorized>
+                                            <button class="action-button" @onclick="() => BeginRollbackAsync(snapshot)" disabled="@isBusy || !CanRollback(snapshot)">回滚</button>
+                                        </Authorized>
+                                        <NotAuthorized>
+                                            <span class="muted">只读</span>
+                                        </NotAuthorized>
+                                    </AuthorizeView>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (false && auditRestorePreview is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>结果区恢复预览</h2>
+            <span class="muted">@auditRestorePreview.BackupFileCount 个备份文件</span>
+        </div>
+        <div class="surface-body">
+            <div class="form-grid">
+                <label><span>备份目录</span><input class="cell-input" value="@auditRestorePreview.BackupDirectory" readonly /></label>
+                <label><span>记录目录</span><input class="cell-input" value="@auditRestorePreview.AuditLogRoot" readonly /></label>
+                <label><span>备份文件数</span><input class="cell-input" value="@auditRestorePreview.BackupFileCount" readonly /></label>
+                <label><span>当前文件数</span><input class="cell-input" value="@auditRestorePreview.CurrentFileCount" readonly /></label>
+                <label><span>备份大小</span><input class="cell-input" value="@FormatSize(auditRestorePreview.BackupSizeBytes)" readonly /></label>
+                <label><span>当前大小</span><input class="cell-input" value="@FormatSize(auditRestorePreview.CurrentSizeBytes)" readonly /></label>
+            </div>
+            <div class="notice warning">@auditRestorePreview.Impact</div>
+            @if (!auditRestorePreview.CanRestore)
+            {
+                <div class="notice error">@auditRestorePreview.BlockReason</div>
+            }
+            <div class="toolbar">
+                <AuthorizeView Policy="@AdminPermissionNames.BackupRestore">
+                    <Authorized>
+                        <button class="action-button" @onclick="PrepareAuditRestoreAsync" disabled="@isBusy || !auditRestorePreview.CanRestore">恢复结果区</button>
+                    </Authorized>
+                </AuthorizeView>
+                <button class="secondary-button" @onclick="ClearAuditRestorePreview" disabled="@isBusy">取消预览</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>文件</th>
+                        <th>当前状态</th>
+                        <th>备份状态</th>
+                        <th>当前大小</th>
+                        <th>备份大小</th>
+                        <th>备份 SHA256</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in auditRestorePreview.Files)
+                    {
+                        <tr>
+                            <td class="code-cell">@item.FileName</td>
+                            <td>@FormatExists(item.CurrentExists)</td>
+                            <td>@FormatExists(item.BackupExists)</td>
+                            <td>@FormatSize(item.CurrentSizeBytes)</td>
+                            <td>@FormatSize(item.BackupSizeBytes)</td>
+                            <td class="code-cell">@item.BackupSha256</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (false && latestAuditRestore is not null)
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近记录恢复结果</h2>
+            <span class="muted">@latestAuditRestore.RestoredFileCount 个文件</span>
+        </div>
+        <div class="surface-body">
+            <div class="muted">恢复时间：@latestAuditRestore.RestoredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
+            <div class="muted">备份目录：@latestAuditRestore.BackupDirectory</div>
+            <div class="muted">恢复前备份：@latestAuditRestore.PreRestoreBackups.Count 个文件。</div>
+            <div class="notice ok">@latestAuditRestore.Summary</div>
+        </div>
+        @if (latestAuditRestore.PreRestoreBackups.Count > 0)
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>恢复前对象</th>
+                            <th>恢复前备份文件</th>
+                            <th>大小</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in latestAuditRestore.PreRestoreBackups)
+                        {
+                            <tr>
+                                <td class="code-cell">@item.SourcePath</td>
+                                <td class="code-cell">@item.BackupPath</td>
+                                <td>@FormatSize(item.SizeBytes)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>恢复执行结果说明</h2>
+        <span class="muted">让运营与 GM 快速看懂本页动作结果</span>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>动作</th>
+                    <th>成功后页面反馈</th>
+                    <th>失败后页面反馈</th>
+                    <th>后续建议</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in GetRecoveryResultRows())
+                {
+                    <tr>
+                        <td>@item.ActionName</td>
+                        <td>@item.SuccessFeedback</td>
+                        <td>@item.FailureFeedback</td>
+                        <td>@item.FollowUp</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (pendingChallenge is not null)
+{
+    <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                              Busy="@isBusy"
+                              Title="确认执行"
+                              StatusText="待确认"
+                              Narrow="true"
+                              OnConfirm="ConfirmPendingActionAsync"
+                              OnCancel="CancelPendingAction">
+        <AdditionalContent>
+            @if (!string.IsNullOrWhiteSpace(GetPendingActionImpact()))
+            {
+                <div class="muted">影响范围：@GetPendingActionImpact()</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(GetPendingActionAuditHint()))
+            {
+                <div class="muted">执行结果：@GetPendingActionAuditHint()</div>
+            }
+            @if (pendingAction?.Kind == "database-restore" && !string.IsNullOrWhiteSpace(pendingAction.DatabaseRestoreServiceStopSummary))
+            {
+                <div class="@GetPendingDatabaseRestoreServiceNoticeClass()">@pendingAction.DatabaseRestoreServiceStopSummary</div>
+            }
+        </AdditionalContent>
+    </AdminSensitiveActionCard>
+}
+
+@code {
+    private const int MaxDatabaseTableBackupSelection = 12;
+
+    private IReadOnlyList<AdminRuntimeSnapshotRecordDto> runtimeSnapshots = Array.Empty<AdminRuntimeSnapshotRecordDto>();
+    private IReadOnlyList<BackupLedgerEntry> configBackupEntries = Array.Empty<BackupLedgerEntry>();
+    private IReadOnlyList<DatabaseBackupLedgerEntry> databaseBackupEntries = Array.Empty<DatabaseBackupLedgerEntry>();
+    private IReadOnlyList<AdminDatabaseTableDto> databaseTableSamples = Array.Empty<AdminDatabaseTableDto>();
+    private IReadOnlyList<AdminStartupCheckItemDto> databaseConnectionHints = Array.Empty<AdminStartupCheckItemDto>();
+    private AdminBackupHistoryPageDto? backupHistory;
+    private AdminAuditBackupDto? latestAuditBackup;
+    private AdminAuditRestorePreviewDto? auditRestorePreview;
+    private AdminAuditRestoreResultDto? latestAuditRestore;
+    private AdminConfigBackupResultDto? latestConfigBackup;
+    private AdminDatabaseBackupResultDto? latestDatabaseBackup;
+    private AdminDatabaseRestoreDrillResultDto? latestDatabaseRestoreDrill;
+    private AdminDatabaseRestoreResultDto? latestDatabaseRestore;
+    private AdminServiceControlOverviewDto? databaseRestoreServiceOverview;
+    private AdminConfigRestorePreviewDto? configRestorePreview;
+    private AdminConfigRestoreResultDto? latestConfigRestore;
+    private AdminConfigRestoreBatchPreviewDto? configRestoreBatchPreview;
+    private AdminConfigRestoreBatchResultDto? latestConfigRestoreBatch;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingBackupAction? pendingAction;
+    private string subtitle = "读取中...";
+    private string backupHistoryFilter = string.Empty;
+    private string backupHistoryKindFilter = "全部";
+    private string configBackupFilter = string.Empty;
+    private string configBackupSourceFilter = "全部";
+    private string databaseConditionBackupProvider = "SQLite";
+    private string databaseConditionBackupKind = "CharacterName";
+    private string databaseConditionBackupValue = string.Empty;
+    private string databaseTableBackupProvider = "SQLite";
+    private readonly HashSet<string> selectedDatabaseTableBackupTables = new(StringComparer.OrdinalIgnoreCase);
+    private string? error;
+    private string? notice;
+    private string? databaseRestoreServiceStatusError;
+    private bool databaseRestoreAutoStopServices;
+    private bool isBusy;
+
+    private IReadOnlyList<AdminBackupHistoryEntryDto> FilteredBackupHistoryItems => (backupHistory?.Items ?? Array.Empty<AdminBackupHistoryEntryDto>())
+        .Where(item => string.Equals(backupHistoryKindFilter, "全部", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(item.BackupKind, backupHistoryKindFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(item => string.IsNullOrWhiteSpace(backupHistoryFilter)
+            || item.BatchName.Contains(backupHistoryFilter, StringComparison.OrdinalIgnoreCase)
+            || item.RelativePath.Contains(backupHistoryFilter, StringComparison.OrdinalIgnoreCase)
+            || item.BackupPath.Contains(backupHistoryFilter, StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+
+    private IReadOnlyList<BackupLedgerEntry> FilteredConfigBackupEntries => configBackupEntries
+        .Where(item => string.Equals(configBackupSourceFilter, "全部", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(item.SourceModule, configBackupSourceFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(item => string.IsNullOrWhiteSpace(configBackupFilter)
+            || item.Target.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase)
+            || item.BatchName.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase)
+            || item.SourcePath.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase)
+            || item.BackupPath.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase)
+            || item.Actor.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase)
+            || item.ActionName.Contains(configBackupFilter, StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+
+    private IReadOnlyList<ConfigBackupBatchRestoreRow> ConfigBackupBatchRestoreRows => FilteredConfigBackupEntries
+        .Where(CanPreviewConfigRestore)
+        .Where(item => !string.IsNullOrWhiteSpace(item.BatchName))
+        .GroupBy(item => item.BatchName, StringComparer.OrdinalIgnoreCase)
+        .Select(group =>
+        {
+            var files = group.OrderBy(item => item.SourcePath, StringComparer.OrdinalIgnoreCase).ToArray();
+            var first = files[0];
+            var modules = files
+                .Select(item => item.SourceModule)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var moduleSummary = string.Join("、", modules);
+            var summary = modules.Length > 1
+                ? $"同一批次内跨 {modules.Length} 个配置模块、{files.Length} 个配置文件，可先整体预览差异摘要再恢复。"
+                : $"同一批次内 {files.Length} 个配置文件，可先整体预览差异摘要再恢复。";
+            return new ConfigBackupBatchRestoreRow(
+                first.BatchName,
+                moduleSummary,
+                files.Length,
+                files.Count(CanPreviewConfigRestore),
+                files.Max(item => item.OccurredAtUtc),
+                summary,
+                files);
+        })
+        .Where(item => item.FileCount > 1)
+        .OrderByDescending(item => item.LatestAtUtc)
+        .Take(20)
+        .ToArray();
+
+    private IReadOnlyList<AuditBackupBatchRow> AuditBackupBatchRows => (backupHistory?.Items ?? Array.Empty<AdminBackupHistoryEntryDto>())
+        .Where(static item => string.Equals(item.BackupKind, "旧备份", StringComparison.OrdinalIgnoreCase))
+        .GroupBy(static item => item.BatchName, StringComparer.OrdinalIgnoreCase)
+        .Select(static group =>
+        {
+            var files = group.ToArray();
+            var first = files[0];
+            return new AuditBackupBatchRow(
+                first.BatchName,
+                Path.GetDirectoryName(first.BackupPath) ?? string.Empty,
+                files.Length,
+                files.Sum(static item => item.SizeBytes),
+                files.Max(static item => item.CreatedAtUtc));
+        })
+        .OrderByDescending(static item => item.LatestAtUtc)
+        .Take(20)
+        .ToArray();
+
+    private IReadOnlyList<string> SelectedDatabaseTableBackupTables => selectedDatabaseTableBackupTables
+        .OrderBy(static item => item, StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var catalog = await CatalogService.GenerateAsync(CancellationToken.None);
+        var startupCheck = await StartupCheckService.CheckAsync(CancellationToken.None);
+        runtimeSnapshots = await RuntimeProxyService.GetRecentSnapshotsAsync(50, CancellationToken.None);
+        configBackupEntries = await LoadConfigBackupEntriesAsync();
+        databaseBackupEntries = await LoadDatabaseBackupEntriesAsync();
+        backupHistory = await BackupHistoryReader.GetRecentAsync(100, CancellationToken.None);
+        databaseTableSamples = catalog.DatabaseTables
+            .OrderBy(item => item.Domain, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.TableName, StringComparer.OrdinalIgnoreCase)
+            .Take(20)
+            .ToArray();
+        databaseConnectionHints = startupCheck.Items
+            .Where(item => string.Equals(item.Category, "数据库连接", StringComparison.OrdinalIgnoreCase))
+            .Take(12)
+            .ToArray();
+        subtitle = "统一整理配置备份、运行态恢复点和回滚入口";
+    }
+
+    private async Task PrepareAuditBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "audit-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "AuditLogs",
+                Summary = "即将备份后台结果区与 SQLite 旧数据。",
+                Detail = "该操作会复制记录 JSONL、SQLite 库及其附属文件，并写入新的执行结果。"
+            });
+    }
+
+    private async Task PreviewAuditRestoreAsync(AuditBackupBatchRow row)
+    {
+        if (string.IsNullOrWhiteSpace(row.BackupDirectory))
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        latestAuditRestore = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/audit/restore/preview");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminAuditRestorePreviewRequestDto
+            {
+                BackupDirectory = row.BackupDirectory
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "结果区恢复预览失败。");
+            }
+
+            auditRestorePreview = await response.Content.ReadFromJsonAsync<AdminAuditRestorePreviewDto>() ?? throw new InvalidOperationException("未收到结果区恢复预览。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareAuditRestoreAsync()
+    {
+        if (auditRestorePreview is null || !auditRestorePreview.CanRestore)
+        {
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "audit-restore",
+            AuditRestorePreview = auditRestorePreview
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = BuildAuditRestoreTarget(auditRestorePreview.BackupDirectory),
+                Summary = "即将恢复后台结果区。",
+                Detail = $"备份目录：{auditRestorePreview.BackupDirectory}；备份文件数：{auditRestorePreview.BackupFileCount}。执行前会备份当前旧文件，恢复后会追加 AuditRestore 执行结果。"
+            });
+    }
+
+    private async Task PrepareRobotConfigBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "robot-config-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RobotConfigs",
+                Summary = "即将备份当前假人配置文件。",
+                Detail = "该操作会复制假人配置中心当前识别到的受管配置文件和 RobotIni 模板，不会修改业务配置内容。"
+            });
+    }
+
+    private async Task PrepareRuntimeConfigBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "runtime-config-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RuntimeConfigs",
+                Summary = "即将备份服务端运行和业务配置文件。",
+                Detail = "该操作会复制 Build 目录下当前已存在的服务、网关、主引擎业务 .conf/.ini，以及受管 MiniResSrv/Config.json，不会修改业务配置内容；恢复前可先预览差异并弹框提示，记录不记录配置正文。"
+            });
+    }
+
+    private async Task PrepareAdminSecurityConfigBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "admin-security-config-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "AdminSecurityConfig",
+                Summary = "即将备份后台安全配置文件。",
+                Detail = "该操作会复制 Build/AdminWeb/appsettings.json 到备份目录，用于后续差异预览和受控恢复；记录不会记录配置文件内容。"
+            });
+    }
+
+    private async Task PrepareEnvirConfigBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "envir-config-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "EnvirConfigs",
+                Summary = "即将备份 Envir 基础配置文件。",
+                Detail = "该操作会复制当前 Build/Mir200/Envir 下已存在的地图、刷怪、NPC、出生点和商人基础配置，不会修改业务配置内容。"
+            });
+    }
+
+    private async Task PrepareSqliteDatabaseBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "sqlite-database-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "SqliteDatabase",
+                Summary = "即将备份 SQLite 业务数据库文件。",
+                Detail = "该操作会复制 Build 目录下当前存在的 Mir2.db 及其 -wal、-shm 附属文件，不会执行数据库恢复或写入业务数据。"
+            });
+    }
+
+    private async Task PrepareMySqlDatabaseBackupAsync()
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "mysql-database-backup"
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "MySqlDatabase",
+                Summary = "即将备份 MySQL 业务数据库。",
+                Detail = "该操作会读取当前运行配置中的 MySQL 连接，在 REPEATABLE READ 一致读事务快照内导出建表语句和数据 INSERT 到备份目录，并校验导出前后表结构；发现 DDL 变化会放弃备份，不会执行数据库恢复或写入业务数据；非事务表和服务停写窗口仍需人工确认。"
+            });
+    }
+
+    private async Task PrepareDatabaseTableBackupAsync()
+    {
+        var tables = SelectedDatabaseTableBackupTables;
+        if (tables.Count == 0)
+        {
+            error = "请先选择需要备份的业务表。";
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var request = new AdminDatabaseTableBackupRequestDto
+        {
+            Provider = databaseTableBackupProvider,
+            TableNames = tables
+        };
+        var tableBackupSafety = string.Equals(request.Provider, "MySQL", StringComparison.OrdinalIgnoreCase)
+            ? " MySQL 会在一致读快照内导出，并校验导出前后选中表结构；发现 DDL 变化会放弃备份，非事务表仍需人工停写确认。"
+            : string.Empty;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "database-table-backup",
+            DatabaseTableBackupRequest = request
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = BuildDatabaseTableBackupTarget(request.Provider, request.TableNames),
+                Summary = "即将按表备份业务数据库。",
+                Detail = $"提供方：{request.Provider}；表：{FormatTableNames(request.TableNames, 8)}。该操作只导出选中表，不执行数据库恢复或业务写入。{tableBackupSafety}"
+            });
+    }
+
+    private async Task PrepareDatabaseConditionalBackupAsync()
+    {
+        if (string.IsNullOrWhiteSpace(databaseConditionBackupValue))
+        {
+            error = "请输入账号或角色名。";
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var request = new AdminDatabaseConditionalBackupRequestDto
+        {
+            Provider = databaseConditionBackupProvider,
+            ConditionKind = databaseConditionBackupKind,
+            Value = databaseConditionBackupValue.Trim()
+        };
+        var conditionBackupSafety = string.Equals(request.Provider, "MySQL", StringComparison.OrdinalIgnoreCase)
+            ? " MySQL 会校验导出前后角色数据包涉及表的结构；发现 DDL 变化会放弃备份，非事务表仍需人工停写确认。"
+            : string.Empty;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "database-condition-backup",
+            DatabaseConditionalBackupRequest = request
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = BuildDatabaseConditionalBackupTarget(request.Provider, request.ConditionKind, request.Value),
+                Summary = "即将按账号/角色备份数据库角色数据包。",
+                Detail = $"提供方：{request.Provider}；条件：{FormatDatabaseCondition(request.ConditionKind)}={request.Value}。该操作只生成备份，不执行数据库恢复或业务写入。{conditionBackupSafety}"
+            });
+    }
+
+    private async Task PrepareDatabaseRestoreAsync()
+    {
+        if (latestDatabaseRestoreDrill is null || !latestDatabaseRestoreDrill.CanRestore)
+        {
+            error = "请先完成可恢复的数据库恢复演练。";
+            return;
+        }
+
+        error = null;
+        notice = null;
+        await RefreshDatabaseRestoreServiceStatusAsync();
+        var runningServiceCount = databaseRestoreServiceOverview is null ? (int?)null : GetRunningDatabaseRestoreServices().Count;
+        var autoStopRequested = databaseRestoreAutoStopServices && runningServiceCount > 0;
+        var serviceStopSummary = BuildDatabaseRestoreServiceStopSummary(autoStopRequested);
+        if (runningServiceCount is null)
+        {
+            pendingAction = null;
+            pendingChallenge = null;
+            error = serviceStopSummary + " 已阻断数据库恢复。";
+            return;
+        }
+
+        if (runningServiceCount > 0 && !autoStopRequested)
+        {
+            pendingAction = null;
+            pendingChallenge = null;
+            error = serviceStopSummary + " 已阻断数据库恢复，请先到服务控制页停止运行中的受管服务，或勾选恢复确认时自动停服后重新确认。";
+            return;
+        }
+
+        var autoStopSummary = autoStopRequested
+            ? "本次弹框提示会先按停止顺序自动停止仍在运行的受管服务；停服后仍有服务运行时恢复会继续被阻断，后台不会在恢复后自动重启服务。"
+            : "本次弹框提示不会自动停止服务；执行前仍会再次校验受管服务是否停写或停服。";
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "database-restore",
+            DatabaseRestoreDrill = latestDatabaseRestoreDrill,
+            DatabaseRestoreServiceStopSummary = serviceStopSummary,
+            DatabaseRestoreRunningServiceCount = runningServiceCount,
+            DatabaseRestoreServiceCheckedAtUtc = databaseRestoreServiceOverview?.GeneratedAtUtc,
+            DatabaseRestoreAutoStopServices = autoStopRequested
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = BuildDatabaseRestoreTarget(latestDatabaseRestoreDrill.BackupPath),
+                Summary = "即将执行数据库恢复。",
+                Detail = latestDatabaseRestoreDrill.Provider
+                    + "；类型："
+                    + latestDatabaseRestoreDrill.BackupKind
+                    + "；备份："
+                    + latestDatabaseRestoreDrill.BackupPath
+                    + "。执行前会再次校验 SHA256，并自动备份当前目标数据库。 "
+                    + serviceStopSummary
+                    + " "
+                    + autoStopSummary
+            });
+    }
+
+    private async Task BeginRollbackAsync(AdminRuntimeSnapshotRecordDto snapshot)
+    {
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "runtime-rollback",
+            Snapshot = snapshot
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "RuntimeSnapshot:" + snapshot.SnapshotId,
+                Summary = "即将按恢复点执行单项回滚。",
+                Detail = "类别：" + FormatSnapshotCategory(snapshot.Category) + "；目标：" + snapshot.Target + "。当前仅支持单项回滚，执行后会继续回显执行结果。"
+            });
+    }
+
+    private async Task PreviewConfigRestoreAsync(BackupLedgerEntry entry)
+    {
+        if (!CanPreviewConfigRestore(entry))
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        latestConfigRestore = null;
+        latestConfigRestoreBatch = null;
+        configRestoreBatchPreview = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/preview");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestorePreviewRequestDto
+            {
+                BackupPath = entry.BackupPath,
+                SourcePath = entry.SourcePath
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置恢复预览失败。");
+            }
+
+            configRestorePreview = await response.Content.ReadFromJsonAsync<AdminConfigRestorePreviewDto>() ?? throw new InvalidOperationException("未收到配置恢复预览。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PreviewConfigBatchRestoreAsync(ConfigBackupBatchRestoreRow row)
+    {
+        if (row.Files.Count == 0)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        latestConfigRestore = null;
+        latestConfigRestoreBatch = null;
+        configRestorePreview = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/batch-preview");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminConfigRestoreBatchPreviewRequestDto
+            {
+                BatchName = row.BatchName,
+                ModuleName = row.SourceModule,
+                Files = row.Files.Select(file => new AdminConfigRestorePreviewRequestDto
+                {
+                    BackupPath = file.BackupPath,
+                    SourcePath = file.SourcePath
+                }).ToArray()
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "配置批次恢复预览失败。");
+            }
+
+            configRestoreBatchPreview = await response.Content.ReadFromJsonAsync<AdminConfigRestoreBatchPreviewDto>() ?? throw new InvalidOperationException("未收到配置批次恢复预览。");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareConfigRestoreAsync()
+    {
+        if (configRestorePreview is null || !configRestorePreview.CanRestore)
+        {
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "config-restore",
+            ConfigRestorePreview = configRestorePreview
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "ConfigRestore:" + configRestorePreview.SourcePath,
+                Summary = "即将从备份恢复配置文件。",
+                Detail = configRestorePreview.ModuleName + "；目标：" + configRestorePreview.SourcePath + "。影响：" + configRestorePreview.Impact + " 执行前会先备份当前文件，执行后会写入执行结果。"
+            });
+    }
+
+    private async Task PrepareConfigBatchRestoreAsync()
+    {
+        if (configRestoreBatchPreview is null || !configRestoreBatchPreview.CanRestore)
+        {
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingAction = new PendingBackupAction
+        {
+            Kind = "config-batch-restore",
+            ConfigRestoreBatchPreview = configRestoreBatchPreview
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.BackupRestore,
+                Target = "ConfigRestoreBatch:" + configRestoreBatchPreview.ModuleName + ":" + configRestoreBatchPreview.BatchName,
+                Summary = "即将按备份批次恢复配置文件。",
+                Detail = configRestoreBatchPreview.ModuleName + "；批次：" + configRestoreBatchPreview.BatchName + "；文件数：" + configRestoreBatchPreview.RequestedFileCount + "。影响：" + configRestoreBatchPreview.Impact + " 执行前会逐个备份当前文件，执行后会写入执行结果。"
+            });
+    }
+
+    private async Task ConfirmPendingActionAsync()
+    {
+        if (pendingChallenge is null || pendingAction is null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            switch (pendingAction.Kind)
+            {
+                case "robot-config-backup":
+                    await ExecuteRobotConfigBackupAsync();
+                    break;
+                case "runtime-config-backup":
+                    await ExecuteRuntimeConfigBackupAsync();
+                    break;
+                case "admin-security-config-backup":
+                    await ExecuteAdminSecurityConfigBackupAsync();
+                    break;
+                case "envir-config-backup":
+                    await ExecuteEnvirConfigBackupAsync();
+                    break;
+                case "sqlite-database-backup":
+                    await ExecuteSqliteDatabaseBackupAsync();
+                    break;
+                case "mysql-database-backup":
+                    await ExecuteMySqlDatabaseBackupAsync();
+                    break;
+                case "database-table-backup":
+                    await ExecuteDatabaseTableBackupAsync(pendingAction.DatabaseTableBackupRequest!);
+                    break;
+                case "database-condition-backup":
+                    await ExecuteDatabaseConditionalBackupAsync(pendingAction.DatabaseConditionalBackupRequest!);
+                    break;
+                case "database-restore":
+                    if (pendingAction.DatabaseRestoreAutoStopServices)
+                    {
+                        await RefreshDatabaseRestoreServiceStatusAsync();
+                    }
+                    else
+                    {
+                        await EnsureNoRunningServicesBeforeDatabaseRestoreAsync();
+                    }
+
+                    await ExecuteDatabaseRestoreAsync(pendingAction.DatabaseRestoreDrill!);
+                    break;
+                case "audit-backup":
+                    await ExecuteAuditBackupAsync();
+                    break;
+                case "audit-restore":
+                    await ExecuteAuditRestoreAsync(pendingAction.AuditRestorePreview!);
+                    break;
+                case "config-restore":
+                    await ExecuteConfigRestoreAsync(pendingAction.ConfigRestorePreview!);
+                    break;
+                case "config-batch-restore":
+                    await ExecuteConfigBatchRestoreAsync(pendingAction.ConfigRestoreBatchPreview!);
+                    break;
+                case "runtime-rollback":
+                    await ExecuteRollbackAsync(pendingAction.Snapshot!);
+                    break;
+            }
+
+            pendingChallenge = null;
+            pendingAction = null;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ExecuteAuditBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/audit/backup");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(body) ? "备份失败。" : body);
+        }
+
+        latestAuditBackup = await response.Content.ReadFromJsonAsync<AdminAuditBackupDto>() ?? throw new InvalidOperationException("未收到备份结果。");
+        auditRestorePreview = null;
+        latestAuditRestore = null;
+        notice = "已完成结果区备份。";
+    }
+
+    private async Task ExecuteAuditRestoreAsync(AdminAuditRestorePreviewDto preview)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/audit/restore");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new AdminAuditRestoreApplyRequestDto
+        {
+            BackupDirectory = preview.BackupDirectory,
+            ExpectedBackupSha256Summary = preview.BackupSha256Summary
+        });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "结果区恢复失败。");
+        }
+
+        latestAuditRestore = await response.Content.ReadFromJsonAsync<AdminAuditRestoreResultDto>() ?? throw new InvalidOperationException("未收到结果区恢复结果。");
+        auditRestorePreview = null;
+        notice = "已完成结果区恢复。";
+    }
+
+    private async Task ExecuteRobotConfigBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/robot-configs");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "假人配置备份失败。");
+        }
+
+        latestConfigBackup = await response.Content.ReadFromJsonAsync<AdminConfigBackupResultDto>() ?? throw new InvalidOperationException("未收到配置备份结果。");
+        notice = "已完成假人配置备份。";
+    }
+
+    private async Task ExecuteRuntimeConfigBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/runtime-configs");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "运行配置备份失败。");
+        }
+
+        latestConfigBackup = await response.Content.ReadFromJsonAsync<AdminConfigBackupResultDto>() ?? throw new InvalidOperationException("未收到配置备份结果。");
+        notice = "已完成服务端运行配置备份。";
+    }
+
+    private async Task ExecuteAdminSecurityConfigBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/admin-security-config");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "后台安全配置备份失败。");
+        }
+
+        latestConfigBackup = await response.Content.ReadFromJsonAsync<AdminConfigBackupResultDto>() ?? throw new InvalidOperationException("未收到配置备份结果。");
+        notice = latestConfigBackup.BackedUpFileCount > 0
+            ? "已完成后台安全配置备份。"
+            : "未找到后台安全配置文件，未生成备份。";
+    }
+
+    private async Task ExecuteEnvirConfigBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/envir-configs");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "Envir 配置备份失败。");
+        }
+
+        latestConfigBackup = await response.Content.ReadFromJsonAsync<AdminConfigBackupResultDto>() ?? throw new InvalidOperationException("未收到配置备份结果。");
+        notice = "已完成 Envir 基础配置备份。";
+    }
+
+    private async Task ExecuteSqliteDatabaseBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/sqlite-database");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "SQLite 数据库备份失败。");
+        }
+
+        latestDatabaseBackup = await response.Content.ReadFromJsonAsync<AdminDatabaseBackupResultDto>() ?? throw new InvalidOperationException("未收到数据库备份结果。");
+        notice = "已完成 SQLite 业务数据库备份。";
+    }
+
+    private async Task ExecuteMySqlDatabaseBackupAsync()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/mysql-database");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "MySQL 数据库备份失败。");
+        }
+
+        latestDatabaseBackup = await response.Content.ReadFromJsonAsync<AdminDatabaseBackupResultDto>() ?? throw new InvalidOperationException("未收到数据库备份结果。");
+        notice = "已完成 MySQL 业务数据库备份。";
+    }
+
+    private async Task ExecuteDatabaseTableBackupAsync(AdminDatabaseTableBackupRequestDto requestDto)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/database-tables");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(requestDto);
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "按表备份失败。");
+        }
+
+        latestDatabaseBackup = await response.Content.ReadFromJsonAsync<AdminDatabaseBackupResultDto>() ?? throw new InvalidOperationException("未收到按表备份结果。");
+        notice = "已完成业务表备份。";
+    }
+
+    private async Task ExecuteDatabaseConditionalBackupAsync(AdminDatabaseConditionalBackupRequestDto requestDto)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/database-condition");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(requestDto);
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "按账号/角色备份失败。");
+        }
+
+        latestDatabaseBackup = await response.Content.ReadFromJsonAsync<AdminDatabaseBackupResultDto>() ?? throw new InvalidOperationException("未收到按账号/角色备份结果。");
+        notice = "已完成角色数据包备份。";
+    }
+
+    private async Task ExecuteDatabaseRestoreDrillAsync(DatabaseBackupLedgerEntry item)
+    {
+        if (string.IsNullOrWhiteSpace(item.FirstBackupPath))
+        {
+            return;
+        }
+
+        isBusy = true;
+        error = null;
+        notice = null;
+        latestDatabaseRestore = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/database-restore/drill");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminDatabaseRestoreDrillRequestDto
+            {
+                BackupPath = item.FirstBackupPath
+            });
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "数据库恢复演练失败。");
+            }
+
+            latestDatabaseRestoreDrill = await response.Content.ReadFromJsonAsync<AdminDatabaseRestoreDrillResultDto>() ?? throw new InvalidOperationException("未收到数据库恢复演练结果。");
+            databaseRestoreAutoStopServices = false;
+            await RefreshDatabaseRestoreServiceStatusAsync();
+            notice = "已完成数据库恢复演练。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task RefreshDatabaseRestoreServiceStatusAsync()
+    {
+        try
+        {
+            databaseRestoreServiceOverview = await Http.GetFromJsonAsync<AdminServiceControlOverviewDto>("/api/admin/services");
+            databaseRestoreServiceStatusError = databaseRestoreServiceOverview is null ? "未收到服务状态。" : null;
+        }
+        catch (Exception ex)
+        {
+            databaseRestoreServiceOverview = null;
+            databaseRestoreServiceStatusError = "服务状态读取失败：" + ex.Message;
+        }
+    }
+
+    private IReadOnlyList<AdminServiceControlItemDto> GetRunningDatabaseRestoreServices()
+    {
+        return databaseRestoreServiceOverview?.Services
+            .Where(static item => item.ExecutableExists && item.IsRunning)
+            .OrderBy(static item => item.StopOrder)
+            .ThenBy(static item => item.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToArray()
+            ?? Array.Empty<AdminServiceControlItemDto>();
+    }
+
+    private string BuildDatabaseRestoreServiceStopSummary(bool autoStopRequested = false)
+    {
+        if (!string.IsNullOrWhiteSpace(databaseRestoreServiceStatusError))
+        {
+            return "服务停写检查：" + databaseRestoreServiceStatusError + "；恢复前请人工确认维护窗口和业务服务停写状态。";
+        }
+
+        if (databaseRestoreServiceOverview is null)
+        {
+            return "服务停写检查：尚未读取服务状态；恢复前请确认 GameSvr、DBSvr、LoginSvr 和网关等业务服务已停写或停服。";
+        }
+
+        var checkedAt = databaseRestoreServiceOverview.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        var runningServices = GetRunningDatabaseRestoreServices();
+        if (runningServices.Count == 0)
+        {
+            return "服务停写检查：未发现运行中的受管服务（检查时间：" + checkedAt + "）。";
+        }
+
+        var names = string.Join("、", runningServices.Take(8).Select(static item => item.DisplayName));
+        if (runningServices.Count > 8)
+        {
+            names += "等";
+        }
+
+        return autoStopRequested
+            ? $"服务停写检查：仍有 {runningServices.Count} 个受管服务运行（{names}，检查时间：{checkedAt}），已选择在弹框提示后按停止顺序自动停服；停服后仍有服务运行时数据库恢复会继续被阻断，且不会自动重启服务。"
+            : $"服务停写检查：仍有 {runningServices.Count} 个受管服务运行（{names}，检查时间：{checkedAt}），请先到服务控制页按停止顺序停写或停服；未勾选自动停服时数据库恢复会被阻断。";
+    }
+
+    private string GetDatabaseRestoreServiceNoticeClass()
+    {
+        return databaseRestoreServiceOverview is not null
+            && string.IsNullOrWhiteSpace(databaseRestoreServiceStatusError)
+            && GetRunningDatabaseRestoreServices().Count == 0
+                ? "notice ok"
+                : "notice warning";
+    }
+
+    private string GetPendingDatabaseRestoreServiceNoticeClass()
+    {
+        return pendingAction?.DatabaseRestoreRunningServiceCount == 0 ? "notice ok" : "notice warning";
+    }
+
+    private static string BuildBulkResultNoticeClass(AdminServiceBulkControlResultDto result)
+    {
+        return result.FailedCount == 0 ? "notice ok" : "notice error";
+    }
+
+    private static string BuildDatabaseRestoreServiceStopResultSummary(AdminServiceBulkControlResultDto result)
+    {
+        return $"恢复前自动停服：{result.Message} 请求 {result.RequestedCount} 个，成功 {result.SuccessCount} 个，跳过 {result.SkippedCount} 个，失败 {result.FailedCount} 个。";
+    }
+
+    private async Task EnsureNoRunningServicesBeforeDatabaseRestoreAsync()
+    {
+        await RefreshDatabaseRestoreServiceStatusAsync();
+        var runningServiceCount = databaseRestoreServiceOverview is null ? (int?)null : GetRunningDatabaseRestoreServices().Count;
+        if (runningServiceCount is null)
+        {
+            throw new InvalidOperationException(BuildDatabaseRestoreServiceStopSummary() + " 已阻断数据库恢复。");
+        }
+
+        if (runningServiceCount > 0)
+        {
+            throw new InvalidOperationException(BuildDatabaseRestoreServiceStopSummary() + " 已阻断数据库恢复，请先到服务控制页停止运行中的受管服务。");
+        }
+    }
+
+    private static string GetDatabaseRestoreDiffNoticeClass(AdminDatabaseRestoreDiffPreviewDto preview)
+    {
+        return preview.Available
+            && preview.AddedTableCount == 0
+            && preview.ExtraCurrentTableCount == 0
+            && preview.ChangedRowCountTableCount == 0
+                ? "notice ok"
+                : "notice warning";
+    }
+
+    private async Task ExecuteDatabaseRestoreAsync(AdminDatabaseRestoreDrillResultDto drill)
+    {
+        var autoStopRequested = pendingAction?.DatabaseRestoreAutoStopServices == true;
+        var serviceStopSummary = BuildDatabaseRestoreServiceStopSummary(autoStopRequested);
+        var runningServiceCount = databaseRestoreServiceOverview is null ? (int?)null : GetRunningDatabaseRestoreServices().Count;
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/database-restore");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new AdminDatabaseRestoreApplyRequestDto
+        {
+            BackupPath = drill.BackupPath,
+            ExpectedBackupSha256 = drill.Sha256,
+            ServiceStopCheckSummary = serviceStopSummary,
+            RunningServiceCountAtConfirmation = runningServiceCount,
+            ServiceStopCheckedAtUtc = databaseRestoreServiceOverview?.GeneratedAtUtc,
+            StopRunningServicesBeforeRestore = autoStopRequested,
+            DiffPreviewSummary = drill.DiffPreview.Summary
+        });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "数据库恢复失败。");
+        }
+
+        latestDatabaseRestore = await response.Content.ReadFromJsonAsync<AdminDatabaseRestoreResultDto>() ?? throw new InvalidOperationException("未收到数据库恢复结果。");
+        latestDatabaseRestoreDrill = null;
+        notice = "已完成数据库恢复。";
+    }
+
+    private async Task ExecuteConfigRestoreAsync(AdminConfigRestorePreviewDto preview)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new AdminConfigRestoreApplyRequestDto
+        {
+            BackupPath = preview.BackupPath,
+            SourcePath = preview.SourcePath,
+            ExpectedBackupSha256 = preview.BackupSha256
+        });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "配置恢复失败。");
+        }
+
+        latestConfigRestore = await response.Content.ReadFromJsonAsync<AdminConfigRestoreResultDto>() ?? throw new InvalidOperationException("未收到配置恢复结果。");
+        configRestorePreview = null;
+        notice = "已完成配置恢复。";
+    }
+
+    private async Task ExecuteConfigBatchRestoreAsync(AdminConfigRestoreBatchPreviewDto preview)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/backups/config-restore/batch");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new AdminConfigRestoreBatchApplyRequestDto
+        {
+            BatchName = preview.BatchName,
+            ModuleName = preview.ModuleName,
+            Files = preview.Files.Select(file => new AdminConfigRestoreApplyRequestDto
+            {
+                BackupPath = file.BackupPath,
+                SourcePath = file.SourcePath,
+                ExpectedBackupSha256 = file.BackupSha256
+            }).ToArray()
+        });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "配置批次恢复失败。");
+        }
+
+        latestConfigRestoreBatch = await response.Content.ReadFromJsonAsync<AdminConfigRestoreBatchResultDto>() ?? throw new InvalidOperationException("未收到配置批次恢复结果。");
+        configRestoreBatchPreview = null;
+        notice = "已完成配置批次恢复。";
+    }
+
+    private async Task ExecuteRollbackAsync(AdminRuntimeSnapshotRecordDto snapshot)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/runtime/snapshots/" + Uri.EscapeDataString(snapshot.SnapshotId) + "/rollback");
+        request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge!.ChallengeId);
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(new { });
+        using var response = await Http.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(body) ?? "回滚失败。");
+        }
+
+        notice = BuildRollbackNotice(snapshot, body);
+    }
+
+    private void CancelPendingAction()
+    {
+        pendingChallenge = null;
+        pendingAction = null;
+        error = null;
+    }
+
+    private void ClearConfigRestorePreview()
+    {
+        configRestorePreview = null;
+        error = null;
+    }
+
+    private void ClearAuditRestorePreview()
+    {
+        auditRestorePreview = null;
+        error = null;
+    }
+
+    private void ClearConfigBatchRestorePreview()
+    {
+        configRestoreBatchPreview = null;
+        error = null;
+    }
+
+    private static bool CanRollback(AdminRuntimeSnapshotRecordDto snapshot)
+    {
+        return snapshot.Category is "GlobalDynamicVar" or "MapDynamicVar" or "PlayerDynamicVar" or "GlobalValue";
+    }
+
+    private int GetRollbackSupportedCount()
+    {
+        return runtimeSnapshots.Count(CanRollback);
+    }
+
+    private static string FormatSnapshotCategory(string category)
+    {
+        return category switch
+        {
+            "GlobalDynamicVar" => "全局变量",
+            "MapDynamicVar" => "地图变量",
+            "PlayerDynamicVar" => "角色变量",
+            "GlobalValue" => "全局数值",
+            "RobotControl" => "假人运行控制",
+            _ => category
+        };
+    }
+
+    private static string BuildRollbackNotice(AdminRuntimeSnapshotRecordDto snapshot, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return "已按恢复点回滚：" + snapshot.Target;
+        }
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("group", out var groupElement) && root.TryGetProperty("index", out var indexElement))
+            {
+                return "已回滚全局值：" + groupElement.GetString() + "[" + indexElement.GetInt32() + "]";
+            }
+
+            if (root.TryGetProperty("name", out var nameElement))
+            {
+                return "已回滚变量：" + (nameElement.GetString() ?? snapshot.Target);
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+
+        return "已按恢复点回滚：" + snapshot.Target;
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string FormatSize(long sizeBytes)
+    {
+        if (sizeBytes >= 1024 * 1024)
+        {
+            return (sizeBytes / 1024d / 1024d).ToString("0.##") + " MB";
+        }
+
+        if (sizeBytes >= 1024)
+        {
+            return (sizeBytes / 1024d).ToString("0.##") + " KB";
+        }
+
+        return sizeBytes + " B";
+    }
+
+    private static string FormatOptionalCount(long? value)
+    {
+        return value.HasValue
+            ? value.Value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
+            : "-";
+    }
+
+    private static string FormatTableNames(IReadOnlyList<string> tables, int maxVisible)
+    {
+        if (tables.Count == 0)
+        {
+            return "-";
+        }
+
+        var visible = tables.Take(maxVisible).ToArray();
+        var suffix = tables.Count > visible.Length ? $" 等 {tables.Count} 张" : string.Empty;
+        return string.Join("，", visible) + suffix;
+    }
+
+    private static string FormatExists(bool exists)
+    {
+        return exists ? "存在" : "不存在";
+    }
+
+    private bool IsDatabaseTableSelected(string tableName)
+    {
+        return selectedDatabaseTableBackupTables.Contains(tableName);
+    }
+
+    private void ToggleDatabaseTableBackupSelection(string tableName, ChangeEventArgs eventArgs)
+    {
+        var isChecked = eventArgs.Value is bool boolean
+            ? boolean
+            : string.Equals(eventArgs.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+        if (isChecked)
+        {
+            if (!selectedDatabaseTableBackupTables.Contains(tableName)
+                && selectedDatabaseTableBackupTables.Count >= MaxDatabaseTableBackupSelection)
+            {
+                error = $"单次最多选择 {MaxDatabaseTableBackupSelection} 张表，请先取消部分表。";
+                return;
+            }
+
+            selectedDatabaseTableBackupTables.Add(tableName);
+            error = null;
+            return;
+        }
+
+        selectedDatabaseTableBackupTables.Remove(tableName);
+        error = null;
+    }
+
+    private static string BuildDatabaseTableBackupTarget(string? provider, IReadOnlyList<string>? tableNames)
+    {
+        var providerValue = (provider ?? string.Empty).Trim();
+        var normalizedProvider = string.Equals(providerValue, "MySQL", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(providerValue, "MySql", StringComparison.OrdinalIgnoreCase)
+                ? "MySQL"
+                : "SQLite";
+        var tables = (tableNames ?? Array.Empty<string>())
+            .Select(static item => (item ?? string.Empty).Trim())
+            .Where(static item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(static item => item, StringComparer.OrdinalIgnoreCase);
+        return "DatabaseTables:" + normalizedProvider + ":" + string.Join(",", tables);
+    }
+
+    private static string BuildDatabaseConditionalBackupTarget(string? provider, string? conditionKind, string? value)
+    {
+        var providerValue = (provider ?? string.Empty).Trim();
+        var normalizedProvider = string.Equals(providerValue, "MySQL", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(providerValue, "MySql", StringComparison.OrdinalIgnoreCase)
+                ? "MySQL"
+                : "SQLite";
+        var normalizedKind = string.Equals((conditionKind ?? string.Empty).Trim(), "Account", StringComparison.OrdinalIgnoreCase)
+            ? "Account"
+            : "CharacterName";
+        return "DatabaseCondition:" + normalizedProvider + ":" + normalizedKind + ":" + (value ?? string.Empty).Trim();
+    }
+
+    private static string BuildDatabaseRestoreTarget(string? backupPath)
+    {
+        return "DatabaseRestore:" + (backupPath ?? string.Empty).Trim();
+    }
+
+    private static string BuildAuditRestoreTarget(string? backupDirectory)
+    {
+        return "AuditLogsRestore:" + (backupDirectory ?? string.Empty).Trim();
+    }
+
+    private static string FormatDatabaseCondition(string conditionKind)
+    {
+        return string.Equals(conditionKind, "Account", StringComparison.OrdinalIgnoreCase) ? "账号" : "角色名";
+    }
+
+    private IReadOnlyList<string> GetBackupHistoryKindOptions()
+    {
+        return ["全部", .. (backupHistory?.Items ?? Array.Empty<AdminBackupHistoryEntryDto>())
+            .Select(item => item.BackupKind)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    private string GetBackupHistorySummary()
+    {
+        if (backupHistory is null || backupHistory.Items.Count == 0)
+        {
+            return "当前还没有可浏览的备份历史。";
+        }
+
+        var kindSummary = string.Join("，", backupHistory.Items
+            .GroupBy(item => item.BackupKind, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Count())
+            .Select(group => $"{group.Key} {group.Count()} 个文件"));
+
+        return "当前备份目录历史包含：" + kindSummary + "。";
+    }
+
+    private IReadOnlyList<BackupHistoryBatchRow> GetBackupHistoryBatchRows()
+    {
+        return FilteredBackupHistoryItems
+            .GroupBy(item => item.BatchName + "|" + item.BackupKind, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var first = group.First();
+                return new BackupHistoryBatchRow(
+                    first.BatchName,
+                    first.BackupKind,
+                    group.Count(),
+                    group.Sum(item => item.SizeBytes),
+                    group.Max(item => item.CreatedAtUtc));
+            })
+            .OrderByDescending(item => item.LatestAtUtc)
+            .Take(20)
+            .ToArray();
+    }
+
+    private static IReadOnlyList<BackupCapabilityRow> GetBackupCapabilityRows()
+    {
+        return
+        [
+            new BackupCapabilityRow("旧功能已停用", "/modules/backups", "admin-audit.jsonl、admin-audit.db 及其附属文件", "已接入", "已能按批次预览、校验、恢复前备份、弹框提示和恢复后记录；仍缺按说明关联恢复记录。"),
+            new BackupCapabilityRow("运行态恢复点", "/modules/backups", "GameSvr 运行态单项恢复点与回滚入口", "已接入", "当前仅支持部分变量类恢复点自动回滚。"),
+            new BackupCapabilityRow("配置文件备份", "/modules/backups、/modules/robots、/modules/envir 等模块", "模块保存前备份、假人配置手动备份、运行与主引擎业务配置手动备份、MiniResSrv JSON 手动备份、Envir 基础配置手动备份、Envir 活动/脚本文本保存前备份", "部分接入", "已接入配置备份列表、单文件恢复和同批次跨模块配置恢复，仍缺更多业务配置覆盖。"),
+            new BackupCapabilityRow("数据库备份与恢复", "/modules/backups", "SQLite 主库文件备份与恢复、MySQL 业务库一致读 SQL dump 备份与恢复、选中业务表备份与恢复、角色数据包备份与演练", "部分接入", "已接入 SQLite 文件恢复、MySQL dump 一致读快照、导出前后表结构校验、非事务表硬阻断、按表恢复、演练校验、表级差异预览、服务停写提示、运行服务硬阻断、恢复前显式自动停服、恢复前备份、弹框提示和记录；仍缺恢复后自动重启/完整维护窗口编排、非事务表一致性防护、更多业务条件、行级/字段级差异预览和跨模块恢复。")
+        ];
+    }
+
+    private static IReadOnlyList<BackupScopeRow> GetBackupScopeRows()
+    {
+        return
+        [
+            new BackupScopeRow("配置文件", "单文件备份、假人配置手动备份、安全配置手动备份与保存前备份、运行与主引擎业务配置手动备份、MiniResSrv JSON 手动备份、Envir 基础配置与活动/脚本文本保存前备份和部分配置恢复已接入", "/modules/backups、/modules/robots、/modules/envir、/modules/security", "保存前会生成配置文件备份，备份中心也可手动备份并恢复当前已接入范围内的单个文件或同一备份批次内的多个配置模块文件；运行配置手动备份已覆盖核心服务/网关 .conf、Command/String/Global/Exps/QuestParams 等主引擎业务配置，以及受管 MiniResSrv/Config.json。", "仍缺更多业务配置覆盖和更细批量恢复旧流程。"),
+            new BackupScopeRow("数据库", "旧数据备份恢复、SQLite 主库文件、MySQL 业务库一致读 dump、选中业务表备份、角色数据包备份、恢复演练和受控恢复执行已接入", "/modules/backups", "可备份 Build/Mir2.db 及附属文件，也可在运行配置声明 MySQL 时以 REPEATABLE READ 一致读事务快照导出整库、选中表或账号/角色条件 SQL dump，并在导出前后校验涉及表结构；MySQL 导出前还会读取引擎并对非事务表硬阻断；SQLite 主库文件、SQLite 按表 dump、MySQL 整库/按表 dump 可演练后恢复，恢复演练会生成表级差异预览，恢复前会提示并硬阻断运行中的受管服务，也可在弹框提示后显式按停止顺序自动停服。", "仍缺恢复后自动重启/完整维护窗口编排、非事务表一致性防护、更多业务条件、行级/字段级差异预览和跨模块恢复。"),
+            new BackupScopeRow("操作前快照", "运行态恢复点已接入", "/modules/backups、/modules/runtime", "变量类写入和部分运行控制动作会生成恢复点，可用于单项回滚或人工核对。", "仍缺跨模块统一快照清单和更多类别的自动回滚支持。")
+        ];
+    }
+
+    private static IReadOnlyList<PreOperationSnapshotRow> GetPreOperationSnapshotRows()
+    {
+        return
+        [
+            new PreOperationSnapshotRow("假人配置保存", "保存前生成配置文件备份", "保存结果会返回备份路径", "已接入"),
+            new PreOperationSnapshotRow("安全配置更新", "修改后台管理密钥、AI Key、GameSvr 管理 Token 或部署期引导账号前备份 appsettings.json", "页面会回显备份路径，备份中心可预览差异并受控恢复", "已接入"),
+            new PreOperationSnapshotRow("运行态变量回滚", "写入前生成运行态恢复点", "备份中心可查看恢复点并执行单项回滚", "已接入"),
+            new PreOperationSnapshotRow("数据库业务写入", "暂无统一操作前快照", "当前没有页面化反馈", "待补齐")
+        ];
+    }
+
+    private static IReadOnlyList<RecoveryPolicyRow> GetRecoveryPolicyRows()
+    {
+        return
+        [
+            new RecoveryPolicyRow("旧功能已停用", "备份会复制后台结果区与 SQLite 旧数据；恢复会用选定记录批次覆盖当前后台旧文件，不改业务数据", "备份弹框提示；恢复需先预览再弹框提示", "备份写入记录；恢复前备份当前旧文件，恢复结果在当前页回显"),
+            new RecoveryPolicyRow("配置文件单项恢复", "仅限假人配置、后台安全配置、服务端运行配置、Envir 基础配置等已接入备份文件", "弹框提示", "写入记录"),
+            new RecoveryPolicyRow("配置文件批次恢复", "仅限同一备份批次内的已接入配置文件，可跨假人配置、服务端运行配置和 Envir 基础配置", "弹框提示", "逐文件与批次均写入记录"),
+            new RecoveryPolicyRow("运行态单项回滚", "仅限支持的变量类恢复点，按单项目标回滚", "弹框提示", "写入记录"),
+            new RecoveryPolicyRow("数据库恢复执行", "仅限后台数据库备份入口生成的 SQLite 主库文件、SQLite 按表 dump、MySQL 整库/按表 dump；角色数据包不直接执行", "演练通过后读取服务状态；如仍有运行服务，需手动停服或显式勾选恢复前自动停服后再弹框提示", "恢复前备份、确认时服务停写检查摘要、自动停服结果与恢复结果均写入记录"),
+            new RecoveryPolicyRow("业务数据跨模块恢复", "当前未开放", "不可执行", "无")
+        ];
+    }
+
+    private static IReadOnlyList<RecoveryEntryBoundaryRow> GetRecoveryEntryBoundaryRows()
+    {
+        return
+        [
+            new RecoveryEntryBoundaryRow("支持类别的运行态恢复点", "/modules/backups -> 最近恢复点 -> 回滚", "可执行单项回滚", "按恢复点类别影响全服变量、地图变量、角色变量或全局数值。", "必须弹框提示，执行后写入记录。", "当前唯一可自动恢复的业务对象。"),
+            new RecoveryEntryBoundaryRow("不支持类别的运行态恢复点", "/modules/backups -> 最近恢复点", "只读核对", "可作为人工核查线索，不会自动改动业务状态。", "不可点击回滚，需要等待后续类别适配。", "不能包装成已完成恢复能力。"),
+            new RecoveryEntryBoundaryRow("已接入配置文件备份", "/modules/backups -> 配置备份列表 / 配置批次恢复", "可执行单文件或同一备份批次内的跨模块配置恢复", "覆盖假人配置、后台安全配置、服务端运行配置、主引擎业务 .conf/.ini、受管 MiniResSrv/Config.json、Envir 基础配置以及受管 Envir 活动/脚本文本等配置文件。", "必须先预览差异，再弹框提示，执行前自动备份当前文件。", "仍缺更多业务配置覆盖。"),
+            new RecoveryEntryBoundaryRow("未接入配置文件备份", "/modules/backups -> 备份目录历史", "只读核对", "可查看保存前文件副本，用于人工判断变更前状态。", "不提供恢复按钮，不执行文件覆盖。", "未纳入受管 Envir 文本保存链路的更多业务配置仍未开放恢复。"),
+            new RecoveryEntryBoundaryRow("结果区备份历史", "/modules/backups -> 旧备份列表 -> 预览恢复 -> 恢复结果区", "可执行结果区恢复", "会覆盖当前后台记录 JSONL、SQLite 旧数据及附属文件，不影响业务数据库。", "必须先预览批次完整性，再弹框提示；执行前自动备份当前旧文件，恢复结果在当前页回显。", "可用于后台结果区回放与留档恢复，不能代替业务数据恢复。"),
+            new RecoveryEntryBoundaryRow("业务数据库备份/恢复", "/modules/backups -> 数据库备份列表 -> 演练 -> 恢复此备份", "部分可执行", "潜在影响账号、角色、道具、邮件、排行榜等高风险数据。", "仅后台生成的 SQLite 主库文件、SQLite 按表 dump、MySQL 整库/按表 dump 可执行恢复；必须先演练，查看表级差异预览，再弹框提示；运行服务可显式勾选恢复前自动停服，停服后仍运行则阻断，执行前自动备份当前目标。", "仍缺行级/字段级差异预览、旧流程流、恢复后自动重启/完整维护窗口编排和跨模块恢复；角色数据包不直接恢复。"),
+            new RecoveryEntryBoundaryRow("业务数据跨模块批量恢复", "暂无统一入口", "未接入", "可能同时影响配置、运行态和业务数据。", "必须先完成业务对象级恢复边界与旧流程策略。", "当前不开放。")
+        ];
+    }
+
+    private static IReadOnlyList<ModuleRecoveryRow> GetModuleRecoveryRows()
+    {
+        return
+        [
+            new ModuleRecoveryRow("全局变量", "可执行恢复", "/modules/backups -> 最近恢复点 -> 回滚", "影响全服运行中的共享变量，回滚后会立即影响依赖该变量的全服逻辑。", "必须弹框提示，并写入敏感执行结果。", "当前仅支持按单个恢复点逐项回滚，不支持批量恢复。"),
+            new ModuleRecoveryRow("地图变量", "可执行恢复", "/modules/backups -> 最近恢复点 -> 回滚", "只影响对应地图或地图实例内依赖该变量的逻辑。", "必须弹框提示，并写入敏感执行结果。", "缺少按地图聚合的恢复历史与批量对比。"),
+            new ModuleRecoveryRow("角色变量", "可执行恢复", "/modules/backups -> 最近恢复点 -> 回滚", "只影响对应角色，常用于纠正单个角色运行态变量。", "必须弹框提示，并写入敏感执行结果。", "缺少按角色检索、恢复前后摘要和联动处置页。"),
+            new ModuleRecoveryRow("全局数值", "可执行恢复", "/modules/backups -> 最近恢复点 -> 回滚", "影响指定分组与索引对应的全局数值，可能波及全服配置或活动数值。", "必须弹框提示，并写入敏感执行结果。", "当前只能按单项恢复点回滚，缺少同组差异对比。"),
+            new ModuleRecoveryRow("结果区", "可备份与可恢复", "/modules/backups -> 旧备份列表", "恢复会覆盖后台记录 JSONL、SQLite 旧数据及 WAL/SHM 附属文件，不会修改业务数据库。", "恢复前校验批次完整性并备份当前旧文件，恢复结果在当前页回显。", "仍缺按说明关联和记录恢复历史专页。"),
+            new ModuleRecoveryRow("配置文件", "部分可恢复", "/modules/backups -> 配置备份列表 / 配置批次恢复", "通常影响单个配置文件或同一备份批次内的一批配置文件，具体范围取决于配置项；主引擎 Command、String、Global、Exps、QuestParams 和 MiniResSrv/Config.json 等业务配置恢复后通常需要重载或重启确认。", "已接入差异摘要、弹框提示、恢复前备份和恢复记录。", "当前已支持已接入配置备份范围内的单文件恢复和同批次跨模块配置恢复，仍缺更多业务配置覆盖。"),
+            new ModuleRecoveryRow("业务数据库", "备份、演练和受控恢复部分接入", "/modules/backups", "潜在影响角色、账号、道具、邮件等业务数据，风险最高。", "当前后台只对 SQLite 主库文件、SQLite 按表 dump、MySQL 整库/按表 dump 开放演练后恢复，并强制表级差异预览、服务停写检查、恢复前显式自动停服、恢复前备份、弹框提示和记录。", "仍缺更多业务条件备份、行级/字段级差异预览、旧流程流、恢复后自动重启/完整维护窗口编排和跨模块恢复。")
+        ];
+    }
+
+    private static IReadOnlyList<RecoveryImpactRow> GetRecoveryImpactRows()
+    {
+        return
+        [
+            new RecoveryImpactRow("全局变量恢复", "会直接影响全服共享运行态，适合处理活动开关、全服状态类纠正。", "运营负责人 / 值班 GM", "执行前先确认影响时段、活动状态和是否需要同步公告。"),
+            new RecoveryImpactRow("地图变量恢复", "影响单张地图或单个地图实例，适合修正局部玩法或地图事件状态。", "值班 GM", "优先确认目标地图是否仍有玩家在线，避免与现场处理冲突。"),
+            new RecoveryImpactRow("角色变量恢复", "只影响单个角色，适合纠正角色级任务、状态或脚本变量。", "客服 / GM", "先核对角色身份与说明，再执行恢复并记录结果。"),
+            new RecoveryImpactRow("全局数值恢复", "影响对应分组与索引的全局数值，可能波及活动数值、系统阈值或业务计数。", "运营负责人", "恢复前需要确认该数值是否已被后续运营动作继续使用。"),
+            new RecoveryImpactRow("旧功能已停用", "备份不会改动业务数据；恢复会覆盖当前后台旧文件，用于回放或找回记录留档，不会修改业务数据库。", "运营 / 记录管理员", "恢复前确认备份批次时间与记录目的，恢复后核对 恢复结果。"),
+            new RecoveryImpactRow("配置文件恢复", "会覆盖单个配置文件，可能影响假人、网关、地图、NPC 或刷怪等配置。", "配置管理员 / 运营负责人", "先预览差异摘要，再确认是否需要服务重载、重启或同步运营通知。"),
+            new RecoveryImpactRow("数据库恢复", "会覆盖当前 SQLite 主库文件、SQLite 选中表或 MySQL 整库/选中表，可能直接影响角色、账号、道具、邮件等业务数据。", "运营负责人 / 数据管理员", "页面会在演练和确认时回显受管服务运行状态；可显式勾选恢复前自动停服，但仍必须先核对备份时间、演练结果、维护窗口和说明范围，角色数据包只作为人工处置材料。")
+        ];
+    }
+
+    private IReadOnlyList<RecoveryConfirmationRow> GetRecoveryConfirmationRows()
+    {
+        return
+        [
+            new RecoveryConfirmationRow("旧功能已停用", "备份展示对象、说明和确认码；恢复展示批次目录、文件数、大小、完整性结果和确认码。", "确认旧备份批次时间、是否允许覆盖当前后台记录，以及恢复前备份是否可留作回滚点。", "已接入预览和弹框提示。"),
+            new RecoveryConfirmationRow("运行态单项回滚", "展示恢复点类别、目标对象、恢复点编号和执行说明。", "确认目标对象、影响范围、是否已被后续操作继续修改。", "已接入弹框提示。"),
+            new RecoveryConfirmationRow("配置文件恢复", "展示恢复目标、备份文件、差异摘要、影响范围和确认码；批次恢复会展示文件数量与阻塞数。", "确认恢复目标、备份时间、当前文件是否已被后续修改，以及是否需要恢复后重载。", "部分接入。"),
+            new RecoveryConfirmationRow("数据库恢复", "展示备份文件、备份类型、SHA256、表数、行数、确认码、服务停写检查摘要和自动停服选择。", "确认备份时间、目标数据库、是否允许覆盖当前业务数据、是否已安排服务停写窗口，以及是否允许恢复前自动停止仍在运行的受管服务。", "已接入弹框提示、服务停写提示、运行服务硬阻断和恢复前显式自动停服，尚未接入恢复后自动重启。")
+        ];
+    }
+
+    private static IReadOnlyList<RecoveryAuditRow> GetRecoveryAuditRows()
+    {
+        return
+        [
+            new RecoveryAuditRow("旧功能已停用", "记录执行人、时间、备份目录、恢复前备份文件和恢复结果；恢复结果会在当前页回显。", "/modules/backups", "仍缺按说明关联和恢复历史专页。"),
+            new RecoveryAuditRow("运行态单项回滚", "记录执行人、恢复点编号、目标对象、回滚前状态和回滚结果。", "/modules/backups", "缺少面向运营的恢复历史专页与关联说明视图。"),
+            new RecoveryAuditRow("配置文件恢复", "记录执行人、恢复目标、使用的备份文件、恢复前备份和恢复结果；批次恢复会额外记录批次摘要。", "/modules/backups", "仍缺按模块聚合的恢复历史专页和说明关联。"),
+            new RecoveryAuditRow("数据库恢复", "记录执行人、备份文件、恢复前备份文件、表数、行数、SQL 执行数、确认时服务停写检查摘要、自动停服请求与结果和恢复结果。", "/modules/backups", "仍缺按说明关联和数据库恢复历史专页。")
+        ];
+    }
+
+    private static IReadOnlyList<RecoveryResultRow> GetRecoveryResultRows()
+    {
+        return
+        [
+            new RecoveryResultRow("旧功能已停用", "备份回显备份目录；恢复回显恢复前备份数量、恢复文件数和执行摘要。", "显示预览、校验、文件占用或确认失效错误，便于判断是否需要重新选择批次。", "恢复后可到记录页核对 恢复结果，也可在备份目录历史查看恢复前备份。"),
+            new RecoveryResultRow("运行态单项回滚", "显示“已按恢复点回滚”，并尽量回显变量名或全局值分组索引。", "显示回滚失败原因，便于确认是否为不支持的类别或目标已失效。", "建议随后核对恢复点、业务对象状态和结果区。"),
+            new RecoveryResultRow("配置文件恢复", "显示“已完成配置恢复”，并回显恢复目标和恢复前备份路径。", "显示预览或恢复接口返回错误，便于确认是否为范围不支持、文件缺失或确认失效。", "恢复后按模块需要重载配置、重启服务或通知值班人员核对。"),
+            new RecoveryResultRow("配置批次恢复", "显示“已完成配置批次恢复”，并回显恢复文件数量和批次摘要。", "显示批次预览或恢复接口返回错误，便于确认是否存在不可恢复文件或确认失效。", "恢复后按模块统一安排重载配置、重启服务或运营核对。"),
+            new RecoveryResultRow("数据库恢复", "显示“已完成数据库恢复”，并回显恢复前备份文件数量、表数、行数、自动停服结果和执行摘要。", "显示演练、SHA 校验、恢复前备份、自动停服、服务停写检查或 SQL 执行失败原因。", "恢复后应核对业务页面、服务日志和执行结果。")
+        ];
+    }
+
+    private string? GetPendingActionImpact()
+    {
+        if (pendingAction is null)
+        {
+            return null;
+        }
+
+        return pendingAction.Kind switch
+        {
+            "audit-backup" => "仅复制后台结果区与旧数据，不修改业务数据。",
+            "audit-restore" when pendingAction.AuditRestorePreview is not null => $"将用旧备份批次覆盖当前后台结果区，涉及 {pendingAction.AuditRestorePreview.BackupFileCount} 个备份文件；执行前会先备份当前旧文件。",
+            "robot-config-backup" => "仅复制当前受管假人配置文件，不修改业务配置内容。",
+            "runtime-config-backup" => "仅复制当前服务端运行和业务配置文件，不修改业务配置内容。",
+            "envir-config-backup" => "仅复制当前 Envir 基础配置文件，不修改业务配置内容。",
+            "sqlite-database-backup" => "仅复制当前 SQLite 数据库文件，不执行数据库恢复或业务写入。",
+            "mysql-database-backup" => "在 REPEATABLE READ 一致读事务快照内导出当前 MySQL 业务库的建表语句和数据到备份目录，并校验导出前后表结构，不执行数据库恢复或业务写入。",
+            "database-table-backup" when pendingAction.DatabaseTableBackupRequest is not null => $"仅导出 {pendingAction.DatabaseTableBackupRequest.Provider} 中选中的 {pendingAction.DatabaseTableBackupRequest.TableNames.Count} 张业务表，不执行数据库恢复或业务写入。",
+            "database-condition-backup" when pendingAction.DatabaseConditionalBackupRequest is not null => $"仅导出 {pendingAction.DatabaseConditionalBackupRequest.Provider} 中匹配 {FormatDatabaseCondition(pendingAction.DatabaseConditionalBackupRequest.ConditionKind)} 的角色数据包，不执行数据库恢复或业务写入。",
+            "database-restore" when pendingAction.DatabaseRestoreDrill is not null => pendingAction.DatabaseRestoreAutoStopServices
+                ? $"将从 {pendingAction.DatabaseRestoreDrill.Provider} 备份恢复 {pendingAction.DatabaseRestoreDrill.TableCount} 张表 / {pendingAction.DatabaseRestoreDrill.RowCount} 条数据或写入语句，执行前会先按停止顺序自动停服并备份当前目标；停服后仍有服务运行时恢复会被阻断。"
+                : $"将从 {pendingAction.DatabaseRestoreDrill.Provider} 备份恢复 {pendingAction.DatabaseRestoreDrill.TableCount} 张表 / {pendingAction.DatabaseRestoreDrill.RowCount} 条数据或写入语句，执行前会先备份当前目标。",
+            "config-restore" when pendingAction.ConfigRestorePreview is not null => pendingAction.ConfigRestorePreview.Impact,
+            "config-batch-restore" when pendingAction.ConfigRestoreBatchPreview is not null => pendingAction.ConfigRestoreBatchPreview.Impact,
+            "runtime-rollback" when pendingAction.Snapshot is not null => GetSnapshotImpact(pendingAction.Snapshot),
+            _ => null
+        };
+    }
+
+    private string? GetPendingActionAuditHint()
+    {
+        if (pendingAction is null)
+        {
+            return null;
+        }
+
+        return pendingAction.Kind switch
+        {
+            "audit-backup" => "本次备份会记录执行人、时间、备份目录和文件结果。",
+            "audit-restore" => "本次记录恢复会记录执行人、备份批次、恢复前备份文件和恢复结果。",
+            "robot-config-backup" => "本次配置备份会记录执行人、时间、备份文件数量和备份结果。",
+            "runtime-config-backup" => "本次运行配置备份会记录执行人、时间、备份文件数量和备份结果，不记录配置文件正文。",
+            "envir-config-backup" => "本次 Envir 配置备份会记录执行人、时间、备份文件数量和备份结果。",
+            "sqlite-database-backup" => "本次数据库备份会记录执行人、时间、备份文件数量和备份结果。",
+            "mysql-database-backup" => "本次数据库备份会记录执行人、数据库名、备份文件、表数量和行数量，不记录完整连接串。",
+            "database-table-backup" => "本次按表备份会记录执行人、数据库提供方、表清单、行数量和备份文件。",
+            "database-condition-backup" => "本次条件备份会记录执行人、数据库提供方、筛选条件、匹配角色、表清单、行数量和备份文件。",
+            "database-restore" => "本次数据库恢复会记录执行人、备份文件、恢复前备份文件、恢复范围、差异预览摘要、确认时服务停写检查摘要、自动停服选择与执行结果。",
+            "config-restore" => "本次配置恢复会记录执行人、恢复目标、使用的备份文件、恢复前快照和执行结果。",
+            "config-batch-restore" => "本次配置批次恢复会记录执行人、批次、恢复目标清单、逐文件恢复前快照和批次结果。",
+            "runtime-rollback" when pendingAction.Snapshot is not null => "本次回滚会记录执行人、恢复点编号、目标对象、回滚前状态和回滚结果。",
+            _ => null
+        };
+    }
+
+    private static string GetSnapshotImpact(AdminRuntimeSnapshotRecordDto snapshot)
+    {
+        return snapshot.Category switch
+        {
+            "GlobalDynamicVar" => "将影响全服共享运行态变量。",
+            "MapDynamicVar" => "将影响对应地图或地图实例的运行态变量。",
+            "PlayerDynamicVar" => "将影响对应角色的运行态变量。",
+            "GlobalValue" => "将影响对应分组与索引的全局数值。",
+            _ => "当前类别不支持自动回滚。"
+        };
+    }
+
+    private async Task<IReadOnlyList<BackupLedgerEntry>> LoadConfigBackupEntriesAsync()
+    {
+        var page = await AuditLogReader.GetRecentAsync(200, CancellationToken.None);
+        return page.Items
+            .SelectMany(ToBackupLedgerEntries)
+            .OrderByDescending(static item => item.OccurredAtUtc)
+            .Take(200)
+            .ToArray();
+    }
+
+    private async Task<IReadOnlyList<DatabaseBackupLedgerEntry>> LoadDatabaseBackupEntriesAsync()
+    {
+        var page = await AuditLogReader.GetRecentAsync(200, CancellationToken.None);
+        return page.Items
+            .Select(ToDatabaseBackupLedgerEntry)
+            .Where(static item => item is not null)
+            .Cast<DatabaseBackupLedgerEntry>()
+            .OrderByDescending(static item => item.OccurredAtUtc)
+            .Take(20)
+            .ToArray();
+    }
+
+    private IEnumerable<BackupLedgerEntry> ToBackupLedgerEntries(AdminAuditLogEntryDto entry)
+    {
+        if (entry.Action is "SaveRobotModuleFile")
+        {
+            var backupPath = ExtractValue(entry.Detail, "Backup=");
+            if (!string.IsNullOrWhiteSpace(backupPath))
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(backupPath),
+                    "假人配置",
+                    "假人配置保存",
+                    entry.Target,
+                    entry.Target,
+                    backupPath,
+                    string.Empty,
+                    entry.Actor,
+                    "保存前自动创建配置文件备份。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "BackupRobotConfigurationFiles")
+        {
+            var result = TryReadConfigBackupResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files)
+                {
+                    yield return new BackupLedgerEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(file.BackupPath),
+                        "假人配置",
+                        "假人配置手动备份",
+                        file.SourcePath,
+                        file.SourcePath,
+                        file.BackupPath,
+                        file.Sha256,
+                        entry.Actor,
+                        $"本批次共备份 {result.BackedUpFileCount} 个文件。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "BackupRuntimeConfigurationFiles")
+        {
+            var result = TryReadConfigBackupResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files)
+                {
+                    yield return new BackupLedgerEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(file.BackupPath),
+                        "运行配置",
+                        "服务端运行配置手动备份",
+                        file.SourcePath,
+                        file.SourcePath,
+                        file.BackupPath,
+                        file.Sha256,
+                        entry.Actor,
+                        $"本批次共备份 {result.BackedUpFileCount} 个文件。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "BackupAdminSecurityConfigurationFile")
+        {
+            var result = TryReadConfigBackupResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files)
+                {
+                    yield return new BackupLedgerEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(file.BackupPath),
+                        "安全配置",
+                        "后台安全配置手动备份",
+                        file.SourcePath,
+                        file.SourcePath,
+                        file.BackupPath,
+                        file.Sha256,
+                        entry.Actor,
+                        "手动备份后台安全配置文件，可先预览差异再受控恢复。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "SaveRuntimeConfiguration")
+        {
+            var result = TryReadRuntimeConfigSaveResult(entry.AfterSnapshot);
+            if (result?.PreSaveBackup is not null)
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(result.PreSaveBackup.BackupPath),
+                    "运行配置",
+                    "运行配置保存前备份",
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.BackupPath,
+                    result.PreSaveBackup.Sha256,
+                    entry.Actor,
+                    $"保存 {result.ModuleName} 前自动创建配置文件备份。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "SaveRuntimeDatabaseConnection")
+        {
+            var result = TryReadRuntimeDatabaseConnectionSaveResult(entry.AfterSnapshot);
+            if (result?.PreSaveBackup is not null)
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(result.PreSaveBackup.BackupPath),
+                    "运行配置",
+                    "数据库连接保存前备份",
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.SourcePath,
+                    result.PreSaveBackup.BackupPath,
+                    result.PreSaveBackup.Sha256,
+                    entry.Actor,
+                    $"保存 {result.ModuleName} 数据库连接前自动创建配置文件备份。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "BackupEnvirConfigurationFiles")
+        {
+            var result = TryReadConfigBackupResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files)
+                {
+                    yield return new BackupLedgerEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(file.BackupPath),
+                        "Envir 配置",
+                        "Envir 基础配置手动备份",
+                        file.SourcePath,
+                        file.SourcePath,
+                        file.BackupPath,
+                        file.Sha256,
+                        entry.Actor,
+                        $"本批次共备份 {result.BackedUpFileCount} 个文件。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "SaveEnvirTextConfiguration")
+        {
+            var backupPath = ExtractValue(entry.Detail, "备份=");
+            var sourcePath = BuildEnvirSourcePath(entry.Target);
+            if (!string.IsNullOrWhiteSpace(backupPath) && !string.IsNullOrWhiteSpace(sourcePath))
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(backupPath),
+                    "Envir 配置",
+                    "Envir 文本保存前备份",
+                    entry.Target,
+                    sourcePath,
+                    backupPath,
+                    string.Empty,
+                    entry.Actor,
+                    "保存受管 Envir 文本前自动创建配置文件备份。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "DeleteEnvirResource")
+        {
+            var backupPath = ExtractValue(entry.Detail, "备份=");
+            var sourcePath = BuildEnvirSourcePath(entry.Target);
+            if (!string.IsNullOrWhiteSpace(backupPath) && !string.IsNullOrWhiteSpace(sourcePath))
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(backupPath),
+                    "Envir 配置",
+                    "Envir 删除前备份",
+                    entry.Target,
+                    sourcePath,
+                    backupPath,
+                    string.Empty,
+                    entry.Actor,
+                    "删除受管 Envir 资源前自动创建配置文件备份，可用于恢复原路径文件。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "ImportEnvirResources")
+        {
+            var result = TryReadEnvirImportResult(entry.AfterSnapshot);
+            if (result is not null)
+            {
+                foreach (var file in result.Files.Where(static file => file.PreImportBackup is not null))
+                {
+                    var backup = file.PreImportBackup!;
+                    yield return new BackupLedgerEntry(
+                        entry.OccurredAtUtc,
+                        GetBackupBatchName(backup.BackupPath),
+                        "Envir 配置",
+                        "Envir 导入覆盖前备份",
+                        file.TargetRelativePath,
+                        backup.SourcePath,
+                        backup.BackupPath,
+                        backup.Sha256,
+                        entry.Actor,
+                        $"批量导入覆盖 {file.TargetRelativePath} 前自动创建配置文件备份。");
+                }
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "ResetManagementKey")
+        {
+            var backupPath = ExtractValue(entry.Diff, "Backup=");
+            var sourcePath = BuildAdminAppSettingsPath();
+            if (!string.IsNullOrWhiteSpace(backupPath))
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(backupPath),
+                    "安全配置",
+                    "后台管理密钥重置",
+                    entry.Target,
+                    sourcePath,
+                    backupPath,
+                    string.Empty,
+                    entry.Actor,
+                    "重置前自动备份后台安全配置，可先预览差异再受控恢复。");
+            }
+
+            yield break;
+        }
+
+        if (entry.Action is "UpdateAdminSecret")
+        {
+            var backupPath = ExtractValue(entry.Diff, "Backup=");
+            var sourcePath = BuildAdminAppSettingsPath();
+            if (!string.IsNullOrWhiteSpace(backupPath))
+            {
+                yield return new BackupLedgerEntry(
+                    entry.OccurredAtUtc,
+                    GetBackupBatchName(backupPath),
+                    "安全配置",
+                    "安全敏感配置保存前备份",
+                    entry.Target,
+                    sourcePath,
+                    backupPath,
+                    string.Empty,
+                    entry.Actor,
+                    "保存 " + entry.Target + " 前自动备份后台安全配置，可先预览差异再受控恢复。");
+            }
+
+            yield break;
+        }
+    }
+
+    private static DatabaseBackupLedgerEntry? ToDatabaseBackupLedgerEntry(AdminAuditLogEntryDto entry)
+    {
+        if (entry.Action is not "BackupSqliteBusinessDatabase"
+            and not "BackupMySqlBusinessDatabase"
+            and not "BackupSqliteBusinessTables"
+            and not "BackupMySqlBusinessTables"
+            and not "BackupBusinessDatabaseByCondition")
+        {
+            return null;
+        }
+
+        var result = TryReadDatabaseBackupResult(entry.AfterSnapshot);
+        if (result is null)
+        {
+            return null;
+        }
+
+        return new DatabaseBackupLedgerEntry(
+            entry.OccurredAtUtc,
+            result.DatabaseName,
+            result.Provider,
+            result.BackedUpFileCount,
+            result.TableCount,
+            result.RowCount,
+            result.Tables,
+            result.Files.FirstOrDefault()?.BackupPath ?? string.Empty,
+            entry.Actor);
+    }
+
+    private static AdminConfigBackupResultDto? TryReadConfigBackupResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<AdminConfigBackupResultDto>(
+                json,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminRuntimeConfigSaveResultDto? TryReadRuntimeConfigSaveResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<AdminRuntimeConfigSaveResultDto>(
+                json,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminRuntimeDatabaseConnectionSaveResultDto? TryReadRuntimeDatabaseConnectionSaveResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<AdminRuntimeDatabaseConnectionSaveResultDto>(
+                json,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminEnvirImportResultDto? TryReadEnvirImportResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<AdminEnvirImportResultDto>(
+                json,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static AdminDatabaseBackupResultDto? TryReadDatabaseBackupResult(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<AdminDatabaseBackupResultDto>(
+                json,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? ExtractValue(string? text, string marker)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var index = text.IndexOf(marker, StringComparison.Ordinal);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var value = text[(index + marker.Length)..].Trim();
+        var endIndex = value.IndexOfAny([';', '；', ',', '，', '\r', '\n']);
+        if (endIndex >= 0)
+        {
+            value = value[..endIndex].Trim();
+        }
+
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private string BuildEnvirSourcePath(string relativePath)
+    {
+        try
+        {
+            var envirRoot = Path.Combine(AdminOptions.BuildRoot, "Mir200", "Envir");
+            var normalized = (relativePath ?? string.Empty)
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Trim();
+            while (normalized.StartsWith(Path.DirectorySeparatorChar))
+            {
+                normalized = normalized[1..];
+            }
+
+            return AdminPathGuard.RequirePathUnderRoot(envirRoot, Path.Combine(envirRoot, normalized));
+        }
+        catch (Exception)
+        {
+            return string.Empty;
+        }
+    }
+
+    private string BuildAdminAppSettingsPath()
+    {
+        try
+        {
+            return AdminPathGuard.RequirePathUnderRoot(
+                AdminOptions.BuildRoot,
+                Path.Combine(AdminOptions.BuildRoot, "AdminWeb", "appsettings.json"));
+        }
+        catch (Exception)
+        {
+            return string.Empty;
+        }
+    }
+
+    private static string GetBackupBatchName(string backupPath)
+    {
+        if (string.IsNullOrWhiteSpace(backupPath))
+        {
+            return string.Empty;
+        }
+
+        var normalized = backupPath.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+        var parts = normalized.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        return parts.FirstOrDefault(part => part.Contains('-', StringComparison.Ordinal) && part[..Math.Min(part.Length, 14)].All(char.IsDigit)) ?? string.Empty;
+    }
+
+    private IReadOnlyList<string> GetConfigBackupSourceOptions()
+    {
+        return ["全部", .. configBackupEntries.Select(item => item.SourceModule).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    private string GetConfigBackupSummary()
+    {
+        if (configBackupEntries.Count == 0)
+        {
+            return "当前还没有可统一浏览的配置备份记录。";
+        }
+
+        var moduleSummary = string.Join("，", configBackupEntries
+            .GroupBy(item => item.SourceModule, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Count())
+            .Select(group => $"{group.Key} {group.Count()} 条"));
+
+        return "当前已识别来源：" + moduleSummary + "。";
+    }
+
+    private static bool CanPreviewConfigRestore(BackupLedgerEntry item)
+    {
+        return !string.IsNullOrWhiteSpace(item.SourcePath)
+            && !string.IsNullOrWhiteSpace(item.BackupPath)
+            && item.SourceModule is "假人配置" or "安全配置" or "运行配置" or "Envir 配置";
+    }
+
+    private static string GetConfigRestoreTargetDisplay(BackupLedgerEntry item)
+    {
+        return string.IsNullOrWhiteSpace(item.SourcePath) ? item.Target : item.SourcePath;
+    }
+
+    private static IReadOnlyList<ConfigBackupCoverageRow> GetConfigBackupCoverageRows()
+    {
+        return
+        [
+            new ConfigBackupCoverageRow("假人配置", "已接入统一列表、手动备份、单文件恢复和同批次跨模块配置恢复", "SaveRobotModuleFile / SaveStructuredAsync / BackupRobotConfigurationFiles / RestoreConfigurationFileFromBackup / RestoreConfigurationBatchFromBackup", "可在本页按模块、对象、备份路径统一筛选查看，也可手动备份和预览恢复当前受管假人配置。", "仍缺按业务对象聚合的恢复历史。"),
+            new ConfigBackupCoverageRow("安全配置", "已接入统一列表、手动备份、保存前备份和单文件恢复", "BackupAdminSecurityConfigurationFile / ResetManagementKey / UpdateAdminSecret / RestoreConfigurationFileFromBackup", "可在本页手动备份后台安全 appsettings.json，也可查看安全配置保存前备份，先预览差异，再弹框提示恢复。", "仍缺恢复后自动重启 AdminWeb 和更多第三方密钥实时可用性核对。"),
+            new ConfigBackupCoverageRow("服务配置 / 主引擎业务配置", "已接入手动备份、单文件恢复和同批次跨模块配置恢复", "BackupRuntimeConfigurationFiles / RestoreConfigurationFileFromBackup / RestoreConfigurationBatchFromBackup", "可在本页手动备份 Build 目录下当前存在的核心服务/网关 .conf、Command/String/Global/Exps/QuestParams 等主引擎业务 .conf/.ini，以及受管 MiniResSrv/Config.json，并从备份预览恢复。", "新增业务配置当前只开放手动备份和受控恢复，不支持页面化编辑和保存前自动备份。"),
+            new ConfigBackupCoverageRow("Envir 基础配置", "已接入手动备份、保存前备份列表、删除/导入覆盖前备份列表、单文件恢复和同批次跨模块配置恢复", "BackupEnvirConfigurationFiles / SaveEnvirTextConfiguration / DeleteEnvirResource / ImportEnvirResources / RestoreConfigurationFileFromBackup / RestoreConfigurationBatchFromBackup", "可在本页手动备份地图、刷怪、NPC、出生点和商人基础配置文件；受管 Envir 文本保存、资源删除和导入覆盖前备份也可进入列表，并从备份预览恢复。", "当前不支持恢复后联动重载或脚本热更自动发布；重命名回滚仍需单独设计完整语义。"),
+            new ConfigBackupCoverageRow("活动 / 业务配置", "部分接入保存前备份、单文件恢复和同批次跨模块配置恢复", "SaveEnvirTextConfiguration / RestoreConfigurationFileFromBackup / RestoreConfigurationBatchFromBackup", "活动脚本、任务脚本、掉落脚本、公告脚本和其他受管 Envir 文本通过 Envir 页面保存时会进入配置备份列表，可先预览差异再恢复。", "仍缺恢复后自动热更/重载、业务影响提示和按活动对象聚合的恢复历史。")
+        ];
+    }
+
+    private static IReadOnlyList<SnapshotLedgerRow> GetSnapshotLedgerRows()
+    {
+        return
+        [
+            new SnapshotLedgerRow("假人配置保存", "保存前自动创建单文件备份，并写入保存记录。", "本页可查看最近配置备份记录、预览差异并执行受控恢复。", "已接入", "仍缺按业务对象聚合的历史筛选。"),
+            new SnapshotLedgerRow("Envir 文本配置保存", "保存前自动创建单文件备份，并写入保存记录。", "本页可查看最近配置备份记录、预览差异并执行受控恢复。", "已接入", "恢复后仍需按配置类型手动重载、发布或核验。"),
+            new SnapshotLedgerRow("Envir 资源删除/导入覆盖", "删除前和覆盖导入前自动创建单文件备份，并写入执行结果。", "本页可查看最近配置备份记录、预览差异并执行受控恢复。", "已接入", "恢复后仍需按配置类型手动重载、发布或核验；重命名回滚未纳入。"),
+            new SnapshotLedgerRow("后台安全配置更新", "覆盖写入前自动备份 appsettings.json，并写入安全记录。", "本页可查看最近配置备份记录、预览差异并执行受控恢复。", "已接入", "恢复后仍需手动重启 AdminWeb 才会完全生效。"),
+            new SnapshotLedgerRow("运行态变量修改", "写入前创建运行态恢复点，并写入运行态记录。", "本页可查看最近恢复点，并对支持类别执行单项回滚。", "已接入", "仍缺更多类别自动回滚与按对象检索。"),
+            new SnapshotLedgerRow("业务数据库写入", "当前后台未建立统一写入前快照。", "本页可展示手动数据库整库、按表或角色数据包备份结果，并可对部分备份演练后恢复；这些仍不能替代业务写入前自动快照。", "部分接入", "写前快照、行级/字段级差异预览、恢复后自动重启/完整维护窗口编排和跨模块恢复仍未完成。")
+        ];
+    }
+
+    private IReadOnlyList<DatabasePreparednessRow> GetDatabasePreparednessRows()
+    {
+        return
+        [
+            new DatabasePreparednessRow("业务表识别", databaseTableSamples.Count > 0 ? $"已识别 {databaseTableSamples.Count} 条样本表" : "暂无样本", "后台总览 / 数据库 / 备份中心", "已接入只读识别", "后台当前能扫描数据库表名与业务域归类；整库备份、按表备份、角色数据包备份和受控恢复已部分接入。"),
+            new DatabasePreparednessRow("连接来源提示", databaseConnectionHints.Count > 0 ? $"已发现 {databaseConnectionHints.Count} 条连接提示" : "暂无提示", "后台总览 / 安全 / 备份中心", "已接入只读提示", "当前仅用于提示数据库提供方与连接来源，不回显完整敏感连接串。"),
+            new DatabasePreparednessRow("SQLite 主库备份", "Mir2.db 及同名 -wal/-shm 文件", "/modules/backups", "部分接入", "当前可手动复制 SQLite 主库文件，并在演练通过后恢复 Mir2.db；恢复前可显式自动停服并再次确认无受管服务运行。仍缺在线一致性策略和恢复后自动重启/完整维护窗口编排。"),
+            new DatabasePreparednessRow("MySQL 业务库备份", "运行配置声明的 MySQL 数据库", "/modules/backups", "部分接入", "当前可读取受管运行配置，并在 REPEATABLE READ 一致读事务快照内导出建表语句与数据 INSERT，也可只导出选中的业务表；MySQL dump 会校验导出前后表结构并在 DDL 变化时放弃备份，同时对非事务表硬阻断，整库/按表 dump 可演练后恢复，恢复会硬阻断运行中的受管服务，也可显式自动停服后再复查。仍需非事务表一致性防护和完整维护窗口编排。"),
+            new DatabasePreparednessRow("按表恢复", "SQLite / MySQL 按表 SQL dump", "/modules/backups", "部分接入", "当前可从后台生成的按表 dump 演练后恢复，演练会对比当前目标和备份的表级行数差异；仍缺行级/字段级差异、批次旧流程和更多业务条件。")
+        ];
+    }
+
+    private static IReadOnlyList<DatabaseRiskRow> GetDatabaseRiskRows()
+    {
+        return
+        [
+            new DatabaseRiskRow("账号/角色/道具类数据", "一旦恢复错误，可能直接影响玩家角色、资产、背包和仓库。", "任何数据库回退都应先确认说明范围、时间窗口和补偿方案。", "已接入受控备份、表级差异预览与部分恢复，仍缺行级/字段级差异、旧流程流和角色数据包专用回写。"),
+            new DatabaseRiskRow("邮件/商城/排行榜类数据", "可能影响运营活动发奖、商城状态和榜单展示。", "执行前需同步运营负责人，避免覆盖后续正常发放或结算结果。", "缺少按业务域筛选与影响预估。"),
+            new DatabaseRiskRow("登录/账户类数据", "可能影响登录、密码、角色绑定或账号状态。", "必须先确认是否牵连封禁、改密或跨服状态。", "缺少旧流程流、恢复前后对比与回滚预案。"),
+            new DatabaseRiskRow("数据库连接配置", "连接指向错误会导致错误备份、错误恢复或服务不可用。", "只能把当前识别结果当作核对线索，不能代替人工确认。", "当前仅有遮罩化提示，没有专门的数据库运维页。")
+        ];
+    }
+
+    private static IReadOnlyList<DatabaseBackupCoverageRow> GetDatabaseBackupCoverageRows()
+    {
+        return
+        [
+            new DatabaseBackupCoverageRow("SQLite 主库文件", "已接入手动备份与恢复", "/modules/backups -> 备份 SQLite 数据库 -> 数据库备份列表 -> 演练 -> 恢复此备份", "复制 Mir2.db 及同名 -wal、-shm 附属文件，并可对备份库做完整性演练；恢复时可显式自动停止运行中的受管服务，复查无运行服务后先备份当前 Mir2.db，再替换主库并清理当前 WAL/SHM。", "缺少在线一致性策略和恢复后自动重启/完整维护窗口编排。"),
+            new DatabaseBackupCoverageRow("后台旧数据", "已接入手动备份与恢复", "/modules/backups -> 备份结果区 / 旧备份列表 -> 预览恢复", "复制后台记录 SQLite 库、JSONL 日志及附属文件；可从旧备份批次预览后恢复，恢复前会备份当前旧文件并追加 恢复结果。", "仅覆盖后台结果区，不等同于业务数据库恢复。"),
+            new DatabaseBackupCoverageRow("MySQL 业务库", "已接入手动备份与恢复", "/modules/backups -> 备份 MySQL 数据库 -> 数据库备份列表 -> 演练 -> 恢复此备份", "运行配置声明 MySQL 且连接可用时，可在 REPEATABLE READ 一致读事务快照内导出 SQL dump 并旧数据表数量、行数量和备份文件；导出前后会校验表结构，发现 DDL 变化会放弃备份，并对非事务表直接阻断；恢复演练会对比当前 MySQL 表级行数差异，恢复时可显式自动停服，复查无受管服务运行后先导出当前库一致读备份，再逐条执行 dump。", "仍缺非事务表一致性防护、行级/字段级差异预览、旧流程流和恢复后自动重启/完整维护窗口编排。"),
+            new DatabaseBackupCoverageRow("按表备份", "已接入手动备份与恢复", "/modules/backups -> 按表备份 -> 数据库备份列表 -> 演练 -> 恢复此备份", "可选择 SQLite 或 MySQL 中已识别的业务表，导出表结构与数据并写入记录；MySQL 按表 dump 使用一致读事务快照，并校验选中表导出前后结构；后台生成的按表 dump 可演练、表级差异预览后恢复，非事务表会直接阻断。", "缺少表级业务影响评估、行级/字段级差异预览和业务旧流程；MySQL 非事务表一致性仍需人工停写确认。"),
+            new DatabaseBackupCoverageRow("按账号/角色备份", "已接入手动备份和演练", "/modules/backups -> 按账号/角色备份", "可输入账号或角色名，导出匹配角色的主档、能力、技能、状态、背包和仓库等角色数据包，并写入记录；角色数据包不直接执行恢复。", "缺少角色数据包专用回写语义、更多业务条件、表级影响评估和自动写前快照。"),
+            new DatabaseBackupCoverageRow("数据库恢复", "已接入受控执行", "/modules/backups -> 数据库备份列表 -> 演练 -> 恢复此备份", "仅允许后台生成的 SQLite 主库文件、SQLite 按表 dump、MySQL 整库/按表 dump 执行恢复；强制演练、表级差异预览、服务停写检查、运行服务硬阻断、恢复前显式自动停服、SHA 校验、弹框提示、恢复前备份和记录。", "仍缺行级/字段级差异预览、旧流程流、恢复后自动重启/完整维护窗口编排和跨模块恢复。")
+        ];
+    }
+
+    private sealed record BackupCapabilityRow(string Name, string Entry, string Scope, string Status, string Gap);
+
+    private sealed record RecoveryPolicyRow(string Action, string Scope, string Confirmation, string Audit);
+
+    private sealed record RecoveryEntryBoundaryRow(string TargetName, string Entry, string Executability, string Impact, string Requirement, string Status);
+
+    private sealed record BackupScopeRow(string ScopeName, string Capability, string Entry, string Impact, string Gap);
+
+    private sealed record PreOperationSnapshotRow(string Scene, string CurrentBehavior, string Feedback, string Status);
+
+    private sealed record ModuleRecoveryRow(string ModuleName, string Status, string Entry, string Impact, string Governance, string Gap);
+
+    private sealed record RecoveryImpactRow(string TargetName, string Impact, string Audience, string Advice);
+
+    private sealed record RecoveryConfirmationRow(string ActionName, string DisplayedSummary, string Checkpoints, string Status);
+
+    private sealed record RecoveryAuditRow(string ActionName, string AuditContent, string Entry, string Gap);
+
+    private sealed record RecoveryResultRow(string ActionName, string SuccessFeedback, string FailureFeedback, string FollowUp);
+
+    private sealed record BackupHistoryBatchRow(string BatchName, string BackupKind, int FileCount, long SizeBytes, DateTimeOffset LatestAtUtc);
+
+    private sealed record AuditBackupBatchRow(string BatchName, string BackupDirectory, int FileCount, long SizeBytes, DateTimeOffset LatestAtUtc);
+
+    private sealed record BackupLedgerEntry(DateTimeOffset OccurredAtUtc, string BatchName, string SourceModule, string ActionName, string Target, string SourcePath, string BackupPath, string BackupSha256, string Actor, string Summary);
+
+    private sealed record ConfigBackupBatchRestoreRow(string BatchName, string SourceModule, int FileCount, int RestorableFileCount, DateTimeOffset LatestAtUtc, string Summary, IReadOnlyList<BackupLedgerEntry> Files);
+
+    private sealed record DatabaseBackupLedgerEntry(DateTimeOffset OccurredAtUtc, string DatabaseName, string Provider, int FileCount, int TableCount, long RowCount, IReadOnlyList<string> Tables, string FirstBackupPath, string Actor);
+
+    private sealed record ConfigBackupCoverageRow(string ModuleName, string Status, string Actions, string VisibleResult, string Gap);
+
+    private sealed record SnapshotLedgerRow(string Scene, string RecordMode, string VisibleResult, string Status, string Gap);
+
+    private sealed record DatabasePreparednessRow(string Name, string Scope, string Entry, string Status, string Detail);
+
+    private sealed record DatabaseRiskRow(string Target, string Impact, string Advice, string Gap);
+
+    private sealed record DatabaseBackupCoverageRow(string Scope, string Status, string Entry, string Detail, string Gap);
+
+    private sealed class PendingBackupAction
+    {
+        public string Kind { get; init; } = string.Empty;
+
+        public AdminRuntimeSnapshotRecordDto? Snapshot { get; init; }
+
+        public AdminAuditRestorePreviewDto? AuditRestorePreview { get; init; }
+
+        public AdminConfigRestorePreviewDto? ConfigRestorePreview { get; init; }
+
+        public AdminConfigRestoreBatchPreviewDto? ConfigRestoreBatchPreview { get; init; }
+
+        public AdminDatabaseTableBackupRequestDto? DatabaseTableBackupRequest { get; init; }
+
+        public AdminDatabaseConditionalBackupRequestDto? DatabaseConditionalBackupRequest { get; init; }
+
+        public AdminDatabaseRestoreDrillResultDto? DatabaseRestoreDrill { get; init; }
+
+        public string? DatabaseRestoreServiceStopSummary { get; init; }
+
+        public int? DatabaseRestoreRunningServiceCount { get; init; }
+
+        public DateTimeOffset? DatabaseRestoreServiceCheckedAtUtc { get; init; }
+
+        public bool DatabaseRestoreAutoStopServices { get; init; }
+    }
+}

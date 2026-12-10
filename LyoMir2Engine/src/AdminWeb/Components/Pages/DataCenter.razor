@@ -1,0 +1,2068 @@
+@page "/modules/data"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject HttpClient Http
+
+<PageTitle>数据中心</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>数据中心</h1>
+        <div class="muted">面向运营与客服集中查看待领取邮件、补偿记录、商城运行清单、角色数据库榜单、在线实时榜和异常处置。</div>
+    </div>
+    <div class="page-actions">
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    ErrorClass="@BuildErrorNoticeClass(error)"
+                    Notice="@notice" />
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>当前范围</h2>
+        <span class="status status-warning">部分完成</span>
+    </div>
+    <div class="surface-body">
+        <div class="muted">本页已接入 NPC 邮件待领取队列、补偿发送与记录回看、商城运行清单与回收价目表、角色数据库榜单核对和异常处置，并新增运行态在线玩家实时综合榜。赛季榜、活动榜和历史榜仍未完成。</div>
+        @if (lastLoadedAt.HasValue)
+        {
+            <div class="muted">最近刷新：@FormatTime(lastLoadedAt.Value)</div>
+        }
+    </div>
+</div>
+
+<div class="metric-grid">
+    <div class="metric">
+        <div class="metric-label">待领取邮件</div>
+        <div class="metric-value">@FormatMetric(pendingMailParcels?.TotalCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">待领取金币</div>
+        <div class="metric-value">@FormatMetric(pendingMailParcels?.PendingGoldTotal)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">商城物品</div>
+        <div class="metric-value">@FormatMetric(shopCatalog?.TotalShopItemCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">回收条目</div>
+        <div class="metric-value">@FormatMetric(shopCatalog?.TotalSaleItemCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">商城分类</div>
+        <div class="metric-value">@FormatMetric(shopCatalog?.DistinctClassCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">榜单角色</div>
+        <div class="metric-value">@FormatMetric(leaderboard?.ReturnedCount)</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">在线玩家</div>
+        <div class="metric-value">@FormatMetric(runtimeLeaderboard?.TotalCount)</div>
+    </div>
+</div>
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>工作区</h2>
+        <span class="muted">@GetTabSubtitle()</span>
+    </div>
+    <div class="surface-body">
+        <div class="page-actions">
+            <button class="@GetTabButtonClass("mail")" @onclick='() => SwitchTab("mail")' disabled="@isBusy">邮件中心</button>
+            <button class="@GetTabButtonClass("shop")" @onclick='() => SwitchTab("shop")' disabled="@isBusy">商城列表</button>
+            <button class="@GetTabButtonClass("leaderboard")" @onclick='() => SwitchTab("leaderboard")' disabled="@isBusy">角色榜单</button>
+        </div>
+    </div>
+</div>
+
+@if (currentTab == "mail")
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>待领取邮件</h2>
+            <span class="muted">@FormatPendingParcelMeta()</span>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <input class="text-input" @bind="mailQueueKeyword" @bind:event="oninput" placeholder="收件角色、发件人或物品关键词" />
+                <input class="text-input" type="number" min="1" max="500" @bind="mailQueueTake" />
+                <button class="action-button" @onclick="SearchMailParcelsAsync" disabled="@isBusy">查询</button>
+            </div>
+            @if (pendingMailParcels is not null && pendingMailParcels.Warnings.Count > 0)
+            {
+                @foreach (var warning in pendingMailParcels.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            }
+            @if (pendingMailParcels is null)
+            {
+                <div class="empty">正在加载待领取邮件。</div>
+            }
+            else if (pendingMailParcels.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有待领取邮件。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>包裹</th>
+                                <th>收件角色</th>
+                                <th>发件人</th>
+                                <th>金币</th>
+                                <th>物品</th>
+                                <th>邮票</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in pendingMailParcels.Items)
+                            {
+                                <tr>
+                                    <td>@item.ParcelId</td>
+                                    <td><strong>@FormatEmpty(item.ReceiverName)</strong></td>
+                                    <td>@FormatEmpty(item.SenderName)</td>
+                                    <td>@FormatMetric(item.Gold)</td>
+                                    <td>@item.ItemSummary</td>
+                                    <td>@(item.Stamped ? "已贴" : "未贴")</td>
+                                    <td>@FormatTime(item.CreatedAtUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <AuthorizeView Policy="@AdminPermissionNames.GmCommandExecute">
+        <Authorized>
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>发送补偿</h2>
+                    <span class="muted">系统邮件投递</span>
+                </div>
+                <div class="surface-body">
+                    <div class="toolbar">
+                        <input class="text-input" @bind="mailReceiverName" @bind:event="oninput" placeholder="收件角色名" disabled="@isSendingMailCompensation" />
+                        <input class="text-input" @bind="mailSenderName" @bind:event="oninput" placeholder="系统发件人" disabled="@isSendingMailCompensation" />
+                        <input class="text-input" type="number" min="0" max="2147483647" @bind="mailGold" disabled="@isSendingMailCompensation" />
+                        <button class="action-button" @onclick="RequestMailCompensationChallengeAsync" disabled="@isSendingMailCompensation">发送前确认</button>
+                    </div>
+                    <textarea class="text-input" rows="4" @bind="mailItemsText" placeholder="物品清单，每行填写：物品名 数量"></textarea>
+                    <textarea class="text-input" rows="3" maxlength="300" @bind="mailReason" placeholder="填写补偿原因，便于记录回看"></textarea>
+                    <div class="muted">发送前会核对收件角色存在、金币范围和标准物品名；投递成功后会刷新待领取队列和补偿记录。</div>
+                    @if (pendingMailCompensationChallenge is not null)
+                    {
+                        <div class="notice warning">@pendingMailCompensationChallenge.Summary</div>
+                        <div class="page-actions">
+                            <button class="action-button" @onclick="ConfirmMailCompensationAsync" disabled="@isSendingMailCompensation">确认发送补偿</button>
+                            <button class="secondary-button" @onclick="CancelMailCompensationChallenge" disabled="@isSendingMailCompensation">取消</button>
+                        </div>
+                    }
+                    @if (lastMailCompensationResult is not null)
+                    {
+                        <div class="@GetMailCompensationResultNoticeClass()">
+                            <div>@lastMailCompensationResult.Summary</div>
+                            <div class="muted">@FormatMailCompensationVerification(lastMailCompensationResult)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="surface">
+                <div class="surface-header">
+                    <h2>发送补偿</h2>
+                    <span class="muted">需要 GM 命令能力</span>
+                </div>
+                <div class="surface-body">
+                    <div class="muted">当前账号可以查看待领取邮件和补偿记录，但不能发送补偿。</div>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>最近补偿记录</h2>
+            <span class="muted">@FormatHistoryMeta()</span>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <input class="text-input" @bind="mailHistoryKeyword" @bind:event="oninput" placeholder="收件角色、账号、执行人或原因" />
+                <input class="text-input" type="number" min="1" max="200" @bind="mailHistoryTake" />
+                <button class="action-button" @onclick="SearchMailHistoryAsync" disabled="@isBusy">查询</button>
+            </div>
+            @if (mailHistory is null)
+            {
+                <div class="empty">正在加载补偿记录。</div>
+            }
+            else if (mailHistory.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有补偿记录。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>收件角色</th>
+                                <th>账号</th>
+                                <th>金币</th>
+                                <th>物品件数</th>
+                                <th>执行人</th>
+                                <th>结果</th>
+                                <th>摘要</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in mailHistory.Items)
+                            {
+                                <tr>
+                                    <td>@FormatTime(item.OccurredAtUtc)</td>
+                                    <td><strong>@FormatEmpty(item.ReceiverName)</strong></td>
+                                    <td>@FormatEmpty(item.ReceiverAccount)</td>
+                                    <td>@FormatMetric(item.Gold)</td>
+                                    <td>@FormatMetric(item.ItemCount)</td>
+                                    <td>@FormatEmpty(item.Actor)</td>
+                                    <td>@FormatHistoryResult(item.Result)</td>
+                                    <td>@FormatHistorySummary(item)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+else if (currentTab == "shop")
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>商城运行清单</h2>
+            <span class="muted">@FormatShopMeta()</span>
+        </div>
+        <div class="surface-body">
+            <div class="field-grid">
+                <div class="field">
+                    <span>ShopItemList</span>
+                    <div class="code-cell">@FormatEmpty(shopCatalog?.ShopItemPath)</div>
+                </div>
+                <div class="field">
+                    <span>SaleItemList</span>
+                    <div class="code-cell">@FormatEmpty(shopCatalog?.SaleItemPath)</div>
+                </div>
+                <div class="field">
+                    <span>商城文件时间</span>
+                    <div>@FormatTime(shopCatalog?.ShopItemLastModifiedUtc)</div>
+                </div>
+                <div class="field">
+                    <span>回收文件时间</span>
+                    <div>@FormatTime(shopCatalog?.SaleItemLastModifiedUtc)</div>
+                </div>
+            </div>
+            <div class="toolbar">
+                <input class="text-input" @bind="shopKeyword" @bind:event="oninput" placeholder="物品名或说明" />
+                <input class="text-input" type="number" min="0" max="255" @bind="shopClassFilterText" placeholder="分类编号" />
+                <label class="check-row">
+                    <input type="checkbox" @bind="shopGiftOnly" />
+                    <span>仅看允许赠送</span>
+                </label>
+                <input class="text-input" type="number" min="1" max="500" @bind="shopTake" />
+                <button class="action-button" @onclick="SearchShopAsync" disabled="@isBusy">查询</button>
+            </div>
+            <div class="muted">当前展示的是游戏服务已加载的商城与回收清单。价格、说明和条目增删仍通过 Envir 配置页维护，这里优先服务运营核对与排查。</div>
+            @if (shopCatalog is not null && shopCatalog.Warnings.Count > 0)
+            {
+                @foreach (var warning in shopCatalog.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            }
+            @if (shopCatalog is null)
+            {
+                <div class="empty">正在加载商城清单。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>分类</th>
+                                <th>物品名</th>
+                                <th>商城价</th>
+                                <th>回收价</th>
+                                <th>赠送</th>
+                                <th>Looks</th>
+                                <th>Shape</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (shopCatalog.ShopItems.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="8" class="empty">当前条件下没有商城物品。</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in shopCatalog.ShopItems)
+                                {
+                                    <tr>
+                                        <td>@item.ClassId</td>
+                                        <td><strong>@FormatEmpty(item.ItemName)</strong></td>
+                                        <td>@FormatMetric(item.Price)</td>
+                                        <td>@FormatSalePrice(item.ItemName)</td>
+                                        <td>@(item.AllowGift ? "允许" : "禁止")</td>
+                                        <td>@item.Looks</td>
+                                        <td>@item.Shape1 / @item.Shape2</td>
+                                        <td>@FormatEmpty(item.Explain)</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (shopCatalog is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>回收价目表</h2>
+                <span class="muted">返回 @FormatMetric(shopCatalog.ReturnedSaleItemCount) / 总数 @FormatMetric(shopCatalog.TotalSaleItemCount)</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>物品名</th>
+                            <th>回收价</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (shopCatalog.SaleItems.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="empty">当前条件下没有回收价目条目。</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in shopCatalog.SaleItems)
+                            {
+                                <tr>
+                                    <td><strong>@FormatEmpty(item.ItemName)</strong></td>
+                                    <td>@FormatMetric(item.Price)</td>
+                                    <td>@FormatEmpty(item.Explain)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="surface">
+        <div class="surface-header">
+            <h2>角色数据库榜单</h2>
+            <span class="@GetLeaderboardStatusClass()">@FormatLeaderboardStatus()</span>
+        </div>
+        <div class="surface-body">
+            <div class="field-grid">
+                <div class="field">
+                    <span>真实来源</span>
+                    <div>@FormatLeaderboardSource()</div>
+                </div>
+                <div class="field">
+                    <span>统计范围</span>
+                    <div>@FormatLeaderboardScope()</div>
+                </div>
+                <div class="field">
+                    <span>当前榜单</span>
+                    <div>@FormatEmpty(leaderboard?.BoardName)</div>
+                </div>
+                <div class="field">
+                    <span>可用类型</span>
+                    <div>@FormatMetric(GetAvailableLeaderboardBoardCount())</div>
+                </div>
+            </div>
+            <div class="toolbar">
+                <select class="text-input" @bind="leaderboardBoard">
+                    @foreach (var board in GetLeaderboardBoards())
+                    {
+                        <option value="@board.Key" disabled="@(!board.Available)">@FormatLeaderboardBoardOption(board)</option>
+                    }
+                </select>
+                <input class="text-input" @bind="leaderboardKeyword" @bind:event="oninput" placeholder="角色名或账号关键词" />
+                <input class="text-input" type="number" min="1" max="200" @bind="leaderboardTake" />
+                <button class="action-button" @onclick="SearchLeaderboardAsync" disabled="@isBusy">查询</button>
+            </div>
+            <div class="muted">当前展示角色数据库中的正常角色排名；榜单异常处置会复用角色管理的受控写入流程，提交前需要弹框提示并生成角色恢复包。不包含赛季、活动或历史结算排行。</div>
+            @if (leaderboard is not null && leaderboard.Warnings.Count > 0)
+            {
+                @foreach (var warning in leaderboard.Warnings)
+                {
+                    <div class="notice warning">@warning</div>
+                }
+            }
+            @if (leaderboard is null)
+            {
+                <div class="empty">正在加载角色数据库榜单。</div>
+            }
+            else if (!string.Equals(leaderboard.SourceStatus, "可用", StringComparison.OrdinalIgnoreCase))
+            {
+                <div class="empty">@FormatLeaderboardUnavailable()</div>
+            }
+            else if (leaderboard.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有可展示的榜单角色。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>名次</th>
+                                <th>角色</th>
+                                <th>账号</th>
+                                <th>@FormatLeaderboardValueHeader()</th>
+                                <th>等级</th>
+                                <th>职业</th>
+                                <th>当前位置</th>
+                                <th>金币</th>
+                                <th>元宝</th>
+                                <th>积分</th>
+                                <th>PK 值</th>
+                                <th>更新时间</th>
+                                <th>核验</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in leaderboard.Items)
+                            {
+                                <tr>
+                                    <td>@item.Rank</td>
+                                    <td><strong>@FormatEmpty(item.CharacterName)</strong></td>
+                                    <td>@FormatEmpty(item.LoginId)</td>
+                                    <td>@item.BoardValueText</td>
+                                    <td>@FormatLevel(item.Level, item.ReLevel)</td>
+                                    <td>@FormatEmpty(item.JobName)</td>
+                                    <td>@FormatEmpty(item.MapName)</td>
+                                    <td>@FormatMetric(item.Gold)</td>
+                                    <td>@FormatLeaderboardGameGold(item)</td>
+                                    <td>@FormatMetric(item.GamePoint)</td>
+                                    <td>@FormatMetric(item.PkPoint)</td>
+                                    <td>@FormatTime(item.LastUpdatedAtUtc)</td>
+                                    <td>
+                                        <button class="secondary-button" @onclick="() => SelectLeaderboardItemAsync(item)" disabled="@isLeaderboardAdjustmentBusy">处置</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>运行态实时综合榜</h2>
+            <span class="@GetRuntimeLeaderboardStatusClass()">@FormatRuntimeLeaderboardStatus()</span>
+        </div>
+        <div class="surface-body">
+            <div class="field-grid">
+                <div class="field">
+                    <span>真实来源</span>
+                    <div>GameSvr 在线玩家快照</div>
+                </div>
+                <div class="field">
+                    <span>统计范围</span>
+                    <div>@FormatRuntimeLeaderboardScope()</div>
+                </div>
+                <div class="field">
+                    <span>排序口径</span>
+                    <div>@FormatRuntimeLeaderboardSortName()</div>
+                </div>
+                <div class="field">
+                    <span>快照时间</span>
+                    <div>@FormatTime(runtimeLeaderboard?.GeneratedAtUtc)</div>
+                </div>
+            </div>
+            <div class="toolbar">
+                <select class="text-input" @bind="runtimeLeaderboardSort">
+                    <option value="Combat">综合战斗指标</option>
+                    <option value="Level">转生等级</option>
+                    <option value="Experience">当前经验</option>
+                    <option value="Gold">金币</option>
+                    <option value="GameGold">元宝</option>
+                    <option value="GamePoint">游戏点</option>
+                    <option value="PkPoint">PK 值</option>
+                </select>
+                <input class="text-input" @bind="runtimeLeaderboardKeyword" @bind:event="oninput" placeholder="在线角色名关键词" />
+                <input class="text-input" type="number" min="1" max="500" @bind="runtimeLeaderboardTake" />
+                <button class="action-button" @onclick="SearchRuntimeLeaderboardAsync" disabled="@isBusy">查询</button>
+            </div>
+            <div class="muted">按运行端当前在线玩家快照排序，返回前 N 名；用于值班 GM 快速核对实时等级、资产、PK、生命魔法和战斗指标，不写入角色库。</div>
+            @if (runtimeLeaderboard is null)
+            {
+                <div class="empty">正在加载运行态实时综合榜。</div>
+            }
+            else if (runtimeLeaderboard.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有在线玩家。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>名次</th>
+                                <th>角色</th>
+                                <th>账号</th>
+                                <th>@FormatRuntimeLeaderboardValueHeader()</th>
+                                <th>等级</th>
+                                <th>职业</th>
+                                <th>地图</th>
+                                <th>资产</th>
+                                <th>生命 / 魔法</th>
+                                <th>攻击 / 魔法 / 道术</th>
+                                <th>PK 值</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var index = 0; index < runtimeLeaderboard.Items.Count; index++)
+                            {
+                                var item = runtimeLeaderboard.Items[index];
+                                <tr>
+                                    <td>@(index + 1)</td>
+                                    <td><strong>@FormatEmpty(item.CharacterName)</strong></td>
+                                    <td>@FormatEmpty(item.Account)</td>
+                                    <td>@FormatRuntimeLeaderboardPrimaryValue(item)</td>
+                                    <td>@FormatLevel(item.Level, item.ReLevel)</td>
+                                    <td>@FormatEmpty(item.JobName)</td>
+                                    <td>@FormatRuntimeLocation(item)</td>
+                                    <td>@FormatRuntimeAssets(item)</td>
+                                    <td>@FormatRuntimeHealth(item)</td>
+                                    <td>@FormatRuntimePower(item)</td>
+                                    <td>@FormatMetric(item.PkPoint)</td>
+                                    <td>@FormatRuntimePlayerStatus(item)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>榜单异常处置</h2>
+            <span class="muted">@FormatLeaderboardAdjustmentState()</span>
+        </div>
+        <div class="surface-body">
+            @if (selectedLeaderboardItem is null)
+            {
+                <div class="empty">请在榜单中选择需要核验或处置的角色。</div>
+            }
+            else if (selectedLeaderboardDetail is null)
+            {
+                <div class="empty">正在读取角色当前资料。</div>
+            }
+            else
+            {
+                <div class="field-grid">
+                    <div class="field">
+                        <span>角色</span>
+                        <div>@FormatEmpty(selectedLeaderboardItem.CharacterName)</div>
+                    </div>
+                    <div class="field">
+                        <span>当前名次</span>
+                        <div>@FormatMetric(selectedLeaderboardItem.Rank)</div>
+                    </div>
+                    <div class="field">
+                        <span>当前榜单值</span>
+                        <div>@selectedLeaderboardItem.BoardValueText</div>
+                    </div>
+                    <div class="field">
+                        <span>处置方式</span>
+                        <div>@FormatLeaderboardAdjustmentKind()</div>
+                    </div>
+                </div>
+
+                @if (IsLeaderboardLevelAdjustment())
+                {
+                    <div class="toolbar">
+                        <label class="field"><span>目标转生</span><input class="cell-input" type="number" min="0" max="100" @bind="leaderboardTargetReLevel" disabled="@isLeaderboardAdjustmentBusy" /></label>
+                        <label class="field"><span>目标等级</span><input class="cell-input" type="number" min="0" max="1000" @bind="leaderboardTargetLevel" disabled="@isLeaderboardAdjustmentBusy" /></label>
+                    </div>
+                }
+                else
+                {
+                    <div class="toolbar">
+                        <label class="field"><span>目标榜单值</span><input class="cell-input" type="number" min="0" max="@GetLeaderboardAdjustmentMaxValue()" @bind="leaderboardTargetValue" disabled="@isLeaderboardAdjustmentBusy || !CanUseSingleLeaderboardTarget()" /></label>
+                    </div>
+                }
+
+                <textarea class="text-input" rows="3" @bind="leaderboardAdjustmentReason" @bind:event="oninput" placeholder="填写说明、异常来源、核验结论或其他处理依据" disabled="@isLeaderboardAdjustmentBusy"></textarea>
+                <div class="page-actions">
+                    <button class="secondary-button" @onclick="PrepareLeaderboardAdjustmentAsync" disabled="@(!CanPrepareLeaderboardAdjustment())">准备榜单处置</button>
+                    <button class="secondary-button" @onclick="ClearLeaderboardAdjustment" disabled="@isLeaderboardAdjustmentBusy">清空选择</button>
+                </div>
+
+                @if (pendingLeaderboardAdjustmentChallenge is not null)
+                {
+                    <div class="notice warning">@pendingLeaderboardAdjustmentChallenge.Summary</div>
+                    <div class="page-actions">
+                        <button class="action-button" @onclick="ConfirmLeaderboardAdjustmentAsync" disabled="@isLeaderboardAdjustmentBusy">确认写入并核验</button>
+                        <button class="secondary-button" @onclick="CancelLeaderboardAdjustmentChallenge" disabled="@isLeaderboardAdjustmentBusy">取消</button>
+                    </div>
+                }
+
+                @if (lastLeaderboardAdjustmentResult is not null)
+                {
+                    <div class="notice success">@lastLeaderboardAdjustmentResult.Message；恢复包 @FormatMetric(lastLeaderboardAdjustmentResult.BackupFileCount) 个。</div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>未完成边界</h2>
+            <span class="status status-warning">继续推进</span>
+        </div>
+        <div class="surface-body">
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>缺口</th>
+                            <th>当前状态</th>
+                            <th>后续要求</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>赛季与活动榜</td>
+                            <td>尚未发现统一赛季榜、活动榜或历史结算榜表。</td>
+                            <td>需先核清活动数据源、结算周期、历史快照和回滚边界。</td>
+                        </tr>
+                        <tr>
+                            <td>运营动作</td>
+                            <td>角色数据库榜单异常处置已接入弹框提示、写前恢复包、记录和写后刷新核验；不开放删榜、补榜或绕过角色资料的直接改榜。</td>
+                            <td>赛季、活动、历史结算榜仍需单独设计旧流程、恢复包和结算核验。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private const long MaxLeaderboardCurrencyInput = 2_000_000_000L;
+    private const long MaxLeaderboardExperienceInput = 9_000_000_000_000L;
+
+    private GameServerAdminMailParcelListDto? pendingMailParcels;
+    private AdminGmMailCompensationHistoryDto? mailHistory;
+    private GameServerAdminShopCatalogDto? shopCatalog;
+    private AdminCharacterLeaderboardDto? leaderboard;
+    private GameServerAdminPlayerListDto? runtimeLeaderboard;
+    private string currentTab = "mail";
+    private bool isBusy;
+    private bool isSendingMailCompensation;
+    private string? error;
+    private string? notice;
+    private DateTimeOffset? lastLoadedAt;
+
+    private string mailQueueKeyword = string.Empty;
+    private int mailQueueTake = 100;
+    private string mailHistoryKeyword = string.Empty;
+    private int mailHistoryTake = 100;
+    private string shopKeyword = string.Empty;
+    private string shopClassFilterText = string.Empty;
+    private bool shopGiftOnly;
+    private int shopTake = 200;
+    private string leaderboardBoard = "Level";
+    private string leaderboardKeyword = string.Empty;
+    private int leaderboardTake = 100;
+    private string runtimeLeaderboardSort = "Combat";
+    private string runtimeLeaderboardKeyword = string.Empty;
+    private int runtimeLeaderboardTake = 100;
+    private AdminCharacterLeaderboardItemDto? selectedLeaderboardItem;
+    private AdminCharacterDetailDto? selectedLeaderboardDetail;
+    private int leaderboardTargetLevel;
+    private int leaderboardTargetReLevel;
+    private long leaderboardTargetValue;
+    private string leaderboardAdjustmentReason = string.Empty;
+    private bool isLeaderboardAdjustmentBusy;
+    private AdminSensitiveActionChallengeDto? pendingLeaderboardAdjustmentChallenge;
+    private LeaderboardAdjustmentPlan? pendingLeaderboardAdjustmentPlan;
+    private AdminCharacterOperationResultDto? lastLeaderboardAdjustmentResult;
+
+    private string mailReceiverName = string.Empty;
+    private string mailSenderName = "系统补偿";
+    private int mailGold;
+    private string mailItemsText = string.Empty;
+    private string mailReason = string.Empty;
+    private AdminSensitiveActionChallengeDto? pendingMailCompensationChallenge;
+    private GameServerAdminMailCompensationResultDto? lastMailCompensationResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        var errors = new List<string>();
+        await TryRunAsync(LoadMailParcelsAsync, "待领取邮件", errors);
+        await TryRunAsync(LoadMailHistoryAsync, "补偿记录", errors);
+        await TryRunAsync(LoadShopCatalogAsync, "商城清单", errors);
+        await TryRunAsync(LoadLeaderboardAsync, "角色榜单", errors);
+        await TryRunAsync(LoadRuntimeLeaderboardAsync, "运行态实时榜", errors);
+        if (errors.Count > 0)
+        {
+            error = string.Join("；", errors);
+        }
+
+        lastLoadedAt = DateTimeOffset.Now;
+        isBusy = false;
+    }
+
+    private async Task SearchMailParcelsAsync()
+    {
+        await RunSectionAsync(LoadMailParcelsAsync, "待领取邮件");
+    }
+
+    private async Task SearchMailHistoryAsync()
+    {
+        await RunSectionAsync(LoadMailHistoryAsync, "补偿记录");
+    }
+
+    private async Task SearchShopAsync()
+    {
+        await RunSectionAsync(LoadShopCatalogAsync, "商城清单");
+    }
+
+    private async Task SearchLeaderboardAsync()
+    {
+        await RunSectionAsync(LoadLeaderboardAsync, "角色榜单");
+    }
+
+    private async Task SearchRuntimeLeaderboardAsync()
+    {
+        await RunSectionAsync(LoadRuntimeLeaderboardAsync, "运行态实时榜");
+    }
+
+    private async Task LoadMailParcelsAsync()
+    {
+        pendingMailParcels = await Http.GetFromJsonAsync<GameServerAdminMailParcelListDto>(
+            BuildUri("/api/admin/data/mail-parcels",
+                ("keyword", mailQueueKeyword),
+                ("take", mailQueueTake.ToString(CultureInfo.InvariantCulture))));
+    }
+
+    private async Task LoadMailHistoryAsync()
+    {
+        mailHistory = await Http.GetFromJsonAsync<AdminGmMailCompensationHistoryDto>(
+            BuildUri("/api/admin/gm/mail-compensations/recent",
+                ("keyword", mailHistoryKeyword),
+                ("take", mailHistoryTake.ToString(CultureInfo.InvariantCulture))));
+    }
+
+    private async Task LoadShopCatalogAsync()
+    {
+        shopCatalog = await Http.GetFromJsonAsync<GameServerAdminShopCatalogDto>(
+            BuildUri("/api/admin/data/shop-catalog",
+                ("keyword", shopKeyword),
+                ("classId", ParseNullableNonNegativeInt(shopClassFilterText)?.ToString(CultureInfo.InvariantCulture)),
+                ("giftOnly", shopGiftOnly ? "true" : null),
+                ("take", shopTake.ToString(CultureInfo.InvariantCulture))));
+    }
+
+    private async Task LoadLeaderboardAsync()
+    {
+        var selectedCharacterId = selectedLeaderboardItem?.CharacterId;
+        leaderboard = await Http.GetFromJsonAsync<AdminCharacterLeaderboardDto>(
+            BuildUri("/api/admin/data/leaderboards",
+                ("board", leaderboardBoard),
+                ("keyword", leaderboardKeyword),
+                ("take", leaderboardTake.ToString(CultureInfo.InvariantCulture))));
+        if (!string.IsNullOrWhiteSpace(leaderboard?.BoardKey))
+        {
+            leaderboardBoard = leaderboard.BoardKey;
+        }
+
+        if (selectedCharacterId.HasValue && leaderboard is not null)
+        {
+            var refreshedItem = leaderboard.Items.FirstOrDefault(item => item.CharacterId == selectedCharacterId.Value);
+            if (refreshedItem is not null)
+            {
+                selectedLeaderboardItem = refreshedItem;
+            }
+        }
+    }
+
+    private async Task LoadRuntimeLeaderboardAsync()
+    {
+        runtimeLeaderboardSort = NormalizeRuntimeLeaderboardSort(runtimeLeaderboardSort);
+        runtimeLeaderboard = await Http.GetFromJsonAsync<GameServerAdminPlayerListDto>(
+            BuildUri("/api/admin/gm/players",
+                ("keyword", runtimeLeaderboardKeyword),
+                ("take", runtimeLeaderboardTake.ToString(CultureInfo.InvariantCulture)),
+                ("sort", runtimeLeaderboardSort)));
+    }
+
+    private void SwitchTab(string tab)
+    {
+        currentTab = tab;
+        error = null;
+        notice = null;
+    }
+
+    private async Task RequestMailCompensationChallengeAsync()
+    {
+        isSendingMailCompensation = true;
+        error = null;
+        notice = null;
+        lastMailCompensationResult = null;
+        try
+        {
+            var request = BuildMailCompensationRequest();
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingMailCompensationChallenge = await SensitiveActionService.CreateChallengeAsync(
+                state.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.GmMailCompensationSend,
+                    Target = BuildMailCompensationTarget(request.ReceiverName),
+                    Summary = "确认向 " + request.ReceiverName + " 发送补偿：" + FormatMailCompensationSummary(request),
+                    Detail = "补偿邮件会写入 NPC 邮件持久化队列，玩家领取后不会自动撤销，请核对收件人、金币、物品和原因。"
+                });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isSendingMailCompensation = false;
+        }
+    }
+
+    private async Task ConfirmMailCompensationAsync()
+    {
+        if (pendingMailCompensationChallenge is null)
+        {
+            return;
+        }
+
+        isSendingMailCompensation = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var payload = BuildMailCompensationRequest();
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/gm/mail-compensations");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingMailCompensationChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "邮件补偿发送失败。");
+            }
+
+            lastMailCompensationResult = await response.Content.ReadFromJsonAsync<GameServerAdminMailCompensationResultDto>()
+                ?? throw new InvalidOperationException("未收到邮件补偿发送结果。");
+            pendingMailCompensationChallenge = null;
+            notice = lastMailCompensationResult.VerificationPassed || string.IsNullOrWhiteSpace(lastMailCompensationResult.VerificationSummary)
+                ? lastMailCompensationResult.Summary
+                : lastMailCompensationResult.VerificationSummary;
+            await LoadMailParcelsAsync();
+            await LoadMailHistoryAsync();
+            lastLoadedAt = DateTimeOffset.Now;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isSendingMailCompensation = false;
+        }
+    }
+
+    private void CancelMailCompensationChallenge()
+    {
+        pendingMailCompensationChallenge = null;
+        error = null;
+    }
+
+    private GameServerAdminMailCompensationRequestDto BuildMailCompensationRequest()
+    {
+        var receiverName = NormalizeCharacterName(mailReceiverName);
+        if (string.IsNullOrWhiteSpace(receiverName))
+        {
+            throw new InvalidOperationException("收件角色不能为空。");
+        }
+
+        if (receiverName.Length > 64)
+        {
+            throw new InvalidOperationException("收件角色不能超过 64 个字符。");
+        }
+
+        var senderName = NormalizeCharacterName(mailSenderName);
+        if (string.IsNullOrWhiteSpace(senderName))
+        {
+            senderName = "系统补偿";
+        }
+
+        if (senderName.Length > 32)
+        {
+            throw new InvalidOperationException("系统发件人不能超过 32 个字符。");
+        }
+
+        if (mailGold < 0 || mailGold > int.MaxValue)
+        {
+            throw new InvalidOperationException("补偿金币必须在 0 到 " + int.MaxValue.ToString(CultureInfo.InvariantCulture) + " 之间。");
+        }
+
+        var items = ParseMailItems(mailItemsText);
+        if (mailGold == 0 && items.Count == 0)
+        {
+            throw new InvalidOperationException("邮件补偿必须包含金币或物品。");
+        }
+
+        var reason = NormalizeMultilineText(mailReason);
+        if (reason.Length > 300)
+        {
+            throw new InvalidOperationException("补偿原因不能超过 300 个字符。");
+        }
+
+        return new GameServerAdminMailCompensationRequestDto
+        {
+            ReceiverName = receiverName,
+            SenderName = senderName,
+            Gold = mailGold,
+            Items = items,
+            Reason = reason
+        };
+    }
+
+    private static IReadOnlyList<GameServerAdminMailCompensationItemDto> ParseMailItems(string? value)
+    {
+        var result = new List<GameServerAdminMailCompensationItemDto>();
+        var lines = (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var line = lines[index].Trim();
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            if (!TryParseMailItemLine(line, out var itemName, out var count))
+            {
+                throw new InvalidOperationException("第 " + (index + 1).ToString(CultureInfo.InvariantCulture) + " 行物品格式无效。");
+            }
+
+            result.Add(new GameServerAdminMailCompensationItemDto
+            {
+                ItemName = itemName,
+                Count = count
+            });
+        }
+
+        var totalCount = result.Sum(static item => item.Count);
+        if (result.Count > 12)
+        {
+            throw new InvalidOperationException("单封补偿邮件最多支持 12 种物品。");
+        }
+
+        if (totalCount > 40)
+        {
+            throw new InvalidOperationException("单封补偿邮件最多支持 40 件物品。");
+        }
+
+        return result;
+    }
+
+    private static bool TryParseMailItemLine(string line, out string itemName, out int count)
+    {
+        itemName = string.Empty;
+        count = 1;
+        var normalized = (line ?? string.Empty).Trim();
+        if (normalized.Length == 0)
+        {
+            return false;
+        }
+
+        var multiplierIndex = Math.Max(normalized.LastIndexOf('*'), normalized.LastIndexOf('×'));
+        if (multiplierIndex < 0)
+        {
+            multiplierIndex = normalized.LastIndexOf('x');
+        }
+
+        if (multiplierIndex < 0)
+        {
+            multiplierIndex = normalized.LastIndexOf('X');
+        }
+
+        if (multiplierIndex >= 0)
+        {
+            itemName = normalized[..multiplierIndex].Trim();
+            var countText = normalized[(multiplierIndex + 1)..].Trim();
+            return itemName.Length > 0
+                && int.TryParse(countText, NumberStyles.Integer, CultureInfo.InvariantCulture, out count)
+                && count > 0;
+        }
+
+        var lastSpace = normalized.LastIndexOfAny(new[] { ' ', '\t', '　' });
+        if (lastSpace > 0)
+        {
+            var maybeCount = normalized[(lastSpace + 1)..].Trim();
+            if (int.TryParse(maybeCount, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCount))
+            {
+                itemName = normalized[..lastSpace].Trim();
+                count = parsedCount;
+                return itemName.Length > 0 && count > 0;
+            }
+        }
+
+        itemName = normalized;
+        count = 1;
+        return itemName.Length > 0;
+    }
+
+    private async Task SelectLeaderboardItemAsync(AdminCharacterLeaderboardItemDto item)
+    {
+        isLeaderboardAdjustmentBusy = true;
+        error = null;
+        notice = null;
+        pendingLeaderboardAdjustmentChallenge = null;
+        pendingLeaderboardAdjustmentPlan = null;
+        lastLeaderboardAdjustmentResult = null;
+        selectedLeaderboardItem = item;
+        selectedLeaderboardDetail = null;
+        try
+        {
+            await ReloadSelectedLeaderboardDetailAsync(item.CharacterId);
+            FillLeaderboardAdjustmentFields();
+        }
+        catch (Exception ex)
+        {
+            error = "榜单角色资料读取失败：" + NormalizeErrorMessage(ex.Message);
+        }
+        finally
+        {
+            isLeaderboardAdjustmentBusy = false;
+        }
+    }
+
+    private async Task ReloadSelectedLeaderboardDetailAsync(long characterId)
+    {
+        selectedLeaderboardDetail = await Http.GetFromJsonAsync<AdminCharacterDetailDto>(
+            "/api/admin/characters/" + characterId.ToString(CultureInfo.InvariantCulture));
+        if (selectedLeaderboardDetail is null)
+        {
+            throw new InvalidOperationException("未收到角色当前资料。");
+        }
+    }
+
+    private void FillLeaderboardAdjustmentFields()
+    {
+        if (selectedLeaderboardDetail is null)
+        {
+            return;
+        }
+
+        leaderboardTargetLevel = selectedLeaderboardDetail.Character.Level;
+        leaderboardTargetReLevel = selectedLeaderboardDetail.Character.ReLevel;
+        leaderboardTargetValue = GetCurrentLeaderboardAdjustmentValue(selectedLeaderboardDetail);
+        leaderboardAdjustmentReason = string.Empty;
+    }
+
+    private async Task PrepareLeaderboardAdjustmentAsync()
+    {
+        isLeaderboardAdjustmentBusy = true;
+        error = null;
+        notice = null;
+        pendingLeaderboardAdjustmentChallenge = null;
+        pendingLeaderboardAdjustmentPlan = null;
+        lastLeaderboardAdjustmentResult = null;
+        try
+        {
+            var plan = BuildLeaderboardAdjustmentPlan();
+            var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            pendingLeaderboardAdjustmentPlan = plan;
+            pendingLeaderboardAdjustmentChallenge = await SensitiveActionService.CreateChallengeAsync(
+                state.User.Identity?.Name ?? "unknown",
+                new AdminSensitiveActionRequestDto
+                {
+                    ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                    Target = BuildCharacterOperationTarget(plan.Operation, plan.CharacterId),
+                    Summary = plan.Summary,
+                    Detail = plan.Detail
+                });
+        }
+        catch (Exception ex)
+        {
+            error = "榜单处置确认准备失败：" + NormalizeErrorMessage(ex.Message);
+        }
+        finally
+        {
+            isLeaderboardAdjustmentBusy = false;
+        }
+    }
+
+    private async Task ConfirmLeaderboardAdjustmentAsync()
+    {
+        if (pendingLeaderboardAdjustmentChallenge is null || pendingLeaderboardAdjustmentPlan is null)
+        {
+            return;
+        }
+
+        isLeaderboardAdjustmentBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var plan = pendingLeaderboardAdjustmentPlan;
+            using var request = new HttpRequestMessage(HttpMethod.Post, plan.Endpoint);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingLeaderboardAdjustmentChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(plan.Request, plan.RequestType);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "榜单异常处置失败。");
+            }
+
+            lastLeaderboardAdjustmentResult = await response.Content.ReadFromJsonAsync<AdminCharacterOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到榜单异常处置结果。");
+            pendingLeaderboardAdjustmentChallenge = null;
+            pendingLeaderboardAdjustmentPlan = null;
+            notice = lastLeaderboardAdjustmentResult.Message + "；榜单已刷新核验。";
+            await LoadLeaderboardAsync();
+            await ReloadSelectedLeaderboardDetailAsync(plan.CharacterId);
+            FillLeaderboardAdjustmentFields();
+            lastLoadedAt = DateTimeOffset.Now;
+        }
+        catch (Exception ex)
+        {
+            error = "榜单异常处置失败：" + NormalizeErrorMessage(ex.Message);
+        }
+        finally
+        {
+            isLeaderboardAdjustmentBusy = false;
+        }
+    }
+
+    private void CancelLeaderboardAdjustmentChallenge()
+    {
+        pendingLeaderboardAdjustmentChallenge = null;
+        pendingLeaderboardAdjustmentPlan = null;
+        error = null;
+    }
+
+    private void ClearLeaderboardAdjustment()
+    {
+        selectedLeaderboardItem = null;
+        selectedLeaderboardDetail = null;
+        pendingLeaderboardAdjustmentChallenge = null;
+        pendingLeaderboardAdjustmentPlan = null;
+        lastLeaderboardAdjustmentResult = null;
+        leaderboardAdjustmentReason = string.Empty;
+        error = null;
+    }
+
+    private bool CanPrepareLeaderboardAdjustment()
+    {
+        if (selectedLeaderboardDetail is null
+            || selectedLeaderboardItem is null
+            || selectedLeaderboardDetail.Character.IsDeleted
+            || isBusy
+            || isLeaderboardAdjustmentBusy
+            || pendingLeaderboardAdjustmentChallenge is not null
+            || string.IsNullOrWhiteSpace(leaderboardAdjustmentReason))
+        {
+            return false;
+        }
+
+        var board = GetSelectedLeaderboardBoardKey();
+        if (IsLeaderboardLevelAdjustment())
+        {
+            return leaderboardTargetLevel is >= 0 and <= 1000
+                && leaderboardTargetReLevel is >= 0 and <= 100
+                && (leaderboardTargetLevel != selectedLeaderboardDetail.Character.Level
+                    || leaderboardTargetReLevel != selectedLeaderboardDetail.Character.ReLevel);
+        }
+
+        if (board == "Experience")
+        {
+            return selectedLeaderboardDetail.AbilityAvailable
+                && selectedLeaderboardDetail.Ability is not null
+                && leaderboardTargetValue is >= 0 and <= MaxLeaderboardExperienceInput
+                && leaderboardTargetValue != selectedLeaderboardDetail.Ability.Exp;
+        }
+
+        if (board == "Gold")
+        {
+            return leaderboardTargetValue is >= 0 and <= MaxLeaderboardCurrencyInput
+                && leaderboardTargetValue != selectedLeaderboardDetail.Character.Gold;
+        }
+
+        if (board == "GameGold")
+        {
+            return selectedLeaderboardDetail.GameGoldAvailable
+                && leaderboardTargetValue is >= 0 and <= MaxLeaderboardCurrencyInput
+                && leaderboardTargetValue != selectedLeaderboardDetail.Character.GameGold;
+        }
+
+        if (board == "GamePoint")
+        {
+            return leaderboardTargetValue is >= 0 and <= MaxLeaderboardCurrencyInput
+                && leaderboardTargetValue != selectedLeaderboardDetail.Character.GamePoint;
+        }
+
+        if (board == "PkPoint")
+        {
+            return leaderboardTargetValue is >= 0 and <= 2_000_000
+                && leaderboardTargetValue != selectedLeaderboardDetail.Character.PkPoint;
+        }
+
+        return false;
+    }
+
+    private LeaderboardAdjustmentPlan BuildLeaderboardAdjustmentPlan()
+    {
+        var detail = selectedLeaderboardDetail ?? throw new InvalidOperationException("请先选择榜单角色。");
+        var board = GetSelectedLeaderboardBoardKey();
+        var reason = NormalizeLeaderboardAdjustmentReason(leaderboardAdjustmentReason);
+        var characterId = detail.Character.Id;
+        var endpoint = "/api/admin/characters/" + characterId.ToString(CultureInfo.InvariantCulture);
+        var summary = "确认处置" + FormatEmpty(leaderboard?.BoardName) + "："
+            + FormatEmpty(detail.Character.CharacterName) + "，" + BuildLeaderboardAdjustmentChangeText(board, detail);
+        var detailText = "该操作会通过角色管理的受控写入接口执行，写入前自动生成角色恢复包，写入后记录记录并刷新当前榜单作为核验证据。处理依据："
+            + FormatReasonPreview(reason);
+
+        return board switch
+        {
+            "Level" or "ReLevel" or "PkPoint" => new LeaderboardAdjustmentPlan(
+                characterId,
+                "Basic",
+                endpoint + "/basic",
+                typeof(AdminCharacterBasicUpdateRequestDto),
+                BuildLeaderboardBasicRequest(detail, board, reason),
+                summary,
+                detailText),
+            "Experience" => new LeaderboardAdjustmentPlan(
+                characterId,
+                "Ability",
+                endpoint + "/ability",
+                typeof(AdminCharacterAbilityUpdateRequestDto),
+                BuildLeaderboardAbilityRequest(detail, reason),
+                summary,
+                detailText),
+            "Gold" or "GameGold" or "GamePoint" => new LeaderboardAdjustmentPlan(
+                characterId,
+                "Currency",
+                endpoint + "/currency",
+                typeof(AdminCharacterCurrencyUpdateRequestDto),
+                BuildLeaderboardCurrencyRequest(detail, board, reason),
+                summary,
+                detailText),
+            _ => throw new InvalidOperationException("当前榜单类型不支持异常处置。")
+        };
+    }
+
+    private AdminCharacterBasicUpdateRequestDto BuildLeaderboardBasicRequest(AdminCharacterDetailDto detail, string board, string reason)
+    {
+        return new AdminCharacterBasicUpdateRequestDto
+        {
+            Level = board is "Level" or "ReLevel" ? leaderboardTargetLevel : detail.Character.Level,
+            ReLevel = board is "Level" or "ReLevel" ? leaderboardTargetReLevel : detail.Character.ReLevel,
+            Sex = detail.Character.Sex,
+            Job = detail.Character.Job,
+            PkPoint = board == "PkPoint" ? NormalizeLeaderboardInt(leaderboardTargetValue, 0, 2_000_000, "PK 值") : detail.Character.PkPoint,
+            Hair = detail.Hair,
+            Direction = detail.Direction,
+            Reason = reason
+        };
+    }
+
+    private AdminCharacterAbilityUpdateRequestDto BuildLeaderboardAbilityRequest(AdminCharacterDetailDto detail, string reason)
+    {
+        var ability = detail.Ability ?? throw new InvalidOperationException("该角色暂无属性资料记录，不能调整经验榜。");
+        var targetExp = NormalizeLeaderboardLong(leaderboardTargetValue, 0, MaxLeaderboardExperienceInput, "经验");
+        return new AdminCharacterAbilityUpdateRequestDto
+        {
+            Hp = ability.Hp,
+            Mp = ability.Mp,
+            MaxHp = ability.MaxHp,
+            MaxMp = ability.MaxMp,
+            Exp = targetExp,
+            MaxExp = Math.Max(ability.MaxExp, targetExp),
+            Ac = ability.Ac,
+            Mac = ability.Mac,
+            Dc = ability.Dc,
+            Mc = ability.Mc,
+            Sc = ability.Sc,
+            Weight = ability.Weight,
+            MaxWeight = ability.MaxWeight,
+            WearWeight = ability.WearWeight,
+            MaxWearWeight = ability.MaxWearWeight,
+            HandWeight = ability.HandWeight,
+            MaxHandWeight = ability.MaxHandWeight,
+            Reason = reason
+        };
+    }
+
+    private AdminCharacterCurrencyUpdateRequestDto BuildLeaderboardCurrencyRequest(AdminCharacterDetailDto detail, string board, string reason)
+    {
+        var targetValue = NormalizeLeaderboardLong(leaderboardTargetValue, 0, MaxLeaderboardCurrencyInput, "资产数值");
+        if (board == "GameGold" && !detail.GameGoldAvailable)
+        {
+            throw new InvalidOperationException("当前角色库缺少元宝字段，不能调整元宝榜。");
+        }
+
+        return new AdminCharacterCurrencyUpdateRequestDto
+        {
+            Gold = board == "Gold" ? targetValue : detail.Character.Gold,
+            GameGold = detail.GameGoldAvailable
+                ? board == "GameGold" ? targetValue : detail.Character.GameGold
+                : null,
+            GamePoint = board == "GamePoint" ? targetValue : detail.Character.GamePoint,
+            Reason = reason
+        };
+    }
+
+    private async Task RunSectionAsync(Func<Task> loader, string name)
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            await loader();
+            lastLoadedAt = DateTimeOffset.Now;
+        }
+        catch (Exception ex)
+        {
+            error = name + "加载失败：" + NormalizeErrorMessage(ex.Message);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task TryRunAsync(Func<Task> loader, string name, ICollection<string> errors)
+    {
+        try
+        {
+            await loader();
+        }
+        catch (Exception ex)
+        {
+            errors.Add(name + "加载失败：" + NormalizeErrorMessage(ex.Message));
+        }
+    }
+
+    private string GetTabButtonClass(string tab)
+    {
+        return currentTab == tab ? "action-button" : "secondary-button";
+    }
+
+    private string GetTabSubtitle()
+    {
+        return currentTab switch
+        {
+            "shop" => "商城与回收价格核对",
+            "leaderboard" => "角色库榜单、在线实时榜与异常处置",
+            _ => "邮件待领取队列与补偿记录"
+        };
+    }
+
+    private string FormatPendingParcelMeta()
+    {
+        if (pendingMailParcels is null)
+        {
+            return "尚未加载";
+        }
+
+        var provider = pendingMailParcels.PersistenceAvailable
+            ? pendingMailParcels.PersistenceProvider + " / " + pendingMailParcels.PersistenceTarget
+            : "持久化不可用";
+        return provider + " / 返回 " + FormatMetric(pendingMailParcels.ReturnedCount) + " / 总数 " + FormatMetric(pendingMailParcels.TotalCount);
+    }
+
+    private string FormatHistoryMeta()
+    {
+        if (mailHistory is null)
+        {
+            return "尚未加载";
+        }
+
+        return "返回 " + FormatMetric(mailHistory.ReturnedCount) + " / 命中 " + FormatMetric(mailHistory.TotalMatchedCount);
+    }
+
+    private string FormatShopMeta()
+    {
+        if (shopCatalog is null)
+        {
+            return "尚未加载";
+        }
+
+        return "商城 " + FormatMetric(shopCatalog.ReturnedShopItemCount) + " / " + FormatMetric(shopCatalog.TotalShopItemCount)
+            + "，回收 " + FormatMetric(shopCatalog.ReturnedSaleItemCount) + " / " + FormatMetric(shopCatalog.TotalSaleItemCount);
+    }
+
+    private string FormatLeaderboardStatus()
+    {
+        return leaderboard is null ? "尚未加载" : FormatEmpty(leaderboard.SourceStatus);
+    }
+
+    private string GetLeaderboardStatusClass()
+    {
+        return leaderboard is not null && string.Equals(leaderboard.SourceStatus, "可用", StringComparison.OrdinalIgnoreCase)
+            ? "status status-ok"
+            : "status status-warning";
+    }
+
+    private string FormatLeaderboardSource()
+    {
+        if (leaderboard is null)
+        {
+            return "尚未加载";
+        }
+
+        return FormatEmpty(leaderboard.Provider) + " / " + FormatEmpty(leaderboard.SourceName);
+    }
+
+    private string FormatLeaderboardScope()
+    {
+        if (leaderboard is null)
+        {
+            return "尚未加载";
+        }
+
+        return "正常角色 " + FormatMetric(leaderboard.ActiveCount)
+            + " / 命中 " + FormatMetric(leaderboard.TotalMatchedCount)
+            + " / 返回 " + FormatMetric(leaderboard.ReturnedCount);
+    }
+
+    private int? GetAvailableLeaderboardBoardCount()
+    {
+        return leaderboard?.Boards.Count(static board => board.Available);
+    }
+
+    private IReadOnlyList<AdminCharacterLeaderboardBoardDto> GetLeaderboardBoards()
+    {
+        if (leaderboard is not null && leaderboard.Boards.Count > 0)
+        {
+            return leaderboard.Boards;
+        }
+
+        return
+        [
+            new AdminCharacterLeaderboardBoardDto
+            {
+                Key = "Level",
+                Name = "等级榜",
+                ValueLabel = "等级",
+                Description = "按转生与等级排序",
+                Available = true
+            }
+        ];
+    }
+
+    private static string FormatLeaderboardBoardOption(AdminCharacterLeaderboardBoardDto board)
+    {
+        if (board.Available)
+        {
+            return board.Name;
+        }
+
+        return string.IsNullOrWhiteSpace(board.UnavailableReason)
+            ? board.Name + "（不可用）"
+            : board.Name + "（" + board.UnavailableReason + "）";
+    }
+
+    private string FormatLeaderboardUnavailable()
+    {
+        if (leaderboard is null)
+        {
+            return "角色数据库榜单尚未加载。";
+        }
+
+        return string.IsNullOrWhiteSpace(leaderboard.SourceStatus)
+            ? "当前角色数据库榜单不可用。"
+            : leaderboard.SourceStatus;
+    }
+
+    private string FormatLeaderboardValueHeader()
+    {
+        if (leaderboard is null)
+        {
+            return "榜单值";
+        }
+
+        var board = leaderboard.Boards.FirstOrDefault(item => string.Equals(item.Key, leaderboard.BoardKey, StringComparison.OrdinalIgnoreCase));
+        return string.IsNullOrWhiteSpace(board?.ValueLabel) ? "榜单值" : board.ValueLabel;
+    }
+
+    private string FormatLeaderboardGameGold(AdminCharacterLeaderboardItemDto item)
+    {
+        return leaderboard is not null && leaderboard.GameGoldAvailable ? FormatMetric(item.GameGold) : "未接入";
+    }
+
+    private string FormatRuntimeLeaderboardStatus()
+    {
+        return runtimeLeaderboard is null
+            ? "尚未加载"
+            : "在线 " + FormatMetric(runtimeLeaderboard.TotalCount);
+    }
+
+    private string GetRuntimeLeaderboardStatusClass()
+    {
+        return runtimeLeaderboard is null ? "status status-warning" : "status status-ok";
+    }
+
+    private string FormatRuntimeLeaderboardScope()
+    {
+        if (runtimeLeaderboard is null)
+        {
+            return "尚未加载";
+        }
+
+        return "在线 " + FormatMetric(runtimeLeaderboard.TotalCount)
+            + " / 返回 " + FormatMetric(runtimeLeaderboard.Items.Count);
+    }
+
+    private string FormatRuntimeLeaderboardSortName()
+    {
+        return NormalizeRuntimeLeaderboardSort(runtimeLeaderboardSort) switch
+        {
+            "Combat" => "综合战斗指标",
+            "Level" => "转生等级",
+            "Experience" => "当前经验",
+            "Gold" => "金币",
+            "GameGold" => "元宝",
+            "GamePoint" => "游戏点",
+            "PkPoint" => "PK 值",
+            _ => "综合战斗指标"
+        };
+    }
+
+    private string FormatRuntimeLeaderboardValueHeader()
+    {
+        return FormatRuntimeLeaderboardSortName();
+    }
+
+    private string FormatRuntimeLeaderboardPrimaryValue(GameServerAdminPlayerListItemDto item)
+    {
+        return NormalizeRuntimeLeaderboardSort(runtimeLeaderboardSort) switch
+        {
+            "Combat" => FormatMetric(item.CombatScore),
+            "Level" => FormatLevel(item.Level, item.ReLevel),
+            "Experience" => FormatMetric(item.Experience) + " / " + FormatMetric(item.MaxExperience),
+            "Gold" => FormatMetric(item.Gold),
+            "GameGold" => FormatMetric(item.GameGold),
+            "GamePoint" => FormatMetric(item.GamePoint),
+            "PkPoint" => FormatMetric(item.PkPoint),
+            _ => FormatMetric(item.CombatScore)
+        };
+    }
+
+    private static string NormalizeRuntimeLeaderboardSort(string? value)
+    {
+        return (value ?? string.Empty).Trim() switch
+        {
+            "Combat" => "Combat",
+            "Level" => "Level",
+            "Experience" => "Experience",
+            "Gold" => "Gold",
+            "GameGold" => "GameGold",
+            "GamePoint" => "GamePoint",
+            "PkPoint" => "PkPoint",
+            _ => "Combat"
+        };
+    }
+
+    private static string FormatRuntimeLocation(GameServerAdminPlayerListItemDto item)
+    {
+        return FormatEmpty(item.MapName)
+            + " ("
+            + item.X.ToString(CultureInfo.InvariantCulture)
+            + ","
+            + item.Y.ToString(CultureInfo.InvariantCulture)
+            + ")";
+    }
+
+    private static string FormatRuntimeAssets(GameServerAdminPlayerListItemDto item)
+    {
+        return "金 " + FormatMetric(item.Gold)
+            + " / 元 " + FormatMetric(item.GameGold)
+            + " / 点 " + FormatMetric(item.GamePoint);
+    }
+
+    private static string FormatRuntimeHealth(GameServerAdminPlayerListItemDto item)
+    {
+        return "HP " + FormatMetric(item.Hp)
+            + "/" + FormatMetric(item.MaxHp)
+            + " (" + FormatPercent(item.Hp, item.MaxHp) + ")"
+            + " / MP " + FormatMetric(item.Mp)
+            + "/" + FormatMetric(item.MaxMp)
+            + " (" + FormatPercent(item.Mp, item.MaxMp) + ")";
+    }
+
+    private static string FormatRuntimePower(GameServerAdminPlayerListItemDto item)
+    {
+        return "攻 " + FormatRange(item.AttackMin, item.AttackMax)
+            + " / 魔 " + FormatRange(item.MagicMin, item.MagicMax)
+            + " / 道 " + FormatRange(item.TaoMin, item.TaoMax);
+    }
+
+    private static string FormatRuntimePlayerStatus(GameServerAdminPlayerListItemDto item)
+    {
+        var states = new List<string>();
+        if (item.IsAdminMode)
+        {
+            states.Add("GM 模式");
+        }
+
+        if (item.IsDeath)
+        {
+            states.Add("死亡");
+        }
+
+        if (item.IsGhost)
+        {
+            states.Add("Ghost");
+        }
+
+        if (states.Count == 0)
+        {
+            states.Add("在线");
+        }
+
+        states.Add("能力 " + item.Permission.ToString(CultureInfo.InvariantCulture));
+        return string.Join(" / ", states);
+    }
+
+    private string FormatLeaderboardAdjustmentState()
+    {
+        if (isLeaderboardAdjustmentBusy)
+        {
+            return "处理中";
+        }
+
+        return selectedLeaderboardItem is null
+            ? "未选择"
+            : FormatEmpty(selectedLeaderboardItem.CharacterName);
+    }
+
+    private string FormatLeaderboardAdjustmentKind()
+    {
+        return GetSelectedLeaderboardBoardKey() switch
+        {
+            "Level" => "调整角色等级/转生",
+            "ReLevel" => "调整角色转生/等级",
+            "Experience" => "调整角色当前经验",
+            "Gold" => "调整角色金币",
+            "GameGold" => "调整角色元宝",
+            "GamePoint" => "调整角色积分",
+            "PkPoint" => "调整角色 PK 值",
+            _ => "当前榜单不支持处置"
+        };
+    }
+
+    private bool IsLeaderboardLevelAdjustment()
+    {
+        var board = GetSelectedLeaderboardBoardKey();
+        return board is "Level" or "ReLevel";
+    }
+
+    private bool CanUseSingleLeaderboardTarget()
+    {
+        var board = GetSelectedLeaderboardBoardKey();
+        return board is "Experience" or "Gold" or "GameGold" or "GamePoint" or "PkPoint";
+    }
+
+    private long GetLeaderboardAdjustmentMaxValue()
+    {
+        return GetSelectedLeaderboardBoardKey() switch
+        {
+            "Experience" => MaxLeaderboardExperienceInput,
+            "PkPoint" => 2_000_000,
+            _ => MaxLeaderboardCurrencyInput
+        };
+    }
+
+    private long GetCurrentLeaderboardAdjustmentValue(AdminCharacterDetailDto detail)
+    {
+        return GetSelectedLeaderboardBoardKey() switch
+        {
+            "Experience" => detail.Ability?.Exp ?? 0,
+            "Gold" => detail.Character.Gold,
+            "GameGold" => detail.Character.GameGold,
+            "GamePoint" => detail.Character.GamePoint,
+            "PkPoint" => detail.Character.PkPoint,
+            _ => detail.Character.Level
+        };
+    }
+
+    private string GetSelectedLeaderboardBoardKey()
+    {
+        return NormalizeLeaderboardBoardKey(leaderboard?.BoardKey ?? leaderboardBoard);
+    }
+
+    private static string NormalizeLeaderboardBoardKey(string? value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        return normalized switch
+        {
+            "Level" => "Level",
+            "ReLevel" => "ReLevel",
+            "Experience" => "Experience",
+            "Gold" => "Gold",
+            "GameGold" => "GameGold",
+            "GamePoint" => "GamePoint",
+            "PkPoint" => "PkPoint",
+            _ => "Level"
+        };
+    }
+
+    private string BuildLeaderboardAdjustmentChangeText(string board, AdminCharacterDetailDto detail)
+    {
+        return board switch
+        {
+            "Level" or "ReLevel" => "转生/等级 "
+                + FormatLevel(detail.Character.Level, detail.Character.ReLevel)
+                + " -> "
+                + FormatLevel(leaderboardTargetLevel, leaderboardTargetReLevel),
+            "Experience" => "经验 "
+                + FormatMetric(detail.Ability?.Exp)
+                + " -> "
+                + FormatMetric(leaderboardTargetValue),
+            "Gold" => "金币 "
+                + FormatMetric(detail.Character.Gold)
+                + " -> "
+                + FormatMetric(leaderboardTargetValue),
+            "GameGold" => "元宝 "
+                + FormatMetric(detail.Character.GameGold)
+                + " -> "
+                + FormatMetric(leaderboardTargetValue),
+            "GamePoint" => "积分 "
+                + FormatMetric(detail.Character.GamePoint)
+                + " -> "
+                + FormatMetric(leaderboardTargetValue),
+            "PkPoint" => "PK 值 "
+                + FormatMetric(detail.Character.PkPoint)
+                + " -> "
+                + FormatMetric(leaderboardTargetValue),
+            _ => "榜单值将被调整"
+        };
+    }
+
+    private static string BuildCharacterOperationTarget(string operation, long characterId)
+    {
+        return "Character:" + (operation ?? string.Empty).Trim() + ":" + characterId.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string NormalizeLeaderboardAdjustmentReason(string? value)
+    {
+        var normalized = NormalizeMultilineText(value);
+        if (normalized.Length == 0)
+        {
+            throw new InvalidOperationException("榜单处置原因不能为空。");
+        }
+
+        if (normalized.Length > 300)
+        {
+            throw new InvalidOperationException("榜单处置原因不能超过 300 个字符。");
+        }
+
+        return normalized;
+    }
+
+    private static int NormalizeLeaderboardInt(long value, int min, int max, string displayName)
+    {
+        if (value < min || value > max)
+        {
+            throw new InvalidOperationException(displayName + "必须在 "
+                + min.ToString(CultureInfo.InvariantCulture)
+                + " 到 "
+                + max.ToString(CultureInfo.InvariantCulture)
+                + " 之间。");
+        }
+
+        return (int)value;
+    }
+
+    private static long NormalizeLeaderboardLong(long value, long min, long max, string displayName)
+    {
+        if (value < min || value > max)
+        {
+            throw new InvalidOperationException(displayName + "必须在 "
+                + min.ToString(CultureInfo.InvariantCulture)
+                + " 到 "
+                + max.ToString(CultureInfo.InvariantCulture)
+                + " 之间。");
+        }
+
+        return value;
+    }
+
+    private static string FormatLevel(int level, int reLevel)
+    {
+        return reLevel > 0
+            ? reLevel.ToString(CultureInfo.InvariantCulture) + " 转 " + level.ToString(CultureInfo.InvariantCulture) + " 级"
+            : level.ToString(CultureInfo.InvariantCulture) + " 级";
+    }
+
+    private string FormatSalePrice(string itemName)
+    {
+        if (shopCatalog is null)
+        {
+            return "-";
+        }
+
+        var saleItem = shopCatalog.SaleItems.FirstOrDefault(item =>
+            string.Equals(item.ItemName, itemName, StringComparison.OrdinalIgnoreCase));
+        return saleItem is null ? "-" : FormatMetric(saleItem.Price);
+    }
+
+    private static string FormatHistoryResult(string result)
+    {
+        return string.Equals(result, "Success", StringComparison.OrdinalIgnoreCase) ? "成功" : "失败";
+    }
+
+    private static string FormatHistorySummary(AdminGmMailCompensationHistoryItemDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Error) && !string.Equals(item.Result, "Success", StringComparison.OrdinalIgnoreCase))
+        {
+            return item.Error;
+        }
+
+        return string.IsNullOrWhiteSpace(item.ReasonPreview) ? FormatEmpty(item.Summary) : item.ReasonPreview;
+    }
+
+    private static string FormatMailCompensationSummary(GameServerAdminMailCompensationRequestDto request)
+    {
+        var totalItems = (request.Items ?? Array.Empty<GameServerAdminMailCompensationItemDto>()).Sum(static item => Math.Max(0, item.Count));
+        return "金币 " + request.Gold.ToString("N0", CultureInfo.InvariantCulture)
+            + "，物品 " + totalItems.ToString("N0", CultureInfo.InvariantCulture)
+            + " 件，原因：" + FormatReasonPreview(request.Reason);
+    }
+
+    private static string BuildMailCompensationTarget(string receiverName)
+    {
+        return "GameSvr:MailCompensation:" + NormalizeCharacterName(receiverName);
+    }
+
+    private string GetMailCompensationResultNoticeClass()
+    {
+        return lastMailCompensationResult is not null && lastMailCompensationResult.Success && lastMailCompensationResult.VerificationPassed
+            ? "notice ok"
+            : "notice warning";
+    }
+
+    private static string FormatMailCompensationVerification(GameServerAdminMailCompensationResultDto result)
+    {
+        var parts = new List<string>
+        {
+            result.VerificationPassed ? "核验通过" : "需要核对",
+            "包裹编号 " + result.ParcelId.ToString(CultureInfo.InvariantCulture),
+            "投递前待领取数 " + result.ReceiverPendingCountBefore.ToString("N0", CultureInfo.InvariantCulture),
+            "投递后待领取数 " + result.ReceiverPendingCountAfter.ToString("N0", CultureInfo.InvariantCulture),
+            "队列命中 " + FormatBoolean(result.IsQueuedAfter)
+        };
+
+        if (result.VerifiedAtUtc.HasValue)
+        {
+            parts.Add("核验时间 " + FormatTime(result.VerifiedAtUtc.Value));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.VerificationSummary))
+        {
+            parts.Add(result.VerificationSummary);
+        }
+
+        return string.Join("；", parts);
+    }
+
+    private static string FormatBoolean(bool value)
+    {
+        return value ? "是" : "否";
+    }
+
+    private static string NormalizeCharacterName(string? value)
+    {
+        return (value ?? string.Empty).Trim();
+    }
+
+    private static string NormalizeMultilineText(string? value)
+    {
+        return (value ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+    }
+
+    private static string FormatReasonPreview(string? value)
+    {
+        var normalized = NormalizeMultilineText(value);
+        return normalized.Length <= 60 ? normalized : normalized[..60] + "...";
+    }
+
+    private static int? ParseNullableNonNegativeInt(string? value)
+    {
+        return int.TryParse((value ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed >= 0
+            ? parsed
+            : null;
+    }
+
+    private static string BuildUri(string path, params (string Key, string? Value)[] query)
+    {
+        var parts = query
+            .Where(item => !string.IsNullOrWhiteSpace(item.Value))
+            .Select(item => Uri.EscapeDataString(item.Key) + "=" + Uri.EscapeDataString(item.Value!))
+            .ToArray();
+        return parts.Length == 0 ? path : path + "?" + string.Join("&", parts);
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static string BuildErrorNoticeClass(string? message)
+    {
+        return IsGameServerUnavailableMessage(message) ? "notice warning" : "notice error";
+    }
+
+    private static string NormalizeErrorMessage(string message)
+    {
+        return IsGameServerUnavailableMessage(message)
+            ? "运行端本地管理服务不可用，请检查本地管理服务状态。"
+            : message;
+    }
+
+    private static bool IsGameServerUnavailableMessage(string? message)
+    {
+        return !string.IsNullOrWhiteSpace(message)
+            && (message.Contains("GameSvr 本地管理 API Token", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("游戏服务管理令牌", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("运行端本地管理服务不可用", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("Service Unavailable", StringComparison.OrdinalIgnoreCase)
+                || message.Contains("503", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string FormatMetric(int? value)
+    {
+        return value.HasValue ? value.Value.ToString("N0", CultureInfo.InvariantCulture) : "-";
+    }
+
+    private static string FormatMetric(long? value)
+    {
+        return value.HasValue ? value.Value.ToString("N0", CultureInfo.InvariantCulture) : "-";
+    }
+
+    private static string FormatMetric(uint value)
+    {
+        return value.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatPercent(int current, int max)
+    {
+        if (max <= 0)
+        {
+            return "-";
+        }
+
+        var percent = Math.Clamp((long)Math.Max(0, current) * 100 / max, 0, 999);
+        return percent.ToString("N0", CultureInfo.InvariantCulture) + "%";
+    }
+
+    private static string FormatRange(int min, int max)
+    {
+        return min.ToString("N0", CultureInfo.InvariantCulture)
+            + "-"
+            + max.ToString("N0", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatEmpty(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string FormatTime(DateTimeOffset? value)
+    {
+        return value.HasValue ? FormatTime(value.Value) : "-";
+    }
+
+    private static string FormatTime(DateTimeOffset value)
+    {
+        return value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    private sealed record LeaderboardAdjustmentPlan(
+        long CharacterId,
+        string Operation,
+        string Endpoint,
+        Type RequestType,
+        object Request,
+        string Summary,
+        string Detail);
+}

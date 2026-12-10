@@ -1,0 +1,1621 @@
+{
+    "generatedAt":  "2026-06-01",
+    "sourceRoot":  "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+    "encodingNote":  "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+    "scope":  "新增并继续扩展 MirClient.Core.LegacyUi.Tests，阶段覆盖旧 DWinCtl.pas 的 core 层 UI 命中、捕获、焦点、键盘、模态、隐藏模态清理、管理器默认返回、绘制顺序、按钮、复选框、输入框、网格、滑块、列表和提示菜单行为，并阶段覆盖旧 ClMain.pas 的聊天板滚轮公式、任务 merchant 上下文关闭后保留语义、dmItemDlg/dmBindItem/dmUnBindItem/dmExchangeBook/dmSell/dmRepair/dmStorage 基础 Spot 槽位移动、确认 500ms 冷却、dmExchangeBook/dmSell/dmRepair 查询 pending 严格超过 500ms/同物品不重复/换物重置与回包收口语义、dmGetSave 取回列表 remain 更新语义、DMenuDlg 普通菜单 MAXMENU-1 分页步进、150ms 按钮节流、DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 资源索引/坐标与非透明像素命中、空仓库列表同步夹取、旧列表行命中边界、仓库/普通菜单提示锚点、移出清提示边界和仓库取回发送 NPC_CILCK_INVTIME 500ms 门控，以及稀有宝箱打开解包、开箱动画帧、中奖滚动、领取门控、刷新按钮帧状态、SelectBoxFlash.wav/FlashBox.wav 推进点触发、关闭/失败 pending 清理、开箱前 CM_OPENBOX packed 发送/失败返包语义、经典交易格 DDGrid/DDRGrid 控件矩形、RowHeight=32、底部额外 2 像素消费区命中边界、图标旧偏移与完整贴图绘制边界、经典摆摊窗口 DWHeroStore/DWUserStall/DWStoreItemPrice 旧布局、DGridStore/DGridUserStall 控件矩形命中、MouseUp 同一可见格触发、他人摊位非空选中/同格清选中、图标偏移、提示锚点、开摊朝向归一、摊位名默认规则、摆摊服务端失败码旧 DMessageDlg 文本和 SM_OPENSTALL 开关摊窗口可见性、经典交易 add FAIL/取消 pending add 按旧 AddItemBag 默认落点回包、经典交易主背包拖拽 add 使用移动物并恢复叠加剩余、经典交易物拖回已有主背包格继续持有目标物和失败/取消回滚、经典交易物拖回 NeedIdentify=5 营业摊位目标格 OK 不本地回包且不移动营业格物品、经典主/英雄背包普通拖拽数据级清源格、取消恢复和换位继续持有、辅助页 g_ptAss/g_gcAss 旧布局与开放挂机可见门控、自动挂机 ItemFilterEx 自定义拾取列表和拾取优先级规则、自动挂机回城触发规则、MonFilter 怪物过滤读取、自动寻怪 SearchTarget 规则、HeroAttackTagget 安全攻击子集、法师群攻与 TargetCount 子集、法师 9/10 穿透与 m_btMagPassTh 阶段规则、道士远程攻击子集、道士辅助施法子集、道士召唤 55/30/17 与召唤物治疗规则模型子集、近身解围施法子集、近身避怪跑位目标选择子集、XP 合击/31 智能盾/连击触发子集、路线偏离回归 g_nOverAPZone 规则、AP_findpath/g_APPathList 首步消费、动作确认 ActionBlocked、ServerAcceptNextAction/ActionFailLock/SM_MOVEFAIL 可映射回退链路和跑步选择规则、randomtag 无目标随机巡走规则、死亡清理规则、英雄召回/反召规则，以及场景 BGM 切换、登录/选角/Play 场景关闭 SilenceSound、OpenSoundOption(False) 音效开关恢复地图音乐、EffectSoundLevel/DMBVolume 音量级别和滑块规则、Actor 出现音效、人形攻击音 cue 与基础帧触发时序、基础 SM_STRUCK 受击 cue、主角脚步材质音、基础普通怪物动作音规则模型、TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉规则、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂雷电视觉规则、race 120 LoadSurface 非死亡 m_DrawEffect 叠绘规则、race 120 SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘规则、TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect(g_WDragonImg,60,20,100,Self) 角色绑定视觉规则、飞行 MagicEff 撞击普通 PlaySound、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播、116 第 5 帧 PlaySoundEx 与屏幕震动规则、117 mtExplosion 第 4 帧屏幕震动规则、Actor 帧屏幕震动规则、THumActor.RunFrameAction 可推导同帧普通特效/文件音规则、MirSoundManager 播放刷新、普通 SFX FNewList pending 队列、文件型与 ID 型 BGM FBackGround.New 单槽 pending、SilenceSound 保槽、活动列表扫描语义、Music/\u003cid\u003e.mp3 旧 BGM 路径进入引擎语义、缺失列表/缺失声音/加载失败声音下载请求语义，以及下载完成后的旧 .lst 列表重载数据层；本轮还新增行会聊天拒收/黑名单过滤顺序、底栏 DBRefuse 四按钮规则、DBAotoSay/DBCommand 自动喊话与命令菜单规则、DButtonRecallHero/DButtonHeroState/DButtonHeroBag 英雄底栏按钮规则和 csNorm 点击音回归测试，以及商城入口和商城内按钮点击音回归测试。",
+    "status":  "legacy_ui_behavior_tests_partial",
+    "todoStatus":  {
+                       "rootPlanItem":  "增加 UI 命中测试：按钮真实区域、透明区域穿透、拖动边界、焦点切换、滚轮滚动；断言依据旧 DWinCtl.pas 源码规则。",
+                       "checked":  false,
+                       "reason":  "当前只覆盖 legacy UI core 行为测试、ClMain 聊天板滚轮公式、任务 merchant 上下文关闭后保留语义、设置物品过滤页规则模型、DMenuDlg 按钮合成 hit mask 和部分协议驱动弹框状态测试。尚未覆盖真实旧资源文件解码后的窗口级贴图透明命中、真实窗口滚动条联动、真实窗口控件、真实 IME/系统剪贴板、Enter/Tab 默认键真实调用点和全量协议驱动状态，因此不标记完整迁移。"
+                   },
+    "changedFiles":  [
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+                             "summary":  "新增无外部依赖的 legacy UI 行为测试项目，引用 MirClient.Core。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "新增并扩展为 402 项 core 行为检查，失败时抛出异常并返回非零退出码；本轮新增 legacy bottom belt item hint rules follow old mouse move，覆盖 DBelt1..6 物品提示的 g_Myself/空槽门控、SurfaceX(Left)/SurfaceY(Top)-10 锚点和 clWhite/drawUp/drawLeft/boItem/quad 参数；前序新增 legacy mall grid mouse button rules follow old tdgrid，覆盖商城 DGridShop1/DGridShop2 左右键捕获和无 MouseMove/双击/滚轮专属业务边界；继续覆盖既有 legacy UI、聊天板、聊天输入、摆摊、仓库、设置物品过滤、自动挂机、Actor 音效和动作回退规则测试。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyBottomBeltTextRules.cs",
+                             "summary":  "本轮新增底栏快捷物品 DBelt1..6 的 MouseMove 提示锚点、颜色、方向参数和基础门控 helper。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyChatRefuseButtonRules.cs",
+                             "summary":  "本轮新增 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 的 ClickCount=csNorm 点击音规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyBottomChatUtilityButtonRules.cs",
+                             "summary":  "本轮新增 DBAotoSay/DBCommand/DBHideChat 的 ClickCount=csNorm 点击音规则，并固化 DBHideChat 默认隐藏、DFM 坐标和 DBChat.Visible 取反语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyGuildWindowRules.cs",
+                             "summary":  "新增旧 DGuildDlg 滚动和按钮点击音规则 helper，供 Main.cs 和行为测试复用 26 行可见边界、3 行滚动步长、GuildTopLine+12<Count 下滚条件、ClickCount=csNorm 和战争/取消战争无旧点击过程边界。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyChatBoardVisualRules.cs",
+                             "summary":  "本轮新增 DBChatStatus/DBChatRange 的 ClickCount=csNorm 点击音规则，并固化 DBChatPrev/DBChatNext/DBDBChatScroll 的 ClickCount=csNone 无声边界。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyChatReceiveRules.cs",
+                             "summary":  "新增旧聊天接收门控 helper，固化 DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 的拒收分支和旧 ExtractUserName 黑名单解析顺序。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyChatRefuseButtonRules.cs",
+                             "summary":  "新增底栏 DBRefuseSay/Cry/Whisper/Guild 四按钮旧资源、坐标、提示、切换文本和聊天板颜色规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyBottomChatUtilityButtonRules.cs",
+                             "summary":  "新增底栏 DBAotoSay/DBCommand/DBHideChat 阶段规则，覆盖自动喊话资源/坐标/切换文本/30 秒发送门控和 DxHint1 命令菜单尺寸、行命中、命令回填。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyHeroBottomButtonRules.cs",
+                             "summary":  "新增底栏 DButtonRecallHero/DButtonHeroState/DButtonHeroBag 阶段规则，覆盖英雄按钮资源、坐标、显隐、点击动作、提示和 ClickCount=csNorm 点击音。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "本轮继续扩展 legacy state window rules follow old dstatewin dialog，覆盖 UI_0508 主角装备页人物属性字样的 g_sHumAttr 文案、Left+170/Top+52 坐标、149/221/147/57/45 调色板颜色、24 号旧 隶书 字体名记录和非法属性值跳过。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "本轮扩展 legacy user state window rules follow old duserstate1 dialog，覆盖 UI_0508 他人状态窗 DUserState1 的 WMain[800] 右锚、WMain[371] 关闭、WMain3[29/30] 纸娃娃底图、Left+31/Top+96 叠加锚点、WMain[440 + Hair mod 10] 他人专用发型、装备槽、五行属性字样、姓名/行会文字锚点，以及行会名点击热区和回填聊天输入。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "本轮继续扩展 legacy state paper doll helmet rules 和 legacy state window use item drag rules，覆盖 U_HELMETEX=13、StdMode=16 到扩展头盔槽、主角 -14 / 英雄 -5014 装备移动物索引，以及 U_HELMETEX.Source=0 压制普通 U_HELMET 纸娃娃基础图。"
+                         },
+                         {
+                             "file":  "MirClient.Core.LegacyUi.Tests/Program.cs",
+                             "summary":  "本轮扩展为 324 项 core 行为检查，新增 legacy dmessage text rules follow old bold text layout，覆盖旧 DMsgDlgDirectPaint 的 DialogSize=0/1/2 文本坐标、白字黑底影、反斜杠分行、空段占行和 14px 行距；前序新增 move fail rollback follows legacy action failed chain，覆盖预测移动回退、普通 AutoMove 重算、旧式单帧路径取消和 SM_TURN 回包顺序；前序新增 action fail lock follows legacy unlock gate，覆盖 ActionFailLock >=1000ms 解锁、g_boMapMoving/g_boServerChanging 阻断、APPathList ActionBlocked 和 HeroAttackTagget Hold；前序扩展 server accept next action follows legacy action lock，校正 ActionLock 超过 5000ms 清锁当次仍返回 false，覆盖 MoveBusy/MoveErr 计数、+GD 清忙碌和 legacy APPathList pending 重发断言。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/LegacyNormalDrawEffect.cs",
+                             "summary":  "新增旧 TNormalDrawEffect 的 SM_WWJATTACK 子集运行时结构、WWJ 参数常量、帧推进、10512 额外 122 延迟音规则和严格大于帧边界 helper。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/LegacyHeroCharEffect.cs",
+                             "summary":  "新增旧 THeroCharEffect 的 SM_WSJATTACK/SM_WTJATTACK 子集运行时结构、m_boSSkill CboEffect 3990/15/70 参数、TDragon Dragon 图集 60/20/100 参数、目标绑定、帧推进和 WSJ/WTJ 参数规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyActorFrameHeroCharEffectRules.cs",
+                             "summary":  "旧 m_boSSkill EffectNumber 104..110/112..114 门控复用旧人形 ActMagic_104..114 帧表，并保留第 1 帧创建 THeroCharEffect 的决策规则；新增 TDragon race 122 SM_LIGHTING 第 4 帧创建 Dragon 图集 60/20/100 THeroCharEffect 的决策规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyHumanSpellActionRules.cs",
+                             "summary":  "新增旧人形 ActMagic_104..114 帧表、bss/m_boNewMagic 提前 NewMagic 触发帧、最终清码帧和普通/特殊施法帧数/帧时长解析。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Effects/MagicSoundEvent.cs",
+                             "summary":  "新增旧人形 NewMagic 同帧发射音/爆炸音事件，供运行时按旧触发帧播放。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyScreenShakeRules.cs",
+                             "summary":  "新增旧 TShakeScreen 递减序列、同 tick 不推进、活动中忽略新请求和 g_gcGeneral[10] 禁用门控规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyActorFrameShakeRules.cs",
+                             "summary":  "新增旧 THumActor.RunFrameAction 与 TGhostShipMonster.RunFrameAction 中可由动作帧直接判定的屏幕震动规则，供客户端与行为测试复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyActorFrameNormalEffectRules.cs",
+                             "summary":  "新增旧 THumActor.RunFrameAction 中可由动作帧和方向直接判定的同帧普通特效/即时文件音规则，供客户端与行为测试复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacySceneMusicRules.cs",
+                             "summary":  "新增并扩展旧场景音乐纯规则，覆盖登录/选角 Var_UI 分支、登录/选角/Play 场景关闭 SilenceSound、死亡 BGM 常量、地图音乐 Music/\u003cid\u003e.mp3 / SilenceSound 决策和 OpenSoundOption(False) 音效开关恢复当前地图音乐语义，以及同一地图音乐 ID 不重复重启。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacySoundOptionRules.cs",
+                             "summary":  "新增 EffectSoundLevel/g_lWavMaxVol 默认值、最大值、旧百分比映射、填充裁剪和 DMBVolume 滑块规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+                             "summary":  "新增并扩展旧 Actor 声音纯规则，覆盖怪物 m_nAppearSound 公式、700..708 特例映射、玩家/商人默认不播放出现音、人形攻击武器声和可映射动作 cue、基础 SM_STRUCK 受击攻击者 cue、主角脚步材质音规则，以及基础普通怪物动作音规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LocalConfig/AutoPlayItemFilterStore.cs",
+                             "summary":  "新增旧 ItemFilterEx.txt 自定义拾取列表读取器，兼容旧 GBK 文本，启用过滤时创建 UTF-8 无 BOM 空文件。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LocalConfig/LegacyNameList.cs",
+                             "summary":  "新增旧 Filter.dat 名称列表读取器，供自动挂机拾取规则测试和客户端掉落物默认显示/拾取判定复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayPickupRules.cs",
+                             "summary":  "新增旧掉落物拾取/显示/极品判定、最近可拾取目标和 GetAutoPalyStation 物品/怪物优先级规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayReturnTownRules.cs",
+                             "summary":  "新增旧 IsBackToSafeZone 红药/蓝药/符毒/包满回城条件、EatItemName 回城物品优先级和 NeedIdentify\u003c4 过滤规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LocalConfig/AutoPlayMonsterFilterStore.cs",
+                             "summary":  "新增旧 MonFilter.txt 自定义怪物过滤列表读取器，兼容旧 GBK 文本，启用过滤时创建 UTF-8 无 BOM 空文件。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayTargetRules.cs",
+                             "summary":  "新增旧 IsProperTarget/SearchTarget 目标过滤、当前目标保留、最近怪选择和 \u003e4000ms/\u003e300ms 搜索节流规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayHeroAttackRules.cs",
+                             "summary":  "新增并扩展旧 HeroAttackTagget 阶段攻击规则，覆盖法师远距离 11/5/1、法师 TargetCount* 与 22/23/33/47/58 群攻子集、法师 9/10 穿透和旧 m_btMagPassTh 阶段状态、法师近身强攻解围和自身 8、法师/道士近身避怪背向格选择与 DodgeRun 决策、道士远距离 50/6/18/57/13 子集、道士近身强攻解围和自身 48、道士 14/15/2 自身与英雄辅助施法子集、道士召唤 55/30/17、召唤物治疗规则模型、XP 合击、31 智能盾、连击触发标记、职业低等级/缺技能/缺符药回落、道士 U_ARMRINGL 与背包 6 号之后的符药扫描、UseMagic delay 来源，以及 CanNextSpell 严格边界。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/HeroJoinAttackSystem.cs",
+                             "summary":  "新增旧 XPATTACK 合击发包入口，按旧顺序构造并发送 CM_HEROSETTARGET 与 CM_HERORJOINTATTACK。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/SpellCastSystem.cs",
+                             "summary":  "新增非快捷栏 TrySendSpell，供自动挂机施法复用 CM_SPELL 发包入口但不污染 F 键日志语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LocalConfig/WayPointIni.cs",
+                             "summary":  "旧 WayPoint.txt 读写不再依赖 WinAPI INI，按项目内解析保留 [地图标题]/WayPoint=x,y ... 格式，读取兼容旧 GBK 文件，写入固定 UTF-8 无 BOM。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayAssistantRules.cs",
+                             "summary":  "新增旧辅助页 g_ptAss[0..6] 坐标、标题、开放挂机时显示全部和未开放挂机时只显示 g_ptAss[5] 的可见规则，供客户端与行为测试复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayMiniMapRules.cs",
+                             "summary":  "新增旧 DBMiniMap 200x200 坐标换算、路点投影、悬停文本、路点添加拒绝原因、清空状态、g_APStep/g_APLastPoint/g_APGoBack 推进和 g_nOverAPZone 路线偏离回归规则，供客户端与行为测试复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayPathMoveRules.cs",
+                             "summary":  "新增旧 AP_findpath/g_APPathList 阶段移动规则，覆盖完整路径压缩、首节点消费、g_nTargetX 未完成目标门控、状态 1..4 门控、状态 2 拾取相邻退出、g_APPathList[2] 跑步方向、GetNextRunXY 两格 caRun、CrashMan/阻挡回退 caWalk 和剩余路径清理标记。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayWanderRules.cs",
+                             "summary":  "新增旧 TimerAutoPlay randomtag 无目标巡走规则，供测试和 Main.cs 自动挂机空目标分支复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoMoveSystem.cs",
+                             "summary":  "新增 TryStartLegacyAutoPlayPathStep，将旧式 APPathList 首步移动决策转成单步/两步 AutoMove 路径，并保留 CM_WALK/CM_RUN 候选；旧式单步禁止 replan，且 g_nTargetX 未完成目标时返回 TargetBusy 并保留已有路径；状态 2 拾取相邻返回 PickupReached，旧端消费首节点但不移动时返回 PathConsumed，动作或服务端确认门控阻断时返回 ActionBlocked，避免被普通 AutoMove 改写。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoMoveStartSystem.cs",
+                             "summary":  "新增 TryStartLegacyAutoPlayPathMove 包装入口，供客户端自动挂机路线、追怪、拾取和避让优先使用旧式路径列表首步规则，并透传动作或服务端确认门控阻断状态。"
+                         },
+                         {
+                             "file":  "MirClient/Main.cs",
+                             "summary":  "自动挂机路线移动、路线偏离回归、追怪、拾取和近身避让优先通过旧式 APPathList 首步移动入口发起；TargetBusy、PickupReached、PathConsumed 和 ActionBlocked 视为旧端已处理并抑制普通 AutoMove fallback，其它失败才回退普通 AutoMove。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayDeathRules.cs",
+                             "summary":  "新增旧 TimerAutoPlay 死亡分支清理规则，固化停止定时器、清目标/拾取/状态/移动目标和 WaitAndPass(2000) 后终止程序的策略记录。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/AutoPlayHeroRecallRules.cs",
+                             "summary":  "新增旧 TimerAutoPlay 英雄召回/反召规则，固化无英雄召回、有英雄低血量反召、首次 GetTickCount-58000 偏移和 TargetHumCount OR 距离筛选。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/HeroRecallSystem.cs",
+                             "summary":  "新增旧 ClientCallHero 发包入口，覆盖 500ms 节流、CM_RECALLHERO/CM_UNRECALLHERO 主消息和 GBK 角色名低半字节异或校验体构造。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/LegacyMouseActionStateRules.cs",
+                             "summary":  "新增旧鼠标动作状态清理和自动挖/自动割肉 Tick 保留/节流规则，供客户端与行为测试复用。"
+                         },
+                         {
+                             "file":  "MirClient.Core/Systems/ClassicDealGridHitTest.cs",
+                             "summary":  "新增经典交易格命中和图标矩形 helper，供客户端与行为测试复用旧 DDGrid/DDRGrid 命中和绘制规则。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+                             "summary":  "MirLegacyUiControl.Visible 在浮动控件直接赋值时按旧 TDWindow/TDMoveButton.SetVisible 语义调用父控件 ChangeChildOrder；新增 MouseDown 焦点目标钩子以对齐 TDHint 父输入框焦点分支。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+                             "summary":  "MirLegacyHint 通过 MouseDown 焦点目标钩子直接保持 ParentControl 焦点，避免先聚焦提示菜单再回焦父输入框。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyCustomControl.cs",
+                             "summary":  "移除自定义 Click 覆盖，复用 MirLegacyUiControl.Click，确保捕获状态下 Click 会触发 Clicked 事件。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+                             "summary":  "移除按钮自定义 Click 覆盖，复用旧 TDControl Click 分发语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyCheckBox.cs",
+                             "summary":  "移除复选框自定义 Click 覆盖，复用旧 TDControl Click 分发语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyTextEdit.cs",
+                             "summary":  "新增 KeyPressEx 入口，按旧 TDxCustomEdit.KeyPressEx 处理 Ctrl 类剪切、复制、粘贴、退格和全选命令；退格仅在存在选区时删除；SetFocus 覆盖自身不可聚焦时按子输入框顺序兜底聚焦。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+                             "summary":  "MirLegacyListBox 补齐 TDx9CustomListBox 普通组合框 Caption/Tag 回填、SelectHeroList 只置 ChangingHero 的旧分支、KeyDown 步长/边界、TopIndex 和 VisibleRowCount 可见窗口夹取；TDHint 输入框菜单的剪切、复制、粘贴和退格改为调用 MirLegacyTextEdit.KeyPressEx，并保留 Tag=1、禁用项和 KeyDown 步长/边界语义。"
+                         },
+                         {
+                             "file":  "MirClient.Core/LegacyUi/MirLegacyChatWheelScroll.cs",
+                             "summary":  "新增旧 ClMain.FormMouseWheel 聊天板滚轮公式纯函数。"
+                         },
+                         {
+                             "file":  "LyoMir2Client.sln",
+                             "summary":  "将 MirClient.Core.LegacyUi.Tests 加入解决方案，确保整项目 Release 构建覆盖测试项目编译。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/IMirAudioEngine.cs",
+                             "summary":  "新增音频引擎接口，支持不启动真实 OpenAL 设备的播放调度语义测试。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MirSoundManager.cs",
+                             "summary":  "阶段对齐旧 TSoundMgr：同名普通音效刷新后 Tick 延迟重播、普通 SFX FNewList pending 队列、文件型与 ID 型 BGM FBackGround.New 单槽 pending、停止后 8 秒缓存释放、活动列表 100ms/16 项扫描、SilenceSound 停止但保留槽位，下载完成后的旧 .lst 列表重载数据层，并新增 PlaySfxByIdEx 旧 PlaySoundEx 空间结果入口。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/AudioFile.cs",
+                             "summary":  "新增统一音频加载入口，先尝试 WAV，再对 .mp3/.mp2/.mp1 尝试 MPEG 解码。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/MpegAudioFile.cs",
+                             "summary":  "新增基于 NLayer 的 MPEG 解码器，把 MP3/MP2/MP1 转为 Mono16/Stereo16 PCM。"
+                         },
+                         {
+                             "file":  "MirClient.Audio/SoundUtil.cs",
+                             "summary":  "GainPanVolume 改为旧端四舍五入距离、三角函数声像/音量公式，并新增 ResolvePlaySoundExSpatial。"
+                         }
+                     ],
+    "checks":  [
+                   "坐标沿父链换算",
+                   "任务 merchant 上下文关闭后保留",
+                   "透明 hit mask 像素不命中",
+                   "DisableTransparent 使用矩形命中",
+                   "TDControl ssRight 命中要求 RightClick/FRightClick",
+                   "TDControl MouseMove 首次进入/重复进入/移出/再次进入事件状态",
+                   "TDControl MouseMove 无捕获时子控件倒序优先并跳过隐藏子控件",
+                   "TDControl bMouseMove/SuppressMouseMove 仍消费命中但抑制回调",
+                   "TDControl 右键 MouseMove/MouseUp 跳过不支持 RightClick 的子控件",
+                   "TDControl 右键 FOnRightMouseDown 回调提前退出且不消费 MouseDown",
+                   "TDControl CanFocusMsg 在无关控件捕获鼠标时阻断 MouseDown",
+                   "TDControl CanFocusMsg 在父控件捕获鼠标时允许子控件 MouseDown",
+                   "顶层窗口按旧 0..Count-1 顺序分发",
+                   "TDControl/TDWinManager DirectPaint 按顶层和子控件正序绘制并跳过隐藏项",
+                   "TDWinManager DirectPaint 在 DWinList 后额外绘制可见 ModalDWindow",
+                   "浮动子控件 ChangeChildOrder 移到末尾",
+                   "浮动控件 Visible 赋值按旧 SetVisible 置尾",
+                   "背景点击释放焦点",
+                   "背景控件 KeyPress/KeyDown 不下发给子控件",
+                   "TDControl KeyPress/KeyDown 无捕获时子控件倒序优先并跳过隐藏子控件",
+                   "TDControl MouseDown/MouseUp 无捕获时子控件倒序优先并跳过隐藏子控件",
+                   "SetDFocus 对不可聚焦控件保存 FocusedControl 但不触发 Enter/Leave",
+                   "SetDCapture(nil) 按旧语义释放当前焦点",
+                   "SetDCapture(nil) 按旧语义保留已有 MouseCaptureControl",
+                   "ReleaseDCapture 按旧语义清空 MouseCaptureControl 但不释放 FocusedControl",
+                   "按钮状态图片索引 fallback",
+                   "按钮 Checked/CheckedIndex 选中图 fallback 和按下态优先级",
+                   "禁用按钮忽略鼠标输入",
+                   "按钮 MouseUp 外部不触发点击音",
+                   "按钮 MouseUp 内部触发一次点击和点击音",
+                   "按钮 150ms ClickInv 节流",
+                   "按钮冷却期 MouseDown 消费事件但不设置 Downed/捕获/Spot",
+                   "按钮捕获 MouseMove 移出按钮仍保持 Downed 且 Arrived=true",
+                   "复选框图片索引跟随 checked 标志",
+                   "复选框 MouseUp 内部切换 checked 并触发点击音",
+                   "复选框 MouseUp 外部不切换且不触发点击音",
+                   "复选框捕获 MouseMove 移出按钮仍保持 Downed 且 Arrived=true",
+                   "网格按下/释放同格才触发选择",
+                   "网格 MouseMove 按旧公式传出格子坐标和 Shift",
+                   "网格 GetColRow 使用控件矩形且不按 RowCount/ColCount 夹取",
+                   "经典交易格 DDGrid/DDRGrid 使用旧控件矩形、RowHeight=32 和底部额外 2 像素消费区",
+                   "经典交易格 DDGrid/DDRGrid 图标使用旧 -1/+1 偏移并绘制完整贴图",
+                   "经典交易 add FAIL/取消 pending add 通过旧 AddItemBag 默认落点回包",
+                   "网格 paint cell 保留旧 DirectPaint Rect 公式",
+                   "TDMoveButton 横向拖动夹取",
+                   "TDMoveButton 纵向拖动夹取",
+                   "TDMoveButton reverse 分支夹取",
+                   "聊天板滚轮普通 1 行和面板可见 3 行滚动",
+                   "聊天板滚轮 Ctrl 翻页和边界夹取",
+                   "输入框 Backspace 按 GBK 字节删除整字",
+                   "输入框选择替换按字节长度维护文本和光标",
+                   "密码输入框禁止 Ctrl+C/Ctrl+X 暴露或删除选区",
+                   "输入框粘贴按 MaxLength GBK 字节截断",
+                   "NumberOnly 输入框忽略 Ctrl+A/C/X/V 快捷键",
+                   "输入框 Delete 删除选区或下一个 GBK 整字",
+                   "输入框 Home/End 移动光标并清空选择",
+                   "输入框 Shift+Home/End 扩展选择且不移动旧光标",
+                   "输入框 SetFocus 在自身不可聚焦时兜底聚焦第一个可见子输入框",
+                   "TDx9CustomListBox 键盘选择页面步长",
+                   "TDx9CustomListBox 键盘选择无选中和首尾边界",
+                   "TDx9CustomListBox MouseUp 普通组合框回填 Caption/Tag",
+                   "TDx9CustomListBox SelectHeroList MouseUp 不直接回填 Caption 且置 ChangingHero",
+                   "TDx9CustomListBox MouseMove 选中项公式和捕获拖出清空",
+                   "选角开始槽位解析按旧 SelChrStartClick 顺序且受 DscStart.tag 锁定",
+                   "TDHint 输入框菜单剪切选区",
+                   "TDHint 输入框菜单复制选区",
+                   "TDHint 输入框菜单粘贴并按 MaxLength 字节截断",
+                   "TDHint 输入框菜单退格仅删除选区",
+                   "TDHint 输入框菜单全选 GBK 字节范围",
+                   "TDHint Tag=1 跳过输入框命令但仍触发选择并关闭",
+                   "TDHint 禁用菜单项不关闭且不触发变更",
+                   "TDControl.MouseUp 对 TDHint 子控件先隐藏但仍派发本次 MouseUp",
+                   "TDHint MouseDown 保持父输入框焦点",
+                   "TDHint MouseMove 选中项公式和捕获拖出清空",
+                   "TDHint 键盘选择无选中和首尾边界",
+                   "模态窗口优先接收输入",
+                   "TDWinManager 可见模态 KeyPress/KeyDown 优先于普通焦点控件",
+                   "TDWinManager 可见模态 MouseMove/MouseDown 未命中也消费且不透传普通窗口",
+                   "TDWinManager 可见模态 MouseUp/DblClick/Click 返回模态控件结果",
+                   "隐藏模态 KeyPress 清空原按键后回落焦点控件",
+                   "隐藏模态 KeyDown 清理后回落焦点控件且不清空原按键",
+                   "隐藏模态 MouseMove 清理后回落普通窗口",
+                   "隐藏模态 MouseDown 清理后回落普通窗口",
+                   "TDWinManager 隐藏焦点控件 KeyPress/KeyDown 释放焦点且不清空按键",
+                   "TDWinManager MouseUp/DblClick/Click 默认返回 true",
+                   "TDControl DblClick/Click 无捕获时子控件倒序优先且 Background 不触发自身回调",
+                   "鼠标捕获控件优先接收管理器 MouseMove/MouseDown",
+                   "鼠标捕获控件返回 False 时管理器不回落普通窗口",
+                   "鼠标捕获控件优先接收 MouseUp/DblClick/Click 且 Click 触发事件",
+                   "任务物品选择关闭返包",
+                   "任务物品 Spot 槽拿起、放回、交换、更新、删除和数量同步",
+                   "任务物品 Spot 槽叠加物数量拆分和剩余回包",
+                   "任务物品 Spot 确认 500ms 冷却",
+                   "绑定/解绑 Spot 槽拿起、放回、交换、等待项数量同步和服务端结果返包",
+                   "绑定/解绑 Spot 槽叠加物数量拆分和服务端结果返包",
+                   "绑定/解绑 Spot 确认 500ms 冷却和等待态重复发送屏蔽",
+                   "兑换卷轴 Spot 槽叠加物数量拆分和关闭返包",
+                   "兑换卷轴 Spot 查询 pending 严格超过 500ms 后发送、同物品不重复查询和换物重置",
+                   "兑换卷轴 Spot 槽发送等待项、等待期关闭不返包和失败返包",
+                   "兑换卷轴 Spot 槽删除/数量变化成功回包清等待项和保留背包剩余数量",
+                   "仓库 Spot 槽发送等待项、失败返包和部分成功剩余返包",
+                   "仓库取回列表按 remain 更新剩余叠加数量或删除条目",
+                   "DMenuDlg 普通菜单按 MAXMENU-1 分页并使用独立 150ms 按钮节流",
+                   "DMenuDlg 四个按钮使用旧资源坐标并按非透明像素命中",
+                   "DMenuDlg 空仓库列表和负数计数同步夹取",
+                   "DMenuDlg 旧列表区域按局部坐标和 LISTLINEHEIGHT 命中真实行",
+                   "仓库取回发送使用 NPC_CILCK_INVTIME 500ms 门控",
+                   "宝箱开箱动画帧状态",
+                   "宝箱刷新按钮帧状态",
+                   "宝箱刷新按钮 SelectBoxFlash.wav 推进点触发",
+                   "宝箱中奖滚动 FlashBox.wav 推进点触发",
+                   "宝箱开箱前 packed TOpenBoxItem 发送和失败返包",
+                   "经典交易主背包拖拽 add 使用移动物、失败默认回包和叠加物剩余恢复",
+                   "经典交易物拖回已有主背包格继续持有目标物和失败/取消回滚",
+                   "经典交易物拖回 NeedIdentify=5 营业摊位目标格抑制本地回包",
+                   "经典主/英雄背包普通拖拽数据级清源格、取消恢复和换位继续持有",
+                   "普通小地图左键点击按旧视图等级递减/递增且不关闭打开态",
+                   "普通小地图悬停坐标按旧 g_ShowMiniMapXY 命中和局部/全图坐标换算显示",
+                   "普通小地图局部 actor 点按旧 race/name color 颜色规则绘制并过滤自己/死亡/范围",
+                   "普通自动移动路径按旧端非 UI 鼠标按下停止并清空路径快照",
+                   "旧鼠标动作状态按旧端左/右键非 UI 游戏场景分支清理",
+                   "自动挖/自动割肉 Tick 保留条件和重复发送冷却门控",
+                   "旧 WayPoint.txt 中文地图 section 读写、旧 GBK 文件读取、UTF-8 无 BOM 保存、其它地图段保留和空路线写回",
+                   "辅助页 g_ptAss[0..6] 坐标、标题和 g_boOpenAutoPlay 可见门控",
+                   "旧 ItemFilterEx.txt 自定义拾取列表读取、掉落物 boPickUp/boNonSuch/boShowName 判定、最近可拾取物品选择和 GetAutoPalyStation 物品/怪物距离优先级",
+                   "旧 MonFilter.txt 自定义怪物过滤列表读取和自动寻怪 IsProperTarget/SearchTarget 搜索节流",
+                   "旧 g_nOverAPZone 路线偏离回归状态 4、overdisc=22 边界和 14 次移动门控",
+                   "旧 TimerAutoPlay 死亡清理分支停止定时器、清目标/拾取/状态/移动目标和等待退出策略记录",
+                   "旧 TimerAutoPlay 英雄召回/反召分支的 62000ms 召回、3000ms 低血量反召、首次 GetTickCount-58000 偏移、20% 血量边界、TargetHumCount OR 距离统计和旧 ClientCallHero 校验体构造",
+                   "旧 AP_findpath/g_APPathList 压缩节点、首节点消费、g_nTargetX 未到达时忙碌门控、g_APPathList[2] 跑步方向、两格 caRun、CrashMan 回退 caWalk、状态 2 拾取相邻退出、动作确认阻断和非移动消费不回退普通 AutoMove",
+                   "旧 ServerAcceptNextAction 的 ActionLock 发送时间、+GD 清锁、自己摆摊早退、严格 >5000ms 超时清锁当次仍拒绝，以及 MoveBusy/MoveErr 阶段计数重试",
+                   "旧 ActionFailLock/IsUnLockAction 的 >=1000ms 解锁、g_boMapMoving/g_boServerChanging 阻断、APPathList ActionBlocked 和 HeroAttackTagget Hold",
+                   "旧 SM_MOVEFAIL/ActionFailed 可映射回退链路：预测移动失败回退位置/方向、清 ActionLock、普通 AutoMove 重算、旧式单帧路径取消、立即清 ActionFailLock 和 SM_TURN 回包顺序",
+                   "旧 HeroAttackTagget 道士远程 50/6/18/57/13 优先级、90 秒/3500ms tick、状态位、随机、HP 门控和毒 tick fallback",
+                   "旧 HeroAttackTagget 道士 14/15/2 自身与英雄辅助施法优先级、5 秒/3 秒 m_dwSpellTick、target id 覆盖、状态位、距离和治疗阈值差异",
+                   "旧 HeroAttackTagget 道士召唤 55/30/17 优先级、6 秒 m_dwRecallTick、召唤点和召唤物治疗顺序/范围/阈值规则模型",
+                   "旧 HeroAttackTagget 法师 9/10 穿透优先级、CheckMagPassThrough 线上计数、m_btMagPassTh 降阈值消费和 8/48 成功后增长规则",
+                   "旧 HeroAttackTagget 近身解围施法子集：TargetCount(g_MySelf)、法师 nTag\u003e=5 强攻解围、法师自身 8、道士 nTag\u003e=5 复用远程强攻解围和道士自身 48",
+                   "旧 HeroAttackTagget 近身避怪跑位目标选择：GetBackPosition/GetBackPosition2 背向一格/两格选择、两格优先、一格回退、顺时针换方向和 DodgeRun 决策",
+                   "旧 HeroAttackTagget XP 合击、31 智能盾和连击触发子集：职业组合魔法映射、英雄能量/冷却/动作门控、31 状态位和合击消息参数",
+                   "旧场景 BGM 与设置音量规则：登录/选角 Var_UI 分支、登录/选角/Play 场景关闭 SilenceSound、bmg_gameover 常量、SM_MAPDESCRIPTION 地图音乐 Music/\u003cid\u003e.mp3 循环和 SilenceSound 分支、OpenSoundOption(False) 音效开关恢复当前地图音乐、EffectSoundLevel/DMBVolume 0..68 音量级别和滑块规则，以及 Play 场景 s_main_theme=102 的 1ms 首次/46000ms 后续间隔定时器",
+                   "旧 SoundUtil.GainPanVolume 空间音公式：四舍五入距离、三角函数 pan/volume、pan clamp 和无显式音量 clamp 模型",
+                   "旧 TSoundMgr 播放刷新语义：同名普通音效刷新后 Tick 延迟重播、同 sample 4 通道与 BASS_SAMPLE_OVER_VOL 最低音量覆盖、停止后 8 秒释放、文件型和 ID 型背景循环音单槽 pending 与重启、Music/\u003cid\u003e.mp3 旧 BGM 路径进入引擎并单槽重启",
+                   "旧 Actor 声音规则：怪物 m_nAppearSound 出现音效公式、人形攻击武器声映射、可直接映射的 RunActSound cue 子集、基础 SM_STRUCK 受击攻击者 cue 子集、主角脚步材质音和基础普通怪物动作音",
+                   "旧 Actor 帧屏幕震动规则：THumActor smite 系动作帧、SM_SMITELONGHIT 二阶段门控和 TGhostShipMonster 354/815 SM_LIGHTING 帧震动",
+                   "旧 SM_WWJATTACK 伴随 TNormalDrawEffect 参数、绘制偏移、第 2 帧延迟音、额外 122、生命周期和地图加载清理",
+                   "旧 SM_WSJATTACK/SM_WTJATTACK 伴随 THeroCharEffect 参数、目标 actor 绑定、严格帧边界、生命周期、actor 删除后通过释放池快照继续到自身时长结束和地图加载清理"
+               ],
+    "coveredOldSourceRules":  [
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "904-959",
+                                      "rules":  [
+                                                    "SurfaceX/SurfaceY/LocalX/LocalY 沿 DParent 链换算坐标"
+                                                ],
+                                      "newTests":  [
+                                                       "CoordinatesFollowParentChain"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "984-1024",
+                                      "rules":  [
+                                                    "矩形检查",
+                                                    "右键 ssRight 需要 FRightClick",
+                                                    "OnInRealArea 优先",
+                                                    "DisableTransparent=false 时透明像素穿透"
+                                                ],
+                                      "newTests":  [
+                                                       "HitMaskTransparentPixelsAreIgnored",
+                                                       "DisableTransparentBypassesHitMask",
+                                                       "RightShiftHitRequiresRightClickFlag"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/SoundUtil.pas; MirClient/IntroScn.pas; MirClient/ClMain.pas; MirClient/FState.pas; MirClient/MShare.pas; MirClient/Actor.pas; MirClient/PlayScn.pas",
+                                      "lines":  "SoundUtil.pas:13-20; IntroScn.pas:647-676,1288-1299; ClMain.pas:11982-11997; FState.pas:4037-4055; MShare.pas:3580-3583; Actor.pas:2947-3020; PlayScn.pas:412-416,521-526",
+                                      "rules":  [
+                                                    "登录 BGM 使用 bmg_intro 直接文件路径且 Var_UI 分支不同",
+                                                    "选角 BGM 使用 bmg_select 直接文件路径且 Var_UI 分支不同",
+                                                    "登录/选角/Play 场景关闭调用 SilenceSound",
+                                                    "主角死亡 BGM 使用 bmg_gameover",
+                                                    "SM_MAPDESCRIPTION 的 msg.Recog 正数播放 Music/\u003cid\u003e.mp3 循环，-1 或音效关闭走 SilenceSound",
+                                                    "Play 场景 s_main_theme=102 在进入后 1ms 首次播放，后续 46000ms 间隔播放，离开 Play 停用",
+                                                    "怪物 m_nAppearSound 使用 200 + soundAppearance * 10，700..708 按旧特例映射，玩家/商人默认不播放"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacySceneMusicRulesFollowOldBgmSwitching",
+                                                       "LegacyPlaySceneMainThemeTimerFollowsOldInterval",
+                                                       "LegacyActorAppearSoundFollowsOldMonsterMapping"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/SoundUtil.pas; MirClient/Actor.pas; MirClient/HumanActor.pas; MirClient/Actor2.pas",
+                                      "lines":  "SoundUtil.pas:48-66,118-141; Actor.pas:2871-2879,3031-3163; HumanActor.pas:585-622; Actor2.pas:571-608",
+                                      "rules":  [
+                                                    "人形攻击武器声按 m_btWeapon div 2 映射 s_hit_*",
+                                                    "SM_SQUHIT 播放武器声后追加 Wav/squarehit.wav",
+                                                    "SM_FIREHIT 在 magfirelv \u003e MAXMAGICLV 时追加 Wav/M34-1.wav，否则追加 s_firehit",
+                                                    "SM_SMITEHIT/SM_RUSHEX 播放旧组合技能文件音",
+                                                    "SM_HIT 等多数人形攻击在 RunActSound frame=2 播放，SM_TWNHIT/SM_RUSHEX 在 frame=1 播放",
+                                                    "SM_WWJATTACK 动作开始播放 10510，逐帧播放 122 且 frame=2 额外播放 10512",
+                                                    "SM_WSJATTACK/SM_WTJATTACK 动作开始播放 123/124，frame=2 使用固定 123/124 双播"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyHumanCombatSoundCuesFollowOldActorRunActSound",
+                                                       "LegacyHumanCombatFrameSoundFollowsOldActorRunActTiming"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖人形攻击 cue 子集、基础帧触发时序和 SM_WWJATTACK/SM_WSJATTACK/SM_WTJATTACK 动作开始音；基础 SM_STRUCK 受击 cue 已由后续测试阶段覆盖，SM_WWJATTACK 伴随 TNormalDrawEffect 延迟音和 SM_WSJATTACK/SM_WTJATTACK 伴随 THeroCharEffect 子集由独立测试阶段覆盖，但其它 TNormalDrawEffect/THeroCharEffect、特殊 Actor 类和完整动作音效仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/magiceff.pas; MirClient/HumanActor.pas; MirClient/Actor2.pas",
+                                      "lines":  "magiceff.pas:1973-2012; HumanActor.pas:585-622,1106-1181; Actor2.pas:571-608,1027-1102",
+                                      "rules":  [
+                                                    "SM_WWJATTACK 动作开始创建 TNormalDrawEffect(g_WMagic4Images, m_btDir * 20 + 10, 20, 110, True, 10512)",
+                                                    "TNormalDrawEffect.DrawEff 使用 ScreenXYfromMCXY 后追加图片偏移并减去 UNITX/2、UNITY/2",
+                                                    "TNormalDrawEffect.Run 在 curframe-start=2 时播放 FSoundIdx",
+                                                    "FSoundIdx=10512 时额外播放 122",
+                                                    "TNormalDrawEffect 精确帧边界不推进，精确总时长边界仍保留最后帧",
+                                                    "普通特效在旧严格大于总时长后清理，地图加载和清对象路径清空旧普通特效列表",
+                                                    "THumActor.RunFrameAction 中可由动作/帧/方向推导的 SM_SMITELONGHIT 二阶段、SM_SMITEWIDEHIT2、SM_SMITELONGHIT2、SM_SMITEHIT、SM_HERO_LONGHIT2、SM_HERO_LONGHIT 同帧普通特效和即时文件音子集"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyNormalDrawEffectFollowsOldWwjAttackBranch",
+                                                       "LegacyActorFrameNormalEffectsFollowOldRunFrameAction"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 SM_WWJATTACK 伴随旧普通特效子集和 THumActor.RunFrameAction 可推导普通特效/文件音子集；SM_WSJATTACK/SM_WTJATTACK 的 THeroCharEffect 子集、SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集、m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集和 EffectNumber=111 m_boNewMagic/bss 早触发子集由独立测试覆盖，MagOwner 完整跟随、完整施法链和完整 THumActor.RunFrameAction 仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/magiceff.pas; MirClient/HumanActor.pas; MirClient/Actor2.pas; MirClient/AxeMon.pas; MirClient/PlayScn.pas",
+                                      "lines":  "magiceff.pas:2078-2118; HumanActor.pas:585-622; Actor2.pas:571-608; AxeMon.pas:4905-5002; PlayScn.pas:1244-1250",
+                                      "rules":  [
+                                                    "SM_WSJATTACK 动作开始创建 THeroCharEffect(g_WMagic4Images, 290, 10, 80, Self) 和 THeroCharEffect(g_WMagic4Images, 420, 16, 75, Self)",
+                                                    "SM_WTJATTACK 动作开始创建 THeroCharEffect(g_WMagic4Images, 460, 10, 80, Self)",
+                                                    "TDragon.SM_LIGHTING 第 4 帧创建 THeroCharEffect(g_WDragonImg, 60, 20, 100, Self)",
+                                                    "THeroCharEffect.DrawEff 每次读取 TargetActor 当前坐标和 shift 后按 UNITX/2、UNITY/2 半格偏移 DrawBlend",
+                                                    "THeroCharEffect 精确帧边界不推进，精确总时长边界仍保留最后帧",
+                                                    "目标 actor 删除后通过释放池快照继续到自身时长结束，地图加载和清对象路径清理阶段特效实例"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch",
+                                                       "LegacyDragonLightingHeroCharEffectFollowsOldAttackEffBranch"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 SM_WSJATTACK/SM_WTJATTACK 动作开始旧角色绑定特效子集和 TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect 子集；m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集、EffectNumber=111 m_boNewMagic/bss 早触发子集和龙系 AttackEff 随机 mtRedThunder 落点由独立测试覆盖，完整 THeroCharEffect、旧 TargetActor 位移状态、完整施法链、其它 Actor 特效调用点和完整 THumActor.RunFrameAction 仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HumanActor.pas; MirClient/Actor2.pas; MirClient/magiceff.pas; MirClient/PlayScn.pas",
+                                      "lines":  "HumanActor.pas:658-749,1115-1121; Actor2.pas:635-726,1036-1042; magiceff.pas:2078-2118; PlayScn.pas:1244-1250",
+                                      "rules":  [
+                                                    "SM_SPELL 中 EffectNumber=104..110,112..114 设置 m_boSSkill=True",
+                                                    "EffectNumber=111 只设置 m_boNewMagic=True，不进入 m_boSSkill 角色特效分支",
+                                                    "RunFrameAction 在 m_boSSkill 且 frame=1 时创建 THeroCharEffect(g_cboEffect,3990,15,70,Self)",
+                                                    "THeroCharEffect 使用严格大于帧推进和目标 actor 绑定清理语义"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyActorSpecialSkillHeroCharEffectFollowsOldRunFrameAction"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 的 EffectNumber=104..110,112..114 第 1 帧子集；EffectNumber=111 m_boNewMagic/bss 早触发子集由独立测试覆盖，但完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法链、其它 THeroCharEffect 调用点和特殊 Actor 类仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HumanActor.pas; MirClient/Actor2.pas",
+                                      "lines":  "HumanActor.pas:653-754,1277,1367-1442,2131-2201; Actor2.pas:630-731,1205,1303-1371,1977-2046; Actor.pas:2920-2921,3346-3363; PlayScn.pas:1903-2891",
+                                      "rules":  [
+                                                    "SM_SPELL EffectNumber=104..114 使用 ActMagic_104..114 的 start/frame/skip/ftime",
+                                                    "EffectNumber=111 使用 ActMagic_111(1760,14,6,65)，只进入 m_boNewMagic，不进入 m_boSSkill",
+                                                    "bss 为 EffectNumber in [105..107,109..111]",
+                                                    "105/106 第 7 帧、107/109 第 9 帧、110 第 6/8/10 帧、111 第 10 帧提前 NewMagic",
+                                                    "已发生早触发的同一帧不重复，最终帧清 ServerMagicCode；SM_MAGICFIRE 晚到时最终帧兜底触发",
+                                                    "NewMagic 同帧按旧 boFly 分支播放 10000 + MagicSerial * 10 + 1/2，并使用施法者或目标格声源",
+                                                    "mtBujaukGroundEffect 与特效 44 均按旧 boFly=True 播放发射音"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyHumanNewMagicTriggerFollowsOldBssFrames",
+                                                       "LegacyHumanNewMagicSoundFollowsOldTriggerFrame"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖旧人形 m_boNewMagic/bss 可直接判定的触发帧与同帧声音子集；完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 等待、动作冻结、其它 EffectNumber、特殊 Actor 类和完整音频系统仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/SoundUtil.pas; MirClient/ClMain.pas; MirClient/Actor.pas",
+                                      "lines":  "SoundUtil.pas:61-79,118-145; ClMain.pas:10234-10260; Actor.pas:1671-1672,2885-2911,2925-2939,2982-2996,3007-3011",
+                                      "rules":  [
+                                                    "SM_STRUCK 保留 wl.lTag1 作为旧 m_nHiterCode",
+                                                    "SM_STRUCK 保留 wl.lTag2 作为旧 m_nMagicStruckSound",
+                                                    "人形受击按攻击者武器和被击者衣服选择武器受击、身体/护甲受击和男女叫声",
+                                                    "怪物受击按攻击者武器选择武器受击和身体受击并追加怪物叫声",
+                                                    "商人受击保持旧无叫声分支"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyStruckSoundCuesFollowOldActorHiterRules"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖当前 actor 表可解析攻击者时的基础 SM_STRUCK cue；旧消息队列延迟、攻击者消失、特殊 Actor 类、随机叫声和完整 BASS 混音仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/SoundUtil.pas; MirClient/MapUnit.pas; MirClient/Actor.pas",
+                                      "lines":  "SoundUtil.pas:22-53; MapUnit.pas:55-105,585-621; Actor.pas:2752-2840,3443-3444",
+                                      "rules":  [
+                                                    "主角脚步音读取当前地图格偶数对齐后的 wBkImg/wMidImg/wFrImg/btArea",
+                                                    "底层图号和 btArea 先选 ground/stone/lawn/rough/wood/cave/room/water",
+                                                    "中层图号 0..115 覆盖为 ground、120..124 覆盖为 lawn",
+                                                    "前景图号覆盖 stone/wood/room",
+                                                    "SM_RUN/SM_HORSERUN 在走路材质基础 ID 上加 2，SM_RUSH/SM_RUSHKUNG 不加 2",
+                                                    "RunActSound 帧 1 播左脚基础 ID，帧 4 播基础 ID + 1"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyFootstepSoundFollowsOldMapMaterialRules"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖主角脚步材质规则和当前运行时可读取的地图 cell；移动变慢 skip、远端玩家脚步、怪物类移动音和完整 Actor 声音表仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/Actor.pas; MirClient/AxeMon.pas; MirClient/HerbActor.pas; MirClient/PlayScn.pas; MirClient/MagicEff.pas",
+                                      "lines":  "Actor.pas:2947-3023,3195-3223,3275-3284; AxeMon.pas:532-589,1650-1761,1851-2005,2775-2889,2983-3500,3547-3601,3631-3691,4021-4053,4837-5002,4905-5002,5060-5160,5187-5210,5297-5425,5518-5538; HerbActor.pas:730-805; ClMain.pas:10021-10032; PlayScn.pas:1903-1938,1911-1920,2529-2569,2599-2602,2831-2839; MagicEff.pas:768-806,1210-1217,2127-2154",
+                                      "rules":  [
+                                                    "基础普通怪物 sound base 为 200 + soundAppearance * 10，700..708 保留旧特例映射",
+                                                    "普通怪物 m_nAttackSound/m_nWeaponSound/m_nDieSound/m_nDie2Sound 分别为 base+2/base+3/base+5/base+6",
+                                                    "SM_NOWDEATH 播死亡音，SM_DEATH 不播死亡音",
+                                                    "SM_HIT 帧 3 播 m_nWeaponSound",
+                                                    "SM_POWERHIT 帧 2 播 m_nWeaponSound 和 s_yedo_man",
+                                                    "appearance 80 的 SM_NOWDEATH 帧 2 播 m_nDie2Sound",
+                                                    "TSnowMon appearance 250/251/255/256 的 SM_LIGHTING 起手播 m_nDie2Sound，其它攻击动作播 m_nAttackSound",
+                                                    "TGhostShipMonster race 123 appearance 354/815 的 SM_HIT 帧 2 播 m_nWeaponSound+s_widehit 并清 m_boRunSound",
+                                                    "TGhostShipMonster race 123 appearance 354/815 的 SM_LIGHTING 用 ActCritical 帧号，帧 4 播 m_nWeaponSound+Wav\\xsws_pbec.wav",
+                                                    "TBanyaGuardMon race 117/118/119/115 的 CalcActorFrame 固定起手音与继承普通 RunSound 攻击音双播",
+                                                    "TBanyaGuardMon race 117 的 SM_LIGHTING frame 1 播 3462，race 70/71/72/78/111/113/114 的 lighting frame 4 播固定即时音",
+                                                    "TBanyaGuardMon 继承 TSkeletonOma.CalcActorFrame 的 race 118/119 SM_WALK/SM_BACKSTEP 随机叫声，按 Random(3000) mod 3 = 1 播 3451/3461，race 117 不播放",
+                                                    "TBanyaGuardMon race 101 在 SM_LIGHTING frame 4 且 MagicSerial \u003e 0 时播放 m_nMagicFireSound = 10000 + MagicSerial * 10 + 1，并阶段创建 Magnumb=1 mtFly 飞行 MagicEff",
+                                                    "TFrostTiger race 103 在 SM_LIGHTING 首个 Run tick 且 MagicSerial \u003e 0 时播放 m_nMagicFireSound = 10000 + MagicSerial * 10 + 1，仍保留继承普通 RunSound 的起手音，并阶段创建 Magnumb=39 mtFly 飞行 MagicEff",
+                                                    "TRedThunderZuma race 104 的 SM_LIGHTING frame 2 播 8301，并阶段验证同帧 Magnumb=80 mtRedThunder 目标格视觉、旧 Random(7) 变体、g_WDragonImg 230 起始、5 帧和 Blend 绘制入口",
+                                                    "TDragonStatue race 84/87 的 SM_LIGHTING frame 4 播 8222",
+                                                    "TDragon 继承普通 TActor.RunSound 起手 m_nAttackSound，并在 Run 中播 8201/8202/8203",
+                                                    "TDragon.SM_LIGHTING frame 4 创建 THeroCharEffect(g_WDragonImg,60,20,100,Self)",
+                                                    "TFireDragon race 83/120 继承普通 TActor.RunSound 起手 m_nAttackSound，并在 Run 中播 8201/8202；race 120 的 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2 frame 1 播 3476/3477/3478，race 83 的动作 81..83 frame 4 播 8203",
+                                                    "TFireDragon race 120 已阶段验证 SM_LIGHTING/SM_LIGHTING_1/SM_LIGHTING_2 body 目标字段、ATT1/ATT2 帧触发、LightningTimer tag=1..7 多段落点、tag=2 额外四个前置落点、g_WMon33Img 图集映射、LoadSurface 非死亡 m_DrawEffect 叠绘分支、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘",
+                                                    "TDragon.AttackEff 在 SM_LIGHTING 推进帧按 Random(5)+2 且 for 循环包含上界创建 mtRedThunder 并重复播放 8301 共 3..7 次，并且先于同帧 8202",
+                                                    "TFireDragon race 83 AttackEff 在 SM_HIT 推进帧按 Random(4) 且 for 循环包含上界创建 mtRedThunder 并重复播放 8301 共 1..4 次，并且先于同帧 8202",
+                                                    "TDragonBody.AttackEff 在 SM_HIT 动作开始时按 Random(5) 且 for 循环包含上界创建 mtRedThunder 并重复播放 8301 共 1..5 次",
+                                                    "TBanyaGuardMon race 115 的 3426/3427 只是后续 m_nMagicexplosionsound 字段，10420 是死亡附加特效绘制音，本轮不作为即时声音完成项",
+                                                    "TGhostShipMonster.AttackEff 过程体未确认当前 Run 调用点；race 120 ATT1/ATT2/LightningTimer tag=1..7 视觉、m_nTempState 五套机体帧表、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘已阶段覆盖，但完整尸体生命周期/隐藏消息清理、完整 timer 调度/光照/去重和完整施法状态机不纳入完成",
+                                                    "基础 TActor.Run 对移动动作提前退出，SM_WALK/SM_TURN 随机普通怪叫声分支不纳入本轮完成"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyMonsterActionSoundCuesFollowOldActorRunSound",
+                                                       "LegacySpecialMonsterActionSoundCuesFollowOldAxeMonBranches",
+                                                       "LegacyBanyaGuardMagicFireSoundUsesCurrentMagicSerial",
+                                                       "LegacyBanyaGuardLightingNewMagicFollowsOldRunBranch",
+                                                       "LegacyFrostTigerLightingFireSoundUsesCurrentMagicSerial",
+                                                       "LegacyMonsterAttackEffectRepeatSoundFollowsOldAttackEff",
+                                                       "LegacyDragonLightingHeroCharEffectFollowsOldAttackEffBranch",
+                                                       "LegacyDragonAttackEffectMapMagicFollowsOldAttackEffBranch",
+                                                       "LegacyFireDragonSoulLightningFollowsOldTimerBranch"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖基础 TActor 普通怪物可确认动作音，以及 TSnowMon/TGhostShipMonster/TBanyaGuardMon/TFrostTiger/TRedThunderZuma/TDragonStatue/TDragon/TFireDragon 可由 race/appearance/action/frame 直接判定的特殊怪物动作音子集，并阶段覆盖 TBanyaGuardMon race 101 MagicSerial 可用时第 4 帧发射音、Magnumb=1 mtFly 飞行 NewMagic 子集、TFrostTiger race 103 MagicSerial 可用时首个 SM_LIGHTING Run tick 发射音、Magnumb=39 mtFly 飞行 NewMagic 子集、TRedThunderZuma Magnumb=80 mtRedThunder 目标格视觉子集、TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect 子集、TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉子集、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂视觉子集、race 120 m_nTempState 五套机体帧表子集、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘子集；race 50、AxeMon 其它怪物类、HerbActor/HumanActor/Actor2 其它覆盖类、除 race 118/119 移动随机叫声外的随机普通怪叫声触发路径、race 101 完整 m_boUseMagic 生命周期/当前魔法上下文绑定、Recusion/anitime 运行时语义、TFrostTiger boCasted 与动作队列/服务端确认完整交互、ServerMagicId 全局去重、anitime 速度/时序、3426/3427 后续爆炸音链、10420 死亡附加特效分支、TGhostShipMonster.AttackEff 未确认调用点、完整尸体生命周期/隐藏消息清理、完整 timer 调度/光照/去重和完整逐帧动作音仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/Actor2.pas; MirClient/HumanActor.pas; MirClient/AxeMon.pas",
+                                      "lines":  "Actor2.pas:1027-1082,1282-1293; HumanActor.pas:1128-1161; AxeMon.pas:5108-5118,5214-5235",
+                                      "rules":  [
+                                                    "THumActor.RunFrameAction 中 SM_SMITELONGHIT 自动二阶段 frame=4 触发 SetScrShake_X/Y(2)",
+                                                    "SM_SMITELONGHIT3 frame=4 触发 SetScrShake_X/Y(3)",
+                                                    "SM_SMITEWIDEHIT2 frame=10 触发 SetScrShake_X(4)/SetScrShake_Y(3)",
+                                                    "SM_SMITELONGHIT2 frame=11 触发 SetScrShake_X/Y(2)",
+                                                    "TGhostShipMonster race 123 appearance 354/815 的 SM_LIGHTING frame=5 分别触发 X=4/Y=3 和 X=7/Y=5"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyActorFrameShakeFollowsOldRunFrameAction"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖可由动作实例、帧号和 race/appearance 直接判定的 Actor 帧屏幕震动；旧 THumActor 可推导同帧普通特效/文件音、SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集、m_boSSkill THeroCharEffect 子集和 EffectNumber=111 m_boNewMagic/bss 早触发子集已由独立测试阶段覆盖，但完整 m_boSmite* 状态、完整施法链、AxeMon/HerbActor 其它特殊类、完整 Actor 动作状态机和旧 m_ObjSurface 裁剪仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "718-748",
+                                      "rules":  [
+                                                    "SetDFocus 对 FEnableFocus=false 的控件仍保存 FocusedControl 且不触发 Enter/Leave",
+                                                    "SetDCapture(nil) 调用 ReleaseDFocus 释放当前焦点但不清空已有 MouseCaptureControl",
+                                                    "ReleaseDCapture 清空 MouseCaptureControl 但不调用 ReleaseDFocus"
+                                                ],
+                                      "newTests":  [
+                                                       "SetFocusStoresNonFocusableControlWithoutEnter",
+                                                       "SetCaptureNullReleasesFocus",
+                                                       "SetCaptureNullPreservesExistingCapture",
+                                                       "ReleaseCaptureClearsCaptureWithoutReleasingFocus"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1025-1304",
+                                      "rules":  [
+                                                    "背景控件释放焦点",
+                                                    "背景控件 KeyPress/KeyDown 直接退出且不下发子控件",
+                                                    "KeyPress/KeyDown 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发",
+                                                    "MouseMove 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发",
+                                                    "MouseDown/MouseUp 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发",
+                                                    "捕获控件优先处理 MouseUp",
+                                                    "右键 FOnRightMouseDown 存在时先回调并直接退出，不继续子控件或普通 MouseDown 分发",
+                                                    "CanFocusMsg 仅在无捕获、捕获自身或捕获父控件时允许 MouseDown",
+                                                    "右键 MouseMove/MouseUp 对 FRightClick=false 的可见子控件直接 Continue",
+                                                    "TDControl.MouseMove 首次进入触发 OnMouseEnter 后触发 OnMouseMove，重复内部移动不重复进入，移出后触发 OnMouseLeave，再次进入可重新触发",
+                                                    "bMouseMove=true 时内部命中和捕获 MouseMove 仍返回 true 但不触发 OnMouseEnter/OnMouseMove/OnMouseLeave"
+                                                ],
+                                      "newTests":  [
+                                                       "BackgroundClickReleasesFocus",
+                                                       "BackgroundControlDoesNotDispatchKeyboardToChild",
+                                                       "KeyboardDispatchPrefersVisibleChildBeforeParent",
+                                                       "MouseMoveDispatchPrefersVisibleChildBeforeParent",
+                                                       "MouseDispatchPrefersVisibleChildBeforeParent",
+                                                       "ButtonMouseUpOutsideSuppressesClickSound",
+                                                       "MouseMoveEnterLeaveFollowsLegacyState",
+                                                       "SuppressedMouseMoveStillConsumesHit",
+                                                       "RightMouseDispatchSkipsNonRightClickChild",
+                                                       "RightMouseDownCallbackExitsWithoutConsuming",
+                                                       "MouseDownBlockedWhileUnrelatedCaptureOwnsMouse",
+                                                       "MouseDownAllowedWhenParentOwnsCapture"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1452-1568",
+                                      "rules":  [
+                                                    "TDButton 状态图片索引 fallback",
+                                                    "TDButton Checked/CheckedIndex 选中图 fallback",
+                                                    "创建角色职业/性别旧 DccCloseDirectPaint 选中态按 CheckedIndex，按下时回退基础 FaceIndex",
+                                                    "tdisable 忽略鼠标输入",
+                                                    "MouseDown 冷却期只消费事件并提前返回",
+                                                    "捕获状态下 TDControl.MouseMove 返回 true 时 TDButton.Arrived=true 且不进入 not Result 分支清理 Downed",
+                                                    "MouseUp 释放仍在 InRange 内才触发点击音和 OnClick",
+                                                    "150ms ClickInv 节流"
+                                                ],
+                                      "newTests":  [
+                                                       "ButtonStateImageIndexesFollowLegacyFallbacks",
+                                                       "ButtonCheckedImageIndexFollowsLegacyFallback",
+                                                       "DisabledButtonIgnoresMouseInput",
+                                                       "ButtonMouseUpOutsideSuppressesClickSound",
+                                                       "ButtonMouseUpInsideRaisesClickSoundOnce",
+                                                       "ButtonClickThrottleSuppressesRapidSecondClick",
+                                                       "ButtonThrottledMouseDownDoesNotCapture",
+                                                       "ButtonCapturedMouseMovePreservesDownedOutside"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1569-1631",
+                                      "rules":  [
+                                                    "TDCheckBox checked 图片默认按 FaceIndex + byte(Checked)",
+                                                    "显式 CheckedIndex 可覆盖 checked 图片索引",
+                                                    "TDCheckBox MouseUp 真实命中后切换 Checked 并触发点击音和 OnClick",
+                                                    "MouseUp 释放到 InRange 外不切换 Checked 且不触发点击音/OnClick",
+                                                    "捕获状态下 TDControl.MouseMove 返回 true 时 TDCheckBox.Arrived=true 且不进入 not Result 分支清理 Downed"
+                                                ],
+                                      "newTests":  [
+                                                       "CheckBoxImageIndexFollowsCheckedFlag",
+                                                       "CheckBoxTogglesAndRaisesClickSound",
+                                                       "CheckBoxMouseUpOutsideDoesNotToggle",
+                                                       "CheckBoxCapturedMouseMovePreservesDownedOutside"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1999-2065",
+                                      "rules":  [
+                                                    "TDGrid GetColRow 先按控件 InRange 判断",
+                                                    "GetColRow 按 (X-Left) div ColWidth 与 (Y-Top) div RowHeight 返回格号且不按 RowCount/ColCount 夹取",
+                                                    "MouseUp 同格才触发 OnGridSelect",
+                                                    "保存 OnButton",
+                                                    "MouseMove 在 InRange 内触发 OnGridMouseMove 并传出 ACol/ARow/Shift"
+                                                ],
+                                      "newTests":  [
+                                                       "GridSelectsOnlyWhenReleasedOnPressedCell",
+                                                       "GridMouseMoveReportsLegacyCellCoordinates",
+                                                       "GridGetColRowUsesControlRectangleNotRowCount"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas; MirClient/FState.pas",
+                                      "lines":  "DWinCtl.pas:1999-2065; FState.pas:2789-2810",
+                                      "rules":  [
+                                                    "DDGrid/DDRGrid 使用 TDGrid 控件矩形命中",
+                                                    "交易格运行时 Width=36*5、Height=33*2",
+                                                    "交易格 DFM RowHeight=32，底部额外 2 像素仍在控件内但不是可见 5x2 物品格"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicDealGridHitTestKeepsRemoteControlBounds"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/MShare.pas; MirClient/FState.pas; MirClient/ClMain.pas",
+                                      "lines":  "MShare.pas:934-937; FState.pas:3631-3711,16987-17234,27302-27340; ClMain.pas:8560-8722",
+                                      "rules":  [
+                                                    "DWHeroStore/DWUserStall/DWStoreItemPrice 使用旧资源索引和坐标",
+                                                    "DGridStore/DGridUserStall 使用 38*5+2 与 35*2+2 控件矩形命中，右侧/底部额外 2 像素不作为可见槽",
+                                                    "DGridStore/DGridUserStall MouseUp 只有释放到 MouseDown 同一可见格才触发 GridSelect 等价业务",
+                                                    "DGridUserStall 空格不改变选择，非空格选中，再点同格清空选择",
+                                                    "DGridStore/DGridUserStall 和 DBUserStallBuyClick 的物品存在性按 s.Name \u003c\u003e \u0027\u0027 判断，重叠物 Dura \u003c= 0 时不绘制图标/数量",
+                                                    "DGridStore 拿起和 DelStallItem 等价删除路径按旧 s.Name := \u0027\u0027 只清名称字段，保留 MakeIndex/Price/Dura 等残留数据",
+                                                    "营业中 SM_UPDATESTALLITEM add 成功只有本地 AddStallItem 等价恢复成功才标 NeedIdentify=5 并播放 ItemClickSound，恢复失败回退 NeedIdentify=0 且不播放",
+                                                    "营业中 SM_UPDATESTALLITEM remove 失败按 CancelItemMoving 等价恢复摊位槽，并保持匹配背包物品 NeedIdentify=5",
+                                                    "DBStoreBuyClick 的 count 按 StallItemCount 名称非空统计，但 payload 只写 MakeIndex\u003c\u003e0 且 s.Name\u003c\u003e\u0027\u0027 的条目",
+                                                    "摆摊格图标偏移和提示锚点沿用旧 GridPaint/GridMouseMove 公式",
+                                                    "DBStoreBuyClick 开摊前把 Dir 归一为 1/3/5/7",
+                                                    "DxEditStoreName MaxLength=28，非营业默认名为 Format(\u0027[%s]的摊位\u0027)",
+                                                    "SM_OPENSTALL/SM_UPDATESTALLITEM/SM_BUYSTALLITEM 失败码使用旧 DMessageDlg([mbOk]) 文本",
+                                                    "SM_OPENSTALL 自己开摊成功不隐藏 DWHeroStore，自己收摊关闭隐藏 DWHeroStore，他人收摊关闭隐藏 DWUserStall 并清空选择",
+                                                    "DBUserStallBuyClick 在自己开摊营业时直接早退，不进入购买确认和 SendBuyItem",
+                                                    "DBUserStallBuyClick 只有 NeedIdentify=4/5 进入金币/元宝确认并可能 SendBuyItem，其它价格类型保持 MsgResult=-1 不发包",
+                                                    "DBUserStallCloseClick 只隐藏 DWUserStall，不清 uSelIdx",
+                                                    "SM_USERSTALL 有物品时按当前主角坐标保存 g_nStallX/g_nStallY，任一坐标差 \u003e= 8 时隐藏 DWUserStall 并清锚点",
+                                                    "DGridStore/DGridUserStall GridMouseMove 只在无命名移动物时显示提示，NeedIdentify/GoldType=4 追加 GetGoldStr 金币售价绿字，NeedIdentify/GoldType=5 追加 GetGoldStr 元宝售价黄字，锚点分别使用 DWHeroStore Top=160 和 DWUserStall Top=280",
+                                                    "摆摊普通按钮按下态 WMain2[276]，价格 OK/Cancel 按下态 WMain2[278]，价格关闭按下态 opUI[47]，页签沿用 opUI[82/83]，ClickInv=150ms"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicStallWindowRulesFollowLegacyLayout",
+                                                       "ClassicStallNameRulesFollowLegacyDefaults",
+                                                       "ClassicStallButtonsUseLegacyDownImagesAndClickInv",
+                                                       "ClassicStallGridMouseUpRequiresSameVisibleCell",
+                                                       "ClassicOwnStallItemPresenceFollowsNameField",
+                                                       "ClassicOwnStallTooltipPriceLinesFollowLegacy",
+                                                       "ClassicOwnStallTooltipSuppressedWhileMoving",
+                                                       "ClassicOwnStallUpdateAddSuccessAppliesSaleFlag",
+                                                       "ClassicOwnStallUpdateAddRestoreFailureRollsBackBagFlag",
+                                                       "ClassicOwnStallUpdateRemoveFailureRestoresSlot",
+                                                       "ClassicUserStallGridSelectTogglesNonEmptyItem",
+                                                       "ClassicUserStallBuyBlockedWhileOwnStallOpen",
+                                                       "ClassicUserStallBuyRequiresLegacyPriceKind",
+                                                       "ClassicUserStallCloseClickKeepsSelection",
+                                                       "ClassicUserStallItemPresenceFollowsNameField",
+                                                       "ClassicUserStallTooltipPriceLinesFollowLegacy",
+                                                       "ClassicUserStallTooltipSuppressedWhileMoving",
+                                                       "ClassicUserStallTooltipAnchorUsesUserWindowTop",
+                                                       "ClassicUserStallDistanceAnchorClosesOnFarMove",
+                                                       "ClassicStallServerFailuresUseLegacyDMessageText",
+                                                       "ClassicStallOpenCloseVisibilityFollowsLegacy",
+                                                       "ClassicStallGridHitTestKeepsControlBounds",
+                                                       "ClassicStallOpenDirectionFollowsLegacyOddFacing"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖摆摊窗口旧布局 helper、TDGrid 控件矩形命中、MouseUp 同一可见格触发、自己摊位与他人摊位物品名称字段存在性、自己摊位拿起/删除仅清 s.Name 残留字段、定价成功上架旧 ItemClickSound 请求、营业中 SM_UPDATESTALLITEM add 成功恢复/本地恢复失败回退和 remove 失败恢复槽位、他人摊位基础选中、自己开摊中购买他人摊位早退、他人摊位购买价格类型门控、关闭按钮保留选择、他人摊位距离锚点自动关闭、自己/他人摊位基础提示售价行/拖拽屏蔽/锚点、开摊方向归一、按钮资源/ClickInv、摊位名默认规则、服务端失败文本和 SM_OPENSTALL 开关摊窗口可见性；旧 TDEdit/TDButton/TDGrid 完整控件树、hover/disabled、更多异常组合/双击/滚轮/完整右键业务、完整点击音规则、阻塞式提示、旧 GetMouseItemInfoHint 全量文本、套装提示和完整服务端回包仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "4688-4718,4867-4898",
+                                      "rules":  [
+                                                    "DMessageDlg DialogSize=0/1/2 使用旧背景索引、名义尺寸、消息坐标和按钮行",
+                                                    "DMsgDlgDirectPaint 用 GetValidStr3 按反斜杠拆分正文",
+                                                    "非空段用 BoldTextOut(clWhite, clBlack) 绘制，空段不绘制但仍推进行距",
+                                                    "每个正文分段后 ly 增加 14"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyDMessageTextRulesFollowOldBoldTextLayout"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 classic DMessage 正文布局规则，不表示旧 FontManager.Default 字体度量、GDI/PXL 栅格、完整描边厚度、裁剪或阻塞式 ShowModal 已迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "13542-13563, 13732-13770",
+                                      "rules":  [
+                                                    "DDGridGridPaint/DDRGridGridPaint 使用 Rect.Left + (ColWidth - d.Width) div 2 - 1 与 Rect.Top + (RowHeight - d.Height) div 2 + 1 绘制物品图标",
+                                                    "交易格物品图标使用 d.ClientRect 完整绘制，不先裁切到 36x32"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicDealGridIconRectFollowsLegacyOffset"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas; MirClient/ClFunc.pas",
+                                      "lines":  "ClMain.pas:11358-11370,11381-11391; ClFunc.pas:301-370",
+                                      "rules":  [
+                                                    "SM_DEALCANCEL 若 g_DealDlgItem 仍有物品则 AddItemBag(g_DealDlgItem)",
+                                                    "SM_DEALADDITEM_FAIL 若 g_DealDlgItem 仍有物品则 AddItemBag(g_DealDlgItem)",
+                                                    "AddItemBag 默认 idx=-1 时按旧背包整理规则选择落点，不优先原来源槽"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicDealAddFailRestoresViaLegacyAddItemBag"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                      "lines":  "FState.pas:11385-11460,13469-13538; ClMain.pas:11358-11409",
+                                      "rules":  [
+                                                    "交易中主背包物品拿起先设置 g_MovingItem 并清空 g_ItemArr[idx].s.Name",
+                                                    "DDGridGridSelect 使用 g_MovingItem.item 构造 g_DealDlgItem，不二次查找背包槽",
+                                                    "可重叠物部分数量 add 后 CancelItemMoving 恢复剩余",
+                                                    "失败/取消 pending add 仍按 AddItemBag 默认落点回包"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicDealDetachedBagAddUsesMovingItem",
+                                                       "ClassicDealDetachedBagAddFailUsesLegacyAddItemBag",
+                                                       "ClassicDealDetachedOverlapAddRestoresRemainder"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                      "lines":  "FState.pas:11480-11556; ClMain.pas:11394-11409",
+                                      "rules":  [
+                                                    "本方非叠加交易物拖回已有主背包目标格时，交易物预落目标格，原目标物继续作为 g_MovingItem 持有",
+                                                    "SM_DEALDELITEM_FAIL 或交易取消可撤销预落、恢复目标格并把交易物放回交易数组",
+                                                    "目标格 NeedIdentify=5 时旧端在 DealItemReturnBag 后直接 Exit，OK 不把交易物本地落入背包，也不移动营业摊位格物品"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicDealReturnToOccupiedBagSlotKeepsDisplacedMoving",
+                                                       "ClassicDealReturnOccupiedBagRollbackRestoresDisplaced",
+                                                       "ClassicDealReturnToSaleBagSlotSuppressesLocalRestore"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "2072-2088",
+                                      "rules":  [
+                                                    "TDGrid.DirectPaint 保留旧 Rect 公式"
+                                                ],
+                                      "newTests":  [
+                                                       "GridPreservesLegacyPaintRectFormula"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "2458-2620",
+                                      "rules":  [
+                                                    "TDMoveButton 横向/纵向/reverse 拖动按 RLeft/RTop/SlotLen/Width/Height/Max 夹取",
+                                                    "Position 改变时触发 OnMouseMove"
+                                                ],
+                                      "newTests":  [
+                                                       "MoveButtonClampsHorizontalDrag",
+                                                       "MoveButtonClampsVerticalDrag",
+                                                       "MoveButtonReverseBranchesKeepLegacyClamp"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "15388-15440",
+                                      "rules":  [
+                                                    "FormMouseWheel 直接滚动 ChatBoardTop",
+                                                    "Ctrl 滚轮按 VIEWCHATLINE 翻页",
+                                                    "普通滚轮按 DBChat.Visible 在 1 行和 3 行之间切换",
+                                                    "ChatBoardTop 夹取到聊天列表范围"
+                                                ],
+                                      "newTests":  [
+                                                       "ChatWheelUsesLegacyClMainLineAndPanelSteps",
+                                                       "ChatWheelUsesLegacyCtrlPageAndBoundaryClamps"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "3039-3360",
+                                      "rules":  [
+                                                    "TDxCustomEdit KeyPress 按 AnsiTextLength/ByteType 处理 Backspace 与中文字符",
+                                                    "选择替换按字节范围删除再插入",
+                                                    "MaxLength 按 GBK 字节限制输入和粘贴",
+                                                    "PasswordChar 非空时禁止复制/剪切",
+                                                    "FNomberOnly 数字输入框不进入 Ctrl 快捷键分支"
+                                                ],
+                                      "newTests":  [
+                                                       "TextEditBackspaceRemovesWholeGbkCharacter",
+                                                       "TextEditSelectionReplacementUsesByteLength",
+                                                       "TextEditPasswordBlocksCopyAndCut",
+                                                       "TextEditMaxLengthClampsPastedGbkBytes",
+                                                       "NumberOnlyTextEditIgnoresCtrlShortcuts"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "3541-3698",
+                                      "rules":  [
+                                                    "TDxCustomEdit KeyDown Delete 删除选区或下一个 GBK 整字",
+                                                    "Home/End 清空选择并移动 FCurPos",
+                                                    "Shift+Home/End 只设置 FSelStart/FSelEnd 且不移动 FCurPos"
+                                                ],
+                                      "newTests":  [
+                                                       "TextEditDeleteRemovesSelectionOrNextGbkCharacter",
+                                                       "TextEditHomeEndMoveCaretAndClearSelection",
+                                                       "TextEditShiftHomeEndExtendsSelection"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "2968-2980",
+                                      "rules":  [
+                                                    "TDxCustomEdit.SetFocus 在自身不可聚焦但可见且当前无 FocusedControl 时，按 DControls 0..Count-1 顺序尝试子输入框聚焦"
+                                                ],
+                                      "newTests":  [
+                                                       "TextEditSetFocusFallsBackToChildEdit"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "4197-4288",
+                                      "rules":  [
+                                                    "TDx9CustomListBox MouseMove 按 (-Top + Y) div (TextHeight(\u0027A\u0027) + LineSpace) 更新选中项，捕获拖出项范围时清空选中并继续触发 OnMouseMoveSelect",
+                                                    "TDx9CustomListBox MouseUp 普通项回填 ParentComboBox.Caption 和正数 Tag",
+                                                    "Caption 为 SelectHeroList 时只置 ChangingHero 不直接替换 ParentComboBox.Caption",
+                                                    "TDx9CustomListBox KeyDown 的 PageUp/PageDown 步长按 Height div TextHeight(\u0027A\u0027) 且不包含 LineSpace，无选中时 Up 保持 -1、Down 选第一项、PageDown 从 -1 加步长、PageUp 回到第一项",
+                                                    "TDx9CustomListBox KeyDown 只修改 ItemSelected，不触发 OnChangeSelect"
+                                                ],
+                                      "newTests":  [
+                                                       "ListBoxMouseMoveUpdatesSelectedAndClearsOutside",
+                                                       "ListBoxMouseUpFillsParentCombo",
+                                                       "ListBoxSelectHeroSkipsParentCaption",
+                                                       "ListBoxKeyboardSelectionUsesPageStep",
+                                                       "ListBoxKeyboardSelectionPreservesLegacyBounds",
+                                                       "ListBoxKeyDownChangesSelectionWithoutChangeEvent"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "20838-20878",
+                                      "rules":  [
+                                                    "DBDelCharListDirectPaint 使用 _MIN(MAXMENU + 5, m_DelCharList.Count - MenuTop) 计算可见行数",
+                                                    "恢复删除角色列表窗口最多 15 行",
+                                                    "行命中不越过当前可见窗口",
+                                                    "TopIndex 选择同步后保持选中项处于当前可见窗口并按窗口首行偏移命中"
+                                                ],
+                                      "newTests":  [
+                                                       "DeletedCharacterRowHitFollowsLegacyBounds",
+                                                       "RestoreDeletedVisibleRowsFollowLegacyMenuWindow",
+                                                       "ListBoxTopIndexKeepsSelectionWithinVisibleWindow"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/IntroScn.pas",
+                                      "lines":  "1301-1353",
+                                      "rules":  [
+                                                    "SelChrSelect1Click/SelChrSelect2Click 只允许未选中、有效且已冻结的槽位进入选中与 Unfreezing",
+                                                    "SelChrStartClick 先检查 DscStart.tag，按 slot0 再 slot1 顺序解析已选中且有效的角色，若无角色则弹出旧创建角色提示"
+                                                ],
+                                      "newTests":  [
+                                                       "SelectCharacterStartResolvesOnlyValidSelectedUnlockedSlot",
+                                                       "SelectCharacterDoubleClickStartRequiresTargetSelectedSlot"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1176-1191, 1798-1869",
+                                      "rules":  [
+                                                    "TDControl.MouseDown 在 self is TDHint 且 ParentControl 非空时 SetDFocus(ParentControl)",
+                                                    "TDHint MouseMove 按 (-Top + Y - LineSpace2 + 2) div (-Font.Height + LineSpace2) 更新选中项，捕获拖出项范围时清空选中并继续触发 OnMouseMoveSelect",
+                                                    "TDHint KeyDown 的 PageUp/PageDown 步长按 Height div -Font.Height 且不包含 LineSpace2，无选中时 Up 保持 -1、Down 选第一项、PageDown 从 -1 加步长、PageUp 回到第一项",
+                                                    "TDHint 输入框菜单 0..3 分支注入 KeyPressEx",
+                                                    "全选分支直接设置 SelStart/SelEnd 并移动光标到选区末尾",
+                                                    "Tag=1 跳过输入框命令但仍触发 OnChangeSelect 并隐藏",
+                                                    "禁用项直接返回且不关闭菜单"
+                                                ],
+                                      "newTests":  [
+                                                       "HintMouseDownKeepsParentTextEditFocus",
+                                                       "HintMouseMoveUpdatesSelectedAndClearsOutside",
+                                                       "HintKeyboardSelectionPreservesLegacyBounds",
+                                                       "HintMenuCutsTextEditSelection",
+                                                       "HintMenuCopiesTextEditSelection",
+                                                       "HintMenuPastesAndTruncatesTextEditBytes",
+                                                       "HintMenuBackspaceOnlyRemovesTextEditSelection",
+                                                       "HintMenuSelectAllMarksFullTextEditByteRange",
+                                                       "HintMenuTagOneSkipsTextEditCommand",
+                                                       "HintMenuDisabledItemStaysOpen"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1196-1235, 1817-1869",
+                                      "rules":  [
+                                                    "TDControl.MouseUp 遍历到可见 TDHint 子控件时先置 Visible=False",
+                                                    "父控件隐藏 TDHint 后仍继续调用该子控件本次 MouseUp",
+                                                    "TDHint.MouseUp 非禁用选择仍触发 OnChangeSelect 并保持关闭"
+                                                ],
+                                      "newTests":  [
+                                                       "HintChildMouseUpHidesBeforeDispatchButStillRuns"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "2214-2457",
+                                      "rules":  [
+                                                    "模态窗口优先",
+                                                    "可见模态 KeyPress/KeyDown 返回模态控件结果并阻断普通焦点控件",
+                                                    "可见模态 MouseMove/MouseDown 不看控件结果也返回 true 并阻断普通窗口",
+                                                    "可见模态 MouseUp/DblClick/Click 返回模态控件自身结果",
+                                                    "隐藏模态窗口清理",
+                                                    "隐藏模态 KeyPress 清空 Key",
+                                                    "隐藏模态 KeyDown 不清空原 Key",
+                                                    "隐藏模态 MouseMove/MouseDown 清理后回落普通窗口",
+                                                    "隐藏 FocusedControl 在 KeyPress/KeyDown 时 ReleaseDFocus 且不下发按键",
+                                                    "鼠标捕获优先",
+                                                    "捕获控件返回 False 时不回落普通窗口",
+                                                    "MouseUp/DblClick/Click 默认返回 true",
+                                                    "顶层窗口按 0..Count-1 遍历",
+                                                    "DirectPaint 顶层 DWinList 正序后额外绘制可见 ModalDWindow"
+                                                ],
+                                      "newTests":  [
+                                                       "ModalWindowCapturesInputBeforeNormalWindows",
+                                                       "ModalKeyboardInputIsRoutedBeforeNormalWindows",
+                                                       "ModalMouseMoveAndDownConsumeMisses",
+                                                       "ModalReleaseClickReturnsModalResult",
+                                                       "HiddenModalKeyPressClearsKeyBeforeFocusedDispatch",
+                                                       "HiddenModalKeyDownFallsBackWithoutClearingKey",
+                                                       "HiddenModalMouseMoveFallsBackToNormalWindows",
+                                                       "HiddenModalMouseDownFallsBackToNormalWindows",
+                                                       "HiddenFocusedControlKeyPressReleasesFocus",
+                                                       "HiddenFocusedControlKeyDownReleasesFocus",
+                                                       "ManagerMouseReleaseAndClickDefaultToHandled",
+                                                       "MouseCaptureReceivesManagerEventsBeforeWindows",
+                                                       "MouseCaptureFalseResultDoesNotFallBackToWindows",
+                                                       "MouseCaptureReceivesReleaseDoubleClickAndClick",
+                                                       "TopLevelDispatchFollowsLegacyWindowOrder",
+                                                       "ModalPaintOrderAppendsModalAfterWindows"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1239-1304",
+                                      "rules":  [
+                                                    "MouseCaptureControl 非空时只有捕获控件处理 DblClick/Click",
+                                                    "捕获控件 Click 分支触发 FOnClick",
+                                                    "非捕获窗口不接收同一次点击事件",
+                                                    "无捕获时 DblClick/Click 按可见子控件倒序分发",
+                                                    "后加入子控件消费 DblClick/Click 后父控件和更早子控件不再触发",
+                                                    "Background 控件不触发自身 DblClick/Click 回调"
+                                                ],
+                                      "newTests":  [
+                                                       "MouseCaptureReceivesReleaseDoubleClickAndClick",
+                                                       "DoubleClickAndClickPreferChildBeforeParent"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "960-982, 2098-2106, 2468-2476",
+                                      "rules":  [
+                                                    "ChangeChildOrder 只移动浮动窗口到末尾",
+                                                    "TDWindow/TDMoveButton.SetVisible 在 Floating=True 时调用父控件 ChangeChildOrder"
+                                                ],
+                                      "newTests":  [
+                                                       "FloatingChildCanBeMovedToTailOrder",
+                                                       "FloatingChildVisibleSetterMovesToTailOrder"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "SceneUI/DWinCtl.pas",
+                                      "lines":  "1372-1418, 2434-2457",
+                                      "rules":  [
+                                                    "TDControl.DirectPaint 在自身绘制后按 DControls 0..Count-1 正序绘制可见子控件",
+                                                    "TDWinManager.DirectPaint 按 DWinList 0..Count-1 正序绘制可见窗口并跳过隐藏窗口"
+                                                ],
+                                      "newTests":  [
+                                                       "PaintOrderFollowsLegacyDirectPaintOrder"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas; MirClient/FState.pas",
+                                      "lines":  "ClMain.pas:13336-13343,6222-6278; FState.pas:26553-26568",
+                                      "rules":  [
+                                                    "g_nCurMerchant 在 ClientGetMerchantSay 和商人相关回包中刷新",
+                                                    "CloseMDlg/CloseAllWindows 不清 g_nCurMerchant",
+                                                    "DWMissionsClick 命令链接使用 g_nCurMerchant 发送 SendMerchantDlgSelect"
+                                                ],
+                                      "newTests":  [
+                                                       "MissionMerchantContextSurvivesDialogClose"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                      "lines":  "FState.pas:12140-12244,12410-12531,12471-12494,12585-12700,12848-12895,2671-2686; ClMain.pas:7254-7314,7418-7428,9188-9201,10995-11120,11159-11210,12070-12215,13526-13570,15221-15239; SceneUI/DWinCtl.pas:984-1024; MShare.pas:80; ClFunc.pas:1918-1998,2055-2074",
+                                      "rules":  [
+                                                    "DSellDlgSpotClick 基础槽位拿起、放回和交换",
+                                                    "DSellDlgSpotClick 叠加物数量输入后按数量入槽并把剩余 AddItemBag 回包",
+                                                    "DSellDlgSpotClick 放入物品后设置 g_boQueryPrice/g_dwQueryPriceTime",
+                                                    "逻辑帧仅在 GetTickCount - g_dwQueryPriceTime \u003e 500 后按 dmExchangeBook/dmSell/dmRepair 发送查询",
+                                                    "DSellDlgOkClick 发送前检查 GetTickCount \u003c LastestClickTime",
+                                                    "DSellDlgOkClick 发送后设置 LastestClickTime + NPC_CILCK_INVTIME",
+                                                    "DSellDlgOkClick 发送后把 g_SellDlgItem 预清到 g_SellDlgItemSellWait",
+                                                    "SendSelectItem/SendBindItem/SendQueryExchgBook/SendExchgBook/SendQueryPrice/SendQueryRepairCost/SendSellItem/SendRepairItem/SendStorageItem/SendTakeBackStorageItem 发送 makeIndex 与名称",
+                                                    "SM_ITEMDLGSELECT 清槽/关闭",
+                                                    "SM_QUERYBINDITEM 结果写回绑定标记并返包",
+                                                    "SM_USEREXCHGITEM_FAIL 恢复等待项并按失败码提示",
+                                                    "SM_USERSELLITEM_FAIL/SM_USERSELLCOUNTITEM_FAIL 恢复等待项并按旧文本提示",
+                                                    "SM_USERSELLCOUNTITEM_OK 按 SellItemProg 更新背包剩余数量",
+                                                    "SM_USERREPAIRITEM_OK 更新 Dura/DuraMax 后返包",
+                                                    "SM_STORAGE_OK/FULL/FAIL 清等待项、返包或部分成功返还剩余数量",
+                                                    "SM_TAKEBACKSTORAGEITEM_OK 按 remain 更新或删除仓库列表项",
+                                                    "DMenuPrev/DMenuNext 普通菜单每次移动 MAXMENU - 1 行并按按钮 150ms ClickInv 节流",
+                                                    "DMenuPrev/DMenuNext/DMenuBuy/DMenuClose 使用 WMain[388/387/386/64] 并按 TDControl.InRange 非透明像素命中",
+                                                    "DMenuDlg 空仓库列表和负数计数同步夹取 MenuTop/SelectedIndex",
+                                                    "DMenuDlg 列表区域按 X=14..279、Y=32..32+MAXMENU*LISTLINEHEIGHT 和 MenuTop + 行号命中真实条目",
+                                                    "SendTakeBackStorageItem 使用 NPC_CILCK_INVTIME 500ms 门控",
+                                                    "SM_DELITEM/SM_COUNTERITEMCHANGE 成功回包清等待项并保留背包剩余数量",
+                                                    "dmExchangeBook/dmSell/dmRepair 查询、报价和回包同步"
+                                                ],
+                                      "newTests":  [
+                                                       "ItemDialogSelectionDetachesAndCloseRestoresBagItem",
+                                                       "ItemDialogSlotDragRestoresSwapsAndUpdatesDetachedSlot",
+                                                       "ItemDialogStackCountPlacesPartialItemAndRestoresRemainder",
+                                                       "BindDialogSlotDragRestoresSwapsAndServerResultRestoresWaitingItem",
+                                                       "BindDialogStackCountPlacesPartialItemAndServerResultRestoresRemainder",
+                                                       "ExchangeBookStackCountPlacesPartialItemAndCloseRestoresRemainder",
+                                                       "ExchangeBookQueryWaitsStrictlyLongerThanLegacyDelay",
+                                                       "ExchangeBookSendWaitsAndFailureRestoresWaitingItem",
+                                                       "ExchangeBookServerConsumeClearsWaitingItem",
+                                                       "MerchantSellSelectionDetachesQueryWaitsAndQuoteMultipliesStack",
+                                                       "MerchantSellSendWaitsAndFailureRestoresWaitingItem",
+                                                       "MerchantSellCountOkUpdatesRemainingStack",
+                                                       "MerchantRepairSendWaitsAndOkRestoresRepairedItem",
+                                                       "StorageSelectionSendAndFailureRestoreWaitingItem",
+                                                       "StoragePartialSuccessRestoresRemainingStackOnly",
+                                                       "StorageTakebackUpdatesRemainingOverlapOrRemovesItem",
+                                                       "MerchantMenuPagingUsesLegacyPageStepAndButtonThrottle",
+                                                       "MerchantMenuSyncClampsEmptyStorageList",
+                                                       "MerchantMenuClassicListRowHitUsesLegacyBounds",
+                                                       "MerchantMenuClassicButtonsUseLegacyDMenuResources",
+                                                       "MerchantMenuClassicButtonHitTestUsesOpaqueMask",
+                                                       "StorageTakebackSendUsesLegacy500MsGate"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; MirClient/ClMain.pas; MirClient/MirEffect.pas; LyoMicroServer/DlpSrc/Components/Common/Grobal2.pas",
+                                      "lines":  "FState.pas:24806-25021; ClMain.pas:4056-4063,5250-5256,7025-7031,9340-9401; MirEffect.pas:95-147; Grobal2.pas:6435-6450",
+                                      "rules":  [
+                                                    "TBoxItems 按 9 个 TBoxItem 解包",
+                                                    "SM_OPENBOX 成功后初始选中中心 DBRareItem9 并清 pending",
+                                                    "TRareBoxWindow.SetActive Shape 2..5 使用 WMain3[521 + (Shape-2)*20]",
+                                                    "TRareBoxWindow.SetActive Shape 6 使用 WMain2[131]",
+                                                    "SetActive 成功播放 OpenBox.wav",
+                                                    "TRareBoxWindow.Run 仅在 elapsed \u003e 200ms 时推进帧且六帧后显示主宝箱",
+                                                    "SM_SELETEBOXFLASH 进入 m_boSelBoxFlash 旧滚动减速状态",
+                                                    "滚动期间不允许 CM_GETBOXITEM",
+                                                    "滚动每次实际推进时播放 FlashBox.wav",
+                                                    "滚动停稳后仅服务器中奖格双击发送 CM_GETBOXITEM",
+                                                    "DBFlashRareBoxDirectPaint 每 300ms 循环 m_btRareBtnFlash 并叠绘 WMain3[515..518]",
+                                                    "DBFlashRareBox Downed 期间每 100ms 推进 m_btFlashIdx += 2",
+                                                    "DBFlashRareBox Downed 帧每次实际推进时播放 SelectBoxFlash.wav",
+                                                    "SM_CLOSEBOX recog=0 保留窗口但清 pending",
+                                                    "SM_OPENBOX_FAIL 关闭窗口并清抽奖状态",
+                                                    "开箱前宝箱/钥匙按 Shape 匹配",
+                                                    "CM_OPENBOX 发送 packed TOpenBoxItem",
+                                                    "失败时退回 g_OpenBoxItem/g_WaitingUseItem"
+                                                ],
+                                      "newTests":  [
+                                                       "BoxOpenDecodeResetsLegacySelectionState",
+                                                       "BoxOpenAnimationFollowsRareBoxWindowFrames",
+                                                       "BoxSelectFlashRollsUntilServerItemAndGatesClaim",
+                                                       "BoxFlashButtonStateFollowsLegacyFrames",
+                                                       "BoxCloseAndFailClearPendingRequests",
+                                                       "BoxPreOpenSendsPackedItemAndRestoresOnFailure"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "DItemGridGridSelect/DHeroItemGridGridSelect",
+                                      "rules":  [
+                                                    "主背包普通拿起时 g_MovingItem.item 保存被点击物品并清空 g_ItemArr[idx].s.Name",
+                                                    "英雄背包普通拿起时 g_MovingItem.Index=idx+HERO_MIIDX_OFFSET 并清空 g_HeroItemArr[idx].s.Name",
+                                                    "取消移动优先恢复来源槽",
+                                                    "空格放置结束移动，已有目标格换位后目标物继续成为移动物"
+                                                ],
+                                      "newTests":  [
+                                                       "ClassicBagDragDetachesSourceAndRestoresOnCancel",
+                                                       "ClassicBagDragPlaceUsesLegacyMovingItemModel",
+                                                       "ClassicHeroBagDragDetachesSourceAndRestoresOnCancel"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "5476-5510",
+                                      "rules":  [
+                                                    "左键命中普通小地图时按旧端递减或递增 g_nViewMinMapLv",
+                                                    "局部图可降到 0 但不清 g_boViewMiniMap",
+                                                    "后续快捷键可从打开态 0 回到局部图"
+                                                ],
+                                      "newTests":  [
+                                                       "MiniMapClickLevelFollowsLegacyDecrementCycle"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas; MirClient/PlayScn.pas",
+                                      "lines":  "ClMain.pas:4705-4724; PlayScn.pas:970-980,1068-1082",
+                                      "rules":  [
+                                                    "鼠标移动命中当前普通小地图矩形时设置 g_ShowMiniMapXY",
+                                                    "局部图命中宽度固定右侧 120 且高度使用 g_MiniMapRC 裁剪高度",
+                                                    "局部坐标按自己坐标、裁剪尺寸和旧 2/3 X 缩放换算",
+                                                    "全图坐标按 Map.m_MapHeader.wWidth/wHeight 与 MINIMAPSIZE=200 换算"
+                                                ],
+                                      "newTests":  [
+                                                       "MiniMapHoverCoordinateFollowsLegacyHitAndMapScaling"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas; MirClient/ClMain.pas",
+                                      "lines":  "FState.pas:22179-22181; ClMain.pas:13985-14005",
+                                      "rules":  [
+                                                    "设置页 tag=5 时 DBMiniMap 可见并发送 g_nApMiniMap 小地图请求",
+                                                    "g_nApMiniMap 回包只更新共享 g_nMiniMapIndex，不设置 g_boViewMiniMap"
+                                                ],
+                                      "newTests":  [
+                                                       "MiniMapAutoPlayReplyDoesNotOpenNormalView"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/FState.pas",
+                                      "lines":  "22762-22937",
+                                      "rules":  [
+                                                    "DBMiniMap 使用 200x200 控件坐标换算地图点",
+                                                    "DBMiniMap 路点投影使用 d.Width/(200*1.5) 与 d.Height/200",
+                                                    "悬停显示 (鼠标左键设路点,右键清除)x:y",
+                                                    "左键添加路点拒绝运行中、不可达、首点过远、后续点过远和后续点过近",
+                                                    "右键清 TimerAutoPlay/g_gcAss[0]/g_APMapPath/g_APMapPath2/g_APStep/g_APLastPoint"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayMiniMapCoordinateFollowsLegacy200Map",
+                                                       "AutoPlayMiniMapPathRulesFollowLegacyWaypointEdits"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "1999-2050,2399-2418",
+                                      "rules":  [
+                                                    "GetNearPoint 按角色当前坐标到路线点的曼哈顿距离选择最近 g_APStep",
+                                                    "路线到达当前点 3 格内后推进",
+                                                    "2 点路线循环",
+                                                    "3 点以上到终点时按终点与起点距离判断：任一方向 \u003e=36 则 g_APGoBack=True 原路返回，否则回到起点闭环"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayMiniMapPathRulesFollowLegacyWaypointEdits",
+                                                       "AutoPlayMiniMapTerminalRouteFollowsLegacyLoopOrReturn"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "6149-6218",
+                                      "rules":  [
+                                                    "SaveWayPoint/LoadWayPoint 使用 .\\Config\\\u003cServer\u003e.\u003cUser\u003e.WayPoint.txt",
+                                                    "按当前 g_sMapTitle section 读写 WayPoint=x,y ...",
+                                                    "空路线写空字符串",
+                                                    "加载时按空格和逗号解析路点"
+                                                ],
+                                      "newTests":  [
+                                                       "WayPointIniPreservesLegacySectionFormatWithUtf8Text"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/MShare.pas; MirClient/FState.pas",
+                                      "lines":  "MShare.pas:434-462; FState.pas:23349-23377",
+                                      "rules":  [
+                                                    "辅助页 g_ptAss[0..6] 坐标和 g_caAss 标题固定",
+                                                    "g_boOpenAutoPlay=True 时显示全部辅助页复选框",
+                                                    "g_boOpenAutoPlay=False 时只显示 g_ptAss[5] 自定物品过滤"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayAssistantOptionsFollowLegacyAssPageLayout"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/MShare.pas; MirClient/ClMain.pas; MirClient/HeroActor.pas",
+                                      "lines":  "MShare.pas:499-500,3565-3568,3657-3681; ClMain.pas:5987-6014,12506-12547; HeroActor.pas:420-527",
+                                      "rules":  [
+                                                    "g_boAutoPickUp 默认开启且普通自动拾取使用严格 \u003e100ms 门控",
+                                                    "普通 AutoPickUp 只扫描当前人物所在格 GetXYDropItems",
+                                                    "ItemFilterEx.txt 每行按逗号/空格/Tab 分出物品名和 boNonSuch 标记",
+                                                    "g_boPickUpAll 允许全部拾取但不改 rare/show 标记",
+                                                    "自定义 g_APPickUpList 优先于默认 g_ItemsFilter_All",
+                                                    "GetDropItemsDis 跳过自身格并取最近可拾取物品",
+                                                    "GetAutoPalyStation 使用 ItemDistance + 2 \u003e= Mobdistance 优先怪物",
+                                                    "物品页 g_ptItemsA/g_ptAutoPickUp 使用旧坐标"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayItemFilterExReadsLegacyCustomList",
+                                                       "AutoPlayPickupRulesFollowLegacyDropItemPriority",
+                                                       "LegacyAutoPickupRulesFollowOldCurrentCellTick"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖物品拾取、物品/怪物距离仲裁和普通当前格自动拾取；完整 TimerAutoPlay 状态机、完整确认门控和拾取失败回退仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/MShare.pas; MirClient/FState.pas",
+                                      "lines":  "MShare.pas:499-562,3837-3945; FState.pas:3308-3337,16098-16247,21547-21563,22188-22205,23403-23484,23615-23629,27990-28005; DWinCtl.pas:1452-1465,1553-1556",
+                                      "rules":  [
+                                                    "物品过滤页 g_ptItems0..3 四列 8 行矩形固定",
+                                                    "分类为所有分类、服装类、武器类、首饰类、药品类、其他类",
+                                                    "DComboBox_Items/DListBox_Items 基础下拉列表使用旧 21,236,84x91 坐标、15 像素行高和不同分类才重置页码的选择规则",
+                                                    "DBGCActivePage1Click 激活第 7 页时重算 DMoveButton_items.Max 并把 Position 置 0",
+                                                    "DMoveButton_items.Max 使用 count div 8 + remainder - 1 并夹到 0",
+                                                    "DBIUP/DBIDown 只在 Position \u003e 0 或 Position \u003c Max 时减/增一页且默认 csNone 静音",
+                                                    "DxEdit_Items 搜索为空恢复当前页 g_caItems2，搜索非空按 g_ItemsFilter_All 精确查找并只显示第 0 行",
+                                                    "点击名称列只设置 g_ptItems_Pos，点击三列复选框切换 rare/pick/Show",
+                                                    "三列点击只修改内存并标记脏状态，不立即写 ItemFilter.txt",
+                                                    "SaveItemFilter 在退出/断开保存入口只保存与默认不同的 name,rare,pick,show 差异"
+                                                ],
+                                      "newTests":  [
+                                                       "SettingsItemFilterPageRulesFollowLegacyCategoryPaging",
+                                                       "SettingsItemFilterCategoryDropdownFollowsLegacyList",
+                                                       "SettingsItemFilterTabActivationResetsLegacyPage",
+                                                       "SettingsItemFilterPageButtonsFollowLegacySilentPaging",
+                                                       "SettingsItemFilterMoveButtonDragFollowsLegacyPaging",
+                                                       "SettingsItemFilterSearchFollowsLegacyExactLookup",
+                                                       "ItemFilterStoreTogglesLegacyPageFlags",
+                                                       "ItemFilterStoreDefersLegacySaveUntilExit"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖物品过滤页规则模型、坐标、分页、DComboBox_Items/DListBox_Items 基础下拉列表、DBGCActivePage1Click 激活第 7 页回首页、DBIUP/DBIDown 边界静音翻页、DMoveButton_items 纵向分页拖动、DxEdit_Items 精确搜索、脏标记和退出保存差异；真实 DComboBox_Items/DListBox_Items/DxEdit_Items 完整控件、新增编辑、滚轮联动、reverse 分支、hover/down/hint、IME/选区/DirectPaint 光标、完整 TDButton/TDMoveButton 控件树、DBGCActivePage1Click 完整控件显隐顺序、空差异保存残留文件语义和旧设置窗口控件树仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HeroActor.pas; MirClient/ClMain.pas",
+                                      "lines":  "HeroActor.pas:285-365,438-452; ClMain.pas:3973-3998,15812-15828",
+                                      "rules":  [
+                                                    "IsBackToSafeZone 按缺红药、缺蓝药、包满、缺符、缺毒药顺序触发回城",
+                                                    "EatItemName 按回城卷、回城卷包、盟重传送石、比奇传送石顺序查找",
+                                                    "NeedIdentify\u003e=4 的回城物品不被 EatItemName 使用"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayReturnTownRulesFollowLegacyAssistantTriggers"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖回城触发条件与回城物品选择；旧 TimerAutoPlay 死亡退出、英雄召回、g_boAPAutoMove 副作用和完整状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/MShare.pas; MirClient/PlayScn.pas; MirClient/HeroActor.pas",
+                                      "lines":  "MShare.pas:3684-3693; PlayScn.pas:3389; HeroActor.pas:373-418,490-527",
+                                      "rules":  [
+                                                    "MonFilter.txt 每行保留整行怪物名，跳过空行和 ; 注释",
+                                                    "g_boOpenAutoPlay 且 g_gcAss[6] 时按 g_APMobList 标记 m_btAFilter",
+                                                    "IsProperTarget 过滤 race=0/12/50、空名、死亡、石化、括号名、不可见、删除和 m_btAFilter",
+                                                    "SearchTarget 先保留被自己攻击过的当前目标，再用距离最近的合格目标替换",
+                                                    "GetAutoPalyStation 搜索节流为目标为空时 \u003e300ms 或全量 \u003e4000ms"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayMonsterFilterReadsLegacyCustomList",
+                                                       "AutoPlayTargetRulesFollowLegacySearchTargetPriority"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖自动寻怪目标选择；旧 HeroAttackTagget 职业技能、避怪、确认门控和完整 TimerAutoPlay 状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HeroActor.pas",
+                                      "lines":  "45-57,529-603,623-638,641-710,746-872,959-1220; ClMain.pas:3134-3411,4482-4559,6995-7020,7637-7655",
+                                      "rules":  [
+                                                    "CanNextSpell 使用严格 \u003e 边界，并在开启变速时扣减 g_MagSpeedRate*20",
+                                                    "法师远距离且在 g_nMagicRange 内先处理 TargetCount3\u003e=15 的 22 火墙落点和 ET_FIRE 跳过，再按 CheckMagPassThrough 优先尝试距离 8 的魔法 10 和距离 5 的魔法 9，随后按 58/33/47/23 群攻随机分支，最后回落 11、5、1",
+                                                    "CheckMagPassThrough 从起点到终点最多检查 13 格，每格 FindActorXY 后只统计一个 IsProperTarget 目标",
+                                                    "m_btMagPassTh\u003e0 时先消费并把穿透阈值从 3 降为 1，法师 8 和道士 48 成功后在计数为空时增长 1+Random(2)",
+                                                    "TargetCount 统计目标八邻格合格目标；TargetCount2/3 使用旧 OR 距离筛选",
+                                                    "法师低于 7 级回落 AttackTarget",
+                                                    "道士低于 18 级、无 13 或符药不足回落 AttackTarget",
+                                                    "道士远距离阶段覆盖 50 -\u003e 6/18 -\u003e 57/13 优先级",
+                                                    "道士远程 90 秒/3500ms tick、目标红绿毒状态位、自身隐身状态位、TargetCount2\u003e=7、Random(4)、Random(10) 和 HP 四舍五入低血量门控",
+                                                    "道士 m_dwRecallTick 6 秒窗口在 14/15/2 前先刷新，自己无召唤物且有符时按 55 -\u003e 30 -\u003e 17 选择召唤魔法，目标点为自己朝 g_APTagget 的前方一格，actor target 为空",
+                                                    "道士 m_dwSpellTick 5 秒窗口先 14 魔防、再 15 双防、再 2 治疗，先自身后英雄再召唤物，状态位为 $00200000/$00400000，英雄防御使用 X-only 距离，英雄/召唤物治疗使用 +2 X/Y 距离和 \u003c=80 阈值",
+                                                    "道士 fallback 3 秒窗口只尝试治疗，保留自身 \u003c85 与英雄/召唤物 \u003c85 阈值",
+                                                    "法师目标近身时使用 TargetCount(g_MySelf)，nTag\u003e=5 优先 58/33/47/23 强攻解围，缺群攻时回落 11/5/1；nTag\u003e=4 且有 8 时对自身施法",
+                                                    "道士目标近身时使用 TargetCount(g_MySelf)，nTag\u003e=5 复用远程 50 -\u003e 6/18 -\u003e 57/13 强攻解围；nTag\u003e=3 且有 48 时对自身施法",
+                                                    "法师/道士近身且未被 nTag 强攻解围或自身 8/48 抢占时，按 GetBackPosition/GetBackPosition2 选择背向一格/两格避让点，两格可走优先，两格阻挡回退一格，首方向不可走时按 Inc(tdir); tdir mod 8 顺时针尝试",
+                                                    "XPATTACK 要求英雄存在、能量类型不为 2、能量满、3000ms 冷却、英雄拥有组合魔法、动作门控通过；战士要求 CanNextHit，法师/道士要求 CanNextSpell",
+                                                    "玩家/英雄职业组合映射旧 XP 合击魔法 60/61/62/63/64/65",
+                                                    "31 智能盾要求 CanNextSpell、旧状态位 $00100000 未设置并拥有魔法 31，施法使用自身坐标和空 actor target",
+                                                    "连击触发保留战士 g_SeriesSkillReady 直接尝试，法师/道士要求魔法锁目标存活",
+                                                    "道士符药扫描只覆盖 U_ARMRINGL 和背包 6 号之后",
+                                                    "UseMagic 对 EffectType=0 清 g_dwMagicDelayTime，否则设置 200 + Def.DelayTime"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayHeroAttackRulesFollowStagedLegacyCareerBranches",
+                                                       "AutoPlayTargetCountRulesFollowLegacyHeroAttackHelpers",
+                                                       "AutoPlayWizardGroupedMagicFollowsLegacyPriority",
+                                                       "AutoPlayWizardPassThroughMagicFollowsLegacyPriority",
+                                                       "AutoPlayTaoistRangedMagicFollowsLegacyPriority",
+                                                       "AutoPlayTaoistSupportMagicFollowsLegacyPriority",
+                                                       "AutoPlayTaoistSummonAndSlaveHealFollowLegacyPriority",
+                                                       "AutoPlayCloseRangeReliefMagicFollowsLegacyPriority",
+                                                       "AutoPlayCloseRangeDodgeRunFollowsLegacyPriority",
+                                                       "AutoPlayHeroAttackXpSmartShieldAndSeriesFollowLegacyGates",
+                                                       "AutoPlayCanNextSpellFollowsLegacyStrictCooldown"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 HeroAttackTagget 阶段子集；道士 14/15/2 已阶段覆盖自身与英雄，召唤 55/30/17 与召唤物治疗已建立规则模型并阶段接入召唤发包，法师 9/10 穿透与 m_btMagPassTh 已阶段覆盖规则模型和本地状态，近身避怪已覆盖背向目标选择和 DodgeRun 决策；但新端仅阶段建立名字括号来源的 MySlaveActorIds 并接入运行时治疗候选，召唤物死亡/消失后按旧端完整恢复召唤、服务端确认和异常回退仍未闭环；旧 CheckMagPassThrough 的完整地图边界、旧 FindActorXY 占位语义、近身避怪的单格 caRun 直接跑步发包语义、g_nTargetX/g_nMouseCurrX 与 g_boAPAutoMove 完整副作用、AP_findpath/g_APPathList 跑步/避让、g_SeriesSkillFire 真实状态、m_boUseCboLib、完整 g_MagicLockActor、完整施毒资源消耗和提示、ProcMagic 延迟施法链、g_dwMagicPKDelayTime 和完整动作确认门控仍未迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HeroActor.pas; MirClient/ClMain.pas",
+                                      "lines":  "HeroActor.pas:10,466-487; ClMain.pas:15940-15961,2166-2229",
+                                      "rules":  [
+                                                    "overdisc=22 时进入路线偏离状态",
+                                                    "g_nOverAPZone 设置为 14 后直接返回 TimerAutoPlay 状态 4",
+                                                    "已有 g_APLastPoint 时状态 4 优先返回上一路点",
+                                                    "实际发送 walk/run/horse run 后递减 g_nOverAPZone"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayOverZoneRouteFollowsLegacyReturnGate"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖状态 4 目标选择和 14 次移动门控；旧 AP_findpath 搜索队列、Init_Queue2 和服务端确认门控仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/HeroActor.pas; MirClient/ClMain.pas",
+                                      "lines":  "HeroActor.pas:160-282; ClMain.pas:15990-16063,1995-2281",
+                                      "rules":  [
+                                                    "AP_findpath 先清 g_APPathList，再按寻路结果构建旧式压缩节点列表",
+                                                    "TimerAutoPlay 仅在 g_nTargetX=-1 或已到目标时消费 g_APPathList[0]，未到目标时保持忙碌并保留现有旧式 AutoMove 路径",
+                                                    "状态 1..4 下首节点相邻且可走才进入移动决策",
+                                                    "状态 2 且拾取物已相邻时删除首节点并退出本帧",
+                                                    "g_APPathList.Count\u003e2 时用 g_APPathList[2] 计算跑步方向，否则用首节点",
+                                                    "GetNextRunXY 两格目标可移动且无 CrashMan 时设置 caRun，否则 caWalk 到首节点",
+                                                    "移动后删除首节点，g_boAPAutoMove 且仍有剩余路径时 Init_Queue2 清路径状态",
+                                                    "TargetBusy、状态 2 拾取相邻 PickupReached、PathConsumed 和 ActionBlocked 均视为旧端已处理，不启动普通 AutoMove fallback"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayPathListMovementFollowsLegacyConsumption"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖旧路径列表消费、g_nTargetX 忙碌门控、非移动消费后的 fallback 抑制、动作/服务端起步阻断、IsUnLockAction 阶段阻断和可映射移动发起；SM_MOVEFAIL/ActionFailed 已另以阶段测试覆盖可映射的 MoveFail 位置/方向回退、普通 AutoMove 重算和转身回包顺序；旧 AP_findpath 搜索队列与 g_APPass/g_APQueue 内存副作用、完整 Init_Queue2 真实队列/内存副作用、人物占位过滤完整来源、g_nTargetX/g_nMouseCurrX/g_boAPAutoMove 完整运行时副作用、m_boUseCboLib 真实字段、旧 g_MapPath/g_MoveStep/TimerAutoMove 内存级状态、MoveBusy/MoveErr 完整重寻路语义和服务端拒绝后的完整状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "6906-6928,7668-7685,2061-2076,15614-15682,16250-16270",
+                                      "rules":  [
+                                                    "SendActMsg 发送后设置 ActionLock 和 ActionLockTime",
+                                                    "SendSpellMsg 在 bLock=True 时设置 ActionLock 和 ActionLockTime",
+                                                    "ServerAcceptNextAction 自己摆摊时直接返回 False",
+                                                    "ActionLock 未严格超过 5000ms 时阻断，超过后清锁但当次仍返回 False",
+                                                    "TimerAutoMove 置 g_MoveBusy，g_MoveErr 每严格超过 60ms 递增，超过 10 后清忙碌并重建自动移动路径",
+                                                    "+GD 回包清 ActionLock、g_MoveBusy 和 g_MoveErr"
+                                                ],
+                                      "newTests":  [
+                                                       "ServerAcceptNextActionFollowsLegacyActionLock"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 ActionLock、+GD 清锁、摆摊早退、5000ms 超时清锁当次仍拒绝、MoveBusy/MoveErr 基础计数和 legacy APPathList pending 重发；SM_MOVEFAIL/ActionFailed 已另以阶段测试覆盖可映射的 MoveFail 位置/方向回退、普通 AutoMove 重算和转身回包顺序；MoveBusy/MoveErr 真实重寻路、旧 m_boUseCboLib/g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用和服务端拒绝后的完整状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "7749-7765,15614-15682",
+                                      "rules":  [
+                                                    "ActionFailed 设置 ActionFailLock 和 ActionFailLockTime",
+                                                    "IsUnLockAction 在 ActionFailLock 持续 >=1000ms 后清锁",
+                                                    "ActionFailLock、g_boMapMoving 或 g_boServerChanging 任一存在时阻断动作",
+                                                    "TimerAutoMove 要求 CanNextAction、ServerAcceptNextAction 和 IsUnLockAction 同时通过"
+                                                ],
+                                      "newTests":  [
+                                                       "ActionFailLockFollowsLegacyUnlockGate"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 ActionFailLock/IsUnLockAction 的阶段门控；SM_MOVEFAIL/ActionFailed 的可映射回退链路由 MoveFailRollbackFollowsLegacyActionFailedChain 覆盖；旧 g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用、m_boUseCboLib=False 真实字段、g_MapPath/g_MoveStep/TimerAutoMove 内存级状态和服务端拒绝后的完整状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/Actor.pas; MirClient/ClMain.pas",
+                                      "lines":  "Actor.pas:2947-3023; ClMain.pas:7749-7765,8923-8950,15614-15682",
+                                      "rules":  [
+                                                    "ActionFailed 设置 ActionFailLock 后调用 g_MySelf.MoveFail",
+                                                    "MoveFail 将当前位置/方向回退到 m_nOldX/m_nOldY/m_nOldDir",
+                                                    "SM_MOVEFAIL 先执行 ActionFailed，再清 ActionLock 并 RecalcAutoMovePath",
+                                                    "SM_MOVEFAIL 分支随后清 ActionFailLock，并把服务端包体按 SM_TURN 继续应用"
+                                                ],
+                                      "newTests":  [
+                                                       "MoveFailRollbackFollowsLegacyActionFailedChain"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖新端可表达的 MoveFail 位置/方向回退、普通 AutoMove 重算、旧式单帧路径取消和转身回包顺序；旧 m_boUseCboLib 真实字段、g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用、旧 g_MapPath/g_MoveStep/TimerAutoMove 内存级状态、AP_findpath/Init_Queue2 完整队列副作用、人物占位过滤和完整服务端拒绝状态机仍未完整迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "15771-15783",
+                                      "rules":  [
+                                                    "g_MySelf.m_boDeath 时停止 g_gcAss[0]/TimerAutoPlay",
+                                                    "清 g_APTagget/g_AutoPicupItem/g_nAPStatus/g_nTargetX",
+                                                    "WaitAndPass(2000) 后清提示并 Application.Terminate"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayDeathRulesStopLegacyTimerState"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖死亡分支的清理决策；旧端等待 2 秒、清 DScreen 提示和终止进程的实际新客户端 UI/进程策略仍未迁移。"
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas; MirClient/FState.pas; MirClient/HeroActor.pas",
+                                      "lines":  "ClMain.pas:15785-15807; FState.pas:17721-17760; HeroActor.pas:641-657",
+                                      "rules":  [
+                                                    "英雄不存在时 \u003e62000ms 且 TargetHumCount\u003c=3 发送 CM_RECALLHERO",
+                                                    "英雄存在时 \u003e3000ms 且 HP 四舍五入百分比 \u003c20 发送 CM_UNRECALLHERO",
+                                                    "开启挂机且无英雄时 m_dwUnRecallHeroTick 初始化为 GetTickCount-58000",
+                                                    "TargetHumCount 使用 abs(dx)\u003c8 or abs(dy)\u003c8 的 OR 距离条件并只统计活的人或英雄",
+                                                    "ClientCallHero 有 500ms 发送节流并附带按角色名 GBK 字节低半位异或的 EncodeMessage 副本"
+                                                ],
+                                      "newTests":  [
+                                                       "AutoPlayHeroRecallRulesFollowLegacyTimerBranches",
+                                                       "HeroRecallSystemBuildsLegacyClientCallHeroBody"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖英雄召回/反召定时条件、TargetHumCount 和旧校验体构造；服务端 C# 源码未找到 CM_RECALLHERO/CM_UNRECALLHERO 命名常量和完整处理链路，旧校验副本是否被当前服务端使用仍需联调确认。"
+                                  },
+                                  {
+                                      "file":  "MirClient/PlayScn.pas",
+                                      "lines":  "937-965",
+                                      "rules":  [
+                                                    "局部小地图 actor 点按旧 m_btRace/m_btNameColor 颜色规则",
+                                                    "商人 race=50 参与绘制",
+                                                    "当前新端可判定的自己、死亡动作和 10 格范围过滤生效"
+                                                ],
+                                      "newTests":  [
+                                                       "MiniMapLocalActorColorFollowsLegacyRaceAndNameRules",
+                                                       "MiniMapLocalActorFilterSkipsSelfDeathAndOutsideRange"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "5373-5382,5513-5522",
+                                      "rules":  [
+                                                    "小地图分支外左/右鼠标按下会停止 TimerAutoMove",
+                                                    "停止自动移动时清 g_MapPath 并提示“停止自动移动”",
+                                                    "UI 命中或非游戏场景不会进入该分支"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyAutoMoveMouseDownStopRulesFollowOldPlaySceneBranch",
+                                                       "AutoMoveCancelClearsPathSnapshot"
+                                                   ]
+                                  },
+                                  {
+                                      "file":  "MirClient/ClMain.pas",
+                                      "lines":  "5348-5350,5469-5471,5545-5573,5954-5967",
+                                      "rules":  [
+                                                    "左/右键清 ProcMagic.nTargetX、g_boAutoDig、g_boAutoSit",
+                                                    "左键矿镐重击设置 g_boAutoDig",
+                                                    "Alt+左键割肉设置 g_boAutoSit",
+                                                    "逻辑帧在自动挖/自动割肉状态下按动作门控重复发送挖矿/割肉动作"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacyMouseActionStateClearsOnOldLeftAndRightBranches",
+                                                       "LegacyAutoDigSitTickGatesRepeatedSends"
+                                                   ],
+                                      "notCompleted":  "旧 ProcMagic 延迟施法链仍未完整迁移，本测试只覆盖当前新端可映射的本地动作状态清理和节流规则。"
+                                  },
+                                  {
+                                      "file":  "MirClient/SoundUtil.pas; MirClient/magiceff.pas",
+                                      "lines":  "SoundUtil.pas:525-548,779-797,856-921,925-980,1005-1102,1245; magiceff.pas:1210-1217,1277-1287,1307-1318",
+                                      "rules":  [
+                                                    "GainPanVolume 使用 Round(Sqrt(...)) 距离、Sin pan 和 Cos volume，pan 夹取但 volume 不显式夹取",
+                                                    "PlaySoundEx 先按显式 TX/TY 计算，最终写回活动项时通过 GainPanVolume 回到 g_MySelf 作为听者",
+                                                    "飞行 MagicEff 撞击转爆炸时，TargetActor \u003c\u003e nil 或特效号 75/108/111 会立即调用普通 PlaySound(m_nMagicExplosionSound, mx, my)",
+                                                    "75/mtExploBujauk 第 1 帧按旧 TExploBujaukEffect.DrawEff 固定连续播放两次 Wav\\M39-2.wav",
+                                                    "116 第 5 帧运行时触发保留旧爆炸音 ID、MagOwner 坐标、目标格声源、爆炸贴图帧段和同帧 SetScrShake_X/Y 决策",
+                                                    "PlaySound(FileName) 对活动 FList 中同名声音刷新 Tick/Pan/Val 并置 New=True，不追加无限活动项",
+                                                    "Execute 对 New=True 活动声音重新 PlayEx，从头播放",
+                                                    "BASS_SampleLoad 和 BASS_SampleCreate 使用最大通道数 4 与 BASS_SAMPLE_OVER_VOL，4 个通道都忙时覆盖最低音量通道",
+                                                    "停止但未超过 8 秒的普通音效保留在 FList，超过 8 秒才释放",
+                                                    "PlayBKGSound 和 PlayBKGSound(FileIndex) 都先写入单一 FBackGround 背景槽 pending，后台处理后播放或重启",
+                                                    "旧端 BASS_SampleLoad 失败后通过解码 stream 支持 Music/\u003cid\u003e.mp3 等 MPEG 音频文件",
+                                                    "sound.lst/BGList.lst 缺失时调用 AddDownLoadFile 请求下载，声音文件不存在时调用 AddDownloadSoundFile 请求下载，存在但加载失败时通过 FSendRequestList 大小写不敏感去重后请求下载且 Important=false"
+                                                ],
+                                      "newTests":  [
+                                                       "LegacySoundUtilGainPanVolumeFollowsOldFormula",
+                                                       "LegacySoundUtilPlaySoundExKeepsOldListenerFallback",
+                                                       "LegacyMagicEff116FrameSoundFollowsOldPlaySoundEx",
+                                                       "LegacyMagicEffCrashSoundFollowsOldShiftPlaySound",
+                                                       "LegacyExploBujaukFrameSoundFollowsOldDrawEffect",
+                                                       "LegacyScreenShakeFollowsOldShakeRectSequence",
+                                                       "MirSoundManagerPlaySoundExUsesOldFinalSpatial",
+                                                       "MirSoundManagerFollowsOldPendingLoadQueueSemantics",
+                                                       "MirSoundManagerFollowsOldPlaybackRefreshSemantics",
+                                                       "MirSoundManagerFollowsOldBassSampleChannelLimit",
+                                                       "MirSoundManagerFollowsOldSilenceAndCacheScanSemantics",
+                                                       "MirSoundManagerBgmIdUsesOldPendingBackgroundSlot",
+                                                       "MirSoundManagerAcceptsLegacyMp3BgmPath",
+                                                       "MirSoundManagerRequestsLegacyDownloadsForMissingAndFailedSounds",
+                                                       "MirSoundManagerReloadsLegacyListFilesAfterDownloads"
+                                                   ],
+                                      "notCompleted":  "本测试只覆盖 MirSoundManager 可映射的播放调度子集、普通 SFX FNewList pending 队列、同 sample 4 通道与 BASS_SAMPLE_OVER_VOL 最低音量覆盖子集、文件型与 ID 型 BGM FBackGround.New 单槽 pending、PlaySoundEx 最终空间结果、飞行 MagicEff 撞击普通 PlaySound 子集、75/mtExploBujauk 第 1 帧 Wav\\M39-2.wav 双播子集、116 第 5 帧运行时触发子集、116 第 5 帧屏幕震动子集、117 mtExplosion 第 4 帧屏幕震动子集、Actor 帧屏幕震动子集、SM_WWJATTACK 伴随旧普通特效延迟音子集、SM_WSJATTACK/SM_WTJATTACK 伴随旧角色绑定特效子集、THumActor.RunFrameAction 可推导同帧普通特效/文件音子集、Music/\u003cid\u003e.mp3 进入引擎的路径、缺失列表/缺失声音/加载失败下载请求回调去重子集，以及下载完成后的 .lst 重载数据层；旧 THumActor 未覆盖同帧特效/文件音、其它屏幕震动来源、其它 magic eff 特定帧、真实资源覆盖、SilenceSound BASS stop/start 副作用、真实下载协议、完整加载线程调度、特殊地图 BGList 实际播放选择和完整 OpenAL/BASS 时序仍未完整迁移。"
+                                  },
+                                  "旧 TimerAutoPlay randomtag 无目标巡走：当前方向起步、Random(28) 改随机方向、16 次尝试、两格优先、两格越界一格回退、越界且一格阻挡时 CM_TURN 随机转向和两格阻挡随机换向"
+                              ],
+    "verification":  {
+                         "command":  "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+                         "result":  "passed",
+                             "passedChecks":  402
+                     },
+    "notCompleted":  [
+                         "尚未把测试扩展到登陆、选角、HUD、背包、交易、摆摊、商人、设置等实际窗口的完整控件树与协议状态。",
+                         "已新增合成 hit mask 覆盖 DMenuDlg 按钮非透明像素命中；尚未使用真实旧资源文件解码后的贴图生成 hit mask 验证真实窗口透明区域穿透。",
+                         "已覆盖 TDGrid MouseMove 坐标事件、TDMoveButton 横向/纵向正向与 reverse 夹取，以及旧 ClMain.FormMouseWheel 聊天板滚轮公式；已覆盖 TDx9CustomListBox/TDHint MouseMove 选中项公式、捕获拖出清空和 KeyDown 步长/边界；已覆盖经典摆摊窗口旧布局 helper、DGridStore/DGridUserStall 控件矩形命中、MouseUp 同一可见格触发、自己摊位与他人摊位物品名称字段存在性、自己摊位拿起/删除仅清 s.Name 残留字段、定价成功上架旧 ItemClickSound 请求、营业中 SM_UPDATESTALLITEM add 成功恢复/本地恢复失败回退和 remove 失败恢复槽位、他人摊位基础选中、自己开摊中购买他人摊位早退、他人摊位购买价格类型门控、关闭按钮保留选择、他人摊位距离锚点自动关闭、自己/他人摊位基础提示售价行/拖拽屏蔽/锚点、图标偏移、提示锚点、开摊朝向归一、摆摊按钮资源/ClickInv 规则、摊位名默认规则、摆摊服务端失败码旧提示文本和 SM_OPENSTALL 开关摊窗口可见性；尚未覆盖真实窗口滚动条分页绑定和滚轮后滑块联动，也尚未覆盖完整 TDGrid/TDButton/TDEdit 控件树、摊位格更多异常组合/双击/滚轮/完整右键业务、完整点击音规则、完整阻塞式提示链、旧 GetMouseItemInfoHint 全量文本、套装提示和服务端成功/失败完整回滚。",
+                         "已覆盖输入框 core 层 GBK 中文退格、选择替换、密码剪贴板禁止、最大字节长度、数字框 Ctrl 快捷键屏蔽、Delete 前删 GBK 整字/选区、Home/End、Shift+Home/End、SetFocus 子输入框兜底，以及 TDHint 菜单剪切/复制/粘贴/退格/全选/Tag=1/父输入框焦点保持、父控件 MouseUp 先隐藏提示菜单但仍继续派发本次 MouseUp 的行为；尚未覆盖真实 IME 输入过程、系统剪贴板、选区绘制、真实右键菜单窗口层级和真实字体宽度 hit-test。",
+                         "已覆盖 TDControl 右键 FRightClick 命中门控、右键 FOnRightMouseDown 回调提前退出、右键 MouseMove/MouseUp 跳过不支持 RightClick 子控件、背景控件 KeyPress/KeyDown 不下发、KeyPress/KeyDown 子控件倒序优先和隐藏子控件跳过、MouseMove 子控件倒序优先和隐藏子控件跳过、MouseDown/MouseUp 子控件倒序优先和隐藏子控件跳过、CanFocusMsg 捕获父控件/无关捕获分支、SetDFocus/SetDCapture(nil)/ReleaseDCapture 焦点与捕获分支、TDControl DblClick/Click 子控件倒序优先和 Background 不触发自身回调、TDWinManager 层可见模态键盘优先路由、可见模态命中消费/返回值、隐藏模态 KeyPress/KeyDown/MouseMove/MouseDown 清理回落、隐藏焦点控件 KeyPress/KeyDown 释放焦点、鼠标捕获优先、捕获控件返回 False 不回落普通窗口、捕获控件 MouseUp/DblClick/Click、双击/点击默认返回等 core 分发边界；尚未覆盖真实窗口的遮挡、冒泡、右键、Esc、Enter、Tab、双击业务分支和协议驱动状态变化。",
+                         "已覆盖浮动子控件 ChangeChildOrder、Visible 赋值置尾、TDControl/TDWinManager DirectPaint 正序和模态额外绘制顺序；尚未覆盖真实窗口打开/关闭时的焦点恢复、隐藏控件热区清理和逐窗口置顶策略。",
+                         "TDCustomControl.OnDefaultEnterKey/OnDefaultTabKey 在旧源码中只有虚方法声明和空实现，暂未发现全局调用点；当前不把 Enter/Tab 默认键钩子标记为已迁移。",
+                         "自动挂机路径移动已阶段覆盖旧 APPathList 首步消费、g_nTargetX 忙碌门控、非移动消费后的 fallback 抑制、动作/服务端起步阻断、caWalk/caRun 选择、ServerAcceptNextAction 的 ActionLock/+GD/>5000ms 基础状态、MoveBusy/MoveErr 基础计数重试、ActionFailLock/IsUnLockAction 阶段门控、SM_MOVEFAIL/ActionFailed 可映射回退链路和 randomtag 无目标巡走，但完整 AP_findpath 搜索队列、Init_Queue2 真实队列/内存副作用、人物占位过滤、旧 m_boUseCboLib 与 g_nTargetX/g_nTargetY/g_nMouseCurrX/g_boAPAutoMove 全量副作用、旧 g_MapPath/g_MoveStep/TimerAutoMove 内存级状态、MoveBusy/MoveErr 真实重寻路和服务端确认后的完整拒绝状态机仍未完整迁移。",
+                         "场景 BGM、设置音量与 Actor 音效只覆盖规则模型、登录/选角/Play 场景关闭 SilenceSound 分支、SM_MAPDESCRIPTION 地图 MP3 播放与同 ID 不重启接入、EffectSound 音效开关恢复当前地图 MP3 子集、EffectSoundLevel/DMBVolume 0..68 音量级别与滑块子集、Play 场景 s_main_theme=102 46 秒定时入口、SM_ALIVE/SM_DIGUP 怪物出现音效子集、人形攻击音 cue 子集与基础帧触发时序、SM_WWJATTACK 伴随旧普通特效和自身第 2 帧延迟音子集、SM_WSJATTACK/SM_WTJATTACK 伴随旧角色绑定特效子集、TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect(g_WDragonImg,60,20,100,Self) 子集、THumActor.RunFrameAction 可推导同帧普通特效/文件音子集、SM_HEAVYHIT TMapEffect/矿石事件/s_strike_stone 子集、m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70) 子集、旧人形 m_boNewMagic/bss 早触发帧与同帧发射/爆炸音子集、基础 SM_STRUCK 受击 cue 子集、主角脚步材质音、基础普通怪物动作音、TSnowMon/TGhostShipMonster/TBanyaGuardMon/TFrostTiger/TRedThunderZuma/TDragonStatue/TDragon/TFireDragon 可判定特殊怪物动作音子集、TBanyaGuardMon race 118/119 移动随机叫声、race 101 MagicSerial 可用时第 4 帧发射音与 Magnumb=1 mtFly 飞行 NewMagic 子集、TFrostTiger race 103 MagicSerial 可用时首个 SM_LIGHTING Run tick 发射音与 Magnumb=39 mtFly 飞行 NewMagic 子集、TRedThunderZuma race 104 Magnumb=80 mtRedThunder 目标格视觉、7 个随机变体和 Blend 绘制子集、TDragon/TFireDragon/TDragonBody.AttackEff 重复 8301 声音与随机 mtRedThunder 落点视觉子集、TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 火龙魂视觉子集、race 120 m_nTempState 五套机体帧表子集、旧非死亡 m_DrawEffect 叠绘子集、SM_NOWDEATH 无方向死亡帧、SM_DEATH 持尸帧和死亡状态禁用叠绘子集、PlaySoundEx 最终空间计算和音频管理器入口、飞行 MagicEff 撞击普通 PlaySound 子集、116 第 5 帧运行时触发子集、116 第 5 帧屏幕震动子集、117 mtExplosion 第 4 帧屏幕震动子集、Actor 帧屏幕震动子集、MirSoundManager 播放刷新、普通 SFX FNewList pending 队列、同 sample 4 通道/BASS_SAMPLE_OVER_VOL 子集、文件型与 ID 型 BGM FBackGround.New 单槽 pending、SilenceSound 保槽、活动列表扫描语义子集、MPEG 引擎层解码入口、缺失列表/缺失声音/加载失败下载请求回调去重子集，以及下载后 .lst 列表重载数据层；真正背景音乐独立开关、完整死亡/复活音频链、受击动作队列/攻击者消失时序、旧 THumActor 未覆盖同帧特效/文件音、完整 m_boUseMagic/m_boUseCboLib/m_boNewMagic 施法链、race 101 完整魔法上下文绑定/清理与 Recusion/anitime 运行时语义、TFrostTiger boCasted 与动作队列/服务端确认完整交互、ServerMagicId 全局去重、anitime 速度/时序、TGhostShipMonster.AttackEff 未确认调用点、TFireDragon race 120 完整 LightningTimer 调度/光照/去重和完整尸体生命周期/隐藏消息清理、AxeMon/HerbActor 其它特殊 Actor 类、特殊地图 BGList 实际播放选择、其它屏幕震动来源、其它 magiceff.pas 特效帧、其它窗口关闭恢复音乐、完整 Actor 声音表/全部动作音效、完整 TNormalDrawEffect/THeroCharEffect、真实 BASS 全局 stop/start 与 OpenAL 设备差异、真实资源覆盖、真实下载协议、其它非 WAV/MPEG 格式和完整 OpenAL/BASS 细节仍未完整迁移。"
+                     ]
+}

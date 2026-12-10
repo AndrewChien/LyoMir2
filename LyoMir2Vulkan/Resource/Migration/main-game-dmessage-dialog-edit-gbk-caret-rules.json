@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 的 DxDlgEdit 输入框 GBK/ANSI 字节宽度与鼠标点击光标命中。",
+  "status": "main_game_dmessage_edit_gbk_caret_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 LegacyDMessageClassic1 单行输入框的 GBK/ANSI 字节宽度、选区/光标宽度来源和鼠标点击到安全 C# 字符索引映射；键盘左右/删除/拖拽选择、IME、MiniCaret、密码/非透明输入框、完整 TDHint 和 ShowModal 焦点链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3733-3740",
+      "summary": "TDxCustomEdit.DirectPaint 在 FClick 时先把 FClickX 夹到 0..FontManager.Default.TextWidth(tmpword)，再计算 cPos := FClickX div 6。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3741-3774",
+      "summary": "点击命中用 ByteType(AnsiString(Caption), cPos + 1) 区分单字节、双字节首字节和尾字节；尾字节按 6px/12px 余数决定落到字符前或后。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3788-3792",
+      "summary": "光标前宽度使用 FontManager.Default.TextWidth(CopyAnisText(tmpword, 1, FCurPos))，并按 FStartTextX 维护横向滚动。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3797-3842",
+      "summary": "选区背景和选中文字裁剪范围都用 CopyAnisText(tmpword, 1, FSelStart/FSelEnd) 的前缀宽度计算。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4738-4748",
+      "summary": "DMessageDlg 打开时设置 DxDlgEdit.NomberOnly、MaxLength 并显示 ViewDlgEdit，输入框行为复用 TDxCustomEdit。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 GBK 字节长度、GBK 前缀宽度、点击 X 到安全 C# 字符索引的旧规则转换。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "LegacyDMessageClassic1 输入框的选区宽度、光标宽度、横向滚动和鼠标点击定位统一调用 core 的 GBK 字节模型。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 DMessage 输入框测试，覆盖中文+ASCII 的 GBK 字节长度、6px 字节宽度和中文点击前后半区映射。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DxDlgEdit/ViewDlgEdit 迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "LegacyDMessageClassic1 输入框前缀宽度按 GBK/ANSI 字节数乘 6px 计算。",
+    "选区背景、光标位置和横向滚动宽度来源统一到旧字节宽度模型。",
+    "鼠标点击中文字符时按旧 ByteType 尾字节规则映射到字符前或字符后，不产生 C# 半字符光标。",
+    "ASCII 点击保留旧 FClickX div 6 的粗粒度行为。"
+  ],
+  "notCompleted": [
+    "UiTextInput 键盘左右移动、Backspace/Delete、Shift 选择和拖拽选择仍主要按 C# 字符索引运行，没有完整复刻旧 AnsiTextLength/CopyAnisText 全链路。",
+    "IME 组合输入、候选框、中文半字符临时态和旧 FSecondChineseChar 仍未迁移。",
+    "密码输入、MiniCaret、非透明输入框、输入提示、完整右键 TDHint 控件树和全部 DxDlgEdit 调用点仍未完整迁移。",
+    "真实 FontManager.Default 栅格与 Vulkan 文本纹理之间的像素差异仍未做截图或像素级对照。"
+  ]
+}

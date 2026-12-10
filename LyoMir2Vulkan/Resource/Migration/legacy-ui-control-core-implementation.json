@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-05-21",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "在 MirClient.Core 中实现并继续校准 legacy UI 控件树核心，覆盖 TDControl/TDWinManager 的父子坐标、命中、事件、焦点、捕获、模态分发和绘制顺序基础行为；本轮继续用 core 自动化测试固化 TDWinManager.MouseMove/MouseDown 捕获控件返回 False 时不回落普通窗口的旧分支。",
+  "status": "core_control_partial",
+  "todoStatus": {
+    "rootPlanItem": "在新客户端实现 MirLegacyUiControl 基类，按旧 TDControl 源码实现坐标、可见性、父子关系、焦点、事件分发、真实区域命中。",
+    "checked": false,
+    "reason": "当前只完成基类、管理器核心和若干派生控件 core 行为；尚未接入真实窗口、旧资源贴图尺寸回填、透明像素真实资源命中测试，也未替换 Main.cs 自绘 UI，因此不能标记完整迁移。"
+  },
+  "newFiles": [
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyInput.cs",
+      "summary": "定义旧 UI 输入枚举、Shift 状态和事件参数。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/IMirLegacyHitMask.cs",
+      "summary": "定义透明像素命中接口，并提供 BGRA32 hit mask 实现。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiControl.cs",
+      "summary": "实现旧 TDControl 的父子坐标、倒序事件、正序绘制枚举、真实区域命中、右键 FRightClick 命中门控、焦点事件、基础鼠标/键盘分发、MouseMove 进入/离开事件状态、SuppressMouseMove 抑制回调、浮动控件 Visible 赋值置尾和 MouseDown 焦点目标钩子。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyUiManager.cs",
+      "summary": "实现旧 TDWinManager 的顶层窗口列表、焦点、捕获、模态窗口、隐藏模态清理回落和全局事件分发。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyCustomControl.cs",
+      "summary": "移除自定义 Click 覆盖，复用 MirLegacyUiControl.Click，确保捕获状态下 Click 触发 Clicked。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyButton.cs",
+      "summary": "移除按钮自定义 Click 覆盖，复用旧 TDControl Click 分发语义。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyCheckBox.cs",
+      "summary": "移除复选框自定义 Click 覆盖，复用旧 TDControl Click 分发语义。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+      "summary": "MirLegacyHint 覆盖 MouseDown 焦点目标，按旧 TDHint.ParentControl 分支保持父输入框焦点。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyTextEdit.cs",
+      "summary": "MirLegacyTextEdit.SetFocus 在自身不可聚焦但可见且当前无焦点时，按子输入框顺序兜底聚焦。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "已新增 TDControl.MouseMove、bMouseMove/SuppressMouseMove、右键 FRightClick、右键子控件分发、MouseDown 捕获门控和焦点测试；本轮继续新增 TDWinManager.MouseMove/MouseDown 捕获控件返回 False 时不回落普通窗口的分支测试。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "904-959",
+      "rules": ["SurfaceX/SurfaceY/LocalX/LocalY 沿 DParent 链换算坐标"],
+      "newImplementation": "MirLegacyUiControl.SurfaceX/SurfaceY/LocalX/LocalY"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "960-982",
+      "rules": ["AddChild append 子控件", "ChangeChildOrder 只移动浮动窗口到末尾"],
+      "newImplementation": "MirLegacyUiControl.AddChild/ChangeChildOrder"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2098-2106, 2468-2476",
+      "rules": ["TDWindow.SetVisible 和 TDMoveButton.SetVisible 在 Floating=True 时调用父控件 ChangeChildOrder"],
+      "newImplementation": "MirLegacyUiControl.Visible"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "984-1024",
+      "rules": ["矩形检查", "右键 ssRight 需要 FRightClick", "OnInRealArea 优先", "DisableTransparent=false 时透明像素穿透"],
+      "newImplementation": "MirLegacyUiControl.InRange + IMirLegacyHitMask"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1025-1304",
+      "rules": ["键盘、鼠标、点击和双击对子控件倒序分发", "背景控件 KeyPress/KeyDown 直接退出且不下发子控件", "KeyPress/KeyDown 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发", "MouseMove 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发", "MouseDown/MouseUp 按可见子控件倒序优先，隐藏子控件跳过，子控件消费后父控件不触发", "背景控件释放焦点", "背景控件不触发自身 DblClick/Click 回调", "捕获控件优先处理", "CanFocusMsg 仅允许无捕获、捕获自身或捕获父控件时处理 MouseDown", "右键 FOnRightMouseDown 存在时先回调并直接退出，不继续子控件或普通 MouseDown 分发", "无捕获 DblClick/Click 按子控件倒序优先且子控件消费后父控件不触发", "捕获状态下 Click 触发捕获控件 FOnClick", "右键 MouseMove/MouseUp 对 FRightClick=false 的可见子控件直接 Continue", "TDControl.MouseUp 遍历到可见 TDHint 子控件时先隐藏但仍继续调用该子控件本次 MouseUp", "MouseMove 首次进入触发 OnMouseEnter 后触发 OnMouseMove，重复内部移动不重复进入，移出触发 OnMouseLeave，再次进入可重新触发", "bMouseMove=true 时内部命中和捕获 MouseMove 仍返回 true 但不触发 OnMouseEnter/OnMouseMove/OnMouseLeave"],
+      "newImplementation": "MirLegacyUiControl.KeyPress/KeyDown/MouseMove/MouseDown/MouseUp/DblClick/Click"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1176-1191",
+      "rules": ["TDControl.MouseDown 在 self is TDHint 且 ParentControl 非空时 SetDFocus(ParentControl)", "点击提示菜单不让 TDHint 自身获得焦点"],
+      "newImplementation": "MirLegacyUiControl.GetMouseDownFocusTarget + MirLegacyHint override"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "718-748",
+      "rules": ["焦点变化旧焦点 Leave 后新焦点 Enter", "SetDFocus 对 FEnableFocus=false 的控件仍保存 FocusedControl 且不触发 Enter/Leave", "SetDCapture(nil) 释放焦点但不清空已有 MouseCaptureControl", "ReleaseDCapture 清空捕获但不释放焦点"],
+      "newImplementation": "MirLegacyUiManager.SetFocus/ReleaseFocus/SetCapture/ReleaseCapture"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2968-2980",
+      "rules": ["TDxCustomEdit.SetFocus 在自身不可聚焦但可见且当前无 FocusedControl 时，按 DControls 顺序尝试子输入框聚焦"],
+      "newImplementation": "MirLegacyTextEdit.SetFocus child edit fallback"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "2214-2457",
+      "rules": ["模态窗口优先", "可见模态 KeyPress/KeyDown 返回模态控件结果并阻断普通焦点控件", "可见模态 MouseMove/MouseDown 不看控件结果也返回 true 并阻断普通窗口", "可见模态 MouseUp/DblClick/Click 返回模态控件自身结果", "隐藏模态 KeyPress 清空 Key 后回落焦点控件", "隐藏模态 KeyDown 不清空原 Key 并回落焦点控件", "隐藏模态 MouseMove/MouseDown 清理后回落普通窗口", "隐藏 FocusedControl 在 KeyPress/KeyDown 时 ReleaseDFocus 且不下发按键", "捕获控件优先", "捕获控件返回 False 时不回落普通窗口", "顶层列表按 0..Count-1 遍历", "MouseUp/DblClick/Click 默认返回 true", "DirectPaint 顶层正序并额外绘制模态"],
+      "newImplementation": "MirLegacyUiManager global dispatch + EnumeratePaintOrder"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1372-1418, 2434-2457",
+      "rules": ["TDControl.DirectPaint 在自身绘制后按 DControls 0..Count-1 正序绘制可见子控件并跳过隐藏子控件", "TDWinManager.DirectPaint 按 DWinList 0..Count-1 正序绘制可见窗口并跳过隐藏窗口", "TDWinManager.DirectPaint 在普通窗口 pass 后额外绘制可见 ModalDWindow"],
+      "newImplementation": "MirLegacyUiControl.EnumeratePaintOrder + MirLegacyUiManager.EnumeratePaintOrder"
+    }
+  ],
+  "notCompleted": [
+    "尚未把 WLib/FaceIndex 资源引用和 SetImgIndex 尺寸回填接入真实 WIL/WIS/WZL/PackData 资源。",
+    "尚未将 Main.cs、Main.LoginUi.cs、Main.LoginUi.Classic.cs 的自绘窗口迁移到 legacy UI 控件树。",
+    "已阶段新增 core 自动化 UI 命中测试并覆盖 TDWinManager 可见模态键盘优先路由、可见模态命中消费/返回值、隐藏模态 KeyPress/KeyDown/MouseMove/MouseDown 清理回落、隐藏焦点控件 KeyPress/KeyDown 释放焦点、捕获控件返回 False 不回落普通窗口、TDControl 背景控件键盘不下发、TDControl KeyPress/KeyDown 子控件倒序优先和隐藏子控件跳过、TDControl MouseMove 子控件倒序优先和隐藏子控件跳过、TDControl MouseDown/MouseUp 子控件倒序优先和隐藏子控件跳过、TDControl 背景控件不触发自身 DblClick/Click 回调、TDControl 右键 FRightClick 命中门控、右键 FOnRightMouseDown 回调提前退出、右键子控件分发跳过、CanFocusMsg 捕获父控件/无关捕获分支、SetDFocus/SetDCapture(nil)/ReleaseDCapture 焦点与捕获分支、TDControl.DblClick/Click 子控件倒序优先、TDControl.MouseUp 隐藏 TDHint 子控件后仍派发本次 MouseUp 的分支、TDControl.MouseMove 进入/离开事件状态、bMouseMove/SuppressMouseMove 抑制分支、TDControl/TDWinManager.DirectPaint 顶层和子控件正序、隐藏项跳过、可见模态额外绘制、TDHint 点击保持父输入框焦点和 TDxCustomEdit.SetFocus 子输入框兜底；尚未覆盖真实资源 hit mask、真实窗口遮挡/冒泡和协议驱动 UI 状态。"
+  ]
+}

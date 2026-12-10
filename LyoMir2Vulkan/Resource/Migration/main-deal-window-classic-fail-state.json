@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 add/del OK/FAIL 回包的 pending 来源槽记录、add OK 服务端 MakeIndex/Count 应用、add FAIL 重叠失败提示和失败回包动作阻塞释放。",
+  "status": "main_deal_window_classic_fail_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "实现旧列表/网格控件行为：槽位坐标、hover、选中、拖拽、滚动、分页、双击、右键。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖交易 add/del 回包的 pending 来源记录、add OK 服务端 Recog/Param 应用、add FAIL 旧重叠失败提示和 FAIL 回包释放阻塞；后续确认锁定记录已阶段接入 DDealOkClick 发送确认后的锁定标记、4000ms 阻塞和移动交易物回填；后续 pending rollback 记录已阶段接入 add/del 发包前预清和失败恢复；旧 g_MovingItem.Index 精确来源、CancelItemMoving 全分支和完整 TDGrid/TDButton 控件树仍未迁移；已确认旧端无交易结束按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Systems/DealSystem.cs",
+      "summary": "DealItemPending 保存 add 来源背包格或 del 来源交易格。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirDealMessageHandlers.cs",
+      "summary": "add OK 传入服务端 Recog/Param；add FAIL 输出旧重叠失败提示；add/del FAIL 按 pending 记录日志并释放旧动作阻塞。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyDealMyAddItem 支持服务端返回的交易 MakeIndex 与背包剩余数量，阶段对齐 ResultDealItem 关键数据更新。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "交易消息处理器注册接入聊天提示回调。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易失败回包阶段性迁移范围，保持交易窗口大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11373-11380",
+      "rules": [
+        "SM_DEALADDITEM_OK 后 g_dwDealActionTick := GetTickCount。",
+        "若 g_DealDlgItem 有值则调用 ResultDealItem(g_DealDlgItem, msg.Recog, msg.Param)。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 在 add OK 后释放阻塞，并调用 MirWorldState.TryApplyDealMyAddItem(pending.Item, packet.Header.Recog, packet.Header.Param)。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11381-11391",
+      "rules": [
+        "SM_DEALADDITEM_FAIL 后 g_dwDealActionTick := GetTickCount。",
+        "旧端把 g_DealDlgItem 加回背包。",
+        "msg.Recog <> 0 时输出 重叠失败,物品最高数量是 MAX_OVERLAPITEM。"
+      ],
+      "newImplementation": "新端 add FAIL 后释放阻塞，Recog 非零时输出同文案；后续 pending rollback 记录已让 add FAIL 恢复预扣背包。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "11392-11409",
+      "rules": [
+        "SM_DEALDELITEM_OK/FAIL 后 g_dwDealActionTick := GetTickCount。",
+        "del FAIL 把 g_DealDlgItem 放回交易格。",
+        "del FAIL 后 CancelItemMoving。"
+      ],
+      "newImplementation": "新端 del FAIL 后释放阻塞并记录 pending 来源交易格；后续 pending rollback 记录已让 del FAIL 恢复预清交易格。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "2100-2128",
+      "rules": [
+        "ResultDealItem 写入服务端返回的 mindex。",
+        "可重叠物按 Count 更新背包剩余。"
+      ],
+      "newImplementation": "TryApplyDealMyAddItem 支持 serverMakeIndex 和 remainingBagCount，交易项 MakeIndex 优先使用 serverMakeIndex，可重叠背包剩余优先使用 remainingBagCount。"
+    }
+  ],
+  "implementedStates": [
+    "DealItemPending 保存来源槽：add 为背包格，del 为交易格。",
+    "SM_DEALADDITEM_OK 优先使用服务端 Recog 作为交易项 MakeIndex。",
+    "SM_DEALADDITEM_OK 对可重叠物优先使用服务端 Param 更新背包剩余数量。",
+    "SM_DEALADDITEM_FAIL 在 Recog 非零时输出旧文案：重叠失败,物品最高数量是 9999。",
+    "SM_DEALADDITEM_FAIL 和 SM_DEALDELITEM_FAIL 读取 pending 并记录来源槽日志。",
+    "add/del FAIL 回包释放旧 4000ms 动作阻塞。"
+  ],
+  "remainingSelfDrawPaths": [
+    "后续 pending rollback 记录已阶段接入旧 g_DealDlgItem 的 add/del 发包前预清和失败恢复。",
+    "旧 g_MovingItem.Index=-idx-20 的精确移动来源索引和 CancelItemMoving 所有分支仍未完整等价。",
+    "SM_DEALADDITEM_FAIL/SM_DEALCANCEL 中 pending add 已按旧 AddItemBag 默认落点回包；后续 main-bag-classic-moving-slot-data-state 已阶段覆盖主/英雄背包普通拖拽清源格，但交易/摊位/特殊窗口全来源 g_MovingItem.Index 与 CancelItemMoving 其它来源仍未完整迁移。",
+    "聊天板旧 clWhite/clRed 前景/背景色、插入位置和完整提示系统仍未完整等价。",
+    "后续确认锁定阶段已覆盖确认发送成功后的锁定标记、4000ms 阻塞和移动交易物品回填；确认后格子内容修改屏蔽状态和完整 TDGrid/TDButton 控件树仍未迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 g_MovingItem.Index 精确来源。",
+    "本轮没有完整迁移 CancelItemMoving 全分支。",
+    "本轮已确认旧端无交易结束按钮禁用贴图规则。"
+  ]
+}

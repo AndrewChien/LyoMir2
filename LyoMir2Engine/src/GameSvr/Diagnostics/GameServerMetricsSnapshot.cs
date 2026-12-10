@@ -1,0 +1,57 @@
+﻿namespace GameSvr;
+
+internal readonly record struct GameServerMetricCountersSnapshot(
+    long Ticks,
+    long WorldInputsEnqueued,
+    long WorldInputsRejected,
+    long WorldOutputsEnqueued,
+    long WorldOutputsRejected,
+    long NetworkMessagesEnqueued,
+    long NetworkMessagesSent,
+    long NetworkMessagesRejected,
+    long NetworkMessagesReceived,
+    long NetworkBytesSent,
+    long NetworkBytesRejected,
+    long DatabaseSaves,
+    long DatabaseSaveFailures,
+    long SchedulerCatchUpTicks,
+    long SchedulerSkippedTicks,
+    long ShardAssignments,
+    long ShardWorkItemsQueued,
+    long ShardWorkItemsCompleted,
+    long ShardWorkItemsRejected,
+    long ShardTickTimeouts,
+    long ShardWorkerStopTimeouts,
+    long ShardMetricRegistrationRejected,
+    long LogMessagesDropped);
+
+internal readonly record struct GameServerShardMetricSnapshot(
+    string ShardId,
+    int WorkerIndex,
+    long WorkItems,
+    double LastWorkDurationMilliseconds,
+    double MaximumWorkDurationMilliseconds);
+
+internal sealed record GameServerMetricsSnapshot(
+    DateTimeOffset StartedAtUtc,
+    double ElapsedSeconds,
+    GameServerMetricCountersSnapshot Counters,
+    double LastTickDurationMilliseconds,
+    double MaximumTickDurationMilliseconds,
+    double LastDatabaseSaveDurationMilliseconds,
+    double MaximumDatabaseSaveDurationMilliseconds,
+    double LastShardTickDurationMilliseconds,
+    double MaximumShardTickDurationMilliseconds,
+    LatencyWindowSnapshot TickLatency,
+    LatencyWindowSnapshot DatabaseSaveLatency,
+    LatencyWindowSnapshot ShardTickLatency,
+    int WorldInputQueueDepth,
+    int WorldOutputQueueDepth,
+    long WorldOutputQueueBytes,
+    int NetworkSendQueueDepth,
+    long NetworkSendQueueBytes,
+    int NetworkReceiveQueueDepth,
+    int DatabaseSaveQueueDepth,
+    int LogQueueDepth,
+    int ShardQueueDepth,
+    IReadOnlyList<GameServerShardMetricSnapshot> Shards);

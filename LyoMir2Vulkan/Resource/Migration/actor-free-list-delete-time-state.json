@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-05-26",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 g_FreeActorList/m_dwDeleteTime：覆盖 DeleteActor/DelActor 风格删除后的活动列表移除、legacy 特效可见快照保留和严格超过 60 秒释放边界。",
+  "status": "actor_free_list_delete_time_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖可映射的删除快照保留和 legacy 特效查询；完整 Delphi 对象指针身份、CleanObjects 直接 Free、change-face m_boDelActor 旧时序、完整 TActor.Free 副作用、完整尸体 TTL 和所有特殊 Actor 类仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:3479-3507",
+      "rule": "DeleteActor 清目标引用后设置 m_dwDeleteTime := GetTickCount，把 actor 放入 g_FreeActorList 并从 m_ActorList 删除。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3513-3522",
+      "rule": "DelActor 同样设置 m_dwDeleteTime、加入 g_FreeActorList 后从活动列表删除。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:13822-13827",
+      "rule": "MinTimerTimer 只在 GetTickCount - m_dwDeleteTime > 60 * 1000 时真正 Free 并从 g_FreeActorList 删除。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1162-1170",
+      "rule": "m_boDelActor 从活动列表移入 g_FreeActorList 后才清旧目标引用；对象并非立即 Free。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:548-565",
+      "rule": "CleanObjects 对非保留 actor 直接 Free，并清空特效列表；该分支不同于 DeleteActor 释放池。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState 新增 _freeActors，用 FreeActorSnapshot 保存被 DeleteActor 风格删除的 ActorMarker 和 DeleteTimeMs。",
+    "RemoveActorCore 删除活动 actor 时写入 _freeActors；TryGetActor 仍只返回活动 actor，避免影响选中、寻怪和协议状态。",
+    "TryGetActorForLegacyEffect 先查活动 actor，再查 _freeActors，供旧 actor 绑定视觉/声音路径使用。",
+    "TickFreeActors 按旧严格 GetTickCount - m_dwDeleteTime > 60000 的边界清理快照。",
+    "Main 中 MagicEff 目标/owner、LegacyHeroCharEffect、StruckEffect 和相关帧声音/震动路径改用 TryGetActorForLegacyEffect。",
+    "MirActorStatusMessageHandlers 普通隐藏删除时传入 getTickMs 作为 DeleteTimeMs。",
+    "新增 2 项 legacy 行为测试，并修正 3 处旧 actor 绑定特效删除断言，使其对齐 g_FreeActorList 保留语义。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyFreeActorListKeepsDeletedActorSnapshot",
+      "LegacyActorBoundEffectsSurviveDeleteActor"
+    ],
+    "updated": [
+      "LegacyActorSpecialSkillHeroCharEffectFollowsOldRunFrameAction",
+      "LegacyDragonLightingHeroCharEffectFollowsOldAttackEffBranch",
+      "LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch"
+    ],
+    "expectedPassedChecks": 275
+  },
+  "notCompleted": [
+    "未复刻 Delphi 对象指针身份；同一 recog id 被复用时新端仍以活动 actor 优先。",
+    "未完整迁移 change-face m_boDelActor 加入 g_FreeActorList 但未显式写 m_dwDeleteTime 的旧时序差异。",
+    "CleanObjects 直接 Free、地图切换、重连清理和完整 TActor.Free 资源释放副作用仍按新端现有模型处理。",
+    "完整尸体 TTL、隐藏尸体选项与服务端隐藏消息交错、完整 DeleteActor 全局副作用和所有特殊 Actor 类仍未完成。"
+  ]
+}

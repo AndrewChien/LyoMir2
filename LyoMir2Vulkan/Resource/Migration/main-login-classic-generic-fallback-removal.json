@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-05-19",
+  "encoding": "UTF-8",
+  "status": "partial",
+  "title": "Classic 登录选角通用自绘 fallback 停用",
+  "scope": "只处理 classic 登录/改密/注册/服务器选择/选角/创建角色/恢复删除角色屏幕在旧资源分支未绘制成功时退回 Main.LoginUi.cs 通用 _whiteTexture 深色面板的问题。",
+  "rootPlanItems": [
+    {
+      "item": "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "checked": false,
+      "reason": "本轮只停用 classic 登录/选角主屏幕的通用面板 fallback，登录 modal、文本输入提示、HUD、聊天、仓库、交易、摆摊等仍有未迁移 _whiteTexture 路径。"
+    },
+    {
+      "item": "基于 IntroScn.pas 等旧源码实现登陆场景背景图、Logo、动画帧、公告层、服务器列表入口、按钮贴图、输入框贴图和控件坐标的资源索引与状态规则。",
+      "checked": false,
+      "reason": "本轮只改变资源缺失时的 fallback 行为；旧 TDEdit/TEdit、DMessageDlg、Var_UI=176、按钮状态、点击音和完整选角动画仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/IntroScn.pas:975-1019",
+      "rule": "登录背景使用 g_WChrSelImages[22]，开门帧使用 g_WChrSelImages[103 + frame - 80]。"
+    },
+    {
+      "source": "MirClient/FState.pas:3835-3865",
+      "rule": "默认登录框使用 g_WMain3Images[18]，账号/密码 TDEdit 固定在 125,75,136x16 与 125,107,136x16，按钮使用 WMain[61/64] 与 WMain3[10/28]。"
+    },
+    {
+      "source": "MirClient/FState.pas:3907-3929; MirClient/IntroScn.pas:359-634",
+      "rule": "注册框使用 WMain[63]，改密框使用 WMain[50]，输入框为旧 Win32 TEdit 覆盖在固定坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas:3868-3904,5088-5147,25483-25525",
+      "rule": "服务器选择使用 WMain[256]、WMain[64]、WMain3[2]，服务器数量会调整按钮可见性和 Top。"
+    },
+    {
+      "source": "MirClient/FState.pas:3933-4014; MirClient/IntroScn.pas:1281-1501",
+      "rule": "选角背景默认 WMain3[400]，创建角色框 WMain[73]，按钮使用 WMain[66..80/405] 与 opUI[g_sDscStart0]。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "path": "MirClient/Main.LoginUi.Classic.cs",
+      "changes": [
+        "新增 _loginUiClassicFrameRendered 标记 classic 资源分支是否成功绘制。",
+        "新增 ShouldSuppressLoginUiGenericFallback()，用于识别旧资源规则已明确的 classic 登录/选角屏幕。"
+      ]
+    },
+    {
+      "path": "MirClient/Main.LoginUi.cs",
+      "changes": [
+        "TryDrawLoginUi 在 classic 屏幕资源分支失败时清空 classic 点击热区并返回 false，不再绘制通用 _whiteTexture 面板。",
+        "AppendLoginUiText 只在 classic 画面已绘制成功时追加 classic 文本，否则不追加通用登录文本。",
+        "鼠标处理在 classic 屏幕资源分支失败时只消费事件，不再落到通用面板命中逻辑。"
+      ]
+    }
+  ],
+  "notCompleted": [
+    "登录/改密/注册输入框仍未完整等价旧 TDEdit/TEdit 的光标、选择、IME、系统焦点和 Windows 控件绘制。",
+    "登录错误、删除确认、创建失败等 modal 仍未完整迁移旧 DMessageDlg 资源框、按钮贴图、按钮状态和事件顺序。",
+    "_uiTextPrompt 仍保留通用文本输入弹框路径，后续需迁移到旧 DMessageDlg/输入框资源链或明确旧端没有对应窗口。",
+    "Var_UI=176 分支、服务器按钮 down/hover、DscStart 倒计时遮罩、角色模型全状态、点击音类别和透明命中仍需继续覆盖。",
+    "Main.LoginUi.cs、Main.LoginUi.Classic.cs 以及游戏 HUD、聊天、仓库、交易、摆摊等路径仍存在其他 _whiteTexture 绘制。"
+  ]
+}

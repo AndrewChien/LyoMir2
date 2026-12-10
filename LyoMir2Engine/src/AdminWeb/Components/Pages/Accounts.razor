@@ -1,0 +1,589 @@
+@page "/modules/accounts"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Text.Json
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminSensitiveActionService SensitiveActionService
+
+<PageTitle>账号管理</PageTitle>
+
+<AdminPageHeader Title="账号管理" Subtitle="面向运营人员和 GM 的账号查询、封禁、解封、改密与备注列表。">
+    <Actions>
+        <button class="secondary-button" @onclick="ReloadAsync" disabled="@isBusy">刷新</button>
+    </Actions>
+</AdminPageHeader>
+
+<AdminFeedbackStack Error="@error" Notice="@notice" />
+
+<div class="surface">
+    <div class="surface-header">
+        <h2>账号查询</h2>
+        <span class="muted">按账号或用户姓名检索</span>
+    </div>
+    <div class="surface-body">
+        <div class="toolbar">
+            <input class="text-input" @bind="keyword" @bind:event="oninput" placeholder="账号或用户姓名" />
+            <select class="text-input" @bind="status">
+                <option value="All">全部状态</option>
+                <option value="Active">正常</option>
+                <option value="Disabled">封禁</option>
+            </select>
+            <input class="text-input" type="number" min="1" max="200" @bind="take" />
+            <button class="action-button" @onclick="SearchAsync" disabled="@isBusy">查询</button>
+        </div>
+        <div class="muted">支持最多返回 200 条；手机号、邮箱和密保信息仅做脱敏展示。</div>
+    </div>
+</div>
+
+@if (searchResult is null)
+{
+    <div class="surface">
+        <div class="empty">正在加载账号数据。</div>
+    </div>
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">匹配账号</div>
+            <div class="metric-value">@searchResult.TotalMatchedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">正常账号</div>
+            <div class="metric-value">@searchResult.ActiveCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">封禁账号</div>
+            <div class="metric-value">@searchResult.DisabledCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">本页返回</div>
+            <div class="metric-value">@searchResult.ReturnedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">账号库</div>
+            <div class="metric-value">@searchResult.Provider</div>
+        </div>
+    </div>
+
+    <div class="admin-workbench">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>账号列表</h2>
+                <span class="muted">@searchResult.SourceStatus</span>
+            </div>
+            @if (searchResult.Items.Count == 0)
+            {
+                <div class="empty">当前条件下没有账号记录。</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>账号</th>
+                                <th>状态</th>
+                                <th>角色数</th>
+                                <th>用户姓名</th>
+                                <th>手机</th>
+                                <th>邮箱</th>
+                                <th>最近更新</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in searchResult.Items)
+                            {
+                                <tr class="@(IsSelected(item) ? "selected-row" : null)" @onclick="() => LoadAccountAsync(item.LoginId)">
+                                    <td><strong>@item.LoginId</strong></td>
+                                    <td>@RenderAccountStatus(item)</td>
+                                    <td>@FormatCharacterCount(item.CharacterCount)</td>
+                                    <td>@FormatEmpty(item.UserName)</td>
+                                    <td>@item.MaskedMobilePhone</td>
+                                    <td>@item.MaskedEmail</td>
+                                    <td>@FormatTime(item.LastUpdatedAtUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="surface">
+            <div class="surface-header">
+                <h2>账号详情</h2>
+                <span class="muted">查询与处置</span>
+            </div>
+            @if (selectedDetail is null)
+            {
+                <div class="empty">请从左侧列表选择一个账号。</div>
+            }
+            else
+            {
+                <div class="surface-body">
+                    <div class="field-grid">
+                        <label class="field">
+                            <span>账号</span>
+                            <input class="cell-input" value="@selectedDetail.Account.LoginId" readonly />
+                        </label>
+                        <label class="field">
+                            <span>状态</span>
+                            <input class="cell-input" value="@(selectedDetail.Account.IsDisabled ? "封禁" : "正常")" readonly />
+                        </label>
+                        <label class="field">
+                            <span>角色数</span>
+                            <input class="cell-input" value="@selectedDetail.CharacterCount" readonly />
+                        </label>
+                        <label class="field">
+                            <span>失败次数</span>
+                            <input class="cell-input" value="@selectedDetail.Account.ErrorCount" readonly />
+                        </label>
+                        <label class="field">
+                            <span>手机</span>
+                            <input class="cell-input" value="@selectedDetail.MobilePhoneMasked" readonly />
+                        </label>
+                        <label class="field">
+                            <span>邮箱</span>
+                            <input class="cell-input" value="@selectedDetail.EmailMasked" readonly />
+                        </label>
+                    </div>
+                    <div class="muted">创建时间：@FormatTime(selectedDetail.Account.CreatedAtUtc)；最近更新：@FormatTime(selectedDetail.Account.LastUpdatedAtUtc)</div>
+                </div>
+
+                @if (selectedDetail.Characters.Count > 0)
+                {
+                    <div class="subpanel">
+                        <div class="subpanel-header">
+                            <strong>关联角色</strong>
+                            <span class="muted">最多显示 12 个</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>等级</th>
+                                        <th>地图</th>
+                                        <th>坐标</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var character in selectedDetail.Characters)
+                                    {
+                                        <tr>
+                                            <td>@character.CharacterName</td>
+                                            <td>@(character.IsDeleted ? "已删除" : "正常")</td>
+                                            <td>@character.Level</td>
+                                            <td>@FormatEmpty(character.MapName)</td>
+                                            <td>@character.X,@character.Y</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <AuthorizeView Policy="@AdminPermissionNames.DatabaseWrite">
+                    <Authorized>
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>账号处置</strong>
+                                <span class="muted">执行前弹框提示</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field field-wide">
+                                        <span>封禁 / 解封原因</span>
+                                        <input class="cell-input" @bind="statusReason" placeholder="填写说明、违规原因或处理说明" />
+                                    </label>
+                                </div>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="() => PrepareStatusAsync(true)" disabled="@(isOperationBusy || selectedDetail.Account.IsDisabled)">封禁账号</button>
+                                    <button class="secondary-button" @onclick="() => PrepareStatusAsync(false)" disabled="@(isOperationBusy || !selectedDetail.Account.IsDisabled)">解封账号</button>
+                                </div>
+                                <div class="muted">账号状态变更会先生成恢复包，再写入记录列表。</div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>修改密码</strong>
+                                <span class="muted">不记录明文密码</span>
+                            </div>
+                            <div class="surface-body">
+                                <div class="field-grid">
+                                    <label class="field">
+                                        <span>新密码</span>
+                                        <input class="cell-input" type="password" @bind="newPassword" />
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>改密原因</span>
+                                        <input class="cell-input" @bind="passwordReason" placeholder="填写说明或玩家身份核验说明" />
+                                    </label>
+                                </div>
+                                <button class="secondary-button" @onclick="PreparePasswordAsync" disabled="@isOperationBusy">提交改密</button>
+                            </div>
+                        </div>
+
+                        <div class="subpanel">
+                            <div class="subpanel-header">
+                                <strong>账号备注</strong>
+                                <span class="muted">写入记录列表</span>
+                            </div>
+                            <div class="surface-body">
+                                <textarea class="text-editor" style="min-height: 7rem;" @bind="remarkText" placeholder="记录客服沟通、处置依据或后续跟进事项"></textarea>
+                                <div class="toolbar">
+                                    <button class="secondary-button" @onclick="PrepareRemarkAsync" disabled="@isOperationBusy">保存备注</button>
+                                </div>
+                            </div>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="surface-body">
+                            <div class="notice warning">当前账号只有查看能力，不能执行封禁、解封、改密或备注写入。</div>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            }
+        </div>
+    </div>
+}
+
+@if (pendingChallenge is not null && pendingOperation is not null)
+{
+    <AdminSensitiveActionCard Challenge="@pendingChallenge"
+                              Busy="@isOperationBusy"
+                              OnConfirm="@ConfirmOperationAsync"
+                              OnCancel="@CancelOperation" />
+}
+
+@if (latestOperationResult is not null)
+{
+    <AdminResultCard Title="最近操作结果">
+        <div class="field-grid">
+            <label class="field">
+                <span>账号</span>
+                <input class="cell-input" value="@latestOperationResult.Account" readonly />
+            </label>
+            <label class="field">
+                <span>操作</span>
+                <input class="cell-input" value="@latestOperationResult.Operation" readonly />
+            </label>
+            <label class="field">
+                <span>恢复包</span>
+                <input class="cell-input" value="@FormatBackupCount(latestOperationResult.BackupFileCount)" readonly />
+            </label>
+            <label class="field">
+                <span>时间</span>
+                <input class="cell-input" value="@latestOperationResult.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")" readonly />
+            </label>
+        </div>
+        <div class="muted">@latestOperationResult.Message</div>
+    </AdminResultCard>
+}
+
+@code {
+    private AdminAccountSearchResultDto? searchResult;
+    private AdminAccountDetailDto? selectedDetail;
+    private AdminSensitiveActionChallengeDto? pendingChallenge;
+    private PendingAccountOperation? pendingOperation;
+    private AdminAccountOperationResultDto? latestOperationResult;
+    private string keyword = string.Empty;
+    private string status = "All";
+    private int take = 50;
+    private string statusReason = string.Empty;
+    private string newPassword = string.Empty;
+    private string passwordReason = string.Empty;
+    private string remarkText = string.Empty;
+    private string? error;
+    private string? notice;
+    private bool isBusy;
+    private bool isOperationBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchAsync();
+    }
+
+    private Task ReloadAsync()
+    {
+        return SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        isBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var selectedAccount = selectedDetail?.Account.LoginId;
+            searchResult = await Http.GetFromJsonAsync<AdminAccountSearchResultDto>(
+                "/api/admin/accounts?keyword=" + Uri.EscapeDataString(keyword ?? string.Empty)
+                + "&status=" + Uri.EscapeDataString(status ?? "All")
+                + "&take=" + take);
+            if (searchResult is null)
+            {
+                throw new InvalidOperationException("未收到账号查询结果。");
+            }
+
+            if (!string.IsNullOrWhiteSpace(selectedAccount)
+                && searchResult.Items.Any(item => string.Equals(item.LoginId, selectedAccount, StringComparison.OrdinalIgnoreCase)))
+            {
+                await LoadAccountAsync(selectedAccount, clearNotice: false);
+            }
+            else if (selectedDetail is not null)
+            {
+                selectedDetail = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task LoadAccountAsync(string account, bool clearNotice = true)
+    {
+        if (string.IsNullOrWhiteSpace(account))
+        {
+            return;
+        }
+
+        isBusy = true;
+        if (clearNotice)
+        {
+            error = null;
+            notice = null;
+        }
+
+        try
+        {
+            selectedDetail = await Http.GetFromJsonAsync<AdminAccountDetailDto>("/api/admin/accounts/" + Uri.EscapeDataString(account));
+            if (selectedDetail is null)
+            {
+                throw new InvalidOperationException("未收到账号详情。");
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task PrepareStatusAsync(bool disabled)
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择账号。";
+            return;
+        }
+
+        var operation = disabled ? "封禁账号" : "解封账号";
+        await PrepareOperationAsync(
+            "Status",
+            "/api/admin/accounts/" + Uri.EscapeDataString(selectedDetail.Account.LoginId) + "/status",
+            new AdminAccountStatusChangeRequestDto
+            {
+                IsDisabled = disabled,
+                Reason = statusReason
+            },
+            operation + "：" + selectedDetail.Account.LoginId,
+            "执行前会生成账号恢复包，执行后写入记录列表。请确认账号、原因和说明范围无误。");
+    }
+
+    private async Task PreparePasswordAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择账号。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Password",
+            "/api/admin/accounts/" + Uri.EscapeDataString(selectedDetail.Account.LoginId) + "/password",
+            new AdminAccountPasswordChangeRequestDto
+            {
+                NewPassword = newPassword,
+                Reason = passwordReason
+            },
+            "修改账号密码：" + selectedDetail.Account.LoginId,
+            "执行前会生成账号恢复包，记录只记录改密原因，不记录明文新密码。");
+    }
+
+    private async Task PrepareRemarkAsync()
+    {
+        if (selectedDetail is null)
+        {
+            error = "请先选择账号。";
+            return;
+        }
+
+        await PrepareOperationAsync(
+            "Remark",
+            "/api/admin/accounts/" + Uri.EscapeDataString(selectedDetail.Account.LoginId) + "/remark",
+            new AdminAccountRemarkRequestDto { Remark = remarkText },
+            "记录账号备注：" + selectedDetail.Account.LoginId,
+            "备注会写入后台记录列表，用于客服和 GM 后续回看。");
+    }
+
+    private async Task PrepareOperationAsync(string operationKey, string url, object payload, string summary, string detail)
+    {
+        if (selectedDetail is null)
+        {
+            return;
+        }
+
+        error = null;
+        notice = null;
+        latestOperationResult = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingOperation = new PendingAccountOperation
+        {
+            Account = selectedDetail.Account.LoginId,
+            Url = url,
+            Payload = payload
+        };
+        pendingChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.DatabaseBulkWrite,
+                Target = BuildAccountOperationTarget(operationKey, selectedDetail.Account.LoginId),
+                Summary = summary,
+                Detail = detail
+            });
+    }
+
+    private async Task ConfirmOperationAsync()
+    {
+        if (pendingChallenge is null || pendingOperation is null)
+        {
+            return;
+        }
+
+        isOperationBusy = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, pendingOperation.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingOperation.Payload);
+            using var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(body) ?? "账号操作失败。");
+            }
+
+            latestOperationResult = await response.Content.ReadFromJsonAsync<AdminAccountOperationResultDto>()
+                ?? throw new InvalidOperationException("未收到账号操作结果。");
+            var successNotice = latestOperationResult.Message + "；" + FormatBackupCount(latestOperationResult.BackupFileCount) + "。";
+            var account = pendingOperation.Account;
+            pendingChallenge = null;
+            pendingOperation = null;
+            newPassword = string.Empty;
+            await SearchAsync();
+            await LoadAccountAsync(account, clearNotice: false);
+            notice = successNotice;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isOperationBusy = false;
+        }
+    }
+
+    private void CancelOperation()
+    {
+        pendingChallenge = null;
+        pendingOperation = null;
+        error = null;
+    }
+
+    private bool IsSelected(AdminAccountListItemDto item)
+    {
+        return selectedDetail is not null
+            && string.Equals(selectedDetail.Account.LoginId, item.LoginId, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string BuildAccountOperationTarget(string operation, string account)
+    {
+        return "Account:" + (operation ?? string.Empty).Trim() + ":" + (account ?? string.Empty).Trim();
+    }
+
+    private static MarkupString RenderAccountStatus(AdminAccountListItemDto item)
+    {
+        var css = item.IsDisabled ? "status status-failed" : "status status-ok";
+        var text = item.IsDisabled ? "封禁" : "正常";
+        return new MarkupString("<span class=\"" + css + "\">" + text + "</span>");
+    }
+
+    private static string FormatTime(DateTimeOffset? utc)
+    {
+        return utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
+    }
+
+    private static string FormatEmpty(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value;
+    }
+
+    private static string FormatCharacterCount(int value)
+    {
+        return value <= 0 ? "-" : value.ToString();
+    }
+
+    private static string FormatBackupCount(int value)
+    {
+        return value <= 0 ? "无需恢复包" : "已生成 " + value + " 个恢复包";
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private sealed class PendingAccountOperation
+    {
+        public string Account { get; init; } = string.Empty;
+
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+    }
+}

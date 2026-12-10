@@ -1,0 +1,89 @@
+H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+  SystemModule -> H:\GameSource\LyoMir2\LyoMir2\src\SystemModule\bin\Release\net11.0\SystemModule.dll
+H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+  LyoMicroServer.Shared -> H:\GameSource\LyoMir2\LyoMir2\src\LyoMicroServer\LyoMicroServer\LyoMicroServer.Shared\bin\Release\net11.0\LyoMicroServer.Shared.dll
+  AdminContracts -> H:\GameSource\LyoMir2\LyoMir2\src\AdminContracts\bin\Release\net11.0\AdminContracts.dll
+  Performance.TraceAnalysis -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\TraceAnalysis\bin\Release\net11.0\Performance.TraceAnalysis.dll
+  Performance.EcsComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\EcsComparison\bin\Release\net11.0\Performance.EcsComparison.dll
+  GameSvr.Simulation -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Simulation\bin\Release\net11.0\GameSvr.Simulation.dll
+  GameSvr.Transport -> H:\GameSource\LyoMir2\LyoMir2\src\GameSvr.Transport\bin\Release\net11.0\GameSvr.Transport.dll
+  Robot.Core -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.Core\bin\Release\net11.0\Robot.Core.dll
+  AdminCore -> H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\bin\Release\net11.0\AdminCore.dll
+  GameGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RunGate\GameGate.dll
+  SelGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\SelGate\SelGate.dll
+  LoginGate -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginGate\LoginGate.dll
+  DBSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\DBServer\DBSvr.dll
+  MiniClientTool -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniClientTool\MiniClientTool.dll
+  LoginSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\LoginSrv\LoginSvr.dll
+  MakePlayer -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MakePlay\MakePlayer.dll
+  MiniResSrv -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\MiniResSrv\MiniResSrv.dll
+  Robot.GameSvrAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.GameSvrAdapter\bin\Release\net11.0\Robot.GameSvrAdapter.dll
+  Robot.ProtocolAdapter -> H:\GameSource\LyoMir2\LyoMir2\src\Robot.ProtocolAdapter\bin\Release\net11.0\Robot.ProtocolAdapter.dll
+  Performance.SpatialIndexComparison -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\SpatialIndexComparison\bin\Release\net11.0\Performance.SpatialIndexComparison.dll
+  RobotSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\RobotSvr\RobotSvr.dll
+  DBMigrator -> H:\GameSource\LyoMir2\LyoMir2\src\DBMigrator\bin\Release\net11.0\DBMigrator.dll
+  GameSvr.Simulation.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.Simulation.Tests\bin\Release\net11.0\GameSvr.Simulation.Tests.dll
+  AdminWeb -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\AdminWeb\AdminWeb.dll
+  Robot.Core.Tests -> H:\GameSource\LyoMir2\LyoMir2\tests\Robot.Core.Tests\bin\Release\net11.0\Robot.Core.Tests.dll
+  GameSvr -> H:\GameSource\LyoMir2\LyoMir2\Build\bin\Server\Mir200\GameSvr.dll
+  Performance.LoadTests -> H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\bin\Release\net11.0\Performance.LoadTests.dll
+  GameSvr.ScriptCompatibilityTests -> H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\bin\Release\net11.0\GameSvr.ScriptCompatibilityTests.dll
+
+已成功生成。
+
+H:\GameSource\LyoMir2\LyoMir2\src\AdminWeb\AdminWeb.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+H:\GameSource\LyoMir2\LyoMir2\tests\Performance\LoadTests\Performance.LoadTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+H:\GameSource\LyoMir2\LyoMir2\src\AdminCore\AdminCore.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-2cmq-823j-5qj8
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-5x7m-6737-26cr
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-63p8-c4ww-9cg7
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-65x7-c272-7g7r
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-g85r-6x2q-45w7
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-gwg2-r3hj-4w44
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j3p4-wp97-rph4
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1903: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 高 严重性漏洞，https://github.com/advisories/GHSA-j9gm-c75j-xc9q
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-qxrv-gp6x-rc23
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-rxmq-m78w-7wmc
+H:\GameSource\LyoMir2\LyoMir2\tests\GameSvr.ScriptCompatibilityTests\GameSvr.ScriptCompatibilityTests.csproj : warning NU1902: 包 "SixLabors.ImageSharp" 2.0.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-wmxv-xphr-5c9g
+H:\GameSource\LyoMir2\LyoMir2\src\GameSvr\GameSvr.csproj : warning NU1902: 包 "MySqlConnector" 2.5.0 具有已知的 中 严重性漏洞，https://github.com/advisories/GHSA-473q-m89c-ghf8
+    27 个警告
+    0 个错误
+
+已用时间 00:00:02.37

@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal/DFM 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移元宝交易明细窗 DWYbDealItems 的 DBYbDealItemsClose、DBYbBuyItems、DBYbBuyCancel、DBYbCalcelSell 四个 TDButton 的捕获、按下、释放、ClickInv、点击音、资源不透明像素命中，以及物品提示旧锚点。",
+  "status": "main_ybdeal_items_tdbutton_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有按钮补齐 normal、hover、down、disabled、checked、caption、hint、透明真实命中、150ms ClickInv、点击音类别和释放触发规则。",
+      "特殊物品窗口：宝物鉴定、神秘属性、装备兑换卷轴、元宝寄售、精炼、书籍/帮助、排行、商城、设置、邮件、组队、好友等逐一映射旧客户端/服务端源码。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 DWYbDealItems 四颗按钮的 TDButton 捕获/释放时序、部分按下态绘制、150ms ClickInv、csNorm 点击音和旧资源不透明像素命中，并修正物品提示锚点；按钮 hover/disabled、完整控件树和旧 GetMouseItemInfoHint 全量内容仍未完整迁移。m_YbItemIndex 命中区间已在后续 main-ybdeal-items-hover-rules.json 阶段补充。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "984-1005; 1466-1560",
+      "summary": "TDControl.InRange 在 DisableTransparent=False 时排除透明像素；TDButton MouseDown 捕获，MouseMove 用 InRange 更新 Downed，MouseUp 同按钮释放才 ClickInv、播放点击音并调用 OnClick。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "3598-3616",
+      "summary": "DWYbDealItems 使用 WMain3[277]，Left=0 Top=176；DBYbBuyItems WMain3[247] at 35,182；DBYbBuyCancel WMain3[249] at 115,182；DBYbCalcelSell WMain3[251] at 195,182；DBYbDealItemsClose WMain[64] at 291,0。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "DWYbDealItems button block",
+      "summary": "四颗按钮 ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound；购买/取消/取消出售绑定 DMsgDlgOkDirectPaint，关闭绑定 DccCloseDirectPaint。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "4854-4864; 5308-5322",
+      "summary": "DMsgDlgOkDirectPaint 常态绘制 FaceIndex、按下绘制 FaceIndex+1；DccCloseDirectPaint 只在 Downed 时绘制 WMain[64]。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "26221-26313; 26329-26345",
+      "summary": "DWYbDealItemsDirectPaint 文本列为 Left+20/80/180，行距 20；物品提示显示在 Left+270、Top+12+20*(m_YbItemIndex+1)。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyYbDealWindowRules.cs",
+      "summary": "新增 DWYbDealItems 的窗口资源、按钮布局、按下态资源、文本/物品行坐标、提示锚点、150ms ClickInv 和透明像素命中规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawYbDealUi 改用 LegacyYbDealWindowRules 常量，关闭按钮不再绘制常态 WMain[64]，四颗按钮接入 captured/pressed/throttled/clickInv、MouseMove 离开/移回、MouseUp 同按钮释放触发、csNorm 点击音和资源不透明像素命中；物品提示锚点改为旧 Left+270。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 YbDealItemsButtonRulesFollowLegacyTDButton，覆盖 DWYbDealItems 按钮资源、坐标、按下绘制、节流、文本/提示锚点和不透明像素命中规则。"
+    },
+    {
+      "file": "Resource/Migration/main-yb-deal-dialog-selfdraw-removal.json",
+      "summary": "同步补充 DWYbDealItems 四颗按钮已阶段接入旧 TDButton 行为，仍保留未完成项。"
+    }
+  ],
+  "coveredState": [
+    "DBYbBuyItems、DBYbBuyCancel、DBYbCalcelSell、DBYbDealItemsClose 不再在 MouseDown 立即执行。",
+    "MouseMove 离开/移回会按旧 TDButton 捕获规则更新按下态。",
+    "MouseUp 仍在同按钮不透明像素内才触发购买、取消收购、取消出售或关闭。",
+    "购买/取消/取消出售按下态分别绘制 WMain3[248/250/252]；关闭按下覆盖绘制 WMain[64]，常态关闭不再额外绘制。",
+    "按钮触发时复用旧 150ms ClickInv 节流并播放普通点击音。",
+    "四颗按钮命中遵守旧 TDControl.InRange 的 DisableTransparent=False 资源像素规则，透明像素或资源缺失均不触发。",
+    "物品提示锚点从新端临时 itemRect.Right+6 调整为旧 Left+270、Top+12+20*(itemIndex+1)。"
+  ],
+  "notCompleted": [
+    "DWYbDealItems 的 hover、disabled、caption 偏移和完整 TDButton 控件树仍未完整迁移。",
+    "m_YbItemIndex 本地命中区间已在后续阶段补充；旧 GetMouseItemInfoHint 全量文本、套装提示变量和提示生命周期仍未完整迁移。",
+    "DWYbDealItems 的完整事件冒泡、遮挡顺序、窗口层级和与 DWYBDealDlg 的互斥关闭路径仍未完整迁移。",
+    "根计划的元宝交易窗口整体仍未完成，因此不勾选。"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-05-25",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧 THeroCharEffect 的运行时参数子集，并接入 SM_WSJATTACK/SM_WTJATTACK 动作开始创建的 g_WMagic4Images 角色绑定特效、m_boSSkill CboEffect 子集、TDragon.SM_LIGHTING 第 4 帧 g_WDragonImg 60/20/100 角色绑定特效、旧 DrawBlend 半格偏移和严格大于帧边界。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧客户端技能/特效源码审查并实现技能特效、受击特效、循环特效、屏幕特效、地图魔法特效的帧源、播放顺序、叠加方式和销毁时机等价。",
+      "checked": false,
+      "reason": "当前只接入 SM_WSJATTACK/SM_WTJATTACK 动作开始创建的 THeroCharEffect 子集、m_boSSkill THeroCharEffect(g_cboEffect,3990,15,70,Self) 子集和 TDragon.SM_LIGHTING 第 4 帧 THeroCharEffect(g_WDragonImg,60,20,100,Self) 子集；EffectNumber=111 m_boNewMagic/bss 早触发子集已由 actor-human-new-magic-trigger-state 覆盖，龙系 AttackEff 随机 mtRedThunder 落点已由 actor-monster-attack-effect-map-magic-state 覆盖。完整 TNormalDrawEffect/THeroCharEffect、完整施法链、MagicEff、Actor 特殊类和全动作特效体系仍未迁移。"
+    },
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只补 Actor 动作开始伴随的角色绑定视觉特效，不补完整声音表、完整文件音或完整 OpenAL/BASS 行为。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/magiceff.pas:2078-2118",
+      "rule": "THeroCharEffect.Create 保存 ImgLib、EffectBase、frame、NextFrameTime 和 TargetActor；DrawEff 每次从 TargetActor 取当前坐标和 shift 后按半格偏移 DrawBlend；Run 使用 GetTickCount - steptime > NextFrameTime 的严格大于推进规则。"
+    },
+    {
+      "source": "MirClient/HumanActor.pas:585-622; MirClient/Actor2.pas:571-608",
+      "rule": "SM_WSJATTACK 动作开始创建 THeroCharEffect(g_WMagic4Images, 290, 10, 80, Self) 和 THeroCharEffect(g_WMagic4Images, 420, 16, 75, Self)；SM_WTJATTACK 动作开始创建 THeroCharEffect(g_WMagic4Images, 460, 10, 80, Self)。"
+    },
+    {
+      "source": "MirClient/AxeMon.pas:4905-5002",
+      "rule": "TDragon.AttackEff 在 SM_LIGHTING 每次推进帧调用；当相对第 4 帧时创建 THeroCharEffect(g_WDragonImg, 60, 20, 100, Self) 并加入旧特效列表。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1244-1250",
+      "rule": "旧特效列表 tick 后仅在 Run 返回 False 时移除实例，因此精确总时长边界应保留最后帧，下一毫秒才清理。"
+    }
+  ],
+  "implementedSubsets": [
+    {
+      "action": "SM_WSJATTACK",
+      "archive": "Magic4",
+      "instances": [
+        { "startIndex": 290, "frames": 10, "frameTimeMs": 80 },
+        { "startIndex": 420, "frames": 16, "frameTimeMs": 75 }
+      ],
+      "blend": true,
+      "targetBinding": "Target actor id"
+    },
+    {
+      "action": "SM_WTJATTACK",
+      "archive": "Magic4",
+      "instances": [
+        { "startIndex": 460, "frames": 10, "frameTimeMs": 80 }
+      ],
+      "blend": true,
+      "targetBinding": "Target actor id"
+    },
+    {
+      "action": "TDragon.SM_LIGHTING",
+      "race": 122,
+      "archive": "Dragon",
+      "instances": [
+        { "startIndex": 60, "frames": 20, "frameTimeMs": 100 }
+      ],
+      "triggerFrame": 4,
+      "blend": true,
+      "targetBinding": "Self actor id"
+    }
+  ],
+  "frameBoundaryRules": {
+    "advance": "elapsedMs > frameTimeMs boundary; exact frame boundary does not advance",
+    "lifetime": "elapsedMs > frames * frameTimeMs removes the effect; exact total duration keeps the last frame"
+  },
+  "changedFiles": [
+    {
+    "file": "MirClient.Core/Effects/LegacyHeroCharEffect.cs",
+    "summary": "新增旧 THeroCharEffect 运行时结构、WSJ/WTJ 参数常量、m_boSSkill CboEffect 3990/15/70 参数、TDragon g_WDragonImg 60/20/100 参数和帧索引解析规则。"
+    },
+    {
+      "file": "MirClient.Core/Effects/LegacyNormalDrawEffect.cs",
+      "summary": "抽出 LegacyTimedEffectFrameRules，复用旧严格大于帧推进与总时长边界。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 legacy hero char effect 列表、实例 ID、生命周期、地图/清对象清理和 actor hide/remove 绑定清理。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorFrameHeroCharEffectRules.cs",
+      "summary": "新增 TDragon race 122 SM_LIGHTING 第 4 帧创建 g_WDragonImg 60/20/100 角色绑定特效的决策规则，并保留人形 m_boSSkill 第 1 帧规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "SM_WSJATTACK/SM_WTJATTACK 人形动作开始时创建旧参数角色绑定特效；逐帧 tick 支持人形 m_boSSkill 和 TDragon.SM_LIGHTING 第 4 帧角色绑定特效；对象层按目标 actor 当前位置和可用移动插值绘制对应图集 DrawBlend 图像。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch 和 LegacyDragonLightingHeroCharEffectFollowsOldAttackEffBranch，覆盖 WSJ/WTJ 与 TDragon 旧参数、严格帧边界、生命周期、目标绑定和地图加载清理；后续 actor-free-list-delete-time-state 阶段修正 actor 删除后绑定特效通过释放池快照继续到自身时长结束。"
+    }
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyHeroCharEffectFollowsOldWsjWtjAttackBranch"
+      ,
+      "LegacyDragonLightingHeroCharEffectFollowsOldAttackEffBranch"
+    ],
+    "expectedPassedChecks": 261
+  },
+  "notCompleted": [
+    "当前只覆盖 SM_WSJATTACK/SM_WTJATTACK、m_boSSkill EffectNumber=104..110/112..114 第 1 帧和 TDragon.SM_LIGHTING 第 4 帧的 THeroCharEffect 子集；完整 THeroCharEffect 类型和所有调用点仍未迁移。",
+    "旧 TargetActor.m_nRx/m_nRy/m_nShiftX/m_nShiftY 的完整 actor 位移状态仍依赖后续动作系统迁移。",
+    "其它 TNormalDrawEffect 分支、其它同帧文件音、其它屏幕震动来源、完整施法链和完整 THumActor.RunFrameAction 仍未迁移；EffectNumber=111 m_boNewMagic/bss 早触发子集已由 actor-human-new-magic-trigger-state 阶段覆盖。",
+    "TDragon.AttackEff 的重复 8301 声音和随机目标落点雷电已由 actor-monster-attack-effect-map-magic-state 阶段覆盖，本文件只补第 4 帧角色绑定视觉；TFireDragon race 120 ATT1/ATT2/LightningTimer tag=1..7 视觉子集已由 actor-fire-dragon-soul-lightning-state 阶段覆盖，且 m_nTempState 五套机体帧表已由 actor-fire-dragon-soul-lightning-state 阶段覆盖；但旧 m_DrawEffect 叠绘、完整 timer 调度/光照/去重、TGhostShipMonster.AttackEff 未确认调用点、AxeMon.pas、HerbActor.pas、HumanActor.pas、Actor2.pas 其它特殊 Actor 类仍未完整覆盖。",
+    "完整 MagicEff/TNormalDrawEffect/THeroCharEffect 的帧源、播放顺序、叠加方式和销毁时机仍未完成。"
+  ]
+}

@@ -1,0 +1,98 @@
+@page "/setup"
+@layout Layout.AuthLayout
+@attribute [AllowAnonymous]
+@inject IAdminLocalUserStore UserStore
+@inject AdminProjectOptions AdminOptions
+@inject NavigationManager Navigation
+
+<PageTitle>初始化管理员</PageTitle>
+
+@if (!isReady)
+{
+    <div class="auth-shell">
+        <div class="auth-panel">
+            <div class="auth-panel-heading">
+                <h1>初始化管理员</h1>
+                <div class="muted">正在检查当前后列表号状态。</div>
+            </div>
+        </div>
+    </div>
+}
+else if (!canInitialize)
+{
+    <div class="auth-shell">
+        <div class="auth-panel">
+            <div class="auth-panel-heading">
+                <h1>管理员已初始化</h1>
+                <div class="muted">当前后台已存在本地管理员账号，请直接登录。</div>
+            </div>
+            @if (bootstrapAdminConfigured)
+            {
+                <div class="notice warning">部署期引导账号仍已配置，建议正式管理员完成交接后清空对应配置。</div>
+            }
+            <a class="primary-link" href="login">返回登录</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="auth-shell">
+        <div class="auth-panel">
+            <div class="auth-panel-heading">
+                <h1>初始化管理员</h1>
+                <div class="muted">首次使用后台时，请先创建首个本地管理员账号。</div>
+            </div>
+            @if (bootstrapAdminConfigured)
+            {
+                <div class="notice warning">部署期已配置引导账号。本页创建本地管理员后，建议尽快清空引导账号配置。</div>
+            }
+            @if (Error == "password")
+            {
+                <div class="notice error">两次输入的密码不一致。</div>
+            }
+            else if (Error == "invalid")
+            {
+                <div class="notice error">用户名或密码不符合要求。用户名需为 3-32 位字母、数字、点、横线或下划线，密码长度至少 10 位。</div>
+            }
+            <form method="post" action="/auth/setup" class="auth-form">
+                <AntiforgeryToken />
+                <label>
+                    <span>用户名</span>
+                    <input name="userName" autocomplete="username" required />
+                </label>
+                <label>
+                    <span>密码</span>
+                    <input name="password" type="password" autocomplete="new-password" required />
+                </label>
+                <label>
+                    <span>确认密码</span>
+                    <input name="confirmPassword" type="password" autocomplete="new-password" required />
+                </label>
+                <button type="submit">创建管理员并登录</button>
+            </form>
+            <a class="primary-link" href="login">返回登录</a>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Error { get; set; }
+
+    private bool isReady;
+    private bool canInitialize;
+    private bool bootstrapAdminConfigured;
+
+    protected override async Task OnInitializedAsync()
+    {
+        canInitialize = !await UserStore.HasUsersAsync();
+        bootstrapAdminConfigured = !string.IsNullOrWhiteSpace(AdminOptions.BootstrapAdminUserName)
+            && !string.IsNullOrWhiteSpace(AdminOptions.BootstrapAdminPassword);
+        isReady = true;
+
+        if (!canInitialize)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+        }
+    }
+}

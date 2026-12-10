@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-05-25",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移旧客户端 SM_STRUCK 受击音规则：保留 wl.lTag1 攻击者和 wl.lTag2 魔法受击标记，并在攻击者可解析时按旧 m_nStruckWeaponSound、m_nStruckSound、m_nScreamSound 顺序播放基础受击 cue。",
+  "rootPlanItems": [
+    {
+      "item": "基于旧 SoundUtil.pas、sound2.lst 和调用点源码建立旧音频 ID 到新音频资源路径的映射，覆盖 BGM、按钮音、装备/物品、攻击、受击、技能、怪物、NPC、系统提示。",
+      "checked": false,
+      "reason": "本轮只覆盖 SM_STRUCK 基础攻击者/身体/护甲/叫声 cue 子集和运行时包体字段保留；特殊 Actor 类覆盖、完整怪物/商人/NPC 声音表、脚步材质、完整施法/受击/死亡时序和 OpenAL/BASS 细节仍未完整迁移。"
+    }
+  ],
+  "legacyEvidence": [
+    {
+      "source": "MirClient/SoundUtil.pas:61-79,118-145",
+      "rule": "定义 s_struck_*、s_struck_body_*、s_struck_armor_*、s_man_struck/s_wom_struck 和人形死亡叫声等数值 ID。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:10234-10260",
+      "rule": "SM_STRUCK 解 TMessageBodyWL；UpdateMsg 的 nSound 使用 wl.lTag1 作为 m_nHiterCode，Msg.X 使用 wl.lTag2 作为 m_nMagicStruckSound。"
+    },
+    {
+      "source": "MirClient/Actor.pas:1671-1672,2885-2911,2925-2939,2982-2996,3007-3011",
+      "rule": "默认 m_nStruckSound 为 s_struck_body_longstick；人形被击时按被击者衣服和攻击者武器选身体/护甲受击声；非人形被击时按攻击者武器选身体受击声；公共分支只在人形攻击者时按攻击者武器选 m_nStruckWeaponSound；RunSound 按武器受击、身体/护甲受击、叫声顺序播放。"
+    }
+  ],
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/World/ActorMarker.cs",
+      "summary": "新增 LastHiterCode 和 LastMagicStruckSound，保留旧 SM_STRUCK 包体中的攻击者和魔法受击标记。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyActorStruck 从 MessageBodyWL.Tag1/Tag2 写入 ActorMarker 和本次 sfxActor。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyActorSoundRules.cs",
+      "summary": "新增 ResolveHumanStruckSoundCues、ResolveMonsterStruckSoundCues、ResolveMerchantStruckSoundCues 和受击武器/身体/护甲映射函数。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryPlayStruckSfx 改为按 LastHiterCode 查当前攻击者，并执行 LegacyActorSoundRules 返回的三段受击 cue；商人分支按旧默认不播放叫声。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyStruckSoundCuesFollowOldActorHiterRules，覆盖人形护甲受击、魔法受击默认兜底、怪物/商人受击和 SM_STRUCK 字段保留。"
+    }
+  ],
+  "newRules": {
+    "packetFields": {
+      "lastHiterCode": "MessageBodyWL.Tag1 / old wl.lTag1",
+      "lastMagicStruckSound": "MessageBodyWL.Tag2 / old wl.lTag2"
+    },
+    "playOrder": ["struckWeaponSound", "bodyOrArmorStruckSound", "screamSound"],
+    "humanDefender": {
+      "armorDressFormula": "defenderDress / 2 == 3",
+      "scream": { "male": 138, "female": 139 },
+      "fallbackBodySound": 72,
+      "notedOldQuirk": "公共 m_nStruckWeaponSound 分支对攻击者武器使用 (m_btWeapon div 2) div 2。"
+    },
+    "monsterDefender": {
+      "screamFormula": "ResolveMonsterSoundBaseId(appearance) + 4",
+      "fallbackBodySound": 72
+    },
+    "merchantDefender": {
+      "scream": "none",
+      "bodyRules": "复用非人形身体受击规则；无可解析人形攻击者或魔法受击时回退 s_struck_body_longstick。"
+    }
+  },
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": ["LegacyStruckSoundCuesFollowOldActorHiterRules"],
+    "expectedPassedChecks": 222
+  },
+  "notCompleted": [
+    "AxeMon.pas、HerbActor.pas、HumanActor.pas 的特殊 Actor 类、特殊 appearance、随机叫声和逐帧动作分支仍未完整迁移。",
+    "本轮只按当前 actor 表查 LastHiterCode；旧消息队列里 m_nHiterCode 与动作排队、攻击者消失、延迟动作的完整时序还未完全复刻。",
+    "完整魔法受击、特殊技能受击、死亡/复活/传送与完整 Actor 声音表仍未迁移完成。",
+    "旧 BASS 混音、重复播放刷新、最大通道数、距离衰减和文件缺失下载语义仍未完成对齐。"
+  ]
+}

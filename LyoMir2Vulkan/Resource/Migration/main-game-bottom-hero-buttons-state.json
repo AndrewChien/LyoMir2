@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏内底栏 DButtonRecallHero、DButtonHeroState、DButtonHeroBag 的旧资源、坐标、g_boHero 显隐、提示文本、TDButton 捕获释放时序、基础点击动作、打开条件和 csNorm 点击音。",
+  "status": "main_game_bottom_hero_buttons_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "继续补齐 Legacy UI 控件框架和 Vulkan 绘制语义，让窗口逐步脱离 Main.cs 临时自绘。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。"
+    ],
+    "checked": false,
+    "reason": "当前只覆盖 DButtonRecallHero/DButtonHeroState/DButtonHeroBag 的阶段绘制、提示、TDButton 基础 MouseDown/Move/Up 捕获释放、基础点击入口、旧打开条件和底栏按钮 csNorm 点击音；完整 TDButton 控件树、透明像素命中、独立 DHeroItemBag 旧窗口、英雄状态/包裹窗口内部按钮点击音审计和截图级像素对齐仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2542-2550",
+      "summary": "DButtonRecallHero/DButtonHeroState/DButtonHeroBag 使用 WMain3[372..374]；召唤按钮 Left=SCREENWIDTH-162 Top=109，后续按钮按前一按钮 Width+6/+7 串接，Top=108。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16420-16425",
+      "summary": "DBotMouseMove 提示文本为 召唤英雄、英雄状态(N)、英雄包裹(B)，使用普通按钮提示方向。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16533-16544",
+      "summary": "DButtonRecallHeroDirectPaint 仅在 Downed=True 时绘制 FaceIndex，没有 FaceIndex+1 独立 down 图。"
+    },
+    {
+      "source": "MirClient/FState.dfm",
+      "lines": "binary DFM",
+      "summary": "DButtonRecallHero/DButtonHeroState/DButtonHeroBag 均为 ClickCount=csNorm 且 OnClickSound=DLoginNewClickSound；旧 TDButton.MouseUp 在 OnClick 业务前触发点击音。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "17737-17790",
+      "summary": "DButtonRecallHeroClick 设置 g_pbRecallHero 后调用 ClientCallHero；500ms 门控；无英雄发 CM_RECALLHERO，有英雄发 CM_UNRECALLHERO，并构造旧校验正文。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "17778-17802,18382-18402",
+      "summary": "ClientHeroState/ClientHeroBag 要求 g_Myself、m_HeroObject 和 g_boHero，按钮点击分别打开英雄状态和英雄包裹。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "9657-9671",
+      "summary": "SM_SERVERCONFIG2 中 g_boHero 控制三枚英雄按钮可见/隐藏。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1495-1558",
+      "summary": "TDButton.MouseDown 150ms 内不捕获且不置 Downed；MouseMove 离开/移回更新 Downed；MouseUp 仍在同一按钮内才触发点击。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "2653-2661",
+      "summary": "B 键调用英雄包裹入口，N 键调用英雄状态入口，Alt+B 只查询英雄包裹。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroBottomButtonRules.cs",
+      "summary": "新增英雄底栏按钮规则，固化 WMain3[372..374]、旧坐标/间距、g_boHero 显隐、点击动作、打开条件、150ms ClickInv、同按钮释放规则和 csNorm 点击音类别。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "扩展提示枚举和文本，接入 召唤英雄、英雄状态(N)、英雄包裹(B)，提示保持普通按钮 drawLeft=False。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "绘制英雄底栏按钮并保存热区；左键 MouseDown 预节流/捕获，MouseMove 更新 pressed，MouseUp 同按钮释放后先播放 csNorm 普通按钮音，再分别复用英雄召回/反召、英雄状态窗和英雄包视图路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展 LegacyHeroBottomButtonRulesFollowOldHeroButtons 和 LegacyHeroBottomButtonClickSoundsFollowOldHeroButtons，覆盖旧坐标、资源索引、显隐条件、点击动作、提示语义、150ms ClickInv、同按钮释放和 csNorm 点击音顺序边界。"
+    }
+  ],
+  "coveredState": [
+    "三枚按钮只在 _world.HeroEnabled 为真时绘制，对应旧 g_boHero。",
+    "绘制资源使用 WMain3[372]、WMain3[373]、WMain3[374]。",
+    "坐标使用旧 DBottom 局部位置：召唤 SCREENWIDTH-162,109，后续按实际贴图宽度 +6/+7 串接。",
+    "悬停提示使用旧文本，位置为按钮 Top-2，颜色 clBlack，drawUp=True，drawLeft=False。",
+    "召唤按钮在英雄系统开启且自己角色存在时可触发召回/反召；无英雄对象时发召回，有英雄对象时发反召。",
+    "召回/反召继续复用旧校验包和 500ms 门控。",
+    "三枚按钮点击必须 MouseUp 仍在同一按钮内才触发；150ms 内重复点击在 MouseDown 阶段按旧 ClickInv 预节流，不捕获也不执行业务。",
+    "三枚按钮成功 MouseUp 后按旧 ClickCount=csNorm 播放普通按钮音；声音在业务动作前触发，因此英雄状态/包裹按钮即使因无英雄对象而不打开窗口，按钮释放本身仍有旧点击音。",
+    "英雄状态和英雄包裹入口要求自己角色、英雄对象和英雄系统均有效。",
+    "英雄状态按钮复用现有 DHStateWin 阶段窗口。",
+    "英雄包裹按钮复用现有英雄包视图和 CM_QUERYHEROBAGITEMS 查询节流。"
+  ],
+  "notCompleted": [
+    "完整旧 TDButton 控件树、透明像素真实命中、hover/disabled 全状态和完整遮挡冒泡尚未迁移。",
+    "当前英雄包裹入口复用新端合并包裹视图，尚未恢复旧独立 DHeroItemBag 窗口、与主包裹并排重排和完整 TDGrid 事件。",
+    "英雄状态窗、英雄包裹、英雄装备拖拽、英雄纸娃娃、内功态和他人状态窗仍是阶段迁移，未达到截图级完整对齐。",
+    "英雄状态窗、英雄包裹窗内部按钮的 csStone/csGlass/csNorm/csNone 分类和全窗口点击音审计仍未完整迁移。",
+    "主 HUD 底栏整体控件树、头像、PK/安全区、状态图标、快捷栏、聊天输入框、遮挡冒泡和完整提示框绘制仍未完成。"
+  ],
+  "verified": [
+    "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release，397 项 PASS",
+    "dotnet build LyoMir2Client.sln -c Release，0 错误"
+  ]
+}

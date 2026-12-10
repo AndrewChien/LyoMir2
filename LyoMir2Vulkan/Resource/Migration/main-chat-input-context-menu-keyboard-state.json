@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:/DotnetGames/LyoMir2/00-OldClient禁止修改/Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码只读核对。",
+  "scope": "补齐聊天输入右键编辑菜单的旧 TDHint 键盘选择、Enter 执行和 Esc 关闭桥接。",
+  "status": "main_chat_input_context_menu_keyboard_complete",
+  "todoStatus": {
+    "rootPlanItems": [
+      "聊天右键菜单键盘选择、Enter 执行、Esc 关闭按旧 Hint 菜单补齐。"
+    ],
+    "checked": true,
+    "reason": "聊天右键菜单 MirLegacyHint 已作为 DEdChat 的真实子控件挂载，显示坐标按父输入框本地坐标保存且 DirectPaint 仍输出 surface 坐标；方向键/PageUp/PageDown 通过 MirLegacyUiManager 在父输入框持焦时分发到 Hint，Enter 继续走 Hint.ActivateSelected 执行旧编辑命令，Esc 由宿主 ClearChatInputContextMenu 关闭并回焦聊天 IME 代理。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "1817-1900",
+      "summary": "TDHint.MouseUp 对禁用项只消费事件不执行命令；有效项执行父 TDxCustomEdit 命令、触发 ChangeSelected 并隐藏。TDHint.KeyDown 处理 PageUp/PageDown/Up/Down 调整 FSelected。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "23740-23824",
+      "summary": "旧右键菜单弹出时把 DxHint.ParentControl 指向当前编辑框，并通过 dp.AddChild(DxHint) 挂入编辑框子控件树，坐标使用相对父控件的 Left/Top。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "聊天 Legacy UI 初始化改为 edit.AddChild(contextMenuHint)；ShowChatInputContextMenu 将屏幕菜单位置换算成 DEdChat 本地坐标，同时保留 ParentControl 指向 _chatLegacyEdit。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryHandleChatInputContextMenuKeyDown 在方向键/PageUp/PageDown 时先确保 Legacy 焦点为 DEdChat，再经 MirLegacyUiManager.KeyDown 分发；Enter 执行 Hint.ActivateSelected，Esc 清空菜单并 TryRefocusActiveChatIme。"
+    },
+    {
+      "file": "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+      "summary": "MirLegacyHint.KeyDown 允许 ParentControl 持焦时消费键盘选择，匹配旧 Hint 作为编辑框子控件但焦点留在父编辑框的路径。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展聊天右键菜单测试，覆盖 Hint 是 DEdChat 子控件、DirectPaint surface 坐标不偏移、父编辑框持焦时方向键选择、禁用项 Enter 不关闭以及有效项 Enter 执行旧编辑命令。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "勾选聊天右键菜单键盘选择、Enter 执行、Esc 关闭待办；未完成的 Legacy UI 框架项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "聊天右键菜单在 Legacy 控件树中恢复为 DEdChat 的真实 MirLegacyHint 子控件。",
+    "菜单绘制和命中仍以 surface 坐标输出，显示位置切到父输入框本地坐标后不产生偏移。",
+    "Up/Down/PageUp/PageDown 在 DEdChat 持焦时经 MirLegacyUiManager 进入 Hint.KeyDown。",
+    "Enter 对禁用项只消费并保持菜单打开，对有效项执行 Cut/Copy/Paste/Backspace/SelectAll 等旧 TDHint 编辑命令后关闭。",
+    "Esc 关闭聊天右键菜单、清空选中/按下状态，并把焦点交回聊天 IME 代理。"
+  ],
+  "notCompleted": [
+    "E 组 MirLegacyHint/ListBox 键盘选择是否需要循环仍按独立待办跟踪，本次未改变旧边界行为。",
+    "市场查找框右键菜单键盘路径不属于本条聊天输入待办，本次未扩大迁移范围。",
+    "MirLegacyTextEdit 的纯 Legacy IME 前文本输入、密码、NumberOnly、HotKey 完整迁移仍由 E 组待办跟踪。"
+  ],
+  "verification": {
+    "gitDiffCheck": "passed",
+    "jsonParse": "passed",
+    "legacyUiTests": "passed",
+    "fullBuild": "passed"
+  }
+}

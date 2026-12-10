@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移死亡 Actor 与旧 m_boVisible/m_boHoldPlace 不参与活体目标规则：TargetingSystem 的点击选择、当前选中目标复验、附近循环目标，BasicHitSystem 的基础攻击前方/两格目标存在判定，独立 NPC 点击候选，鼠标行走/跑步阻挡跳过死亡、隐藏和不占位 Actor，并补挂机当前目标失效时清理 g_APTagget/HUD 残留、施法目标失效时清理 g_MagicTarget 边界，以及普通鼠标 hover 焦点与 live-only 点击/攻击的阶段性分离。",
+  "status": "actor_dead_target_selection_holdplace_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "死亡 Actor 命中选择：按旧 GetXYHuman/FindActor 的 not m_boDeath 条件，尸体不再抢活体点击、魔法锁定和名字板 hover。"
+    ],
+    "checked": false,
+    "reason": "当前阶段覆盖新端 TargetingSystem 的点击候选、当前选中目标复验、附近循环目标、普通 hover 焦点候选、独立 NPC 点击候选、BasicHitSystem 的基础攻击目标存在判定、挂机当前目标死亡/隐藏/删除后的目标与 HUD 清理，以及施法取目标时对死亡、隐藏、不占位、商人和摆摊人形的旧端清理边界；旧端 tooltip、完整 g_FocusCret/g_TargetCret/g_MagicLockActor 状态机和像素级 CheckSelect 仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/PlayScn.pas:2968-3008",
+      "rule": "GetCharacter/GetAttackFocusCharacter 在 liveonly=True 时要求 not a.m_boDeath，并且要求 m_boHoldPlace 与 m_boVisible。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3138-3182",
+      "rule": "CrashMan、GetXYHuman 一类格子命中路径都要求 actor m_boVisible、m_boHoldPlace 且 not m_boDeath。"
+    },
+    {
+      "source": "MirClient/HerbActor.pas:415-448",
+      "rule": "TCastleDoor 在关闭方向或 SM_DIGDOWN 时设置 m_boHoldPlace=True，打开方向设置 m_boHoldPlace=False。"
+    },
+    {
+      "source": "MirClient/HerbActor.pas:476-481",
+      "rule": "TCastleDoor.ActionEnded 在 SM_DIGUP 打开动作完成后把 m_boHoldPlace 置 False。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:3310-3321",
+      "rule": "魔法锁定使用 g_FocusCret 前检查 not g_FocusCret.m_boDeath；g_MagicTarget 死亡、商人或无效时置 nil。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:5929-5935",
+      "rule": "目标攻击前要求 not g_TargetCret.m_boDeath 且 IsValidActor。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:5527-5608",
+      "rule": "左键业务点击通过 GetAttackFocusCharacter(..., liveonly=True) 取得目标；商人和摆摊 NPC 的 CM_CLICKNPC 也来自该 live-only 目标。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:4660-4685",
+      "rule": "FormMouseMove 通过 GetAttackFocusCharacter(..., liveonly=False) 更新 g_FocusCret，鼠标 hover 可解析死亡 Actor，后续 DrawScreen 再按隐藏尸体和 m_boItemExplore 决定是否绘制焦点名字。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas:1161-1180",
+      "rule": "g_FocusCret 的普通名字绘制会跳过隐藏尸体普通怪物，但 m_boItemExplore 且非 skeleton 的死亡 Actor 显示“(可探索)”焦点名字。"
+    },
+    {
+      "source": "MirClient/HeroActor.pas:491-503",
+      "rule": "GetAutoPalyStation 在当前 g_APTagget 被删除或死亡时立即置 nil，后续不再沿用旧怪物目标。"
+    },
+    {
+      "source": "MirClient/HeroActor.pas:736",
+      "rule": "HeroAttackTagget 在 g_APTagget 为 nil 或目标死亡时直接退出，不继续攻击或刷新怪物目标提示。"
+    }
+  ],
+  "implemented": [
+    "新增 LegacyActorTargetRules 统一封装非自己、非隐藏、非死亡动作/死亡血量的活体目标判定。",
+    "TargetingSystem.TrySelectAt 复用 LegacyActorTargetRules 过滤死亡 Actor，避免尸体抢活体点击候选。",
+    "TargetingSystem.TryGetSelectedTarget 在已选目标死亡、进入 SM_DEATH/SM_NOWDEATH/SM_SKELETON 或 HP 归零时清空选中目标。",
+    "TargetingSystem.TryCycleTargetNearby 复用同一活体过滤，并保留原有商人排除逻辑。",
+    "BasicHitSystem 的前方/两格 HasLiveTargetAt 判定复用同一活体规则，避免尸体触发 CM_FIREHIT/CM_POWERHIT/CM_LONGHIT 的目标存在条件。",
+    "ActorMarker 增加 Visible/HoldPlace 镜像字段，LegacyActorOccupancyRules 接入 TCastleDoor race 99 的关闭、打开、SM_DIGDOWN 和 SM_DIGUP 动作结束占位规则。",
+    "LegacyActorTargetRules 统一要求 Visible && HoldPlace，使点击选择、基础攻击目标存在和鼠标行走/跑步阻挡共享旧端 m_boVisible/m_boHoldPlace 过滤。",
+    "AutoPlayTargetRules.FromActorMarker 将 Visible 映射为 Visible && HoldPlace，避免挂机目标快照复用不占位 Actor。",
+    "AutoPlayTargetRules 新增 ShouldClearCurrentTarget，复刻旧 GetAutoPalyStation 对当前 g_APTagget 不存在、死亡、不可见/不占位或删除状态的清理边界。",
+    "Main.TryResolveAutoPlayTarget 在当前挂机目标失效时清 _autoPlayTargetRecogId、目标移动尝试状态和旧挂机 HUD 文本，避免死亡/隐藏目标残留为攻击提示。",
+    "LegacyActorTargetRules 新增 IsSpellTargetCandidate，复刻旧 UseMagic 对 g_MagicTarget 死亡、隐藏、不占位、商人和摆摊人形目标的清理边界。",
+    "SpellCastSystem.TryCastMagic 在发送 CM_SPELL 前复验 IsSpellTargetCandidate，保留商人可点击但不能作为施法 actor target 的旧端差异。",
+    "LegacyActorTargetRules 新增 IsHoverFocusCandidate，表达旧 FormMouseMove liveonly=False 的普通 hover 焦点候选边界：非自己、非隐藏、可见且占位，但不把死亡状态作为候选剔除条件。",
+    "TargetingSystem 新增 TryGetHoverFocusAt，作为只读 hover 焦点查询，不写入 SelectedRecogId；同格同时存在活体和尸体时优先活体，避免尸体抢活体 hover 名字。",
+    "Main 主渲染循环使用最后鼠标地图格解析 hover 焦点名字和亮显，地图区域外或无 hover 目标时回退已选中目标；点击、攻击、施法仍继续使用 live-only 选中目标。",
+    "MirWorldState.Tick 在 SM_DIGUP 动作真正结束后释放城门 HoldPlace，避免开门动作未播完时提前穿门。",
+    "Main 绘制选中高亮和焦点名字前通过 TargetingSystem.TryGetSelectedTarget 复验旧端 live/visible/hold-place 目标，死亡、隐藏或不占位目标不会继续高亮。",
+    "MerchantDialogSystem 的独立 NPC 点击候选复用 LegacyActorTargetRules，避免死亡、隐藏或不占位商人抢先触发 CM_CLICKNPC。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyTargetingSkipsDeadActors",
+      "LegacyBasicHitTargetCheckSkipsDeadActors",
+      "LegacyActorHoldPlaceFiltersVisibleTargets",
+      "LegacyRuntimeTargetLiveGateFollowsOldFocusChecks",
+      "LegacyMerchantNpcPickSkipsInvalidFocusActors"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "新端已阶段拆出普通 hover 焦点与 live-only 点击/攻击分支，但仍未复刻旧 CheckSelect 像素级命中、GetAttackFocusCharacter 的宽高 fallback 选择区和全部 UI 遮挡事件顺序。",
+    "旧端 g_FocusCret/g_TargetCret/g_MagicLockActor 的完整状态机尚未拆分复刻；本轮只覆盖新端现有选中目标进入 CM_SPELL 前的目标复验。",
+    "完整 m_boVisible 仍只保留模型字段；旧端 LoadSurface 资源缺失导致 m_boVisible=False 的全资源判定尚未迁移。",
+    "m_boHoldPlace 当前覆盖 TCastleDoor race 99；其它特殊 Actor 类如果还有运行时占位差异，仍需逐类核对。",
+    "尸体 hover 文本已覆盖可探索焦点名字子集；隐藏后 free-list 尸体 marker、绘制层命中顺序和截图级 hover 验证仍按现有新端模型处理。",
+    "英雄攻击目标、普通自动攻击 g_TargetCret 和完整魔法锁定锁存/续锁逻辑仍需继续按旧状态机拆分迁移。"
+  ]
+}

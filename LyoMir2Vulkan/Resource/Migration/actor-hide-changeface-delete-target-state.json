@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-06-07",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移普通隐藏中的 m_nWaitForRecogId 提前退出，以及 DeleteActor/CleanObjects 对新端可映射目标选择状态的清理子集。",
+  "status": "actor_hide_changeface_delete_target_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成地图、角色、怪物、特效、灯光、音效的源码规则覆盖和时序语义修正。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 pending change-face 状态下 SM_HIDE 不删除 actor、idle 后继续改脸，以及真正删除/清对象时清新端选中目标和自动攻击目标；m_boDelActionAfterFinished 可证明子集已由后续 actor-hide-delete-after-action-state 阶段覆盖，g_FreeActorList/m_dwDeleteTime 的可映射释放池子集已由后续 actor-free-list-delete-time-state 阶段覆盖，但完整 DeleteActor 副作用、其它特殊 Actor 类和尸体 TTL 仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/ClMain.pas:10306-10318",
+      "rule": "SM_CHANGEFACE 设置 Actor.m_nWaitForRecogId、等待 Feature/Status 并 AddChangeFace。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:1154-1163",
+      "rule": "actor idle 后把 m_nWaitForRecogId 转成 NewActor，并把旧 actor 标记为待删。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3641-3645",
+      "rule": "SM_HIDE 找到 actor 后，m_boDelActionAfterFinished 或 m_nWaitForRecogId<>0 时直接 Exit。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:3479-3506",
+      "rule": "DeleteActor 命中 actor 时清 g_TargetCret/g_FocusCret/g_MagicTarget，再处理英雄/召唤物保护和 free list。"
+    },
+    {
+      "source": "MirClient/PlayScn.pas:548-562",
+      "rule": "CleanObjects 清理后把 g_TargetCret/g_FocusCret/g_MagicTarget 置空。"
+    },
+    {
+      "source": "MirClient/ClMain.pas:13822-13827",
+      "rule": "g_FreeActorList 中 actor 超过 60 秒才真正 Free。"
+    }
+  ],
+  "implemented": [
+    "MirWorldState.ApplyActorHide 返回是否真正删除 actor。",
+    "ApplyActorHide 在 actor 存在且存在 pending change-face 时提前退出，保留 queued change-face。",
+    "普通隐藏只有旧端会进入 DeleteActor 的路径才触发新端映射的 onHideActor/onActorDeleted。",
+    "SM_HIDE 在 pending change-face 早退时不触发 onHideActor、不清运行时目标引用、不删除 actor。",
+    "TargetingSystem 新增 ClearIfSelected，用于按 actor id 清当前选中目标。",
+    "Main 在 actor 真正删除后清选中目标和匹配的自动攻击目标；SM_CLEAROBJECTS 后清选中目标和自动攻击目标。",
+    "新增 legacy 行为测试覆盖 pending change-face hide 退出不会触发消息层隐藏副作用、idle 后继续改脸和普通 DeleteActor 清选中目标。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "added": [
+      "LegacyHideWaitsForChangeFaceRecogId",
+      "LegacyDeleteActorClearsSelectedTarget"
+    ],
+    "expectedPassedChecks": 650
+  },
+  "notCompleted": [
+    "m_boDelActionAfterFinished 对隐藏消息的提前退出已由后续 actor-hide-delete-after-action-state 阶段覆盖可证明子集；其它特殊 Actor 类仍未完整迁移。",
+    "AddChangeFace/DelChangeFace 全局列表和所有 UI/渲染副作用未完整复刻。",
+    "DeleteActor 只清理新端可映射的选中目标和自动攻击目标；ActorMarker.MagicTarget/LastHiterCode 引用清理由 actor-delete-target-reference-state 覆盖可验证子集，完整 g_TargetCret/g_FocusCret、焦点高亮、tooltip 和施法链仍未完整拆分复刻。",
+    "m_dwDeleteTime、g_FreeActorList 和 60 秒延迟释放池的可映射删除快照保留已由后续 actor-free-list-delete-time-state 阶段覆盖；完整 Delphi 对象指针身份、CleanObjects 直接 Free 和 TActor.Free 资源释放副作用仍未复刻。",
+    "完整尸体保留、隐藏消息后的清理 TTL、死亡动画结束后删除时序和服务端交错仍未完成。"
+  ]
+}

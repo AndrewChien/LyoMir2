@@ -1,0 +1,177 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "停用 MirClient/Main.cs 中经典主背包 DItemBag 与英雄背包 DHeroItemBag 的背景和按钮资源缺失 _whiteTexture fallback，并阶段性迁移主背包 DRefineItem/DRefurbishItem、主/英雄背包 DCloseBag/DCloseHeroBag 的旧 TDButton 按下态、释放触发和 ClickInv 150ms 节流、DBGameGold 的鼠标捕获/释放消费事件顺序和 ClickInv 150ms 节流，以及 DHeroItemBagDirectPaint 的固定刷新提示；后续阶段已接入 DRefurbishItem 的 Button_baoguo 客户端可见门控。",
+  "status": "main_bag_classic_window_selfdraw_removed_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有资源选择规则优先按旧客户端源码引用 WIL/WIS/WZL/PackData/PNG/Light，不允许在旧源码已有资源索引、坐标或状态规则时用 C# 临时绘制替代窗口背景、按钮、边框、槽位、页签、滚动条、提示框底图。",
+      "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+      "基于旧客户端/服务端源码实现背包窗口：主背包、英雄背包、格子、金币/负重、整理/精炼入口、拖拽、使用、丢弃、拆分、仓库/交易/摆摊联动。"
+    ],
+    "checked": false,
+    "reason": "当前只停用经典背包背景和 DRefineItem/DRefurbishItem 资源缺失时的临时 fallback，并阶段性覆盖 DRefineItem/DRefurbishItem 的 down 态、MouseUp 同区域触发、150ms ClickInv、DRefurbishItem 的 CM_QUERYBAGITEMS 刷新协议和 Button_baoguo 客户端可见门控、DCloseBag/DCloseHeroBag 的 WMain[371] 按下态叠绘、MouseUp 同区域关闭和 150ms ClickInv、DBGameGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv，以及英雄背包 ALT+B 刷新英雄包裹固定提示；旧控件树、格子、拖拽、物品操作、按钮 hover/disabled/透明命中、点击音和窗口联动仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawInGameUi 不再在经典背包旧贴图分支前要求 _whiteTexture；TryDrawClassicBagUi 只在 WMain2[180] 或 WMain3[375] 背景可用时绘制经典背包；背景缺失时清空热区并阻断通用自绘背包 fallback；WMain2[183] 与 WMain[1614] 缺失时不建立按钮热区。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicBagButton 捕获/按下状态；DRefineItem 按下态优先绘制 WMain2[184]，DRefurbishItem 按下态优先绘制 WMain[1615]，MouseUp 同区域后才执行精炼窗口切换或背包刷新协议。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicBagCloseButton 捕获/按下状态；DCloseBag/DCloseHeroBag 按下时叠绘 WMain[371]，MouseUp 同区域后才执行对应背包关闭清理链。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DRefurbishItem 不再本地压缩背包，改为专用 3 秒节流发送 CM_QUERYBAGITEMS，Recog=0；主/英雄背包视图切换或资源缺失时同步清空旧按钮与金币热区。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续阶段按 ClientConf.Button_baoguo/g_Button_baoguo 门控 DRefurbishItem；显式 false 时不绘制、不建热区并清理旧按钮捕获状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "将 DBGameGold 纳入经典背包按钮捕获链，MouseUp 同区域只消费事件；旧 WMain2[182] 不可用时清空对应捕获状态。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "为 DGold、DRefineItem、DRefurbishItem、DBGameGold、DCloseBag 和 DCloseHeroBag 分别保存 ClickInv，按旧 150ms 规则在 MouseDown/MouseUp 阶段节流。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "英雄背包背景 WMain3[375] 成功绘制后按旧坐标输出 ALT+B 刷新英雄包裹。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充经典背包窗口 fallback 停用范围和未完成边界，保持待办未勾选。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "补充 DItemBag/DHeroItemBag 资源选择规则阶段落地项，并更新当前 _whiteTexture 计数。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "补充 DItemBag/DHeroItemBag 资源选择规则阶段落地项，并更新当前 _whiteTexture 计数。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2345-2348",
+      "rules": [
+        "DItemBag.SetImgIndex(g_WMain2Images, 180)",
+        "DItemBag.Left=0 Top=60"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 只在 WMain2[180] 可用时绘制主背包背景，资源缺失时不显示临时窗口并清空主背包热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2365-2369",
+      "rules": [
+        "DRefineItem.SetImgIndex(g_WMain2Images, 183)",
+        "DRefineItem.Left=299 Top=212 Width=32 Height=32"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 常态使用 WMain2[183]，按下态优先使用 WMain2[184]，资源缺失时跳过并清空 _bagRecycleRect；MouseUp 同区域后切换 DWRefine 阶段窗口。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2371-2373",
+      "rules": [
+        "DRefurbishItem.SetImgIndex(g_WMainImages, 1614)",
+        "DRefurbishItem.Left=238 Top=260"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 常态使用 WMain[1614]，按下态优先使用 WMain[1615]，资源缺失或 Button_baoguo=false 时跳过并清空 _bagArrangeRect；MouseUp 同区域后使用专用 3 秒节流发送 CM_QUERYBAGITEMS，Recog=0。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2375-2383,11097-11113,18387-18390",
+      "rules": [
+        "DCloseBag.SetImgIndex(g_WMainImages, 371) Left=336 Top=59 Width=14 Height=20",
+        "DCloseHeroBag.SetImgIndex(g_WMainImages, 371) Left=208 Top=0 Width=14 Height=20"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 保留主背包与英雄背包关闭热区，常态不额外叠绘关闭贴图，按下态叠绘 WMain[371]；MouseUp 同区域后才关闭对应背包。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2360-2363,22068-22072",
+      "rules": [
+        "DBGameGold.SetImgIndex(g_WMain2Images, 182) Left=218 Top=207。",
+        "DBGameGoldMouseMove 设置 g_showgamegoldinfo=True。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 继续只绘制 WMain2[182]，并阶段接入 MouseDown 捕获、MouseMove 离开/移回和 MouseUp 同区域消费事件。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2391-2393",
+      "rules": [
+        "DHeroItemBag.SetImgIndex(g_WMain3Images, 375)",
+        "DHeroItemBag.Left=28 Top=100"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 只在 WMain3[375] 可用时绘制英雄背包背景，资源缺失时不显示临时窗口并清空英雄背包热区。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "17796-17838",
+      "rules": [
+        "DHeroItemBagDirectPaint 在背景贴图可用时输出 ALT+B 刷新英雄包裹。",
+        "提示坐标为 Left+13, Top+d.Height-54，颜色 clWhite。"
+      ],
+      "newImplementation": "Main.TryDrawClassicBagUi 在 heroRect.Left+13、heroRect.Top+heroH-54 输出同一文本和白色。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1560",
+      "rules": [
+        "TDButton.MouseDown 在 InRange 且未禁用时设置 Downed=True 并捕获鼠标。",
+        "TDButton.MouseMove 在捕获状态下按 InRange 更新 Downed。",
+        "TDButton.MouseUp 只有 Downed 且仍 InRange 时触发 OnClick。"
+      ],
+      "newImplementation": "Main.HandleRenderControlMouseDown/Move/Up 通过 _classicBagButtonCaptured/_classicBagButtonPressed 阶段复刻 DRefineItem/DRefurbishItem 和 DBGameGold，通过 _classicBagCloseButtonCaptured/_classicBagCloseButtonPressed 阶段复刻 DCloseBag/DCloseHeroBag 的按下和释放触发。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "rules": [
+        "TDButton.MouseDown 和 MouseUp 都按 ClickInv 做 150ms 节流。"
+      ],
+      "newImplementation": "经典背包手写按钮分别保存 ClickInv；冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同按钮区域清空冷却且不触发业务。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21639-21651",
+      "rules": [
+        "DRefineItemClick 切换 DWRefine.Visible，关闭时调用 DBRefineCloseClick。",
+        "DRefurbishItemClick 在 GetTickCount - m_dwSendMessageTick > 3000 时发送 CM_QUERYBAGITEMS，Recog=0。"
+      ],
+      "newImplementation": "Main.TryReleaseClassicBagButton 在 MouseUp 仍位于原按钮热区时执行对应业务；刷新按钮不再执行本地背包压缩。"
+    }
+  ],
+  "stoppedSelfDrawPaths": [
+    "主背包背景不再在 WMain2[180] 缺失时使用 _whiteTexture 绘制深色矩形窗口。",
+    "英雄背包背景不再在 WMain3[375] 缺失时使用 _whiteTexture 绘制深色矩形窗口。",
+    "经典背包旧贴图分支不再因为 _whiteTexture 为空而提前退出。",
+    "主背包和英雄背包背景资源缺失时返回已处理，阻止后续通用 C# 背包面板 fallback。",
+    "DRefineItem 缺失时不再绘制 _whiteTexture 32x32 占位块，也不建立精炼入口点击热区。",
+    "DRefurbishItem 缺失时不再绘制 _whiteTexture 68x23 占位块和整理文字，也不建立整理点击热区。",
+    "DRefineItem/DRefurbishItem 按下态资源缺失时不绘制 _whiteTexture 替代按钮，只回退常态贴图。",
+    "DRefurbishItem 不再用新端本地压缩背包替代旧端刷新协议。",
+    "DBGameGold 不使用旧源码未证实的 FaceIndex+1 按下态，也不建立资源缺失时的不可见按钮热区。"
+  ],
+  "remainingSelfDrawPaths": [
+    "物品图标资源缺失占位和拖拽物品白边已由后续记录阶段停用，但完整 TDGrid 绘制、选中、拖拽和提示状态仍未完成。",
+    "部分物品状态显示仍有旧端 FillRectAlpha 等价的 _whiteTexture 遮罩绘制，需要逐项区分状态叠加与资源缺失 fallback。",
+    "主背包格子、英雄背包格子、金币/负重、底部说明区仍未完成旧 DItemBagDirectPaint / DHeroItemBagDirectPaint 全量迁移；英雄背包固定刷新提示已阶段覆盖。",
+    "DRefineItem、DRefurbishItem、DCloseBag 与 DCloseHeroBag 已阶段接入旧 TDButton 的 down 态、MouseMove 离开/移回、MouseUp 同区域触发和 150ms ClickInv；DBGameGold 已阶段接入 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv；hover、disabled、点击音类别和透明真实命中仍未完整迁移。",
+    "背包与仓库、交易、摆摊、寄售、装备、英雄交换、拆分、丢弃、使用等事件链仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDWindow/TDButton/TDGrid 控件树。",
+    "Main.cs 仍有其它窗口背景、按钮、槽位、页签、滚动条、语音气泡和资源缺失兜底临时绘制路径，因此根计划保持未勾选。"
+  ]
+}

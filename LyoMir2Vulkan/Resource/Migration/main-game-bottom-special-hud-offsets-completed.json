@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-06-05",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "完成根计划项“英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标补齐旧偏移”：以旧 DBottomDirectPaint 为依据，收拢英雄能量、英雄荣耀、连击准备、龙影剑气和龙化/变身覆盖图的文本、图标、裁剪、闪烁和帧偏移，并接入 Main 的实际底栏绘制路径。",
+  "status": "main_game_bottom_special_hud_offsets_completed",
+  "todoStatus": {
+    "rootPlanItem": "英雄能量、荣耀、龙魂/变身等特殊 HUD 文本和图标补齐旧偏移。",
+    "checked": true,
+    "reason": "英雄能量 WMain[1127..1129]、荣耀 opUI[62] 与 TextOut、连击 WMain[1120/1121..1126]、龙影剑气 opUI[64/65]、龙化/变身 Magic10[240/260/280 + frame] 的旧偏移已由 Core 规则统一输出，并由 Main 消费。控件树、点击/提示和战斗状态机不属于本项偏移范围，保留后续待办。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2552-2557",
+      "summary": "DBHeroEnergy.Left=SCREENWIDTH-197、Top=86；DBHeroGlory.Left=SCREENWIDTH-79、Top=152。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8936-8966",
+      "summary": "SERIESSKILL=True 时英雄能量背景使用 WMain[1127]，填充使用 WMain[1128/1129]，填充位于 SCREENWIDTH-195、SCREENHEIGHT-131+rc.Top，并按英雄能量类型 0/1/2 处理常亮、400ms、150ms 闪烁。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8999-9005",
+      "summary": "英雄荣耀按钮使用 opUI[g_sGloryButton=62]，按钮位于 SCREENWIDTH-79、SCREENHEIGHT-99，点数 TextOut 位于 SCREENWIDTH-39、SCREENHEIGHT-95，0 值也绘制。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "9008-9023",
+      "summary": "连击准备 HUD 在 g_MagicList2.Count>0 时绘制 WMain[1120] 或 WMain[1119 + min(3, step)*2 + flash]，位置 SCREENWIDTH-195、SCREENHEIGHT-150，ready 闪烁间隔 350ms。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8886-8903",
+      "summary": "龙影剑气条使用 opUI[64/65]，绘制到 78、DBottom.Top+90，源矩形右侧裁 2 像素，填充从顶部裁剪。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8848-8858",
+      "summary": "龙化/变身覆盖图使用 Magic10[240+i]、[260+i]、[280+i] 三层 Blend，坐标分别为 37,btop+90、32,btop+90、-64,btop-10。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHeroHudRules.cs",
+      "summary": "固化英雄能量、荣耀和连击准备 HUD 的旧资源索引、偏移、裁剪和闪烁时序。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomVigourHudRules.cs",
+      "summary": "固化龙影剑气背景、填充、提示热区和裁剪公式。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomDragonTransformHudRules.cs",
+      "summary": "固化龙化/变身 Magic10 三层覆盖图的帧、偏移和严格大于 120ms 的帧推进。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomSpecialHudRules.cs",
+      "summary": "新增 LegacyBottomSpecialHudLayout 聚合输出，集中英雄能量、荣耀、连击、龙影剑气和龙化/变身覆盖图的旧偏移。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制路径改为消费 LegacyBottomSpecialHudLayout，避免特殊 HUD 偏移继续散落在 Main。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 LegacyBottomSpecialHudRulesAggregateOldOffsets，覆盖聚合布局的可见性门槛、文本、图标、裁剪和变身覆盖输出。"
+    }
+  ],
+  "coveredState": [
+    "英雄能量背景、填充图、填充裁剪、填充目标坐标和闪烁间隔按旧端锁定。",
+    "英雄荣耀按钮和荣耀文本偏移按旧端锁定，荣耀点 0 仍绘制。",
+    "连击准备图标可见性、默认/ready 图标索引、位置和 350ms 闪烁按旧端锁定。",
+    "龙影剑气背景与填充裁剪和位置按旧端锁定。",
+    "龙化/变身 Magic10 三层覆盖图偏移和帧推进按旧端锁定。",
+    "Main 实际底栏绘制路径消费 Core 聚合布局。"
+  ],
+  "notCompleted": [
+    "DBHeroEnergy、DBHeroGlory、DBVigour 的完整 Legacy 控件树、透明像素命中、父子冒泡和点击/提示业务仍归 Legacy UI 框架与按钮控件后续待办。",
+    "龙魂相关战斗状态机、服务端来源、actor 特效生命周期和其它非底栏偏移动作仍归地图/Actor/特效后续待办。",
+    "其它尚未列入本项的特殊状态图标和系统效果不因本项完成而视为完整迁移。"
+  ],
+  "verification": [
+    "dotnet run --project .\\MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+    "Get-Content .\\Resource\\Migration\\main-game-bottom-special-hud-offsets-completed.json -Encoding UTF8 | ConvertFrom-Json",
+    "git diff --check",
+    "dotnet build .\\LyoMir2Client.sln -c Release"
+  ]
+}

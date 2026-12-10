@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文档按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移经典交易窗口 SM_COUNTERITEMCHANGE 对交易中可重叠物数量的 g_boDealEnd 分支：确认前允许回落更新本方/远端交易数组并释放旧动作阻塞，确认后不改交易数组也不释放阻塞；后续远端数量回包更新后继续按旧 DDRGridGridPaint 规范化远端数组，数量归零时保留固定槽空洞。",
+  "status": "main_deal_window_classic_counter_change_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：本方/对方物品区、金币输入、锁定、确认、取消、远端添加/删除同步和音效触发。",
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 SM_COUNTERITEMCHANGE 的交易数组数量回落和 g_boDealEnd 屏蔽分支；完整交易窗口、完整 TDGrid/TDButton 控件树、旧 g_MovingItem.Index 精确来源、CancelItemMoving 全分支和完整提示/音效仍未迁移；已确认旧端无交易结束按钮禁用贴图规则。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient.Core/Messages/MirInventoryMessageHandlers.cs",
+      "summary": "为 SM_COUNTERITEMCHANGE 增加交易结束状态回调；确认前释放旧动作阻塞并允许更新交易数组，确认后屏蔽这两个分支。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "TryApplyCounterItemChange 增加 allowDealItems，未命中背包时按旧 ChangeItemCount 分支更新本方/远端交易可重叠物数量；远端数量更新后调用 NormalizeDealRemoteItems 清理重复项，后续固定槽记录已让远端数量归零清空固定槽但不压缩。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "向库存消息处理器传入 _legacyDealEndSent 和数量回包释放交易动作阻塞的回调。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充交易数量回包锁定分支阶段性迁移范围，保持交易窗口大项未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/ClMain.pas",
+      "lines": "10653-10660",
+      "rules": [
+        "SM_COUNTERITEMCHANGE 只有在 not g_boDealEnd 时把 g_dwDealActionTick 释放到当前 tick。",
+        "随后调用 ChangeItemCount。"
+      ],
+      "newImplementation": "MirInventoryMessageHandlers 只有 _legacyDealEndSent=false 时调用 onLegacyDealCounterActionReleased，然后调用 TryApplyCounterItemChange。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1970-1987",
+      "rules": [
+        "ChangeItemCount 背包/移动物未命中后，在 not g_boDealEnd 时继续检查 g_DealItems。",
+        "匹配同名、Overlap>0、MakeIndex 相同的交易物并更新 Dura。",
+        "Count<1 时清空该交易项。"
+      ],
+      "newImplementation": "MirWorldState.TryApplyCounterItemChange(... allowDealItems: true) 未命中背包后更新 _dealMyItems，count<1 时移除该项。"
+    },
+    {
+      "file": "MirClient/ClFunc.pas",
+      "lines": "1984-1998",
+      "rules": [
+        "ChangeItemCount 在 not g_boDealEnd 时继续检查 g_DealRemoteItems。",
+        "匹配同名、Overlap>0、MakeIndex 相同的远端交易物并更新 Dura。",
+        "Count < 1 时清空该交易项。"
+      ],
+      "newImplementation": "MirWorldState.TryApplyCounterItemChange(... allowDealItems: true) 继续更新固定 20 槽 _dealRemoteItems；数量归零时清空匹配槽但不压缩后续项。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13739-13751",
+      "rules": [
+        "DDRGridGridPaint 绘制前会合并同名可重叠远端项并清理同名同 MakeIndex 的非重叠重复项。"
+      ],
+      "newImplementation": "远端交易数量回包更新后调用 NormalizeDealRemoteItems，避免保留历史重复项。"
+    }
+  ],
+  "implementedStates": [
+    "SM_COUNTERITEMCHANGE 在确认交易前释放旧交易动作阻塞。",
+    "SM_COUNTERITEMCHANGE 在确认交易后不释放旧交易动作阻塞。",
+    "未确认交易结束且背包未命中时，本方交易可重叠物可按名称与 MakeIndex 更新数量。",
+    "未确认交易结束且背包未命中时，对方交易可重叠物可按名称与 MakeIndex 更新数量。",
+    "对方交易数量回包更新后会继续按旧绘制前规则清理远端数组重复项。",
+    "对方交易数量回包归零时会清空固定 20 槽中的匹配槽，并保留后续槽位位置。",
+    "确认交易后，数量回包不会修改本方或对方交易数组。"
+  ],
+  "remainingSelfDrawPaths": [
+    "pending rollback 已阶段接入发包前预清和失败恢复；旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支仍未完整迁移。",
+    "确认后的格子内容修改屏蔽状态、hover/down/点击音、透明真实命中仍未完整迁移。",
+    "旧 TDGrid/TDButton 完整控件树、完整提示系统和交易结束服务端时序仍需继续审查。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "本轮没有完整迁移旧 g_DealDlgItem 待确认状态。",
+    "本轮没有完整迁移旧 g_MovingItem.Index 精确来源与 CancelItemMoving 全分支。",
+    "本轮已确认旧端无交易结束按钮禁用贴图规则。"
+  ]
+}

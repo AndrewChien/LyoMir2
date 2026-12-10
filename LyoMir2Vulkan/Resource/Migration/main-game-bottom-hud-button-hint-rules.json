@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-05-31",
+  "updatedAt": "2026-06-03",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移底栏已映射按钮的 DBotMouseMove 鼠标提示文本、提示位置和部分小按钮旧 Top=104 坐标；本轮补入 DBotBelt 的 DFM 矩形与 物品快捷栏(R) 提示，并确认其旧 OnClick 绑定 DMyStateClick 但无 DBotBelt 分支；前序已接入 DButtonRecallHero/DButtonHeroState/DButtonHeroBag 英雄按钮提示、DBotLevelRank 入口、DBRefuseSay/Cry/Whisper/Guild 四个拒收按钮提示与 drawLeft=True、DBAotoSay/DBCommand 提示与 drawLeft=True、DBotPlusAbil 属性调整提示和 DBotGroup 左键开窗、右键开关行为。",
+  "status": "main_game_bottom_hud_button_hint_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完成主 HUD 底栏、头像、血蓝、经验、等级、PK/安全区、状态图标、快捷栏、聊天输入、聊天窗口、小地图入口的旧资源、坐标和状态。",
+      "对齐 HUD 文字：系统消息、屏幕中上/下消息、聊天消息、消息框正文、快捷栏数字、金币/货币、经验/血蓝、PK/安全区/状态图标文字。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖已绘制和已有点击入口的一批底栏按钮提示；后续已阶段接入四个拒收按钮、自动喊话、命令和英雄按钮提示，并核准 DBHideChat 旧默认隐藏边界，但完整 THintMgr、DBHideChat 完整控件树和主 HUD 控件树仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "16337-16432",
+      "summary": "DBotMouseMove 根据 Sender 分支设置底栏按钮提示文本；默认 ShowHint 使用按钮 Left、Top-2、clBlack、drawUp=True；DBAttackMode 使用 Left+88、Top-4、drawUp=False。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2479-2539",
+      "summary": "DMyState/DMyBag/DMyMagic/DOption、DButtonShop、DBAttackMode 和 DBMissionOpen 的旧资源索引与坐标。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2589-2627,16411-16412",
+      "summary": "DBotMiniMap/Trade/Guild/Group/Friend/Dare/PlusAbil/Store/Logout/Exit 的旧资源索引与底栏局部 Top=104 坐标；DBotPlusAbil 提示文本为 属性调整。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "2542-2550,16420-16425",
+      "summary": "DButtonRecallHero/DButtonHeroState/DButtonHeroBag 使用 WMain3[372..374]，坐标为 SCREENWIDTH-162 Top=109、后续按钮按 Width+6/+7 串接；DBotMouseMove 提示为 召唤英雄、英雄状态(N)、英雄包裹(B)。"
+    },
+    {
+      "source": "MirClient/FState.pas, MirClient/FState.dfm",
+      "lines": "9177-9197,16384-16390",
+      "summary": "DBotBelt 的提示文本为 物品快捷栏(R)；DFM 绑定 OnClick=DMyStateClick，但 DMyStateClick 旧源码没有 DBotBelt 分支，DFM 几何为 277,368,25,21。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomHudButtonHintRules.cs",
+      "summary": "新增并扩展底栏按钮提示规则类，集中保存已映射按钮的旧坐标、提示文本、普通提示位置和攻击模式特例；本轮补入 DBotBelt 的 DFM 矩形和 物品快捷栏(R) 提示，前序已接入 RecallHero/HeroState/HeroBag、DBRefuseSay/Cry/Whisper/Guild 和 DBAotoSay/DBCommand 提示；后续补入已迁移底栏按钮的旧 FaceIndex 命中资源映射。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyHeroBottomButtonRules.cs",
+      "summary": "新增英雄底栏按钮规则，固化 WMain3[372..374]、旧坐标/间距、g_boHero 显隐、点击动作和打开条件。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏绘制记录状态/背包/技能/声音按钮热区；小按钮绘制和点击兜底改用旧 Top=104；悬停时按规则调用 SetTooltip；本轮补入英雄按钮绘制/提示/点击入口。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增并扩展底栏按钮提示规则测试，覆盖坐标、边界、文本、聊天状态变化、DBAttackMode 特例、PlusAbil 属性调整提示、LevelRank 排行榜提示、DBRefuse 四按钮提示和英雄按钮普通提示。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加 P0 阶段记录，完整 HUD 大项保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "普通按钮提示位置为按钮 Left、Top-2，颜色 clBlack，drawUp=True，drawLeft=False。",
+    "DBAttackMode 提示为 左键切换，位置 Left+88、Top-4，drawUp=False。",
+    "DBChatStatus 根据 g_ChatStatusLarge 显示 显示聊天栏 或 隐藏聊天栏。",
+    "已映射提示覆盖商铺、攻击模式、聊天栏状态/大小、小地图、交易、物品快捷栏、任务、状态、背包、技能、声音、行会、组队、好友、聊天记录、排行榜、属性调整、摆摊、小退和退出。",
+    "DBotGroup 提示保持 组队控制(右键开关)，后续组队窗口阶段已接入左键切换 DGroupDlg、右键切换组队开关。",
+    "DBotLevelRank 提示保持 排行榜，本轮已接入 WMain3[460] 底栏绘制和左键打开/关闭 DWRank 阶段窗口。",
+    "DBRefuseSay/DBRefuseCry/DBRefuseWhisper/DBRefuseGuild 的提示文本已由后续阶段接入，拒收按钮提示使用 drawLeft=True。",
+    "DBAotoSay/DBCommand 的提示文本已由后续阶段接入，提示使用 drawLeft=True。",
+    "DButtonRecallHero/DButtonHeroState/DButtonHeroBag 的提示文本已由本轮阶段接入，提示使用普通按钮 drawLeft=False。",
+    "底栏小按钮绘制与点击兜底坐标使用旧 DBottom 局部 Top=104。",
+    "命中边界使用左上包含、右下排除。"
+  ],
+  "notCompleted": [
+    "DBAotoSay、DBCommand、DButtonRecallHero、DButtonHeroState、DButtonHeroBag 已阶段接入绘制、提示、点击和运行期子集；DBHideChat 已核准旧默认隐藏，尚未有完整旧控件树/绘制接入；DBRefuseSay/Whisper/Cry/Guild 只完成阶段绘制、提示、点击音和运行期门控连接，未进入完整旧 TDButton 控件树。",
+    "DBotBelt 已阶段固化 DFM 矩形、提示文本和旧点击空分支事实，但未接入完整 TDButton 绘制、透明命中和浮动 DBeltWindow 可视窗口；DBotLevelRank 已阶段接入提示、排行窗口入口和 WMain3[460] 透明像素命中，但完整 TDButton 状态仍未完成。",
+    "THintMgr/TDrawScreen.ShowHint 的背景、边框、彩色片段、淡入、裁剪和真实字体栅格仍未完整迁移。",
+    "主 HUD 底栏控件树、头像、PK/安全区、状态图标、快捷栏、聊天输入框、遮挡冒泡和全部旧按钮状态仍未完整迁移。",
+    "DBotGroup 在 LegacyBottomHudButtonHintRules 中仍存在 309 与旧 MShare.pas 299 的历史坐标差异，需后续统一底栏资源审计后再改。"
+  ]
+}

@@ -1,0 +1,34 @@
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>服务</th>
+                <th>来源</th>
+                <th>访问</th>
+                <th>节</th>
+                <th>键</th>
+                <th>类型</th>
+                <th>默认/写入</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    <td>@item.Service</td>
+                    <td class="code-cell">@item.SourcePath:@item.LineNumber</td>
+                    <td>@item.AccessKind</td>
+                    <td class="code-cell">@(item.Section ?? item.SectionExpression)</td>
+                    <td class="code-cell">@(item.Key ?? item.KeyExpression)</td>
+                    <td>@item.ValueType</td>
+                    <td class="code-cell">@(item.DefaultValueExpression ?? item.WriteValueExpression)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<AdminConfigurationOptionDto> Items { get; set; } = Array.Empty<AdminConfigurationOptionDto>();
+}

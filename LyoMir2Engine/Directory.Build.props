@@ -1,0 +1,55 @@
+﻿<Project>
+  <!-- 对照源码目录只读，不让仓库级设置改变其构建语义。 -->
+  <PropertyGroup>
+    <LyoProtectedReferenceProject Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('00-LyoCrystalServer禁止修改')) Or $([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('01-OpenMir2-C禁止修改'))">true</LyoProtectedReferenceProject>
+    <LyoProtectedReferenceProject Condition="'$(LyoProtectedReferenceProject)' == ''">false</LyoProtectedReferenceProject>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(LyoProtectedReferenceProject)' != 'true'">
+    <LangVersion>latest</LangVersion>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Default</AnalysisMode>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <TieredCompilation>true</TieredCompilation>
+    <TieredPGO>true</TieredPGO>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(LyoProtectedReferenceProject)' != 'true' And '$(Configuration)' == 'Release'">
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
+  <!-- 服务端输出以仓库根目录为基准，Debug/Release 共用目录。 -->
+  <PropertyGroup Condition="'$(LyoProtectedReferenceProject)' != 'true'">
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'GameSvr'">Mir200</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'AdminWeb'">AdminWeb</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'DBSvr'">DBServer</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'LoginGate'">LoginGate</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'LoginSvr'">LoginSrv</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'MakePlayer'">MakePlay</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'MiniClientTool'">MiniClientTool</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'MiniResSrv'">MiniResSrv</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'RobotSvr'">RobotSvr</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'GameGate'">RunGate</LyoServerOutputFolder>
+    <LyoServerOutputFolder Condition="'$(MSBuildProjectName)' == 'SelGate'">SelGate</LyoServerOutputFolder>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(LyoProtectedReferenceProject)' != 'true' And '$(LyoServerOutputFolder)' != ''">
+    <OutputPath>$(MSBuildThisFileDirectory)Build\bin\Server\$(LyoServerOutputFolder)\</OutputPath>
+    <PublishDir>$(MSBuildThisFileDirectory)Build\publish\Server\$(LyoServerOutputFolder)\</PublishDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <!-- 同时排除项目引用和 NuGet 依赖的外置调试符号。 -->
+    <AllowedReferenceRelatedFileExtensions>.xml;.pri;.dll.config;.exe.config</AllowedReferenceRelatedFileExtensions>
+    <CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+  </PropertyGroup>
+</Project>

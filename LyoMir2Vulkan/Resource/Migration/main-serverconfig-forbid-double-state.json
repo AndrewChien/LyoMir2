@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-05-31",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 SM_SERVERCONFIG 旧 Delphi TClientConf 中 boForbidDoubleHit/Spell/Run 三个字段的客户端状态保存。",
+  "status": "main_serverconfig_forbid_double_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成普通地面移动、自动移动、拾取、攻击、动作确认、服务端拒绝回滚、CanNextAction、ServerAcceptNextAction、MoveBusy/MoveErr 和 ActionFailLock 的全链路。",
+      "完成自动挂机全状态：路线保存读取、寻怪、拾取、回城、死亡退出、英雄召回/反召、职业技能、XP/连击、动作确认和服务端回包回退。"
+    ],
+    "checked": false,
+    "reason": "本轮只保存旧 Delphi 布局中的 boForbidDoubleHit/Spell/Run 状态；当前 C# 短包未发送字段，旧客户端源码未发现明确消费入口，因此动作门控全链路仍未完成。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "Common/Grobal2.pas",
+      "lines": "2978-3011",
+      "summary": "旧 TClientConf 在 boParalyCanSpell 后依次定义 boForbidDoubleHit/boForbidDoubleSpell/boForbidDoubleRun。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "15002-15024",
+      "summary": "SM_SERVERCONFIG DecodeBuffer 后写入跑动、麻痹和显示字段；当前片段没有把 boForbidDouble* 写入全局状态。"
+    },
+    {
+      "source": "GameSvr/Packets/TClientConf.cs",
+      "lines": "5-56",
+      "summary": "当前 C# 服务端短包没有 boForbidDouble* 字段，只写到 boAutoPuckUpItem。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 ClientConfigForbidDoubleHit/Spell/Run 的 Set/Value 状态；旧 Delphi 布局按偏移 33/34/35 读取，短包路径保持未设置。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirServerConfigMessageHandlers.cs",
+      "summary": "SM_SERVERCONFIG 日志在字段存在时输出三个 forbidDouble 状态。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展配置解析测试，覆盖短包不虚构字段和旧 Delphi 布局 true/false。"
+    }
+  ],
+  "coveredState": [
+    "旧 Delphi TClientConf 全量布局按偏移 33/34/35 读取 boForbidDoubleHit/Spell/Run。",
+    "MirWorldState 保存三个字段的 Set/Value，供后续动作门控迁移复用。",
+    "当前 C# 短 TClientConf 未携带字段时保持 Set=false。",
+    "旧布局日志可显示三个 forbidDouble 状态。"
+  ],
+  "notCompleted": [
+    "当前 C# 服务端短包仍未发送 boForbidDouble*，端到端同步未完成。",
+    "旧客户端源码未发现这三个字段的动作门控消费入口，本轮不新增猜测性的攻击、施法、跑步阻断。",
+    "CanNextAction/ServerAcceptNextAction/MoveBusy/MoveErr/ActionFailLock 的完整动作确认与服务端拒绝回滚仍未完整迁移。",
+    "旧 Delphi 编译器记录对齐仍需真实旧包联调校验。"
+  ]
+}

@@ -1,0 +1,11 @@
+﻿  正在确定要还原的项目…
+  已还原 G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj (用时 305 毫秒)。
+C:\Program Files\dotnet\sdk\11.0.100-preview.5.26302.115\Sdks\Microsoft.NET.Sdk\targets\Microsoft.NET.RuntimeIdentifierInference.targets(383,5): message NETSDK1057: 你正在使用 .NET 的预览版。请参阅 https://aka.ms/dotnet-support-policy [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+  Performance.EcsComparison -> G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\bin\Release\net8.0\win-x64\Performance.EcsComparison.dll
+  Generating native code
+C:\Users\lyo\.nuget\packages\arch\2.1.0\lib\net8.0\Arch.dll : warning IL3053: Assembly 'Arch' produced AOT analysis warnings. [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+C:\Users\lyo\.nuget\packages\defaultecs\0.17.2\lib\netstandard2.1\DefaultEcs.dll : warning IL2104: Assembly 'DefaultEcs' produced trim warnings. For more information see https://aka.ms/dotnet-illink/libraries [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+C:\Users\lyo\.nuget\packages\defaultecs\0.17.2\lib\netstandard2.1\DefaultEcs.dll : warning IL3053: Assembly 'DefaultEcs' produced AOT analysis warnings. [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+C:\Users\lyo\.nuget\packages\collections.pooled\2.0.0-preview.27\lib\netcoreapp3.0\Collections.Pooled.dll : warning IL3053: Assembly 'Collections.Pooled' produced AOT analysis warnings. [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+C:\Users\lyo\.nuget\packages\collections.pooled\2.0.0-preview.27\lib\netcoreapp3.0\Collections.Pooled.dll : warning IL2104: Assembly 'Collections.Pooled' produced trim warnings. For more information see https://aka.ms/dotnet-illink/libraries [G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\Performance.EcsComparison.csproj]
+  Performance.EcsComparison -> G:\DotnetGames\LyoMir2\LyoMir2\Performance\EcsComparison\bin\aot-win-x64\

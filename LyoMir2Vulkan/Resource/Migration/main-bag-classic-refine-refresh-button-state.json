@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-05-20",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移 MirClient/Main.cs 经典主背包 DRefineItem 与 DRefurbishItem 的旧 TDButton 按下态、MouseUp 同区域触发、ClickInv 150ms 节流，以及 DRefurbishItem 的 CM_QUERYBAGITEMS 刷新协议。",
+  "status": "main_bag_classic_refine_refresh_button_state_restored_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "所有 UI 控件必须具备旧客户端 TDControl / TDButton / TDCheckBox / 输入框 / 网格控件的状态：normal、hover、down、disabled、checked、focus、caption、hint、real-area hit test。",
+      "实现 MirLegacyButton，按旧 TDButton 源码实现 normal/hover/down/disabled 图片索引、点击冷却、浮动状态、点击音和鼠标释放触发规则。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经典主背包 DRefineItem 与 DRefurbishItem 的 down 态、鼠标捕获、MouseMove 离开/移回、MouseUp 同区域触发和后续补充的 150ms ClickInv 节流，并把 DRefurbishItem 从本地整理改回 CM_QUERYBAGITEMS 刷新协议，使用独立 3 秒节流；后续已阶段覆盖 DCloseBag/DCloseHeroBag 的 down 态、MouseUp 同区域触发和 ClickInv，也已阶段覆盖 DBGameGold 的 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 ClickInv，但 hover、disabled、透明真实命中、完整点击音类别映射、其它背包按钮和通用 TDButton 接入仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "新增 ClassicBagButton 捕获/按下状态，用旧 TDButton MouseDown/MouseMove/MouseUp 顺序处理 DRefineItem 与 DRefurbishItem。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "后续为 DRefineItem/DRefurbishItem 分别保存 ClickInv，按旧 TDButton 的 150ms 规则节流。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicBagUi 在 DRefineItem 按下时优先绘制 WMain2[184]，在 DRefurbishItem 按下时优先绘制 WMain[1615]，资源缺失时回退常态贴图。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "DRefurbishItem MouseUp 同区域后发送 CM_QUERYBAGITEMS，Recog=0，使用独立旧 3 秒节流；移除原本的本地背包压缩行为。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "补充 DRefineItem/DRefurbishItem 按下态和刷新协议阶段迁移范围，保持大项未勾选。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.md",
+      "summary": "同步经典背包窗口记录中的 DRefineItem/DRefurbishItem 按下态、刷新协议和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/main-bag-classic-window-selfdraw-removal.json",
+      "summary": "同步经典背包窗口记录中的 DRefineItem/DRefurbishItem 按下态、刷新协议和未完成边界。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.md",
+      "summary": "同步 DRefineItem/DRefurbishItem 按下态和刷新协议阶段落地项。"
+    },
+    {
+      "file": "Resource/Migration/resource-selection-rule-audit.json",
+      "summary": "同步 DRefineItem/DRefurbishItem 按下态和刷新协议阶段落地项。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2365-2369",
+      "rules": [
+        "DRefineItem.SetImgIndex(g_WMain2Images,183)。",
+        "DRefineItem.Left=299 Top=212 Width=32 Height=32。"
+      ],
+      "newImplementation": "常态使用 WMain2[183]，按下态使用 FaceIndex+1 即 WMain2[184]。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2371-2373",
+      "rules": [
+        "DRefurbishItem.SetImgIndex(g_WMainImages,1614)。",
+        "DRefurbishItem.Left=238 Top=260。"
+      ],
+      "newImplementation": "常态使用 WMain[1614]，按下态使用 FaceIndex+1 即 WMain[1615]。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1466-1560",
+      "rules": [
+        "TDButton.MouseDown 在 InRange 且未禁用时设置 Downed=True 并捕获鼠标。",
+        "TDButton.MouseMove 在捕获状态下按 InRange 更新 Downed。",
+        "TDButton.MouseUp 只有 Downed 且仍 InRange 时触发 OnClick。"
+      ],
+      "newImplementation": "HandleRenderControlMouseDown/Move/Up 通过 _classicBagButtonCaptured 和 _classicBagButtonPressed 阶段复刻 DRefineItem/DRefurbishItem 的按下和释放触发。"
+    },
+    {
+      "file": "SceneUI/DWinCtl.pas",
+      "lines": "1499-1552",
+      "rules": [
+        "TDButton.MouseDown 和 MouseUp 都按 ClickInv 做 150ms 节流。"
+      ],
+      "newImplementation": "_classicBagRefineClickInvMs/_classicBagRefurbishClickInvMs 分别保存冷却；冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发业务。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21639-21644",
+      "rules": [
+        "DRefineItemClick 切换 DWRefine.Visible。",
+        "关闭时调用 DBRefineCloseClick。"
+      ],
+      "newImplementation": "TryReleaseClassicBagButton 对 Refine 按钮打开现有 DWRefine 阶段窗口，已打开时关闭。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "21646-21651",
+      "rules": [
+        "DRefurbishItemClick 在 GetTickCount - m_dwSendMessageTick > 3000 时发送 CM_QUERYBAGITEMS，Recog=0。"
+      ],
+      "newImplementation": "TryReleaseClassicBagButton 对 Refurbish 按钮调用 QueryBagItemsWithLegacyRefreshCooldown(recogMode:0)，使用独立 3 秒节流发送 CM_QUERYBAGITEMS。"
+    }
+  ],
+  "implementedStates": [
+    "DRefineItem/DRefurbishItem MouseDown 设置按下态，不立即触发业务。",
+    "DRefineItem 按下时优先绘制 WMain2[184]。",
+    "DRefurbishItem 按下时优先绘制 WMain[1615]。",
+    "MouseMove 离开按钮区域时取消按下态，移回时恢复按下态。",
+    "MouseUp 仍在原按钮区域时才执行对应业务。",
+    "150ms ClickInv 冷却内 MouseDown 只消费事件不进入按下态，MouseUp 同区域清空冷却且不触发业务。",
+    "DRefurbishItem 发送 CM_QUERYBAGITEMS，Recog=0，使用独立 3 秒节流，不再本地压缩背包。",
+    "按下态资源缺失时回退常态贴图，不使用 _whiteTexture 占位。"
+  ],
+  "remainingSelfDrawPaths": [
+    "DRefineItem/DRefurbishItem hover、disabled、透明真实命中和完整点击音类别映射未完整迁移。",
+    "DCloseBag/DCloseHeroBag 已由后续记录阶段覆盖 down 态、MouseUp 同区域触发和 150ms ClickInv，DBGameGold 已由后续记录阶段覆盖 MouseDown 捕获、MouseMove 离开/移回、MouseUp 同区域消费和 150ms ClickInv；hover、disabled、透明真实命中和完整点击音类别仍未迁移，其它背包按钮也未逐个接入旧 TDButton 完整状态。",
+    "DWRefine 内部拖拽、旧提示、服务端结果状态机和物品点击音仍未完整迁移。",
+    "背包 TDGrid 控件树、分页、重量、物品丢弃/使用/右键、旧提示系统、快捷栏同步仍未完整迁移。"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移背包窗口。",
+    "本轮没有完整迁移旧 TDButton/TDGrid 控件树。",
+    "本轮没有完整迁移 DWRefine 窗口内部状态机。"
+  ]
+}

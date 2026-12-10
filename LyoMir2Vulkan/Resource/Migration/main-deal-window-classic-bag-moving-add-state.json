@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-05-22",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段性迁移经典交易窗口中主背包普通拖拽 add 的数据级移动物模型：交易中拿起主背包物品立即清空来源槽，放入 DDGrid 时使用已持有的移动物 pending，不再二次查找或删除背包槽，并处理叠加物部分数量剩余恢复。",
+  "status": "main_deal_window_classic_bag_moving_add_state_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "基于旧客户端/服务端源码实现交易窗口：发起、接受、取消、金币、物品、确认、锁定、失败回滚。",
+      "基于旧客户端/服务端源码实现背包窗口：资源索引、格子、分页、金币、重量、物品拖拽、拆分、丢弃、使用、右键、提示、快捷栏同步。"
+    ],
+    "checked": false,
+    "reason": "本轮只阶段覆盖交易窗口中主背包普通拖拽 add 的清源格和 pending 构造；交易其它来源、CancelItemMoving 全分支、完整交易物品状态机、旧控件树、旧提示和跨窗口组合仍未完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "交易中主背包格拿起改为 TryDetachBagItemForLegacyDrag 清空来源槽；TrySendClassicDealAddItemAsync 对已 detach 背包移动物直接使用移动物构造 pending，叠加物部分数量先恢复剩余。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "新增 TryPrepareDetachedDealMyAddItem，只校验交易容量和叠加规则，不修改背包槽。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 3 项行为测试，覆盖交易背包拖拽 add 使用移动物、失败默认 AddItemBag 回包和叠加物部分数量剩余恢复。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DItemGridGridSelect",
+      "rules": [
+        "交易窗口打开时，主背包普通拿起仍保存 g_MovingItem.item。",
+        "g_MovingItem.Index 保存主背包来源格。",
+        "立即清空 g_ItemArr[idx].s.Name。"
+      ],
+      "newImplementation": "Main.TryBeginClassicDealBagItemDrag 调用 MirWorldState.TryDetachBagItemForLegacyDrag(hero:false)，保存来源格、移动物和已 detach 标记。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DDGridGridSelect",
+      "rules": [
+        "移动物来源 mi in [0..MAXBAGITEM-1] 时，从 g_MovingItem.item 构造 g_DealDlgItem。",
+        "发送 SendAddDealItem(g_DealDlgItem)。",
+        "不再从 g_ItemArr[idx] 二次查找或删除。"
+      ],
+      "newImplementation": "MirWorldState.TryPrepareDetachedDealMyAddItem 直接返回移动物 pending，并复用交易容量/叠加目标校验。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "procedure": "DDGridGridSelect",
+      "rules": [
+        "可重叠物选择 Count 后，把 g_DealDlgItem.Dura 设为 Count。",
+        "g_MovingItem.item.Dura 扣除 Count。",
+        "剩余为 0 时清移动物，否则 CancelItemMoving 恢复剩余。"
+      ],
+      "newImplementation": "Main.TrySendClassicDealAddItemAsync 在 detached 分支中创建 detachedRemainder，并由 ClearItemDrag 恢复未放入的剩余数量。"
+    },
+    {
+      "file": "MirClient/ClMain.pas",
+      "procedure": "SM_DEALADDITEM_FAIL/SM_DEALCANCEL",
+      "rules": [
+        "若 g_DealDlgItem.S.Name 非空，调用 AddItemBag(g_DealDlgItem)。",
+        "AddItemBag 默认落点不优先交易 add 的原背包槽。"
+      ],
+      "newImplementation": "MirDealMessageHandlers 继续调用 MirWorldState.TryRestoreDealMyAddItemByLegacyAddItemBag，保持默认 AddItemBag 回包落点。"
+    }
+  ],
+  "implementedStates": [
+    "交易窗口内从主背包格普通拿起物品时真实清空来源槽。",
+    "已清源格的背包移动物放入本方交易格时不再二次查找背包槽。",
+    "非叠加物 add 发送成功后不恢复来源槽，等待服务端 OK 写入交易数组。",
+    "add 发送失败时恢复当前移动物到原来源槽。",
+    "叠加物部分数量 add 会把未放入的剩余数量恢复到原来源槽。",
+    "SM_DEALADDITEM_FAIL/SM_DEALCANCEL pending add 仍按旧 AddItemBag 默认落点回包。"
+  ],
+  "newTests": [
+    "ClassicDealDetachedBagAddUsesMovingItem",
+    "ClassicDealDetachedBagAddFailUsesLegacyAddItemBag",
+    "ClassicDealDetachedOverlapAddRestoresRemainder"
+  ],
+  "notCompleted": [
+    "本轮没有完整迁移交易窗口。",
+    "交易物拖回已有普通物品格后继续拿着目标物的完整 g_MovingItem 组合仍未完成。",
+    "装备、英雄装备、检测、摊位、元宝交易、金币等其它 CancelItemMoving 来源分支仍未完整迁移。",
+    "摆摊价格窗、特殊旧对话、仓库/寄售/状态窗等跨窗口物品移动仍未统一到完整 g_MovingItem.Index 全来源模型。",
+    "旧 TDGrid/TDButton/DxDlgEdit 完整控件树、透明命中、hover/down/disabled、旧提示文本和套装提示仍未完整迁移。"
+  ]
+}

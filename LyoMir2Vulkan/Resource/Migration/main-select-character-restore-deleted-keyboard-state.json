@@ -1,0 +1,54 @@
+{
+  "title": "经典选角恢复删除列表键盘同步阶段记录",
+  "updatedAt": "2026-05-24",
+  "legacySources": [
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\SceneUI\\DWinCtl.pas",
+      "members": [
+        "TDx9CustomListBox.KeyDown"
+      ],
+      "lines": "4258-4288",
+      "rules": [
+        "VK_PRIOR/VK_NEXT/VK_UP/VK_DOWN 只修改 ItemSelected",
+        "KeyDown 不触发 FOnChangeSelect"
+      ]
+    },
+    {
+      "file": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source\\MirClient\\FState.pas",
+      "members": [
+        "TFrmDlg.DBDelCharListClick",
+        "TFrmDlg.DBDelCharListDirectPaint"
+      ],
+      "lines": "20838-20878,21608-21619",
+      "rules": [
+        "鼠标点击按 DBDelCharList 局部坐标设置恢复删除角色选中行",
+        "列表可见行数按 _MIN(MAXMENU + 5, m_DelCharList.Count - MenuTop) 计算，旧端窗口最多 15 行"
+      ]
+    }
+  ],
+  "newImplementation": [
+    "MirClient/Main.LoginUi.Classic.cs",
+    "MirClient.Core/LegacyUi/MirLegacySelectCharacterRules.cs",
+    "MirClient.Core/LegacyUi/MirLegacyListControls.cs",
+    "MirClient.Core.LegacyUi.Tests/Program.cs"
+  ],
+  "coveredBranches": [
+    "恢复删除角色列表 Up/Down/PageUp/PageDown 继续走 MirLegacyListBox/TDx9CustomListBox KeyDown 语义",
+    "键盘选择后显式同步 MirLegacyListBox.ItemSelected 到 _uiDeletedSelectedIndex，保证恢复按钮目标与列表选中一致",
+    "新增行为测试固定旧 KeyDown 不触发 ChangeSelected/OnChangeSelect",
+    "恢复删除角色列表可见窗口、文本绘制和行热区统一收敛到旧 MAXMENU + 5 = 15 行",
+    "MirLegacyListBox.TopIndex 和 VisibleRowCount 保持选中项在可见窗口内，文本绘制和鼠标行命中按 TopIndex 偏移"
+  ],
+  "tests": [
+    {
+      "project": "MirClient.Core.LegacyUi.Tests",
+      "command": "dotnet run --project MirClient.Core.LegacyUi.Tests\\MirClient.Core.LegacyUi.Tests.csproj -c Release",
+      "result": "205 项通过"
+    }
+  ],
+  "remainingBranches": [
+    "DBDelCharList 滚动条和非键盘/选中同步驱动的 TopLine 完整滚动入口未迁移",
+    "列表文本真实绘制边界和空列表提示未完整复核",
+    "恢复删除窗口仍沿用现有异步状态机，未迁移完整旧场景阻塞流程"
+  ]
+}

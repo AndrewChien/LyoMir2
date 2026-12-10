@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-05-29",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段接入旧 DrawScrn.pas 的伤害数字两类 TStringList、opui[170+digit]/opui[190+digit] 逐位贴图、X/Y 公式、32/38 counter 生命周期和 Basic/StruckShow 门控。",
+  "status": "main_game_damage_number_text_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "对齐场景文字：角色名、怪物名、NPC 名、英雄名、行会名、称号、摆摊名、气泡、掉落物名称、伤害数字、地图坐标、小地图悬停坐标。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖伤害数字的阶段贴图、坐标、并发队列、生命周期和 StruckShow 门控；真实旧字体度量、逐帧 counter、opui 资源像素对照、其它场景文字和完整受击特效链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/Actor.pas",
+      "lines": "1018-1021,3618-3631",
+      "summary": "TActor 创建 m_StruckDamage 与 m_StruckDamage2，StruckShowDamage/StruckShowDamage2 都以对象值 idx=0 追加字符串。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "1201-1225",
+      "summary": "m_StruckDamage2 使用 Times New Roman Bold Italic 18 bold，逐位绘制 g_opui.Images[170 + digit]，按 sayX/sayY/counter/TextWidth/TextHeight 定位，counter 超过 32 删除。"
+    },
+    {
+      "source": "MirClient/DrawScrn.pas",
+      "lines": "1233-1258",
+      "summary": "m_StruckDamage 使用同一字体，逐位绘制 g_opui.Images[190 + digit]，counter 超过 38 删除。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "10238-10239",
+      "summary": "SM_STRUCK 仅在 g_gcGeneral[13] 且 msg.series > 0 时调用 Actor.StruckShowDamage2(IntToStr(msg.series))。"
+    },
+    {
+      "source": "MirClient/ClMain.pas",
+      "lines": "14243",
+      "summary": "SM_STRUCKEFFECT 的 29 分支调用 Actor.StruckShowDamage(IntToStr(tag))。"
+    },
+    {
+      "source": "MirClient/MShare.pas",
+      "lines": "242-281,3561-3572",
+      "summary": "g_caGeneral[13] 为数字飘血，默认开启，并从 Basic/StruckShow 读取。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "23966",
+      "summary": "保存设置时写回 Basic/StruckShow。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDamageTextRules.cs",
+      "summary": "新增伤害数字贴图基址、坐标公式、生命周期、队列追加和过期裁剪规则。"
+    },
+    {
+      "file": "MirClient.Core/World/ActorMarker.cs",
+      "summary": "ActorMarker 增加 DamagePopups 阶段队列。"
+    },
+    {
+      "file": "MirClient.Core/World/MirWorldState.cs",
+      "summary": "SM_STRUCK 追加 StruckDamage2，SM_STRUCKEFFECT 29 追加 StruckDamage，并在 Tick 中裁剪过期项。"
+    },
+    {
+      "file": "MirClient.Core/Messages/MirActorStatusMessageHandlers.cs",
+      "summary": "增加 showStruckDamage 门控，只影响 SM_STRUCK 数字飘血追加。"
+    },
+    {
+      "file": "MirClient.Core/LocalConfig/ClientSetIni.cs",
+      "summary": "BasicSettings 增加 StruckShow 并按旧 INI 键读写。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "伤害数字按 LegacyDamageTextRules 逐位绘制 opui 数字贴图，并接入设置基础页数字飘血开关。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增伤害数字规则、生命周期、队列和 StruckShow 门控断言。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "新增 P0 阶段记录，完整场景文字项保持未勾选。"
+    }
+  ],
+  "layout": {
+    "fontName": "Times New Roman Bold Italic",
+    "fontSize": 18,
+    "struckDamage2": {
+      "source": "SM_STRUCK",
+      "imageBase": 170,
+      "maxCounter": 32,
+      "gatedBy": "Basic/StruckShow and msg.series > 0"
+    },
+    "struckDamage": {
+      "source": "SM_STRUCKEFFECT effectId=29",
+      "imageBase": 190,
+      "maxCounter": 38,
+      "gatedBy": "effect branch only"
+    },
+    "x": "sayX + counter - TextWidth(value) div 2 + accumulatedDigitTextureWidth",
+    "y": "sayY - 10 - Round(counter * 1.4) - TextHeight(value)",
+    "stepDurationMs": 16
+  },
+  "coveredState": [
+    "SM_STRUCK 正数伤害使用 opui[170+digit]。",
+    "SM_STRUCKEFFECT 29 使用 opui[190+digit]。",
+    "同一角色可保留多个并发伤害数字。",
+    "X/Y 坐标按旧 sayX/sayY/counter/TextWidth/TextHeight 公式生成。",
+    "两类伤害数字分别按 32/38 counter 生命周期裁剪。",
+    "Basic/StruckShow 已读写，并接入设置基础页数字飘血开关。"
+  ],
+  "notCompleted": [
+    "当前 counter 由 StepDurationMs=16 从时间推导，尚未完全等价旧端每次 DrawScrn 绘制后对象 counter 加 1 的帧驱动语义。",
+    "当前 AspFont.TextWidth/TextHeight 仍由新端文本测量近似，不是真实旧 FontManager.GetFont('Times New Roman Bold Italic', 18,[fsBold]) 度量。",
+    "g_opui.Images[170..179/190..199] 的真实资源、透明像素、Alpha、裁剪和截图像素级对照尚未完成。",
+    "其它 SM_STRUCKEFFECT 特效分支、受击特效、音效和伤害数字叠加顺序未在本轮声明完整完成。",
+    "场景文字大项中的行会名、英雄名细节、地图坐标、小地图悬停坐标和其它文字入口仍未完整迁移。"
+  ]
+}

@@ -1,0 +1,756 @@
+{
+  "metadata": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-05-19",
+    "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+    "resourceRoot": "Resource/Migration",
+    "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码与 sound2.lst 按系统默认 ANSI/GBK 读取后整理。",
+    "scope": "汇总已完成的旧客户端行为抽取，形成 Resource 下可版本化的迁移数据表，供后续 legacy UI、资源解码、Vulkan 绘制和音频迁移逐项引用。",
+    "boundary": "本表只冻结已抽取事实和迁移约束，不表示新客户端已经完成旧资源容器全量验证、UI 控件实现、音频 ID 映射实现、Vulkan 绘制语义补齐或任意窗口像素级复原。",
+    "requiredFields": [
+      "oldFile",
+      "oldProcedure",
+      "resourceLibrary",
+      "imageIndex",
+      "coordinates",
+      "size",
+      "state",
+      "triggerCondition",
+      "sound",
+      "notes"
+    ],
+    "migrationStatusValues": {
+      "extracted": "旧客户端事实已抽取并整理，可作为迁移输入。",
+      "extracted-needs-implementation": "旧客户端事实已抽取，但新客户端尚未实现。",
+      "extracted-needs-verification": "旧客户端事实已抽取，但新客户端需通过像素、音频或行为测试验证。",
+      "partial-extracted": "已有代表性字段，后续按具体窗口继续补全。"
+    }
+  },
+  "sources": [
+    {
+      "file": "Resource/Migration/clmain-lifecycle-extraction.json",
+      "coverage": "ClMain.pas 主窗体生命周期、渲染调度、全屏切换、窗口关闭和游戏变量重置。"
+    },
+    {
+      "file": "Resource/Migration/clmain-input-extraction.json",
+      "coverage": "ClMain.pas 键盘、鼠标、滚轮、双击和游戏动作分发链。"
+    },
+    {
+      "file": "Resource/Migration/drawscrn-render-layers-extraction.json",
+      "coverage": "DrawScrn.pas 顶层渲染层级、血条/名字/气泡、系统消息、提示和拖拽物品相对顺序。"
+    },
+    {
+      "file": "Resource/Migration/introscene-login-select-extraction.json",
+      "coverage": "IntroScn.pas 与 FState.pas 登录、服务器选择、角色选择、创建角色布局和交互。"
+    },
+    {
+      "file": "Resource/Migration/playscn-game-window-extraction.json",
+      "coverage": "PlayScn.pas 与 FState.pas 游戏 HUD、聊天、小地图、背包、状态、商人、交易、行会、摆摊、任务和物品弹框。"
+    },
+    {
+      "file": "Resource/Migration/dwinctl-control-tree-extraction.json",
+      "coverage": "DWinCtl.pas 控件树、真实区域命中、透明穿透、焦点/捕获/模态、按钮和输入框状态机。"
+    },
+    {
+      "file": "Resource/Migration/wil-resource-loading-extraction.json",
+      "coverage": "WIL.pas 资源容器、调色板、透明色、m_wPx/m_wPy 偏移、小图/分包/加密包规则。"
+    },
+    {
+      "file": "Resource/Migration/soundutil-audio-extraction.json",
+      "coverage": "SoundUtil.pas 与 sound2.lst 音效 ID、BGM、点击音、物品音、空间音量和播放模型。"
+    },
+    {
+      "file": "Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "coverage": "MShare.pas 与 Grobal2.pas 屏幕、资源库、UI 图片索引、装备槽、颜色、方向、动作和技能常量。"
+    }
+  ],
+  "records": [
+    {
+      "id": "screen-config-baseline",
+      "category": "baseline",
+      "sourceExtraction": "Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "oldFile": "MirClient/MShare.pas; Common/Grobal2.pas",
+      "oldProcedure": "InitScreenConfig; ScreenChanged; global constants",
+      "resourceLibrary": ["global screen constants", "tile geometry constants"],
+      "imageIndex": null,
+      "coordinates": [
+        "BOTTOMTOP = SCREENHEIGHT - 251",
+        "WINRIGHT = SCREENWIDTH - 60",
+        "BOTTOMEDGE = SCREENHEIGHT - 30",
+        "g_TileMapOffSetX = Round(SCREENWIDTH div 2 / UNITX) + 1",
+        "g_TileMapOffSetY = Round(SCREENHEIGHT div 2 / UNITY)",
+        "AAX = (SCREENWIDTH - UNITX) div 2 mod UNITX",
+        "ShiftYOffset = Round((SCREENHEIGHT - 150) / UNITY / 2) * UNITY - HALFY",
+        "G_RC_LEVEL.Left = SCREENWIDTH - 800 + 664",
+        "G_RC_EXP.Left = SCREENWIDTH - 800 + 666",
+        "G_RC_WEIGTH.Left = SCREENWIDTH - 800 + 666",
+        "G_RC_IMEMODE.Left = SCREENWIDTH - 270 - 65"
+      ],
+      "size": [
+        "DEFSCREENWIDTH/DEFSCREENHEIGHT = 800x600",
+        "SCREENWIDTH/SCREENHEIGHT come from g_MirStartupInfo",
+        "UNITX/UNITY/HALFX/HALFY = 48/32/24/16",
+        "MAPSURFACEWIDTH = SCREENWIDTH",
+        "MAPSURFACEHEIGHT = SCREENHEIGHT - 150",
+        "BOXWIDTH = (SCREENWIDTH div 2 - 214) * 2",
+        "MINIMAPSIZE = 200"
+      ],
+      "state": [
+        "g_boFullScreen and g_VSync are initialized from startup info",
+        "screen-dependent HUD rectangles are recalculated after screen size changes",
+        "map projection and visible range depend on UNITX/UNITY/HALFX/HALFY"
+      ],
+      "triggerCondition": ["client startup", "screen size change", "fullscreen/windowed restore"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "新客户端不能把 800x600 固定为唯一布局；所有旧 HUD、地图和聊天坐标要从这些派生公式恢复。"
+    },
+    {
+      "id": "form-create-runtime-init",
+      "category": "lifecycle",
+      "sourceExtraction": "Resource/Migration/clmain-lifecycle-extraction.json",
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormCreate; TfrmMain.InitializeClient",
+      "resourceLibrary": ["bass.dll", "WIL.ResDir", "MiniVer.dat", "Data archives", "Light images", "FontManager"],
+      "imageIndex": null,
+      "coordinates": [
+        "fullscreen bounds = Screen.Monitors[0] Left/Top/Width/Height",
+        "windowed ClientWidth = SCREENWIDTH; ClientHeight = SCREENHEIGHT",
+        "ImageLogo.Left = (ClientWidth - ImageLogo.Width) div 2",
+        "ImageLogo.Top = (ClientHeight - ImageLogo.Height) div 2"
+      ],
+      "size": [
+        "logical screen = g_MirStartupInfo.nScreenWidth/nScreenHegiht",
+        "DX9 swapchain = Point2i(SCREENWIDTH, SCREENHEIGHT)"
+      ],
+      "state": [
+        "resource directories and WIL.ResDir initialized before image libraries",
+        "DScreen, IntroScene, LoginScene, SelectChrScene, PlayScene and LoginNoticeScene are created in FormCreate",
+        "socket, timers, actor/item/magic/shop/event/server/chat lists and client item arrays are reset",
+        "Application.OnIdle drives logic and render after creation"
+      ],
+      "triggerCondition": ["VCL form creation", "external InitializeClient call after FormCreate"],
+      "sound": ["TSoundMgr created in FormCreate", "wav\\sound2.lst preferred", "wav\\sound.lst fallback", "wav\\BGList.lst loaded for BGM list"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "迁移时可拆分为资源根、音频、渲染设备、场景状态、输入和定时器初始化，但旧执行顺序依赖要保留。"
+    },
+    {
+      "id": "render-event-frame-order",
+      "category": "rendering",
+      "sourceExtraction": "Resource/Migration/clmain-lifecycle-extraction.json; Resource/Migration/drawscrn-render-layers-extraction.json",
+      "oldFile": "MirClient/ClMain.pas; MirClient/DrawScrn.pas; MirClient/PlayScn.pas",
+      "oldProcedure": "TfrmMain.RenderEvent; TDrawScreen.DrawScreen; TDrawScreen.DrawScreenTop; TDrawScreen.DrawScreenBottom; TDrawScreen.DrawHint",
+      "resourceLibrary": ["g_GameCanvas", "g_PlayScene.m_MapSurface", "g_PlayScene.m_ObjSurface", "g_PlayScene.m_LightSurface", "g_DWinMan", "g_WMainImages", "g_opui"],
+      "imageIndex": ["g_opui[170..179] damage digits", "g_opui[190..199] damage digits", "g_WMainImages[AREASTATEICONBASE+i]"],
+      "coordinates": [
+        "surface blit origin = 0,0",
+        "top ad background = FillRectAlpha(0,0,SCREENWIDTH,28)",
+        "left top sys messages x=20 y=30 or 88",
+        "left bottom sys messages x=20 y=SCREENHEIGHT-250 upward",
+        "right bottom sys messages x=SCREENWIDTH-textWidth-14 y=SCREENHEIGHT-270 upward"
+      ],
+      "size": ["active render target follows g_DisplaySize and scene surfaces"],
+      "state": [
+        "ProcessObecjts before PlayScene surfaces when CurrentScene = g_PlayScene and g_MySelf != nil",
+        "Draw order: play scene surfaces, DScreen.DrawScreen, g_DWinMan.DirectPaint, DrawScreenTop, DrawScreenBottom, DrawHint, DrawMovingObject, DrawGameNotice, DoFade, DoOnEndRender",
+        "DrawScrn overlays such as blood bars, names and speech are not DWinCtl windows"
+      ],
+      "triggerCondition": ["OnIdle draw tick >= 5ms", "direct RenderEvent call paths"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "Vulkan 层必须复刻这个总顺序；拖拽物品和 Fade 会覆盖 Hint，不能把所有 UI 简化为一个普通窗口 z-order。"
+    },
+    {
+      "id": "keyboard-input-chain",
+      "category": "input",
+      "sourceExtraction": "Resource/Migration/clmain-input-extraction.json",
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormKeyDown; TfrmMain.FormKeyPress",
+      "resourceLibrary": ["Config\\{server}.{char}.Set"],
+      "imageIndex": null,
+      "coordinates": [],
+      "size": [],
+      "state": [
+        "KeyDown handles PrintScreen, Alt+Enter and chat history before DWinCtl",
+        "g_DWinMan.KeyDown/KeyPress gets UI-level chance before game shortcuts",
+        "game shortcuts require g_MySelf != nil and CurrentScene = g_PlayScene",
+        "F1..F8 and Ctrl+F1..F8 drive magic ActionKey",
+        "F9/F10/F11/F12 open bag/status/skill/options",
+        "KeyPress Enter/Space opens or sends chat in play scene"
+      ],
+      "triggerCondition": ["keyboard down event", "character input event"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "快捷键迁移必须区分登录/选角/游戏场景，不能在非 PlayScene 阶段执行游戏窗口热键。"
+    },
+    {
+      "id": "mouse-input-chain",
+      "category": "input",
+      "sourceExtraction": "Resource/Migration/clmain-input-extraction.json",
+      "oldFile": "MirClient/ClMain.pas",
+      "oldProcedure": "TfrmMain.FormMouseMove; TfrmMain.FormMouseDown; TfrmMain.FormMouseUp; TfrmMain.FormMouseWheel; TfrmMain.FormDblClick; TfrmMain._DXDrawMouseDown",
+      "resourceLibrary": ["g_DWinMan", "g_MiniMapRC", "g_PlayScene"],
+      "imageIndex": null,
+      "coordinates": [
+        "logical X = Round(SCREENWIDTH / ClientWidth * X)",
+        "logical Y = Round(SCREENHEIGHT / ClientHeight * Y)",
+        "small minimap rect = SCREENWIDTH-120,0 to SCREENWIDTH,g_MiniMapRC.Height",
+        "full minimap rect = g_MiniMapRC",
+        "play map coordinate from g_PlayScene.CXYfromMouseXY"
+      ],
+      "size": ["small minimap = 120x120 local mode", "full minimap = MINIMAPSIZE square"],
+      "state": [
+        "first intro click wakes IntroScene and exits",
+        "MouseDown click throttle is 120ms",
+        "MouseMove while button held for 300ms calls _DXDrawMouseDown with boClick=False",
+        "MouseUp only dispatches when m_boMouseUpEnAble=True",
+        "boClick=True gives g_DWinMan.MouseDown first chance; boClick=False goes into held-gameplay behavior"
+      ],
+      "triggerCondition": ["mouse move/down/up/wheel/double-click events"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "真实 UI 点击依赖 MouseDown/MouseUp 配对；持续按住移动行为会绕开 DWinCtl 点击分发。"
+    },
+    {
+      "id": "login-scene-background-door",
+      "category": "login",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/IntroScn.pas",
+      "oldProcedure": "TLoginScene.OpenScene; TLoginScene.CloseScene; TLoginScene.PlayScene; TLoginScene.OpenLoginDoor",
+      "resourceLibrary": ["g_WChrSelImages"],
+      "imageIndex": ["22 login background", "103 + m_nCurFrame - 80 door frame"],
+      "coordinates": [
+        "login background x=(SCREENWIDTH-800)/2 y=(SCREENHEIGHT-600)/2",
+        "door frame x=(SCREENWIDTH-800)/2+152 y=(SCREENHEIGHT-600)/2+96"
+      ],
+      "size": ["background area is 800x600 centered", "door animation has m_nMaxFrame=10"],
+      "state": [
+        "OpenScene clears login ID/password cache and shows FrmDlg.DLogin",
+        "CloseScene hides DLogin",
+        "door animation advances every 28ms while m_boNowOpening=True",
+        "after door animation, images are cleaned and scene changes to stSelectChr"
+      ],
+      "triggerCondition": ["login server connected", "OpenLoginDoor after selecting server", "stLogin scene playback"],
+      "sound": ["OpenScene: PlayBKGSound(bmg_intro)", "CloseScene: SilenceSound", "OpenLoginDoor: s_rock_door_open"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "登录背景不是 DLogin 窗口底图；应先绘制 ChrSel 背景，再由 DWinCtl 控件层绘制登录窗口。"
+    },
+    {
+      "id": "login-window-var176-layout",
+      "category": "login",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/FState.pas",
+      "oldProcedure": "FrmDlg login window initialization Var_UI=Var_176 branch",
+      "resourceLibrary": ["g_WMainImages"],
+      "imageIndex": ["DLogin=60", "DLoginNew=61", "DLoginOk=62", "DLoginChgPw=53", "DLoginClose=64"],
+      "coordinates": [
+        "DLogin centered by real image width/height",
+        "DLoginNew Left=24 Top=207",
+        "DLoginOk Left=171 Top=165",
+        "DLoginChgPw Left=130 Top=207",
+        "DLoginClose Left=252 Top=28",
+        "DxEditLoginID Left=97 Top=88 Width=137 Height=16",
+        "DxEditPassword Left=97 Top=120 Width=137 Height=16"
+      ],
+      "size": ["window and button sizes come from WLib image dimensions", "login edit fields are 137x16 and 137x16"],
+      "state": ["DLogin visible in lsLogin", "TEdit focus tag 10", "password edit masks input", "buttons use TDButton MouseUp trigger semantics"],
+      "triggerCondition": ["TLoginScene.ChangeLoginState(lsLogin)", "login scene open"],
+      "sound": ["button click sound through TClickSound mapping after MouseUp real-area hit"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "该分支只覆盖 Var_UI=Var_176；默认 UI 分支另有图集和坐标。"
+    },
+    {
+      "id": "login-window-default-layout",
+      "category": "login",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/FState.pas",
+      "oldProcedure": "FrmDlg login window initialization default branch",
+      "resourceLibrary": ["g_WMain3Images", "g_WMainImages"],
+      "imageIndex": ["DLogin g_WMain3Images[18]", "DLoginNew g_WMainImages[61]", "DLoginOk g_WMain3Images[10]", "DLoginChgPw g_WMain3Images[28]", "DLoginClose g_WMainImages[64]"],
+      "coordinates": [
+        "DLogin Left=(SCREENWIDTH-296)/2 Top=(SCREENHEIGHT-314)/2",
+        "DLoginNew Left=32 Top=172",
+        "DLoginOk Left=164 Top=172",
+        "DLoginChgPw Left=164 Top=215",
+        "DLoginClose Left=258 Top=24",
+        "DxEditLoginID Left=125 Top=75 Width=136 Height=16",
+        "DxEditPassword Left=125 Top=107 Width=136 Height=16"
+      ],
+      "size": ["DLogin nominal branch background 296x314", "login edit fields are 136x16 and 136x16"],
+      "state": ["DLogin visible in lsLogin", "TEdit focus tag 10", "buttons must preserve transparent hit test"],
+      "triggerCondition": ["TLoginScene.ChangeLoginState(lsLogin)", "login scene open when not Var_UI=Var_176"],
+      "sound": ["button click sound through TClickSound mapping after MouseUp real-area hit"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "后续替换 Main.LoginUi.Classic 时要按 Var_UI 分支选择图集和坐标。"
+    },
+    {
+      "id": "login-input-key-flow",
+      "category": "login",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/IntroScn.pas; MirClient/FState.pas",
+      "oldProcedure": "TLoginScene.EdLoginIdKeyPress; TLoginScene.EdLoginPasswdKeyPress; TLoginScene.ChangeLoginState",
+      "resourceLibrary": ["DxEditLoginID", "DxEditPassword", "native TEdit controls"],
+      "imageIndex": null,
+      "coordinates": [
+        "new account base nX=SCREENWIDTH/2-320 nY=SCREENHEIGHT/2-238",
+        "change password base nX=SCREENWIDTH/2-210 nY=SCREENHEIGHT/2-150",
+        "create character name field Left=73 Top=109 Width=135 Height=15 inside DCreateChr"
+      ],
+      "size": ["login edit height 16", "native new account and change password fields mostly 116x16, 137x16 or 163x16"],
+      "state": [
+        "Enter in account field lowercases caption and focuses password when non-empty",
+        "Tab toggles focus between account and password",
+        "password field converts ~ and apostrophe to underscore",
+        "Enter with valid account/password calls SendLogin, sets g_boSendLogin=True and clears both captions",
+        "ChangeLoginState shows only TEdit controls whose tag equals current focus tag 10..12"
+      ],
+      "triggerCondition": ["login edit KeyPress", "register/change password state transitions"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "输入框迁移必须保留旧焦点切换和字符改写；不能只使用现代文本框默认行为。"
+    },
+    {
+      "id": "server-select-dialog",
+      "category": "login",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "oldProcedure": "FrmDlg.ShowSelectServerDlg; DSServer1..6 click handlers; ClientGetPassOK select-server branch",
+      "resourceLibrary": ["g_WMainImages", "g_WMain3Images"],
+      "imageIndex": ["DSelServerDlg g_WMainImages[256]", "DSSrvClose g_WMainImages[64]", "DSServer1..6 g_WMain3Images[2]"],
+      "coordinates": [
+        "DSelServerDlg Left=(SCREENWIDTH-308)/2 Top=(SCREENHEIGHT-450)/2",
+        "DSSrvClose Left=245 Top=31",
+        "DSServer1..6 Left=65 Top=100,145,190,235,280,325 before adjustment",
+        "1 server: DSServer1 Top=204",
+        "2 servers: DSServer1 Top=190 and DSServer2 Top=235"
+      ],
+      "size": ["dialog nominal 308x450", "button size from g_WMain3Images[2]"],
+      "state": ["visible server buttons depend on server count", "button DirectPaint centers server name with bold 宋体 12 and color $0093F4F2", "server click hides DSelServerDlg and sets g_sServerName"],
+      "triggerCondition": ["SM_PASSOK_SELECTSERVER decoded", "server button MouseUp click", "server close button click"],
+      "sound": ["button click sound through TClickSound mapping if ClickSound assigned"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "服务器列表按钮数量会动态重排，不能按固定六项始终显示。"
+    },
+    {
+      "id": "select-character-scene",
+      "category": "select-character",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/IntroScn.pas; MirClient/FState.pas",
+      "oldProcedure": "TSelectChrScene.OpenScene; TSelectChrScene.PlayScene; SelChrSelect1Click; SelChrStartClick; ClearChrs; AddChr",
+      "resourceLibrary": ["g_WMainImages", "g_WMain3Images", "g_WChrSelImages", "g_opui"],
+      "imageIndex": ["background g_WMainImages[65] when Var_UI=Var_176", "background g_WMain3Images[400] otherwise", "selection effect g_WChrSelImages[4 + EffIndex]", "DscSelect1=66", "DscSelect2=67", "DscNewChr=69", "DscEraseChr=70", "DscExit=72", "DscStart g_sDscStart0 or g_WMainImages[68]"],
+      "coordinates": [
+        "DSelectChr covers 0,0,SCREENWIDTH,SCREENHEIGHT",
+        "DscSelect1 Left=(SCREENWIDTH-800)/2+134 Top=(SCREENHEIGHT-600)/2+454",
+        "DscSelect2 Left=(SCREENWIDTH-800)/2+685 Top=(SCREENHEIGHT-600)/2+454",
+        "DscStart default Left=(SCREENWIDTH-68)/2+5 Top=(SCREENHEIGHT-600)/2+455",
+        "DscNewChr Left=(SCREENWIDTH-800)/2+348 Top=(SCREENHEIGHT-600)/2+486",
+        "DscEraseChr Left=(SCREENWIDTH-800)/2+347 Top=(SCREENHEIGHT-600)/2+506",
+        "DscExit Left=(SCREENWIDTH-800)/2+379 Top=(SCREENHEIGHT-600)/2+547",
+        "slot0 name/level/job x=(SCREENWIDTH-800)/2+117 y=494/523/553 branch",
+        "slot1 name/level/job x=(SCREENWIDTH-800)/2+671 y=496/525/555 branch",
+        "server name centered at SCREENWIDTH/2 y=(SCREENHEIGHT-600)/2+8"
+      ],
+      "size": ["scene background aligned to 800x600 centered reference", "character animation frames SELECTEDFRAME=16 FREEZEFRAME=13 EFFECTFRAME=14"],
+      "state": [
+        "ChrArr has Valid, Selected, FreezeState, Unfreezing, Freezing, AniIndex, DarkLevel and EffIndex",
+        "selected idle frame advances every 230ms",
+        "freeze/unfreeze and selection effect advance every 110ms",
+        "Start without selected character shows create-character guidance dialog",
+        "Erase asks confirmation before SendDelChr"
+      ],
+      "triggerCondition": ["cnsSelChr connection", "SM_QUERYCHR decoded", "select/start/new/delete/exit button clicks"],
+      "sound": ["OpenScene timer plays bmg_select once then disables", "CloseScene SilenceSound", "select slot plays s_meltstone"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "选角模型不是静态图；冻结、解冻、待机和特效都由 ChrArr 状态驱动。"
+    },
+    {
+      "id": "create-character-dialog",
+      "category": "select-character",
+      "sourceExtraction": "Resource/Migration/introscene-login-select-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/IntroScn.pas",
+      "oldProcedure": "DCreateChr initialization; DccCloseClick; TSelectChrScene.MakeNewChar; TSelectChrScene.SelChrNewOk",
+      "resourceLibrary": ["g_WMainImages"],
+      "imageIndex": ["DCreateChr=73", "DccWarrior=74", "DccWizzard=75", "DccMonk=76", "DccMale=77", "DccFemale=78", "DccLeftHair=79", "DccRightHair=80", "selected overlays 55..59", "DccOk=62", "DccClose=64"],
+      "coordinates": [
+        "default DCreateChr Left=(SCREENWIDTH-300)/2 Top=(SCREENHEIGHT-417)/2",
+        "slot0 MakeNewChar moves to Left=415+nx Top=15+ny",
+        "slot1 MakeNewChar moves to Left=75+nx Top=15+ny",
+        "DccWarrior Left=48 Top=157",
+        "DccWizzard Left=93 Top=157",
+        "DccMonk Left=138 Top=157",
+        "DccMale Left=93 Top=231",
+        "DccFemale Left=138 Top=231",
+        "DccLeftHair Left=76 Top=308",
+        "DccRightHair Left=170 Top=308",
+        "DccOk Left=103 Top=360",
+        "DccClose Left=248 Top=31"
+      ],
+      "size": ["dialog nominal 300x417", "name field 135x15"],
+      "state": ["job/sex selection overlays are separate images", "hair prev/next handlers are currently empty in IntroScn.pas", "SelChrNewOk sends trimmed name, random hair 1..5, selected job and sex"],
+      "triggerCondition": ["DscNewChr click", "create character class/sex/hair/ok/close clicks"],
+      "sound": ["button click sound through TClickSound mapping if ClickSound assigned"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "创建角色框会根据左/右角色槽移动，不是屏幕固定居中。"
+    },
+    {
+      "id": "play-scene-core-surfaces",
+      "category": "game-scene",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/drawscrn-render-layers-extraction.json",
+      "oldFile": "MirClient/PlayScn.pas; MirClient/ClMain.pas",
+      "oldProcedure": "TPlayScene.DrawTileMap; TPlayScene.ProcessObecjts; TPlayScene.PlayScene; TPlayScene.LightSurface",
+      "resourceLibrary": ["Map tiles", "MShare.GetTiles", "MShare.GetSmTiles", "g_LightImages", "actor/effect/fly lists"],
+      "imageIndex": ["map wBkImg/wMidImg/wFrImg", "light index from LightMap", "dynamic effect image indices from map and actor state"],
+      "coordinates": ["map to screen uses UNITX=48 UNITY=32 HALFX=24 HALFY=16", "surface copy uses g_MySelf displacement and m_MapSurface/m_ObjSurface/m_LightSurface"],
+      "size": ["map surface width SCREENWIDTH", "map surface height SCREENHEIGHT - 150", "light overlay follows screen surface"],
+      "state": [
+        "actor movement tick 95ms adjusted by speed flags",
+        "ProcessObecjts advances actors, effects, fly effects, events and rare box",
+        "PlayScene draws map objects, events, drops, actors, shine, focus, magic lock, blend layers, rare-box effects, fog, death grayscale and shake",
+        "LightSurface fills dark mask and draws g_LightImages with additive blend when fog/player state allows"
+      ],
+      "triggerCondition": ["CurrentScene = g_PlayScene", "RenderEvent play scene branch"],
+      "sound": ["TPlayScene.SoundOnTimer plays s_main_theme and sets interval to 46000ms", "CloseScene calls SilenceSound"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "本记录是游戏场景渲染骨架，逐个角色、怪物、技能和灯光的像素级帧序仍需后续专题验证。"
+    },
+    {
+      "id": "bottom-hud-and-hotbar",
+      "category": "game-hud",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/PlayScn.pas; MirClient/ClMain.pas",
+      "oldProcedure": "FrmDlg.ViewBottomBox; DBottomDirectPaint; DBelt1DirectPaint; TPlayScene.OpenScene; TfrmMain.FormKeyDown hotkeys",
+      "resourceLibrary": ["g_opui", "g_WMain3Images", "g_WMainImages"],
+      "imageIndex": ["custom bottom g_opui[0..17] if all exist", "fallback g_WMain3Images[BOTTOMBOARD800]", "DMyState/DMyBag/DMyMagic/DOption g_WMainImages[8..11]", "hero buttons g_WMain3Images[372..374]", "DBMissionOpen g_WMainImages[283/284/285]"],
+      "coordinates": [
+        "DBottom Left=0 Top=SCREENHEIGHT-imageHeight Width=SCREENWIDTH or image width",
+        "DBelt1 first slot Left=SCREENWIDTH div 2 - 115 Top=59 Size=32x29",
+        "belt horizontal step=43",
+        "hero buttons anchored around SCREENWIDTH-162 Top=108..109",
+        "DBMissionOpen Left=SCREENWIDTH-199 Top=64"
+      ],
+      "size": ["belt slot 32x29", "bottom size follows selected bottom board image"],
+      "state": ["OpenScene shows bottom box", "CloseScene hides DEdChat/DBChat and bottom box", "F9/F10/F11/F12 toggle major HUD windows", "F1..F8 and Ctrl+F1..F8 bind magic actions"],
+      "triggerCondition": ["enter play scene", "hotkeys", "bottom button clicks"],
+      "sound": ["button click sound through TClickSound mapping", "game scene s_main_theme timer"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "底栏和快捷栏必须按旧贴图和锚点绘制，不能用临时矩形或现代布局替代。"
+    },
+    {
+      "id": "chat-system-messages-hints",
+      "category": "game-hud",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/drawscrn-render-layers-extraction.json",
+      "oldFile": "MirClient/PlayScn.pas; MirClient/DrawScrn.pas; MirClient/FState.pas",
+      "oldProcedure": "TPlayScene.EdChatKeyPress; TDrawScreen.AddChatBoardString; TFrmDlg.DBottomDirectPaint; THintMgr.ShowHint; THintMgr.DrawHint",
+      "resourceLibrary": ["FontManager.Default", "g_HintSurface_Olive", "g_HintSurface_B", "g_WMainImages[394]", "g_HintSurface_Y"],
+      "imageIndex": ["g_WMainImages[394] hint background branch"],
+      "coordinates": [
+        "chat text x=208 y=SCREENHEIGHT-130+(i-ChatBoardTop)*12",
+        "top sys message x=20 y=30 or 88",
+        "bottom left sys message x=20 y=SCREENHEIGHT-250 upward",
+        "hint constrained inside SCREENWIDTH and top-left screen edge"
+      ],
+      "size": ["chat auto-wrap by BOXWIDTH", "TDHint line selection uses Font.Height and LineSpace2", "Lines=true hint width forced to 148 when needed"],
+      "state": [
+        "Enter sends chat and hides DEdChat",
+        "Esc clears and hides chat edit",
+        "Ctrl+Up/Ctrl+Down browse g_SendSayList history",
+        "ChatStrs capped at 200 lines",
+        "ShowHint parses COLOR= markers and supports HintUp/HintLeft"
+      ],
+      "triggerCondition": ["chat edit key press", "incoming chat/system messages", "item/NPC/skill hover hints"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "聊天缓冲由 DrawScrn 管理，正文绘制在 FState 底栏 DirectPaint 层；迁移时要保留这个状态输入边界。"
+    },
+    {
+      "id": "minimap-targeting",
+      "category": "game-hud",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/clmain-input-extraction.json",
+      "oldFile": "MirClient/PlayScn.pas; MirClient/ClMain.pas",
+      "oldProcedure": "TPlayScene.DrawMiniMap; TfrmMain.ClientGetReadMiniMap; TPlayScene.CXYfromMouseXY; TfrmMain._DXDrawMouseDown",
+      "resourceLibrary": ["g_opui", "g_WMMapImages", "g_xCurMapDescList", "Map.FindPath"],
+      "imageIndex": ["g_nMiniMapIndex >= 300 uses g_opui[g_nMiniMapIndex + 1]", "otherwise g_WMMapImages[g_nMiniMapIndex]", "area state icons g_WMainImages[AREASTATEICONBASE+i]"],
+      "coordinates": [
+        "local minimap rect = SCREENWIDTH-120,0,SCREENWIDTH,120",
+        "full minimap rect = SCREENWIDTH-MINIMAPSIZE,0,SCREENWIDTH,MINIMAPSIZE",
+        "self point blinks every 300ms",
+        "middle click local target maps screen offset to map coordinate with 2/3 X scale",
+        "full map target maps x=(mouseX-g_MiniMapRC.Left)*(MapWidth/MINIMAPSIZE) y=mouseY*(MapHeight/MINIMAPSIZE)"
+      ],
+      "size": ["local minimap 120x120", "full minimap MINIMAPSIZE x MINIMAPSIZE"],
+      "state": ["g_boViewMiniMap controls visibility", "g_nViewMinMapLv=1 local mode", "map labels, actor dots, path dots and mouse map coordinates are drawn", "left click changes minimap view level; middle click starts auto path"],
+      "triggerCondition": ["server minimap message", "mouse hover/click inside minimap", "DrawScrn.DrawScreen minimap layer"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "小地图既是绘制层也是鼠标寻路入口，坐标换算不能只按 UI 控件矩形处理。"
+    },
+    {
+      "id": "backpack-window",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "oldProcedure": "OpenItemBag; DItemBagDirectPaint; DItemGrid handlers; ClientGetAddItem/UpdateItem/DelItem/BagItems",
+      "resourceLibrary": ["g_WMain2Images", "g_WMainImages", "GetWBagItemImg", "g_ItemArr"],
+      "imageIndex": ["DItemBag g_WMain2Images[180]", "DGold g_WMainImages[29]", "DRefurbishItem g_WMainImages[1614]", "gold moving icon g_WBagItemImages[115]"],
+      "coordinates": ["DItemBag Left=0 Top=60", "DItemGrid Left=29 Top=41 Width=286 Height=162", "DGold Left=18 Top=218", "DRefurbishItem Left=238 Top=260"],
+      "size": ["DItemGrid 286x162", "grid item index = ACol + ARow * DItemGrid.ColCount + 6"],
+      "state": ["OpenItemBag toggles visibility and repositions when hero bag/store is visible", "grid mouse move builds item hint and optional equipment comparison", "grid select handles moving item, item swap, equipment, deal and merchant modes", "grid double click uses/equips item"],
+      "triggerCondition": ["F9", "bag button click", "protocol item add/update/delete/bag refresh", "grid mouse events"],
+      "sound": ["ItemClickSound based on StdMode", "ItemUseSound on use/eat", "s_money for gold-related actions where old code calls it"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "背包格索引从 6 开始是关键差异，后续实现和测试必须保留。"
+    },
+    {
+      "id": "state-skills-window",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas; MirClient/MShare.pas; Common/Grobal2.pas",
+      "oldProcedure": "OpenMyStatus; OpenUserState; DStateWinDirectPaint; DSWWeaponClick; DStMag handlers; GetItemWhere",
+      "resourceLibrary": ["g_WMainImages", "g_Wui", "g_WStateItemImages", "HumanUseItems"],
+      "imageIndex": ["default DStateWin g_WMainImages[800]", "new UI DStateWin g_Wui[3220]", "g_sStateWindowHero=50", "g_sHeroStatusWindow=51"],
+      "coordinates": ["default DStateWin Left=SCREENWIDTH-232 Top=0", "new UI DStateWin Left=SCREENWIDTH-340 Top=0", "equipment slots placed through AdjustPos", "UserState1 uses copied equipment slot positions"],
+      "size": ["equipment slot count active branch 0..16", "client bag capacity MAXBAGITEMCL=52"],
+      "state": ["status pages and equipment drawn in DirectPaint", "equipment mouse move creates hints and suite comparison", "skill handlers draw skills, hints, page up/down and shortcut key selection", "GetItemWhere maps StdMode to base equipment slot"],
+      "triggerCondition": ["F10", "F11", "equipment click/drag", "server user state and magic list messages"],
+      "sound": ["ItemClickSound based on StdMode for equipment/item interactions", "button click sound through TClickSound mapping"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "装备槽位编号必须保留 U_DRESS=0 到 U_FASHION=16；StdMode=16 在 GetItemWhere 中为空分支，不能擅自映射。"
+    },
+    {
+      "id": "merchant-shop-storage-bind-dialogs",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "oldProcedure": "ShowMDlg; ShowShopMenuDlg; ShowShopSellDlg; CloseMDlg; DMerchantDlgDirectPaint; DMenuDlgClick; DSellDlgSpot handlers; SendMerchantDlgSelect",
+      "resourceLibrary": ["g_WMainImages", "MenuList", "SpotDlgMode", "TMenuDlgMode"],
+      "imageIndex": ["DMerchantDlg g_WMainImages[384]", "close g_WMainImages[64]", "DMenuDlg g_WMainImages[385]", "DSellDlg g_WMainImages[392]"],
+      "coordinates": ["DMerchantDlg Left=0 Top=0", "DMerchant close Left=399 Top=1", "DMenuDlg initial Left=138 Top=163; shop mode Left=0 Top=176", "DSellDlg initial Left=328 Top=163; shop sell mode Left=260 Top=176", "DSellDlgSpot Left=27 Top=67 Width=61 Height=52"],
+      "size": ["DSellDlgSpot 61x52", "dialog sizes from image dimensions"],
+      "state": ["ShowMDlg moves item bag to 420,60", "shop/menu/sell modes share SpotDlgMode and MenuDlgMode", "merchant command links process local @@/@ commands before protocol send", "CloseMDlg restores item bag to 0,60"],
+      "triggerCondition": ["NPC click", "merchant say/goods/list/storage/bind protocol messages", "command link click", "sell spot select/confirm"],
+      "sound": ["button click sound through TClickSound mapping", "ItemClickSound for selected item slot interactions"],
+      "migrationStatus": "partial-extracted",
+      "notes": "已整理核心资源、坐标和状态机；每个商人子模式的具体列表行、价格和确认弹框仍需按窗口逐项实现与验收。"
+    },
+    {
+      "id": "deal-dialogs",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "oldProcedure": "OpenDealDlg; CloseDealDlg; DDealOkClick; DDealCloseClick; ClientGetDealRemoteAddItem; ClientGetDealRemoteDelItem",
+      "resourceLibrary": ["g_WMainImages", "local deal item list", "remote deal item list"],
+      "imageIndex": ["DDealDlg g_WMainImages[389]", "DDealRemoteDlg g_WMainImages[390]", "DDealOk g_WMainImages[391]", "DDealClose g_WMainImages[64]", "DDGold g_WMainImages[28]"],
+      "coordinates": ["DDealDlg default Left=SCREENWIDTH-236 Top=0", "DDealRemoteDlg default Left=DDealDlg.Left-220 Top=0", "OpenDealDlg repositions around SCREENWIDTH-336", "DDealOk Left=155 Top=128", "DDealClose Left=220 Top=42", "DDGold Left=11 Top=137"],
+      "size": ["window sizes from image dimensions", "item/gold regions from DirectPaint handlers"],
+      "state": ["OpenDealDlg shows item bag at 0,60", "DDealOk sends deal end/confirm", "DDealClose sends cancel/close", "remote add/delete protocol updates remote side"],
+      "triggerCondition": ["trade request/accept", "deal item/gold changes", "ok/close button clicks"],
+      "sound": ["button click sound through TClickSound mapping", "ItemClickSound for item slots"],
+      "migrationStatus": "partial-extracted",
+      "notes": "交易窗口资源与核心流程已整理，锁定/确认视觉状态和服务端同步边界还需窗口实现阶段细化。"
+    },
+    {
+      "id": "guild-dialog",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas",
+      "oldProcedure": "ShowGuildDlg; DGuildDlgDirectPaint; ClientGetOpenGuildDlg; ClientGetSendGuildMemberList; SendGuild*",
+      "resourceLibrary": ["g_WMainImages", "guild notice/member lists"],
+      "imageIndex": ["DGuildDlg g_WMainImages[180]"],
+      "coordinates": ["DGuildDlg initial Left=0 Top=0", "ShowGuildDlg displays at Left=0 Top=-3"],
+      "size": ["window size from g_WMainImages[180]"],
+      "state": ["guild home/member/notice content drawn in DirectPaint", "edit notice/grade windows opened by dedicated methods", "protocol decodes guild name, flags, commander mode, notice, enemies/allies and member list"],
+      "triggerCondition": ["guild hotkey/button", "open guild protocol", "member list protocol", "guild command buttons"],
+      "sound": ["button click sound through TClickSound mapping"],
+      "migrationStatus": "partial-extracted",
+      "notes": "行会窗口只整理了主资源和协议入口；编辑公告、职位和滚动细节要在窗口迁移阶段补全。"
+    },
+    {
+      "id": "stall-market-dialogs",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/ClMain.pas; MirClient/MShare.pas",
+      "oldProcedure": "ShowItemMarketDlg; DItemMarketDlg handlers; DWUserStallDirectPaint; DBStore handlers; SendStallInfo; SendMaketSellItem",
+      "resourceLibrary": ["g_WMain3Images", "g_opui", "g_WStall constants"],
+      "imageIndex": ["DItemMarketDlg g_WMain3Images[176]", "DWUserStall g_opui[g_WStall]", "g_WStall=80", "g_WStallPrice=81", "g_PStallPrice0=82", "g_PStallPrice1=83", "g_StallBot0=84", "g_StallBot1=85"],
+      "coordinates": ["DItemMarketDlg Left=0 Top=176", "ShowItemMarketDlg moves item bag to 456,0", "DWUserStall Left=100 Top=280"],
+      "size": ["dialog sizes from image dimensions", "stall item regions from DirectPaint handlers"],
+      "state": ["market list supports buy/search/cancel/close", "another player's stall draws stall items", "own stall item price pages use DBStore handlers", "SendStallInfo sends CM_OPENSTALL with TClientStallItems and item count"],
+      "triggerCondition": ["stall/market protocol", "market list buttons", "stall buy/price/page operations"],
+      "sound": ["button click sound through TClickSound mapping", "ItemClickSound for listed item slots"],
+      "migrationStatus": "partial-extracted",
+      "notes": "摆摊和市场状态较多，当前记录冻结资源和入口，逐页价格输入与购买确认仍需实现阶段拆分。"
+    },
+    {
+      "id": "quest-book-rarebox-item-dialogs",
+      "category": "game-window",
+      "sourceExtraction": "Resource/Migration/playscn-game-window-extraction.json; Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "oldFile": "MirClient/FState.pas; MirClient/PlayScn.pas; MirClient/MShare.pas",
+      "oldProcedure": "ShowMissionDlg; DWMissions handlers; DWBookBkgnd handlers; RareBox handlers; OpenDBTI/OpenDBSP; DBTI/DBSP validators",
+      "resourceLibrary": ["g_Wui", "g_WMainImages", "g_WMain3Images", "g_RareBoxWindow"],
+      "imageIndex": ["DWTI g_Wui[880]", "DWSP g_Wui[880]", "DWMissions g_WMainImages[280]", "DWBoxBKGnd g_WMain3Images[510]", "g_sBookBkgnd=70", "book close 71/72", "next page 73/74", "prev page 75/76"],
+      "coordinates": ["DWTI centered Left=(SCREENWIDTH-491)/2 Top=(SCREENHEIGHT-279)/2", "DWSP Left=0 Top=0", "DWMissions Left=SCREENWIDTH-328 Top=0", "DWBookBkgnd Left=(SCREENWIDTH-528)/2 Top=(SCREENHEIGHT-571)/2", "DWBoxBKGnd Left=SCREENWIDTH/2-152 Top=SCREENHEIGHT-510"],
+      "size": ["DWTI nominal 491x279", "DWBook nominal 528x571", "rare box size from g_WMain3Images[510]"],
+      "state": ["mission pages draw/click/drag", "book supports close/next/prior", "rare box supports flash, double click and item hint", "DBTI/DBSP return slot items to bag on close", "g_RareBoxWindow.Run and DrawEff are integrated into PlayScene"],
+      "triggerCondition": ["mission/book/rare box/item dialog protocol", "NPC @@TreasureIdentify or @@SecretProperty local commands", "rare-box animation tick"],
+      "sound": ["button click sound through TClickSound mapping", "ItemClickSound for item slots"],
+      "migrationStatus": "partial-extracted",
+      "notes": "任务、书页、宝箱和物品处理弹框已按资源入口整理，具体命令和验证规则仍应按弹框逐个实现。"
+    },
+    {
+      "id": "dwinctl-control-tree-model",
+      "category": "legacy-ui-core",
+      "sourceExtraction": "Resource/Migration/dwinctl-control-tree-extraction.json",
+      "oldFile": "SceneUI/DWinCtl.pas",
+      "oldProcedure": "TDControl.Create; TDControl.SurfaceX/SurfaceY; TDControl.LocalX/LocalY; TDControl.InRange; TDWinManager.Process/DirectPaint; SetDFocus; SetDCapture; TDWindow.Show/ShowModal",
+      "resourceLibrary": ["TDControl.WLib", "TDControl.ImageSurface", "TDWinManager.DWinList"],
+      "imageIndex": ["TDControl.FaceIndex", "WLib.Images[FaceIndex]", "ImageSurface"],
+      "coordinates": ["SurfaceX/SurfaceY add parent Left/Top along DParent chain", "LocalX/LocalY subtract parent Left/Top", "InRange first checks local rectangle, then OnInRealArea or transparent pixels"],
+      "size": ["SetImgIndex copies Width/Height from image dimensions", "missing image can mark ReloadTex=True"],
+      "state": [
+        "FocusedControl, MouseCaptureControl, MouseMoveControl and ModalDWindow are global UI manager states",
+        "children paint forward 0..Count-1 and events dispatch reverse Count-1 downto 0",
+        "visible modal window is processed again after DWinList",
+        "floating window visibility/order changes append it to top"
+      ],
+      "triggerCondition": ["all legacy UI paint and input events", "show/show modal", "focus/capture transitions"],
+      "sound": ["control subclasses call OnClickSound after valid MouseUp"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "这是 MirLegacyUiControl 与 UI 管理器的实现基线；未实现前不得勾选 UI 框架替换项。"
+    },
+    {
+      "id": "dwinctl-button-checkbox-edit-grid-states",
+      "category": "legacy-ui-core",
+      "sourceExtraction": "Resource/Migration/dwinctl-control-tree-extraction.json; Resource/Migration/soundutil-audio-extraction.json",
+      "oldFile": "SceneUI/DWinCtl.pas; MirClient/FState.pas; MirClient/SoundUtil.pas",
+      "oldProcedure": "TDButton.MouseDown/MouseMove/MouseUp; TDCheckBox.MouseDown/MouseUp; TDGrid.GetColRow/MouseUp; TDxCustomEdit KeyPress/KeyDown/DirectPaint; TFrmDlg.PlayClickSound mapping",
+      "resourceLibrary": ["TDButton.WLib", "TDCheckBox.WLib", "TDGrid cells", "FontManager.Default", "sound2.lst"],
+      "imageIndex": ["button FaceIndex/FaceIndex+state by DirectPaint conventions", "checkbox checked/hover/down/disabled images by control setup", "grid cells use DItemGrid or other window-specific images"],
+      "coordinates": ["button/grid/edit all use parent-local coordinates then SurfaceX/SurfaceY", "TDGrid cell from ColWidth/RowHeight after InRange", "TDxCustomEdit cursor uses DBCS-aware byte positions"],
+      "size": ["TDGrid default ColCount=8 RowCount=5 ColWidth=36 RowHeight=32", "TDButton size from SetImgIndex", "TDxCustomEdit size window-specific"],
+      "state": [
+        "TDButton has Downed, Arrived, Floating, OnbtnState, ClickInv=150ms and ClickSound",
+        "TDButton fires OnClick only on MouseUp still inside real area",
+        "TDCheckBox toggles Checked on MouseUp still inside real area",
+        "TDxCustomEdit supports focus, selection, Ctrl+A/C/X/V, Backspace/Delete/Home/End, PasswordChar and DBCS-aware cursor movement",
+        "TDGrid MouseUp on same captured cell sets Col/Row and calls OnGridSelect"
+      ],
+      "triggerCondition": ["legacy button/check/edit/grid mouse and keyboard events"],
+      "sound": ["csNone=null", "csNorm=103", "csStone=104", "csGlass=105", "trigger timing: MouseUp real-area hit"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "旧控件状态机直接决定登录按钮、背包格、设置复选框和输入框行为；不能只复刻视觉贴图。"
+    },
+    {
+      "id": "resource-container-decode-rules",
+      "category": "assets",
+      "sourceExtraction": "Resource/Migration/wil-resource-loading-extraction.json",
+      "oldFile": "SceneUI/WIL.pas; SceneUI/uGameEngine.pas; SceneUI/uCommon.pas; SceneUI/uMiniResFileInfo.pas",
+      "oldProcedure": "NameExpandToFileName; CreateImages; TWMImages.GetCachedImage; TWILImages.LoadDxImage; TWZLImages.LoadDxImage; TWMPackageImages.LoadDxImage; LoadFromDataEx; LoadFromPng32Data",
+      "resourceLibrary": ["WIL", "WIS", "WZL/WZX", "PackData .data", "PNG", "91Resource", "Data"],
+      "imageIndex": ["WIX/WZX/PackData 4-byte index table offsets", "index position 0 empty image", "index position -1 mini-client pending part"],
+      "coordinates": ["m_wPx/m_wPy copied to TDXImage.nPx/nPy and returned by GetCachedImage", "drawing call sites must apply Px/Py offsets"],
+      "size": ["TWMImageInfo 16 bytes", "TWZLImageInfo 16 bytes", "TPackDataImageInfo 14 bytes", "decoded image width/height from container headers"],
+      "state": [
+        "NameExpandToFileName probes original, .wzl, .wil, .wis, .data across MIRPath/Data/ResDir variants",
+        "WIL/WZL DIB branches vertically mirror rows; PackData DIB/zlib branches do not",
+        "zero source values become transparent in indexed, 16-bit, 24-bit and normal 32-bit data",
+        "PackData XVersion=1 image info is encrypted and password-gated",
+        "mini-client missing offsets are -1 and can request downloads with 10000ms throttle"
+      ],
+      "triggerCondition": ["image library creation", "first image access", "cache miss", "mini resource request"],
+      "sound": [],
+      "migrationStatus": "extracted-needs-verification",
+      "notes": "本记录只整理旧解码规则；下一项仍要确认新客户端真实支持 WIL/WIS/WZL/PackData/PNG/Light 并做像素对照。"
+    },
+    {
+      "id": "sound-list-playback-rules",
+      "category": "audio",
+      "sourceExtraction": "Resource/Migration/soundutil-audio-extraction.json",
+      "oldFile": "MirClient/SoundUtil.pas; Library/sound2.lst",
+      "oldProcedure": "TSoundMgr.LoadSoundList; TSoundMgr.PlaySound; TSoundMgr.PlayBKGSound; TSoundMgr.Execute; TEffect.PlayEx; TSoundMgr.SilenceSound",
+      "resourceLibrary": ["wav\\sound2.lst", "wav\\sound.lst", "wav files", "Music mp3", "BASS sample/effect"],
+      "imageIndex": null,
+      "coordinates": ["spatial audio source X/Y map coordinates", "listener = g_MySelf.m_nCurrX/m_nCurrY", "pan uses source X relation to listener X"],
+      "size": ["FSoundList indexed by numeric ID with holes", "sample rate 44100", "BASS sample max channels 4", "active stopped sounds released after 8 seconds"],
+      "state": [
+        "sound2.lst has 1052 numeric rows, 778 with paths, 274 blank path placeholders, min ID 1, max ID 11182",
+        "PlaySound by ID exits on silent, inactive form, out-of-range ID or blank path",
+        "same file refreshes existing active sound instead of unlimited stacking",
+        "background loop uses a single FBackGround slot",
+        "SilenceSound calls BASS_Stop then BASS_Start without clearing FList/FBackGround"
+      ],
+      "triggerCondition": ["client InitializeClient", "effect/BGM play calls", "background loop changes", "scene close/death/map music stop"],
+      "sound": ["ID holes preserved", "blank path IDs are non-playable", "magic formula 10000 + MagicSerial * 10 + phase"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "新 OpenAL 映射必须保留旧 ID 空洞、同名刷新和背景槽语义，不能压缩成连续资源数组。"
+    },
+    {
+      "id": "scene-bgm-timing",
+      "category": "audio",
+      "sourceExtraction": "Resource/Migration/soundutil-audio-extraction.json; Resource/Migration/introscene-login-select-extraction.json; Resource/Migration/playscn-game-window-extraction.json",
+      "oldFile": "MirClient/IntroScn.pas; MirClient/PlayScn.pas; MirClient/Actor.pas; MirClient/ClMain.pas; MirClient/SoundUtil.pas",
+      "oldProcedure": "TLoginScene.OpenScene/CloseScene; TSelectChrScene.SoundOnTimer/CloseScene; TPlayScene.SoundOnTimer/CloseScene; actor death branch; ClientGetMapMusic",
+      "resourceLibrary": ["wav BGM constants", "Music\\<mapMusic>.mp3", "sound2.lst"],
+      "imageIndex": null,
+      "coordinates": [],
+      "size": ["game scene main theme timer interval becomes 46000ms"],
+      "state": ["login open plays bmg_intro loop", "login close stops sound", "select character timer plays bmg_select once then disables timer", "game scene timer plays s_main_theme ID 102 as non-loop sound every 46s", "main actor death plays bmg_gameover", "map music Recog changes play Music mp3 loop, Recog=-1 stops"],
+      "triggerCondition": ["scene open/close", "select sound timer", "play scene sound timer", "main actor death", "map music protocol"],
+      "sound": ["bmg_intro", "bmg_select", "s_main_theme ID 102", "bmg_gameover", "Music\\<g_nLastMapMusic>.mp3"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "登录、选角、游戏主题音和地图 MP3 是不同触发模型，不能统一为单一背景音乐状态机而丢失旧时机。"
+    },
+    {
+      "id": "item-and-equipment-sound-slot-rules",
+      "category": "inventory-audio",
+      "sourceExtraction": "Resource/Migration/soundutil-audio-extraction.json; Resource/Migration/mshare-grobal2-constants-extraction.json",
+      "oldFile": "MirClient/SoundUtil.pas; MirClient/MShare.pas; Common/Grobal2.pas",
+      "oldProcedure": "ItemClickSound; ItemUseSound; GetItemWhere; U_* slot constants",
+      "resourceLibrary": ["sound2.lst", "HumanUseItems", "item StdMode metadata"],
+      "imageIndex": null,
+      "coordinates": ["equipment slot positions are window-specific in FState, slot numbers are U_* constants"],
+      "size": ["HumanUseItems active branch array[0..16]", "MAXBAGITEM=46", "MAXBAGITEMCL=52"],
+      "state": [
+        "U_DRESS=0, U_WEAPON=1, U_RIGHTHAND=2, U_NECKLACE=3, U_HELMET=4, U_ARMRINGL=5, U_ARMRINGR=6, U_RINGL=7, U_RINGR=8, U_BUJUK=9, U_BELT=10, U_BOOTS=11, U_CHARM=12, U_HELMETEX=13, U_DRUM=14, U_HORSE=15, U_FASHION=16",
+        "GetItemWhere maps StdMode 10/11 to dress, 5/6 to weapon, 30 to right hand, 19/20/21 necklace, 15 helmet, 24/26 left armring, 22/23 left ring, 25 bujuk, 27 belt, 28 boots, 7/29 charm",
+        "ItemClickSound maps StdMode to drug, weapon, armor, ring, gloves/armring, necklace, helmet or fallback item click",
+        "ItemUseSound maps StdMode 0 to click drug, 1/2 to eat drug, fallback item click"
+      ],
+      "triggerCondition": ["equipment drag/drop", "bag item click", "item use/eat", "state window equipment interactions"],
+      "sound": ["s_click_drug=108", "s_eat_drug=107", "s_click_weapon=111", "s_click_armor=112", "s_click_ring=113", "s_click_armring=114", "s_click_necklace=115", "s_click_helmet=116", "s_click_grobes=117", "s_itmclick=118"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "物品声音和装备槽映射都由 StdMode 驱动；后续背包/装备迁移要共享这张基线，避免 UI 与音频各自写一套分支。"
+    },
+    {
+      "id": "color-text-action-constants",
+      "category": "constants",
+      "sourceExtraction": "Resource/Migration/mshare-grobal2-constants-extraction.json; Resource/Migration/drawscrn-render-layers-extraction.json",
+      "oldFile": "MirClient/MShare.pas; Common/Grobal2.pas; MirClient/FState.pas; MirClient/DrawScrn.pas",
+      "oldProcedure": "GetLevelColor; config color arrays; TMsgColor; TColorEffect; SM_*; RM_*; SKILL_* constants",
+      "resourceLibrary": ["uCommon.ColorPalette", "FontManager.Default", "legacy enum values"],
+      "imageIndex": ["ENEMYCOLOR=69", "HEALTHBAR_BLACK=0", "HEALTHBAR_RED=1"],
+      "coordinates": ["text coordinates are call-site specific; colors feed DrawText/BoldTextOut and health/name overlays"],
+      "size": ["BARWIDTH=30", "BARHEIGHT=2", "MAXSYSLINE=8"],
+      "state": [
+        "GetLevelColor maps levels 0/1/2/3/4/5/15/default to Delphi TColor values",
+        "config color arrays are mutable hover state, not read-only theme constants",
+        "TColorEffect enum order includes legacy spelling ceWihte",
+        "directions DR_UP..DR_UPLEFT are 0..7",
+        "SM_*, RM_* and SKILL_* numeric values are shared by render, protocol, animation, effect and audio formulas"
+      ],
+      "triggerCondition": ["text rendering", "config hover/leave", "actor animation/effect dispatch", "skill/action protocol handling"],
+      "sound": ["skill/magic sound IDs depend on SKILL/MagicSerial values and SoundUtil high-ID formula"],
+      "migrationStatus": "extracted-needs-implementation",
+      "notes": "颜色和动作常量是跨 UI、渲染、协议、动画和音频的共享基线；迁移时要保留旧数值与枚举顺序。"
+    }
+  ],
+  "remainingGaps": [
+    "尚未确认新客户端支持旧客户端全部图片容器：WIL、WIS、WZL、PackData、PNG、Light 文件夹。",
+    "尚未完成 MirClient.Assets 与旧 WIL.pas 解码结果的逐像素对照。",
+    "尚未在 Vulkan 绘制层补齐旧普通绘制、透明绘制、Alpha 混合、加色/发光、裁剪、图片偏移和分片绘制语义。",
+    "尚未实现 MirLegacyUiControl、MirLegacyButton、MirLegacyCheckBox、旧输入框、旧网格和旧提示框。",
+    "尚未替换 Main.cs / LoginScene / SelectCharacterScene / PlayScene 中的自绘窗口为旧资源驱动窗口。",
+    "尚未建立完整旧音频 ID 到新音频资源路径的运行时映射，也未验证 OpenAL 与 BASS 的循环、释放、延迟和并发行为。",
+    "游戏内每个弹框仍需按打开条件、截图点、操作步骤、声音和关闭方式逐项验收。"
+  ]
+}

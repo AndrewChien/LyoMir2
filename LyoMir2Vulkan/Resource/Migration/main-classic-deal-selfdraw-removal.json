@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-06-04",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "本轮继续下沉经典交易窗口 DDealDlg/DDealRemoteDlg 的背景与按钮绘制顺序，以及面板/格子/按钮辅助布局：远端面板 WMain[390]、本地面板 WMain[389]、金币按钮 WMain[28]、确认按钮 WMain[391] 和取消按钮 WMain[64] 的图层顺序、偏移和按下态绘制规则继续由 Core 统一描述；同时把 DDealDlgDirectPaint / DDealRemoteDlgDirectPaint 的固定姓名与金币文本锚点，以及窗口左偏移、15px 面板叠放、5x2 交易格子、按钮布局与 opaque 命中、tooltip 锚点抽成规则，Main 仍保留交易格子命中、拖拽、确认回滚、按钮命中与网络发送逻辑，并已把经典交易按钮状态从本地 `DealButton` 收口到 Core 的 `LegacyDealWindowButton`，交易格子本地常量别名也已收回到 `ClassicDealGridHitTest`，因此本项继续保持未完成。",
+  "status": "classic_deal_window_draw_plan_partial",
+  "todoStatus": {
+    "rootPlanItem": "移除或停用 MirClient\\Main.cs 中用 C# 自绘出来的窗口背景、按钮、边框、面板、槽位、页签、滚动条和提示框。",
+    "checked": false,
+    "reason": "当前只把经典交易窗口的双面板背景、金币/确认/取消按钮的绘制顺序、固定文本锚点、窗口左偏移、交易格子提示锚点，以及按钮布局/opaque 命中规则下沉到 Core；交易格子命中、拖拽移动模型、双向回滚、按钮点击发送、失败/取消回包和完整按钮命中仍由 Main 的现有逻辑处理，因此不标记完整迁移。"
+  },
+  "changedFiles": [
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "TryDrawClassicDealWindows 改为消费 LegacyDealWindowRules 的图层顺序与固定锚点：远端/本地背景、金币按钮、确认按钮和取消按钮统一按 Core 常量和序列绘制，姓名与金币文本锚点以及窗口左偏移、面板叠放和交易格子 tooltip 锚点也开始回读 Core；按钮布局与 opaque 命中规则也开始回读 Core，交易命中与发送逻辑保持原状，经典交易按钮状态也已从本地 DealButton 收口到 LegacyDealWindowButton，交易格子别名也已直接回到 ClassicDealGridHitTest。"
+    },
+    {
+      "file": "MirClient.Core/Systems/LegacyDealWindowRules.cs",
+      "summary": "新增经典交易窗口的 WMain[390/389/28/391/64] 资源常量、双面板 draw-plan、按钮偏移、金币/姓名文本锚点，以及窗口左偏移、面板叠放、交易格子、按钮布局与 tooltip/opaque 命中规则。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增经典交易窗口 draw-plan 测试，覆盖双背景、按钮顺序、偏移、按下态绘制标记、窗口左偏移、面板叠放、交易格子、按钮布局与 tooltip/opaque 命中。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+    "summary": "补充交易窗口经典双面板背景与按钮绘制顺序、窗口左偏移与交易格子辅助布局的阶段记录，继续保持待办未勾选。"
+    }
+  ],
+  "coveredOldSourceRules": [
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "2788-2818",
+      "rules": [
+        "DDealDlg Left := SCREENWIDTH - 236 - 100",
+        "DDealDlg Top := 0",
+        "DDealDlg SetImgIndex(g_WMainImages, 389)",
+        "DDealRemoteDlg Left := DDealDlg.Left - 220",
+        "DDealRemoteDlg Top := 0",
+        "DDealRemoteDlg SetImgIndex(g_WMainImages, 390)",
+        "DDealOk Left := 155 Top := 193 - 65",
+        "DDealClose Left := 220 Top := 42",
+        "DDGold Left := 11 Top := 202 - 65"
+      ],
+      "newImplementation": "LegacyDealWindowRules.WindowLeftOffset、PanelOverlapTop、GetWindowLeft/GetLocalPanelTop、TryGetButtonLayout、GetButtonImageIndex、IsButtonOpaqueHit、GoldButtonLeft/Top、EndButtonLeft/Top 和 CloseButtonLeft/Top 直接承接旧布局常量；Main.TryDrawClassicDealWindows 用这些常量重建双面板的绝对位置和按钮偏移。"
+    },
+    {
+      "file": "MirClient/FState.pas",
+      "lines": "13416-13445",
+      "rules": [
+        "DDealRemoteDlgDirectPaint 绘制 WMain[390] 背景",
+        "DDealRemoteDlgDirectPaint 在 Left+64,Top+131 绘制 g_nDealRemoteGold",
+        "DDealRemoteDlgDirectPaint 在 Left+59+(106-TextWidth(name))/2,Top+6 绘制对方姓名",
+        "DDealDlgDirectPaint 绘制 WMain[389] 背景",
+        "DDealDlgDirectPaint 在 Left+64,Top+131 绘制 g_nDealGold",
+        "DDealDlgDirectPaint 在 Left+59+(106-TextWidth(name))/2,Top+6 绘制本方姓名"
+      ],
+      "newImplementation": "LegacyDealWindowRules.BuildImageDrawSequence(...) 先输出远端/本地背景，再输出远端/本地金币按钮和本地确认/取消按钮；GetGoldTextX/GetGoldTextY 与 GetNameTextX/GetNameTextY 直接复刻旧的固定文本锚点，GetItemSlotRect/GetItemTooltipAnchor 复刻旧的 5x2 交易格子与 hover 锚点，TryGetButtonLayout/IsButtonOpaqueHit 复刻旧的按钮布局与 opaque 命中。"
+    }
+  ],
+  "removedOrStoppedSelfDrawPaths": [
+    "经典交易窗口不再在 Main.cs 里散落使用 390/389/28/391/64 作为裸索引常量。",
+    "经典交易窗口的姓名与金币文本锚点不再直接写成 64、131、59、106 这些裸数字。"
+  ],
+  "remainingSelfDrawPaths": [
+    "交易格子、拖拽、交换、叠加、确认/取消回滚、失败处理和音效仍由 Main 的现有逻辑控制。",
+    "经典交易窗口仍未把完整的交互流程和按钮命中树全部抽成独立 Core 业务层。",
+    "交易窗口本地/远端面板的完整 DirectPaint 事件链和旧字体细节仍未全部迁完。"
+  ],
+  "tests": {
+    "project": "MirClient.Core.LegacyUi.Tests/MirClient.Core.LegacyUi.Tests.csproj",
+    "addedChecks": [
+      "ClassicDealWindowDrawSequenceFollowsLegacyDirectPaint"
+    ],
+    "passedChecks": 497
+  },
+  "notCompleted": [
+    "尚未迁移交易窗口的完整移动模型、双向格子交互和全部按钮状态。",
+    "尚未把交易窗口的回滚、失败和取消回包逻辑完全收口到独立规则层。",
+    "尚未把交易窗口的格子、提示和音效全部从 Main.cs 的现有逻辑中分离出来。"
+  ]
+}

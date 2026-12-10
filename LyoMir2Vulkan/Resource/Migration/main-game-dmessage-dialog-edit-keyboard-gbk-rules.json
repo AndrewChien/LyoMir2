@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-05-30",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移 DMessageDlg 的 DxDlgEdit 单行输入框 GBK 键盘移动、删除和最大长度插入边界。",
+  "status": "main_game_dmessage_edit_keyboard_gbk_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "优先完成游戏场景文字与 HUD 消息框：字体、字号、颜色、描边、底色、行距、裁剪、对齐、换行和输入框文字行为。",
+      "完整迁移 DxDlgEdit / ViewDlgEdit：DirectPaint、光标、选区、IME、右键菜单、数字输入、密码输入、焦点链和 Enter/Tab/Esc 行为。",
+      "为关键文字规则补行为测试或渲染语义测试；测试断言源码规则、坐标、颜色、字号、行距和绘制 API，不要求截图对照。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖 LegacyDMessageClassic1 单行输入框的 GBK 字节键盘移动、删除、Shift+Home/End 选区锚点和最大长度插入截断；IME、FSecondChineseChar、MiniCaret、密码/非透明输入框、拖拽选择、完整 TDHint 和 ShowModal 焦点链仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "2990-3037",
+      "summary": "ChangeCurPos 按 ByteType 把左右移动转换为 +1/+2 或 -1/-2 字节跨度，并通过 FSelClickStart/FSelClickEnd 更新选区端点。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3595-3645",
+      "summary": "KeyDown 中左/右/Home/End 操作 FCurPos、FSelStart、FSelEnd；Shift+Home/End 只扩选区，不移动 FCurPos。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3650-3680",
+      "summary": "Delete 有选区时删除字节范围；无选区时按当前字节位置 ByteType 删除下一个完整字符。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3172-3204",
+      "summary": "Backspace 有选区时删除选区；无选区时按 ByteType(AnsiString(Caption), FCurPos) 删除 1 或 2 字节。"
+    },
+    {
+      "source": "SceneUI/DWinCtl.pas",
+      "lines": "3079-3102,3396-3419",
+      "summary": "粘贴和插入按剩余 GBK 字节数截断本次插入内容，而不是从整段文本尾部裁剪。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyDMessageTextRules.cs",
+      "summary": "新增 char/GBK byte 转换、按旧 ByteType 移动光标、按剩余 GBK 字节截断插入内容的规则函数。"
+    },
+    {
+      "file": "MirClient/Main.LoginUi.cs",
+      "summary": "LegacyDMessageClassic1 单行输入框 Backspace/Delete/Left/Right 使用旧字节跨度，Shift+Home/End 保留光标原位只扩展选区，Append 在最大字节限制下只截断插入内容。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "扩展 DMessage 输入框测试，覆盖 GBK byte/char 转换、左右键跨中文和最大长度插入截断。"
+    },
+    {
+      "file": "ClientParityRestorationPlan.md",
+      "summary": "追加阶段记录，完整 DxDlgEdit/ViewDlgEdit 迁移项继续保持未勾选。"
+    }
+  ],
+  "coveredState": [
+    "LegacyDMessageClassic1 左右键按旧 ByteType 字节跨度移动。",
+    "Backspace/Delete 删除 GBK 字节跨度对应的完整字符。",
+    "Shift+Home/End 保留旧端 FCurPos 原位，只扩展选区。",
+    "最大 GBK 字节限制下，中间插入超长内容只截断插入串，不误删光标后的原文本。"
+  ],
+  "notCompleted": [
+    "IME 组合输入、候选框、旧 FSecondChineseChar 双字节键流和半字符临时态仍未迁移。",
+    "鼠标拖拽选择的完整捕获、端点更新和真实 TDxCustomEdit 事件顺序仍未完整迁移。",
+    "密码输入、MiniCaret、非透明输入框、输入提示和完整右键 TDHint 控件树仍未完整迁移。",
+    "真实 FontManager.Default 栅格、DrawInRect 裁剪像素和全部 DxDlgEdit 调用点仍未完成。"
+  ]
+}

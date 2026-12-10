@@ -1,0 +1,2481 @@
+@page "/modules/robots/operations"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@using System.Globalization
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAdminAuditLogReader AuditLogReader
+@inject IAdminRobotModuleService RobotModuleService
+@inject IAdminRobotOperationRetryQueueService RetryQueueService
+@inject IAdminSensitiveActionService SensitiveActionService
+@inject HttpClient Http
+
+<PageTitle>假人控制结果</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>假人控制结果</h1>
+        <div class="muted">@subtitle</div>
+    </div>
+    <div class="page-actions">
+        <a href="/modules/robots">返回假人</a>
+        <a href="/modules/robots/control">控制台</a>
+        <a href="/modules/robots/runtime">运行页</a>
+        <a href="/modules/robots/recovery">恢复处置</a>
+        <a href="/modules/robots/logs">日志列表</a>
+    </div>
+</div>
+
+<AdminFeedbackStack Error="@error"
+                    Notice="@notice"
+                    HasAdditionalContent="true">
+    <AdditionalContent>
+        <div class="notice warning">本页保留假人控制结果明细、人工重试与自动重试队列；跨 GM 工具、运行态写入、假人控制的执行结果统一进入结果区。</div>
+    </AdditionalContent>
+</AdminFeedbackStack>
+
+@if (rows is null)
+{
+    <AdminStatePanel Message="正在加载假人控制结果。" />
+}
+else
+{
+    var filteredRows = GetFilteredRows();
+    var pageRows = GetCurrentPageRows(filteredRows);
+    var totalPages = GetTotalPages(filteredRows.Count);
+    var batchFlowRows = GetBatchFlowRows(filteredRows);
+    var currentBatchRecord = GetCurrentBatchRecord();
+
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">已加载控制记录</div>
+            <div class="metric-value">@rows.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">旧数据匹配</div>
+            <div class="metric-value">@totalMatchedCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">当前筛选</div>
+            <div class="metric-value">@filteredRows.Count</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">失败</div>
+            <div class="metric-value">@filteredRows.Count(item => item.ResultName == "失败")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">警告</div>
+            <div class="metric-value">@filteredRows.Count(item => item.ResultName == "警告")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">批量动作</div>
+            <div class="metric-value">@filteredRows.Count(item => item.BatchKind == "批量动作")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">逐对象明细</div>
+            <div class="metric-value">@filteredRows.Sum(item => item.ItemResults.Count)</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待核对批次</div>
+            <div class="metric-value">@batchFlowRows.Count(item => item.Status == "待核对")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">待重试批次</div>
+            <div class="metric-value">@batchFlowRows.Count(item => item.Status == "待重试")</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">已关闭批次</div>
+            <div class="metric-value">@batchFlowRows.Count(item => IsClosedBatchStatus(item.Status))</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">跟进逾期</div>
+            <div class="metric-value">@batchFlowRows.Count(item => item.FollowUpAtUtc.HasValue && item.FollowUpAtUtc.Value < DateTimeOffset.UtcNow && !IsClosedBatchStatus(item.Status))</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">自动重试待执行</div>
+            <div class="metric-value">@retryQueue.PendingCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">自动重试执行中</div>
+            <div class="metric-value">@retryQueue.RunningCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">自动重试失败</div>
+            <div class="metric-value">@retryQueue.FailedCount</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>筛选</h2>
+            <span class="muted">旧数据跨时间检索</span>
+        </div>
+        <div class="surface-body">
+            <div class="grid-two-columns">
+                <label>
+                    <span>动作类型</span>
+                    <select class="cell-input" @bind="selectedAction">
+                        <option value="">全部动作</option>
+                        @foreach (var item in GetActionOptions())
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>结果</span>
+                    <select class="cell-input" @bind="selectedResult">
+                        <option value="">全部结果</option>
+                        <option value="失败">失败</option>
+                        <option value="警告">警告</option>
+                        <option value="成功">成功</option>
+                    </select>
+                </label>
+                <label>
+                    <span>关键词</span>
+                    <input class="cell-input" @bind="keyword" placeholder="对象 / 执行人 / 摘要 / 记录动作" />
+                </label>
+                <label>
+                    <span>起始日期</span>
+                    <input class="cell-input" @bind="fromDate" placeholder="yyyy-MM-dd" />
+                </label>
+                <label>
+                    <span>结束日期</span>
+                    <input class="cell-input" @bind="toDate" placeholder="yyyy-MM-dd" />
+                </label>
+                <label>
+                    <span>读取上限</span>
+                    <select class="cell-input" @bind="queryTake">
+                        <option value="500">500</option>
+                        <option value="1000">1000</option>
+                        <option value="2000">2000</option>
+                        <option value="5000">5000</option>
+                    </select>
+                </label>
+                <label>
+                    <span>每页数量</span>
+                    <select class="cell-input" @bind="pageSize">
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </label>
+            </div>
+            <div class="toolbar">
+                <button class="action-button" @onclick="ApplyFiltersAsync">应用筛选</button>
+                <button class="secondary-button" @onclick="ClearFiltersAsync">清空</button>
+                <button class="secondary-button" @onclick="ReloadAsync" disabled="@isLoading">刷新</button>
+            </div>
+            <div class="muted">本页读取后台旧数据中的假人控制记录，不再局限最近 500 条。逐对象结果来自服务端返回并写入记录 Detail.Result.Items。</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>批次状态流转</h2>
+            <span class="muted">待核对 / 核对中 / 待重试 / 已核对 / 已关闭</span>
+        </div>
+        <div class="surface-body">
+            @if (selectedRow is null)
+            {
+                <div class="empty">请先在控制结果明细或批次状态队列中选择一条批次记录。</div>
+            }
+            else
+            {
+                <div class="grid-two-columns">
+                    <label><span>记录 ID</span><input class="cell-input" value="@selectedRow.Id" readonly /></label>
+                    <label><span>动作</span><input class="cell-input" value="@selectedRow.ActionName" readonly /></label>
+                    <label><span>对象</span><input class="cell-input" value="@FormatValue(selectedRow.Target)" readonly /></label>
+                    <label><span>结果</span><input class="cell-input" value="@selectedRow.ResultName" readonly /></label>
+                    <label>
+                        <span>批次状态</span>
+                        <select class="cell-input" @bind="selectedBatchStatus">
+                            @foreach (var item in GetBatchStatusOptions())
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>下次跟进</span>
+                        <input class="cell-input" type="datetime-local" value="@batchFollowUpLocal" @onchange="OnBatchFollowUpChanged" />
+                    </label>
+                </div>
+                <label>
+                    <span>核对备注</span>
+                    <textarea class="cell-input" rows="4" @bind="batchNote" placeholder="记录核对结论、失败原因、重试安排或关闭理由"></textarea>
+                </label>
+                <div class="toolbar">
+                    <button class="action-button" @onclick="SaveBatchStatusAsync" disabled="@isSavingBatchStatus">保存批次状态</button>
+                    <button class="secondary-button" @onclick="ClearBatchDraft" disabled="@isSavingBatchStatus">清空备注</button>
+                    <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                        <Authorized>
+                            <button class="danger-button" @onclick="BeginRetrySelectedBatchAsync" disabled="@(!CanRetrySelectedBatch() || isSavingBatchStatus || isRetryingBatch)">重试选中批次</button>
+                            <button class="secondary-button" @onclick="BeginQueueSelectedBatchAsync" disabled="@(!CanRetrySelectedBatch() || isSavingBatchStatus || isQueueingRetry)">加入自动重试队列</button>
+                        </Authorized>
+                    </AuthorizeView>
+                    <span class="muted">@BuildCurrentBatchSummary(currentBatchRecord)</span>
+                </div>
+                <div class="muted">@BuildRetryEligibilitySummary(selectedRow)</div>
+            }
+        </div>
+    </div>
+
+    @if (pendingRetryChallenge is not null && pendingRetryAction is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingRetryChallenge"
+                                  Busy="@isRetryingBatch"
+                                  Title="重试确认"
+                                  StatusText="待确认"
+                                  ConfirmText="确认重试"
+                                  ConfirmButtonClass="danger-button"
+                                  OnConfirm="ConfirmRetryBatchAsync"
+                                  OnCancel="CancelRetryBatch" />
+    }
+
+    @if (pendingQueueChallenge is not null && pendingQueueRequest is not null)
+    {
+        <AdminSensitiveActionCard Challenge="@pendingQueueChallenge"
+                                  Busy="@isQueueingRetry"
+                                  Title="自动重试入队确认"
+                                  StatusText="待确认"
+                                  ConfirmText="确认入队"
+                                  ConfirmButtonClass="danger-button"
+                                  OnConfirm="ConfirmQueueRetryAsync"
+                                  OnCancel="CancelQueueRetry" />
+    }
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>自动重试队列</h2>
+            <span class="@RetryControlStatusClass(retryQueue.Control)">@(retryQueue.Control.IsPaused ? "已暂停" : "运行中")</span>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <span class="muted">到期待执行 @retryQueue.DueCount / 历史 @retryQueue.TotalHistoryCount；最近更新 @retryQueue.Control.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") / @FormatValue(retryQueue.Control.UpdatedBy)</span>
+                <AuthorizeView Policy="@AdminPermissionNames.ConfigSave">
+                    <Authorized>
+                        <button class="secondary-button" @onclick="() => SetRetryQueuePausedAsync(true)" disabled="@(retryQueue.Control.IsPaused || isUpdatingRetryControl)">暂停自动重试</button>
+                        <button class="action-button" @onclick="() => SetRetryQueuePausedAsync(false)" disabled="@(!retryQueue.Control.IsPaused || isUpdatingRetryControl)">恢复自动重试</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+            <div class="muted">@FormatValue(retryQueue.Control.Reason)</div>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>任务</th>
+                        <th>原记录</th>
+                        <th>动作</th>
+                        <th>对象</th>
+                        <th>状态</th>
+                        <th>次数</th>
+                        <th>下次执行</th>
+                        <th>最近结果</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in retryQueue.Items.Take(30))
+                    {
+                        <tr>
+                            <td class="code-cell">@TrimJobId(item.JobId)</td>
+                            <td>@item.OriginalAuditId</td>
+                            <td>@item.ActionName</td>
+                            <td class="code-cell">@FormatValue(item.Target)</td>
+                            <td><span class="@RetryJobStatusClass(item.Status)">@item.Status</span></td>
+                            <td>@item.AttemptCount / @item.MaxAttempts</td>
+                            <td>@item.DueAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@FormatRetryJobResult(item)</td>
+                            <td>
+                                <button class="secondary-button" @onclick="() => CancelRetryJobAsync(item)" disabled="@(!CanCancelRetryJob(item) || isCancellingRetryJob)">取消待执行</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>批次状态队列</h2>
+            <span class="muted">@batchFlowRows.Count 条</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>时间</th>
+                        <th>动作</th>
+                        <th>对象</th>
+                        <th>结果</th>
+                        <th>状态</th>
+                        <th>失败/警告/总数</th>
+                        <th>下次跟进</th>
+                        <th>最近处理</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in batchFlowRows.Take(30))
+                    {
+                        <tr class="@(selectedRow?.Id == item.AuditId ? "selected-row" : null)" @onclick="() => SelectBatchFlowRow(item)">
+                            <td>@item.AuditId</td>
+                            <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.ActionName</td>
+                            <td class="code-cell">@FormatValue(item.Target)</td>
+                            <td><span class="@ResultClass(item.ResultName)">@item.ResultName</span></td>
+                            <td><span class="@BatchStatusClass(item.Status)">@item.Status</span></td>
+                            <td>@item.FailedItemCount / @item.WarningItemCount / @item.TotalItemCount</td>
+                            <td>@FormatBatchFollowUp(item.FollowUpAtUtc, item.Status)</td>
+                            <td>@FormatValue(item.LastActor)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-two-columns">
+        <div class="surface">
+            <div class="surface-header">
+                <h2>动作结果分布</h2>
+                <span class="muted">@GetOperationSummaryRows(filteredRows).Count 项</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>动作</th>
+                            <th>次数</th>
+                            <th>成功</th>
+                            <th>警告</th>
+                            <th>失败</th>
+                            <th>最近对象</th>
+                            <th>最近时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetOperationSummaryRows(filteredRows))
+                        {
+                            <tr>
+                                <td>@item.ActionName</td>
+                                <td>@item.Count</td>
+                                <td>@item.SuccessCount</td>
+                                <td>@item.WarningCount</td>
+                                <td>@item.FailedCount</td>
+                                <td class="code-cell">@FormatValue(item.RecentTarget)</td>
+                                <td>@item.LastOccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="surface">
+            <div class="surface-header">
+                <h2>批次影响对照</h2>
+                <span class="muted">活动 / 队列变化</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>动作</th>
+                            <th>对象</th>
+                            <th>活动变化</th>
+                            <th>队列变化</th>
+                            <th>摘要</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in GetImpactRows(filteredRows).Take(12))
+                        {
+                            <tr>
+                                <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.ActionName</td>
+                                <td class="code-cell">@FormatValue(item.Target)</td>
+                                <td>@item.ActiveImpact</td>
+                                <td>@item.QueueImpact</td>
+                                <td>@item.Summary</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>控制结果明细</h2>
+            <span class="muted">第 @currentPage / @totalPages 页</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>时间</th>
+                        <th>动作</th>
+                        <th>批次</th>
+                        <th>对象</th>
+                        <th>结果</th>
+                        <th>执行人</th>
+                        <th>影响</th>
+                        <th>摘要</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in pageRows)
+                    {
+                        <tr class="@(selectedRow?.Id == item.Id ? "selected-row" : null)" @onclick="() => SelectRow(item)">
+                            <td>@item.Id</td>
+                            <td>@item.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@item.ActionName</td>
+                            <td>@item.BatchKind</td>
+                            <td class="code-cell">@FormatValue(item.Target)</td>
+                            <td><span class="@ResultClass(item.ResultName)">@item.ResultName</span></td>
+                            <td>@item.Actor</td>
+                            <td>@BuildImpactSummary(item)</td>
+                            <td>@item.Summary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="surface-body">
+            <div class="toolbar">
+                <button class="secondary-button" @onclick="PreviousPage" disabled="@(currentPage <= 1)">上一页</button>
+                <button class="secondary-button" @onclick="NextPage" disabled="@(currentPage >= totalPages)">下一页</button>
+                <span class="muted">共 @filteredRows.Count 条，当前页 @pageRows.Count 条。</span>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedRow is not null)
+    {
+        <div class="surface">
+            <div class="surface-header">
+                <h2>记录详情</h2>
+                <span class="muted">ID @selectedRow.Id</span>
+            </div>
+            <div class="surface-body">
+                <div class="grid-two-columns">
+                    <label><span>原始动作</span><input class="cell-input" value="@selectedRow.RawAction" readonly /></label>
+                    <label><span>原始目标</span><input class="cell-input" value="@selectedRow.RawTarget" readonly /></label>
+                    <label><span>原始结果</span><input class="cell-input" value="@selectedRow.RawResult" readonly /></label>
+                    <label><span>执行人</span><input class="cell-input" value="@selectedRow.Actor" readonly /></label>
+                </div>
+                <div class="toolbar">
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Runtime(ResolveRobotTargetForLink(selectedRow.Target))">核对运行态</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Logs(ResolveRobotTargetForLink(selectedRow.Target))">查看日志</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Recovery(ResolveRobotTargetForLink(selectedRow.Target))">恢复处置</a>
+                    <a class="secondary-button" href="@AdminRobotPageLinks.Control(ResolveRobotTargetForLink(selectedRow.Target))">带入控制台</a>
+                </div>
+                <div class="surface-subtitle">结果摘要</div>
+                <pre class="preview-block">@FormatLongText(selectedRow.RawException)</pre>
+                <div class="surface-subtitle">逐对象结果</div>
+                @if (selectedRow.ItemResults.Count == 0)
+                {
+                    <div class="muted">当前记录暂无逐对象结果。</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>角色</th>
+                                    <th>来源</th>
+                                    <th>结果</th>
+                                    <th>地图</th>
+                                    <th>配置文件</th>
+                                    <th>说明</th>
+                                    <th>联动</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedRow.ItemResults)
+                                {
+                                    <tr>
+                                        <td class="code-cell">@FormatValue(item.CharacterName)</td>
+                                        <td>@FormatValue(item.Source)</td>
+                                        <td><span class="@ResultClass(GetOperationItemStatus(item.Result))">@FormatValue(item.Result)</span></td>
+                                        <td class="code-cell">@FormatValue(item.MapName)</td>
+                                        <td class="code-cell">@FormatValue(item.ConfigFileName)</td>
+                                        <td>@FormatValue(item.Detail)</td>
+                                        <td>
+                                            <a href="@AdminRobotPageLinks.Runtime(item.CharacterName)">运行</a>
+                                            <a href="@AdminRobotPageLinks.Logs(item.CharacterName)">日志</a>
+                                            <a href="@AdminRobotPageLinks.Recovery(item.CharacterName)">处置</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <div class="surface-subtitle">请求与快照</div>
+                <pre class="preview-block">@FormatLongText(selectedRow.RawDetail)</pre>
+                <div class="surface-subtitle">变更摘要</div>
+                <pre class="preview-block">@FormatLongText(selectedRow.RawDiff)</pre>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private IReadOnlyList<RobotOperationAuditRow>? rows;
+    private RobotOperationAuditRow? selectedRow;
+    private AdminRobotOperationBatchLedgerDto batchLedger = new();
+    private AdminRobotOperationRetryQueueDto retryQueue = new();
+    private AdminSensitiveActionChallengeDto? pendingRetryChallenge;
+    private PendingRobotRetryAction? pendingRetryAction;
+    private AdminSensitiveActionChallengeDto? pendingQueueChallenge;
+    private AdminRobotOperationRetryEnqueueRequestDto? pendingQueueRequest;
+    private string subtitle = "读取中";
+    private string? error;
+    private string? notice;
+    private string selectedAction = string.Empty;
+    private string selectedResult = string.Empty;
+    private string keyword = string.Empty;
+    private string fromDate = string.Empty;
+    private string toDate = string.Empty;
+    private string selectedBatchStatus = "待核对";
+    private string batchNote = string.Empty;
+    private string batchFollowUpLocal = string.Empty;
+    private int pageSize = 20;
+    private int queryTake = 1000;
+    private int currentPage = 1;
+    private int totalMatchedCount;
+    private bool isLoading;
+    private bool isSavingBatchStatus;
+    private bool isRetryingBatch;
+    private bool isQueueingRetry;
+    private bool isCancellingRetryJob;
+    private bool isUpdatingRetryControl;
+
+    [SupplyParameterFromQuery(Name = "keyword")]
+    public string? QueryKeyword { get; set; }
+
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? QueryTarget { get; set; }
+
+    [SupplyParameterFromQuery(Name = "action")]
+    public string? QueryAction { get; set; }
+
+    [SupplyParameterFromQuery(Name = "result")]
+    public string? QueryResult { get; set; }
+
+    [SupplyParameterFromQuery(Name = "auditId")]
+    public long? QueryAuditId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ApplyQueryParameters();
+        await ReloadAsync();
+    }
+
+    private void ApplyQueryParameters()
+    {
+        keyword = FirstText(QueryKeyword, QueryTarget) ?? keyword;
+        selectedAction = FirstText(QueryAction) ?? selectedAction;
+        selectedResult = FirstText(QueryResult) ?? selectedResult;
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        error = null;
+        try
+        {
+            var page = await AuditLogReader.SearchAsync(BuildAuditQuery(), CancellationToken.None);
+            batchLedger = await RobotModuleService.GetOperationBatchLedgerAsync(CancellationToken.None);
+            retryQueue = await RetryQueueService.GetQueueAsync(CancellationToken.None);
+            rows = page.Items
+                .Where(IsRobotControlAudit)
+                .Select(BuildRobotOperationAuditRow)
+                .OrderByDescending(item => item.OccurredAtUtc)
+                .ToArray();
+            totalMatchedCount = page.TotalCount;
+            currentPage = 1;
+            selectedRow = QueryAuditId.HasValue
+                ? rows.FirstOrDefault(item => item.Id == QueryAuditId.Value) ?? GetFilteredRows().FirstOrDefault() ?? rows.FirstOrDefault()
+                : GetFilteredRows().FirstOrDefault() ?? rows.FirstOrDefault();
+            RefreshBatchEditorFromSelection();
+            subtitle = BuildAuditQuerySubtitle(page, rows.Count);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            rows = Array.Empty<RobotOperationAuditRow>();
+            batchLedger = new AdminRobotOperationBatchLedgerDto();
+            retryQueue = new AdminRobotOperationRetryQueueDto();
+            totalMatchedCount = 0;
+            subtitle = "读取失败";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private IReadOnlyList<RobotOperationAuditRow> GetFilteredRows()
+    {
+        if (rows is null)
+        {
+            return Array.Empty<RobotOperationAuditRow>();
+        }
+
+        var query = rows.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(selectedAction))
+        {
+            query = query.Where(item => string.Equals(item.ActionName, selectedAction, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectedResult))
+        {
+            query = query.Where(item => string.Equals(item.ResultName, selectedResult, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var normalizedKeyword = keyword.Trim();
+        if (!string.IsNullOrWhiteSpace(normalizedKeyword))
+        {
+            query = query.Where(item =>
+                item.Target.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Actor.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.Summary.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.RawAction.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.RawTarget.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.RawException.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                || item.ItemResults.Any(result =>
+                    result.CharacterName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                    || result.Source.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                    || result.Result.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                    || result.Detail.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                    || result.MapName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)
+                    || result.ConfigFileName.Contains(normalizedKeyword, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        return query.ToArray();
+    }
+
+    private IReadOnlyList<RobotOperationAuditRow> GetCurrentPageRows(IReadOnlyList<RobotOperationAuditRow> source)
+    {
+        var totalPages = GetTotalPages(source.Count);
+        currentPage = Math.Clamp(currentPage, 1, totalPages);
+        return source
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToArray();
+    }
+
+    private int GetTotalPages(int count)
+    {
+        return Math.Max(1, (int)Math.Ceiling(count / (double)Math.Max(1, pageSize)));
+    }
+
+    private IReadOnlyList<string> GetActionOptions()
+    {
+        return (rows ?? Array.Empty<RobotOperationAuditRow>())
+            .Select(item => item.ActionName)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<OperationSummaryRow> GetOperationSummaryRows(IReadOnlyList<RobotOperationAuditRow> source)
+    {
+        return source
+            .GroupBy(item => item.ActionName, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var latest = group
+                    .OrderByDescending(item => item.OccurredAtUtc)
+                    .First();
+                return new OperationSummaryRow(
+                    group.Key,
+                    group.Count(),
+                    group.Count(item => item.ResultName == "成功"),
+                    group.Count(item => item.ResultName == "警告"),
+                    group.Count(item => item.ResultName == "失败"),
+                    latest.Target,
+                    latest.OccurredAtUtc);
+            })
+            .OrderByDescending(item => item.FailedCount)
+            .ThenByDescending(item => item.WarningCount)
+            .ThenByDescending(item => item.Count)
+            .ThenBy(item => item.ActionName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private IReadOnlyList<OperationImpactRow> GetImpactRows(IReadOnlyList<RobotOperationAuditRow> source)
+    {
+        return source
+            .Where(item => item.ActiveBefore.HasValue
+                || item.ActiveAfter.HasValue
+                || item.QueueBefore.HasValue
+                || item.QueueAfter.HasValue)
+            .Select(item => new OperationImpactRow(
+                item.OccurredAtUtc,
+                item.ActionName,
+                item.Target,
+                FormatBeforeAfter(item.ActiveBefore, item.ActiveAfter),
+                FormatBeforeAfter(item.QueueBefore, item.QueueAfter),
+                item.Summary))
+            .OrderByDescending(item => item.OccurredAtUtc)
+            .ToArray();
+    }
+
+    private async Task SaveBatchStatusAsync()
+    {
+        if (selectedRow is null)
+        {
+            error = "请先选择需要核对的假人控制批次。";
+            return;
+        }
+
+        isSavingBatchStatus = true;
+        error = null;
+        notice = null;
+        try
+        {
+            var requestDto = BuildBatchUpdateRequest(selectedRow);
+            var saved = await UpsertBatchStatusAsync(requestDto);
+            batchLedger = await RobotModuleService.GetOperationBatchLedgerAsync(CancellationToken.None);
+            ApplyBatchRecordToEditor(saved);
+            notice = "已保存批次状态：记录 ID " + saved.AuditId + " / " + saved.Status;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isSavingBatchStatus = false;
+        }
+    }
+
+    private async Task BeginRetrySelectedBatchAsync()
+    {
+        if (selectedRow is null)
+        {
+            error = "请先选择需要重试的假人控制批次。";
+            return;
+        }
+
+        if (!string.Equals(selectedBatchStatus, "待重试", StringComparison.OrdinalIgnoreCase))
+        {
+            error = "只有状态为“待重试”的批次才能从状态队列发起重试。";
+            return;
+        }
+
+        if (!TryBuildRetryAction(selectedRow, out var retryAction, out var reason) || retryAction is null)
+        {
+            error = reason;
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingRetryAction = retryAction;
+        pendingRetryChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = retryAction.ChallengeTarget,
+                Summary = retryAction.Summary,
+                Detail = retryAction.Detail
+            });
+    }
+
+    private async Task BeginQueueSelectedBatchAsync()
+    {
+        if (selectedRow is null)
+        {
+            error = "请先选择需要加入自动重试队列的假人控制批次。";
+            return;
+        }
+
+        if (!string.Equals(selectedBatchStatus, "待重试", StringComparison.OrdinalIgnoreCase))
+        {
+            error = "只有状态为“待重试”的批次才能加入自动重试队列。";
+            return;
+        }
+
+        if (!TryBuildRetryAction(selectedRow, out var retryAction, out var reason) || retryAction is null)
+        {
+            error = reason;
+            return;
+        }
+
+        error = null;
+        notice = null;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        pendingQueueRequest = BuildRetryEnqueueRequest(selectedRow, retryAction);
+        pendingQueueChallenge = await SensitiveActionService.CreateChallengeAsync(
+            state.User.Identity?.Name ?? "unknown",
+            new AdminSensitiveActionRequestDto
+            {
+                ActionName = AdminSensitiveActionNames.RuntimeBulkWrite,
+                Target = "GameSvr:Robots:Retry:" + selectedRow.Id,
+                Summary = "即将把记录 ID " + selectedRow.Id + " 加入假人自动重试队列。",
+                Detail = retryAction.Detail + " 后台服务会按到期时间自动执行，执行过程会进入自动重试队列和 RobotControl 记录。"
+            });
+    }
+
+    private async Task ConfirmQueueRetryAsync()
+    {
+        if (pendingQueueChallenge is null || pendingQueueRequest is null)
+        {
+            return;
+        }
+
+        isQueueingRetry = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/robots/operation-retries");
+            request.Headers.Add("X-Admin-Challenge-Id", pendingQueueChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(pendingQueueRequest);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "自动重试入队失败。");
+            }
+
+            var job = JsonSerializer.Deserialize<AdminRobotOperationRetryJobDto>(
+                    responseBody,
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web))
+                ?? throw new InvalidOperationException("未收到自动重试任务结果。");
+            if (selectedRow is not null)
+            {
+                var saved = await UpsertBatchStatusAsync(BuildBatchUpdateRequest(
+                    selectedRow,
+                    "待重试",
+                    MergeBatchNote(batchNote, "已加入自动重试队列，任务 ID：" + job.JobId),
+                    job.DueAtUtc));
+                ApplyBatchRecordToEditor(saved);
+            }
+
+            retryQueue = await RetryQueueService.GetQueueAsync(CancellationToken.None);
+            pendingQueueChallenge = null;
+            pendingQueueRequest = null;
+            notice = "已加入自动重试队列：任务 " + TrimJobId(job.JobId) + "，到期时间 " + job.DueAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + "。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            pendingQueueChallenge = null;
+            pendingQueueRequest = null;
+        }
+        finally
+        {
+            isQueueingRetry = false;
+        }
+    }
+
+    private void CancelQueueRetry()
+    {
+        pendingQueueChallenge = null;
+        pendingQueueRequest = null;
+        error = null;
+    }
+
+    private async Task CancelRetryJobAsync(AdminRobotOperationRetryJobDto job)
+    {
+        if (!CanCancelRetryJob(job))
+        {
+            error = "只有待执行的自动重试任务可以取消。";
+            return;
+        }
+
+        isCancellingRetryJob = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/robots/operation-retries/cancel");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminRobotOperationRetryCancelRequestDto
+            {
+                JobId = job.JobId,
+                Reason = "运营在假人控制结果页取消自动重试任务。"
+            });
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "自动重试任务取消失败。");
+            }
+
+            retryQueue = await RetryQueueService.GetQueueAsync(CancellationToken.None);
+            notice = "已取消自动重试任务：" + TrimJobId(job.JobId);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isCancellingRetryJob = false;
+        }
+    }
+
+    private async Task SetRetryQueuePausedAsync(bool isPaused)
+    {
+        isUpdatingRetryControl = true;
+        error = null;
+        notice = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/robots/operation-retries/control");
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(new AdminRobotOperationRetryControlRequestDto
+            {
+                IsPaused = isPaused,
+                Reason = isPaused
+                    ? "运营在假人控制结果页暂停自动重试队列。"
+                    : "运营在假人控制结果页恢复自动重试队列。"
+            });
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "自动重试队列状态更新失败。");
+            }
+
+            retryQueue = await RetryQueueService.GetQueueAsync(CancellationToken.None);
+            notice = isPaused ? "已暂停自动重试队列。" : "已恢复自动重试队列。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isUpdatingRetryControl = false;
+        }
+    }
+
+    private async Task ConfirmRetryBatchAsync()
+    {
+        if (pendingRetryChallenge is null || pendingRetryAction is null)
+        {
+            return;
+        }
+
+        var action = pendingRetryAction;
+        var row = (rows ?? Array.Empty<RobotOperationAuditRow>())
+            .FirstOrDefault(item => item.Id == action.AuditId)
+            ?? selectedRow;
+        if (row is null)
+        {
+            error = "待重试批次已不在当前记录结果中，请刷新后重试。";
+            return;
+        }
+
+        isRetryingBatch = true;
+        error = null;
+        notice = null;
+        try
+        {
+            await UpsertBatchStatusAsync(BuildBatchUpdateRequest(
+                row,
+                "核对中",
+                MergeBatchNote(batchNote, "已确认批次重试，正在按原控制动作重新执行：" + action.Summary),
+                null));
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, action.Url);
+            request.Headers.Add("X-Admin-Challenge-Id", pendingRetryChallenge.ChallengeId);
+            request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+            request.Content = JsonContent.Create(action.Payload);
+            using var response = await Http.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "批次重试执行失败。");
+            }
+
+            var retryResult = ResolveRobotOperationResultFromBody(responseBody);
+            var finalStatus = retryResult == "成功" ? "已核对" : "待重试";
+            var finalFollowUpAtUtc = finalStatus == "待重试" ? DateTimeOffset.UtcNow.AddHours(1) : (DateTimeOffset?)null;
+            var finalNote = MergeBatchNote(
+                batchNote,
+                "批次重试执行完成，结果：" + retryResult + "；回执：" + BuildRobotControlNotice(action.SuccessMessage, responseBody));
+            var saved = await UpsertBatchStatusAsync(BuildBatchUpdateRequest(row, finalStatus, finalNote, finalFollowUpAtUtc));
+            pendingRetryChallenge = null;
+            pendingRetryAction = null;
+            await ReloadKeepingSelectionAsync(row.Id);
+            ApplyBatchRecordToEditor(saved);
+            notice = "批次重试已执行：记录 ID " + row.Id + " / " + retryResult + "，状态已更新为 " + finalStatus + "。";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            pendingRetryChallenge = null;
+            pendingRetryAction = null;
+            try
+            {
+                await UpsertBatchStatusAsync(BuildBatchUpdateRequest(
+                    row,
+                    "待重试",
+                    MergeBatchNote(batchNote, "批次重试失败，保留待重试状态；失败原因：" + ex.Message),
+                    DateTimeOffset.UtcNow.AddHours(1)));
+                batchLedger = await RobotModuleService.GetOperationBatchLedgerAsync(CancellationToken.None);
+                RefreshBatchEditorFromSelection();
+            }
+            catch
+            {
+            }
+        }
+        finally
+        {
+            isRetryingBatch = false;
+        }
+    }
+
+    private void CancelRetryBatch()
+    {
+        pendingRetryChallenge = null;
+        pendingRetryAction = null;
+        error = null;
+    }
+
+    private async Task ReloadKeepingSelectionAsync(long auditId)
+    {
+        await ReloadAsync();
+        selectedRow = rows?.FirstOrDefault(item => item.Id == auditId) ?? selectedRow;
+        RefreshBatchEditorFromSelection();
+    }
+
+    private async Task<AdminRobotOperationBatchRecordDto> UpsertBatchStatusAsync(AdminRobotOperationBatchUpdateRequestDto requestDto)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/robots/operation-batches");
+        request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString("N"));
+        request.Content = JsonContent.Create(requestDto);
+        using var response = await Http.SendAsync(request);
+        var responseBody = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(TryExtractMessage(responseBody) ?? "批次状态保存失败。");
+        }
+
+        return JsonSerializer.Deserialize<AdminRobotOperationBatchRecordDto>(
+                responseBody,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            ?? throw new InvalidOperationException("未收到批次状态保存结果。");
+    }
+
+    private AdminRobotOperationBatchUpdateRequestDto BuildBatchUpdateRequest(RobotOperationAuditRow row)
+    {
+        return BuildBatchUpdateRequest(row, selectedBatchStatus, batchNote, ParseBatchFollowUpUtc());
+    }
+
+    private AdminRobotOperationBatchUpdateRequestDto BuildBatchUpdateRequest(
+        RobotOperationAuditRow row,
+        string status,
+        string note,
+        DateTimeOffset? followUpAtUtc)
+    {
+        var counts = CountOperationItems(row);
+        return new AdminRobotOperationBatchUpdateRequestDto
+        {
+            AuditId = row.Id,
+            OccurredAtUtc = row.OccurredAtUtc,
+            ActionName = row.ActionName,
+            Target = row.Target,
+            ResultName = row.ResultName,
+            BatchKind = row.BatchKind,
+            Status = status,
+            Priority = BuildBatchPriority(row, counts),
+            TotalItemCount = counts.Total,
+            SuccessItemCount = counts.Success,
+            WarningItemCount = counts.Warning,
+            FailedItemCount = counts.Failed,
+            Summary = row.Summary,
+            Note = note,
+            EvidenceSummary = BuildBatchEvidence(row, counts),
+            FollowUpAtUtc = followUpAtUtc
+        };
+    }
+
+    private static AdminRobotOperationRetryEnqueueRequestDto BuildRetryEnqueueRequest(
+        RobotOperationAuditRow row,
+        PendingRobotRetryAction action)
+    {
+        var counts = CountOperationItems(row);
+        return new AdminRobotOperationRetryEnqueueRequestDto
+        {
+            OriginalAuditId = row.Id,
+            DueAtUtc = DateTimeOffset.UtcNow,
+            RequestKind = action.RequestKind,
+            RequestJson = JsonSerializer.Serialize(action.Payload, new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+            ActionName = row.ActionName,
+            Target = row.Target,
+            ResultName = row.ResultName,
+            BatchKind = row.BatchKind,
+            Priority = BuildBatchPriority(row, counts),
+            TotalItemCount = counts.Total,
+            SuccessItemCount = counts.Success,
+            WarningItemCount = counts.Warning,
+            FailedItemCount = counts.Failed,
+            MaxAttempts = 3,
+            Summary = row.Summary,
+            EvidenceSummary = BuildBatchEvidence(row, counts)
+        };
+    }
+
+    private DateTimeOffset? ParseBatchFollowUpUtc()
+    {
+        if (string.IsNullOrWhiteSpace(batchFollowUpLocal))
+        {
+            return null;
+        }
+
+        if (!DateTime.TryParse(batchFollowUpLocal, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, out var localTime))
+        {
+            throw new InvalidOperationException("下次跟进时间格式不正确。");
+        }
+
+        return new DateTimeOffset(localTime).ToUniversalTime();
+    }
+
+    private void OnBatchFollowUpChanged(ChangeEventArgs args)
+    {
+        batchFollowUpLocal = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private void ClearBatchDraft()
+    {
+        batchNote = string.Empty;
+        batchFollowUpLocal = string.Empty;
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        currentPage = 1;
+        await ReloadAsync();
+        selectedRow = GetFilteredRows().FirstOrDefault();
+        RefreshBatchEditorFromSelection();
+    }
+
+    private async Task ClearFiltersAsync()
+    {
+        selectedAction = string.Empty;
+        selectedResult = string.Empty;
+        keyword = string.Empty;
+        fromDate = string.Empty;
+        toDate = string.Empty;
+        queryTake = 1000;
+        currentPage = 1;
+        await ReloadAsync();
+        selectedRow = rows?.FirstOrDefault();
+        RefreshBatchEditorFromSelection();
+    }
+
+    private AdminAuditLogQueryDto BuildAuditQuery()
+    {
+        return new AdminAuditLogQueryDto
+        {
+            Take = queryTake,
+            FromUtc = TryParseLocalDateBoundary(fromDate, endOfDay: false),
+            ToUtc = TryParseLocalDateBoundary(toDate, endOfDay: true),
+            Keyword = keyword.Trim(),
+            TargetPrefix = "GameSvr:Robots:",
+            ActionPrefixes = new[] { "ControlGameServerRobots" }
+        };
+    }
+
+    private static string BuildAuditQuerySubtitle(AdminAuditLogPageDto page, int loadedRobotRows)
+    {
+        var range = page.FromUtc.HasValue || page.ToUtc.HasValue
+            ? "，范围 " + FormatDateRange(page.FromUtc, page.ToUtc)
+            : "，范围 全部旧数据";
+        return "旧数据匹配 " + page.TotalCount + " 条，已读取 " + page.Items.Count + " 条，控制记录 " + loadedRobotRows + " 条" + range;
+    }
+
+    private static string FormatDateRange(DateTimeOffset? fromUtc, DateTimeOffset? toUtc)
+    {
+        var from = fromUtc?.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "不限";
+        var to = toUtc?.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "不限";
+        return from + " 至 " + to;
+    }
+
+    private static DateTimeOffset? TryParseLocalDateBoundary(string value, bool endOfDay)
+    {
+        if (!DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return null;
+        }
+
+        var local = endOfDay
+            ? date.Date.AddDays(1).AddTicks(-1)
+            : date.Date;
+        return new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local)).ToUniversalTime();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        var totalPages = GetTotalPages(GetFilteredRows().Count);
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    private void SelectRow(RobotOperationAuditRow item)
+    {
+        selectedRow = item;
+        LoadBatchEditor(item);
+    }
+
+    private void SelectBatchFlowRow(OperationBatchFlowRow item)
+    {
+        var row = (rows ?? Array.Empty<RobotOperationAuditRow>())
+            .FirstOrDefault(entry => entry.Id == item.AuditId);
+        if (row is null)
+        {
+            return;
+        }
+
+        selectedRow = row;
+        LoadBatchEditor(row);
+    }
+
+    private static string ResolveRobotTargetForLink(string? value)
+    {
+        var target = (value ?? string.Empty).Trim();
+        const string robotPrefix = "GameSvr:Robots:";
+        if (target.StartsWith(robotPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[robotPrefix.Length..].Trim();
+        }
+
+        return IsAggregateRobotTarget(target) ? string.Empty : target;
+    }
+
+    private static bool IsAggregateRobotTarget(string value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            || value == "-"
+            || value.Equals("all", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("queue", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("StateRestore", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Start:", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("Task", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? FirstText(params string?[] values)
+    {
+        return values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+    }
+
+    private IReadOnlyList<OperationBatchFlowRow> GetBatchFlowRows(IReadOnlyList<RobotOperationAuditRow> source)
+    {
+        return source
+            .Where(item => item.BatchKind == "批量动作" || item.ItemResults.Count > 0 || item.ResultName != "成功")
+            .Select(item =>
+            {
+                var counts = CountOperationItems(item);
+                var record = GetBatchRecord(item.Id);
+                var status = record?.Status ?? ResolveDefaultBatchStatus(item, counts);
+                return new OperationBatchFlowRow(
+                    item.Id,
+                    item.OccurredAtUtc,
+                    item.ActionName,
+                    item.Target,
+                    item.ResultName,
+                    item.BatchKind,
+                    status,
+                    BuildBatchPriority(item, counts),
+                    counts.Total,
+                    counts.Success,
+                    counts.Warning,
+                    counts.Failed,
+                    item.Summary,
+                    record?.FollowUpAtUtc,
+                    record?.UpdatedAtUtc,
+                    record?.LastActor ?? string.Empty);
+            })
+            .OrderByDescending(item => GetBatchStatusWeight(item.Status))
+            .ThenByDescending(item => item.FollowUpAtUtc.HasValue && item.FollowUpAtUtc.Value < DateTimeOffset.UtcNow && !IsClosedBatchStatus(item.Status))
+            .ThenByDescending(item => item.Priority)
+            .ThenByDescending(item => item.OccurredAtUtc)
+            .ToArray();
+    }
+
+    private AdminRobotOperationBatchRecordDto? GetCurrentBatchRecord()
+    {
+        return selectedRow is null ? null : GetBatchRecord(selectedRow.Id);
+    }
+
+    private AdminRobotOperationBatchRecordDto? GetBatchRecord(long auditId)
+    {
+        return batchLedger.Items
+            .Where(item => item.AuditId == auditId)
+            .OrderByDescending(item => item.UpdatedAtUtc)
+            .FirstOrDefault();
+    }
+
+    private void RefreshBatchEditorFromSelection()
+    {
+        if (selectedRow is not null)
+        {
+            LoadBatchEditor(selectedRow);
+        }
+    }
+
+    private void LoadBatchEditor(RobotOperationAuditRow row)
+    {
+        var record = GetBatchRecord(row.Id);
+        if (record is not null)
+        {
+            ApplyBatchRecordToEditor(record);
+            return;
+        }
+
+        selectedBatchStatus = ResolveDefaultBatchStatus(row, CountOperationItems(row));
+        batchNote = string.Empty;
+        batchFollowUpLocal = string.Empty;
+    }
+
+    private void ApplyBatchRecordToEditor(AdminRobotOperationBatchRecordDto record)
+    {
+        selectedBatchStatus = string.IsNullOrWhiteSpace(record.Status) ? "待核对" : record.Status;
+        batchNote = record.Note;
+        batchFollowUpLocal = record.FollowUpAtUtc.HasValue
+            ? record.FollowUpAtUtc.Value.ToLocalTime().ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)
+            : string.Empty;
+    }
+
+    private static OperationItemCounts CountOperationItems(RobotOperationAuditRow row)
+    {
+        var success = 0;
+        var warning = 0;
+        var failed = 0;
+        foreach (var item in row.ItemResults)
+        {
+            var status = GetOperationItemStatus(item.Result);
+            if (status == "失败")
+            {
+                failed++;
+            }
+            else if (status == "警告")
+            {
+                warning++;
+            }
+            else
+            {
+                success++;
+            }
+        }
+
+        return new OperationItemCounts(row.ItemResults.Count, success, warning, failed);
+    }
+
+    private static string ResolveDefaultBatchStatus(RobotOperationAuditRow row, OperationItemCounts counts)
+    {
+        if (row.ResultName == "失败" || counts.Failed > 0)
+        {
+            return "待重试";
+        }
+
+        return "待核对";
+    }
+
+    private static int BuildBatchPriority(RobotOperationAuditRow row, OperationItemCounts counts)
+    {
+        var resultWeight = row.ResultName switch
+        {
+            "失败" => 80,
+            "警告" => 50,
+            _ => 20
+        };
+        return resultWeight + counts.Failed * 10 + counts.Warning * 4 + (row.BatchKind == "批量动作" ? 8 : 0);
+    }
+
+    private static string BuildBatchEvidence(RobotOperationAuditRow row, OperationItemCounts counts)
+    {
+        return TrimText(
+            "动作 " + row.ActionName
+            + " | 结果 " + row.ResultName
+            + " | 批次 " + row.BatchKind
+            + " | 逐对象 总数 " + counts.Total
+            + " 成功 " + counts.Success
+            + " 警告 " + counts.Warning
+            + " 失败 " + counts.Failed
+            + " | 影响 " + BuildImpactSummary(row)
+            + " | 摘要 " + row.Summary,
+            780);
+    }
+
+    private static IReadOnlyList<string> GetBatchStatusOptions()
+    {
+        return new[] { "待核对", "核对中", "待重试", "已核对", "已关闭" };
+    }
+
+    private static bool IsClosedBatchStatus(string status)
+    {
+        return status == "已核对" || status == "已关闭";
+    }
+
+    private static int GetBatchStatusWeight(string status)
+    {
+        return status switch
+        {
+            "待重试" => 50,
+            "待核对" => 45,
+            "核对中" => 40,
+            "已核对" => 10,
+            "已关闭" => 5,
+            _ => 20
+        };
+    }
+
+    private static string BatchStatusClass(string status)
+    {
+        return status switch
+        {
+            "待重试" => "status status-failed",
+            "待核对" => "status status-warning",
+            "核对中" => "status status-warning",
+            _ => "status status-ok"
+        };
+    }
+
+    private static string RetryJobStatusClass(string status)
+    {
+        return status switch
+        {
+            "执行中" => "status status-warning",
+            "待执行" => "status status-warning",
+            "重试失败" => "status status-failed",
+            "已完成" => "status status-ok",
+            _ => "status"
+        };
+    }
+
+    private static string RetryControlStatusClass(AdminRobotOperationRetryControlDto control)
+    {
+        return control.IsPaused ? "status status-warning" : "status status-ok";
+    }
+
+    private static bool CanCancelRetryJob(AdminRobotOperationRetryJobDto item)
+    {
+        return string.Equals(item.Status, "待执行", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string TrimJobId(string jobId)
+    {
+        if (string.IsNullOrWhiteSpace(jobId))
+        {
+            return "-";
+        }
+
+        return jobId.Length <= 8 ? jobId : jobId[..8];
+    }
+
+    private static string FormatRetryJobResult(AdminRobotOperationRetryJobDto item)
+    {
+        var result = string.IsNullOrWhiteSpace(item.LastResultName) ? "-" : item.LastResultName;
+        if (string.IsNullOrWhiteSpace(item.LastMessage))
+        {
+            return result;
+        }
+
+        return result + " / " + TrimText(item.LastMessage, 80);
+    }
+
+    private static string FormatBatchFollowUp(DateTimeOffset? followUpAtUtc, string status)
+    {
+        if (!followUpAtUtc.HasValue)
+        {
+            return "-";
+        }
+
+        var suffix = followUpAtUtc.Value < DateTimeOffset.UtcNow && !IsClosedBatchStatus(status) ? "（已逾期）" : string.Empty;
+        return followUpAtUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + suffix;
+    }
+
+    private static string BuildCurrentBatchSummary(AdminRobotOperationBatchRecordDto? record)
+    {
+        if (record is null)
+        {
+            return "当前批次尚未记录人工核对状态。";
+        }
+
+        return "最近由 " + FormatValue(record.LastActor) + " 在 "
+            + record.UpdatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+            + " 标记为 " + record.Status + "。";
+    }
+
+    private bool CanRetrySelectedBatch()
+    {
+        return selectedRow is not null
+            && string.Equals(selectedBatchStatus, "待重试", StringComparison.OrdinalIgnoreCase)
+            && TryBuildRetryAction(selectedRow, out _, out _);
+    }
+
+    private string BuildRetryEligibilitySummary(RobotOperationAuditRow? row)
+    {
+        if (row is null)
+        {
+            return string.Empty;
+        }
+
+        if (!string.Equals(selectedBatchStatus, "待重试", StringComparison.OrdinalIgnoreCase))
+        {
+            return "批次状态为“待重试”时，才开放从状态队列发起重试。";
+        }
+
+        return TryBuildRetryAction(row, out var action, out var reason) && action is not null
+            ? "可按原动作重试：" + action.Summary
+            : reason;
+    }
+
+    private static bool TryBuildRetryAction(
+        RobotOperationAuditRow row,
+        out PendingRobotRetryAction? action,
+        out string reason)
+    {
+        action = null;
+        reason = "当前控制动作无法从执行结果还原真实重试参数，请只记录人工核对状态。";
+
+        if (row.ActionName == "补足上线")
+        {
+            if (!TryReadRetryStartCount(row, out var count))
+            {
+                reason = "无法从原执行结果还原补足上线数量，不能自动重试。";
+                return false;
+            }
+
+            action = new PendingRobotRetryAction
+            {
+                AuditId = row.Id,
+                RequestKind = "Start",
+                Url = "/api/admin/runtime/robots/start",
+                Payload = new GameServerAdminRobotStartRequestDto { Count = count },
+                ChallengeTarget = "GameSvr:Robots:Start:" + count,
+                Summary = "即将重试记录 ID " + row.Id + " 的补足上线批次，目标数量：" + count + "。",
+                Detail = BuildRetryChallengeDetail(row),
+                SuccessMessage = "已重新执行补足上线，目标数量：" + count
+            };
+            return true;
+        }
+
+        if (row.ActionName == "停止全部假人")
+        {
+            action = BuildKickRetryAction(row, "all", "即将重试停止全部假人批次。", "已重新请求停止全部假人。");
+            return true;
+        }
+
+        if (row.ActionName == "清空待上线队列")
+        {
+            action = BuildKickRetryAction(row, "queue", "即将重试清空待上线队列批次。", "已重新请求清空待上线队列。");
+            return true;
+        }
+
+        if (row.ActionName == "停止单个假人")
+        {
+            var target = ExtractRetryTarget(row, "Kick:");
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                reason = "无法从原执行结果还原停止对象，不能自动重试。";
+                return false;
+            }
+
+            action = BuildKickRetryAction(row, target, "即将重试停止假人：" + target + "。", "已重新请求停止假人：" + target);
+            return true;
+        }
+
+        if (row.ActionName == "重载全部配置")
+        {
+            action = BuildReloadRetryAction(row, "all", "即将重试重载全部活动假人的配置。", "已重新请求重载全部活动假人配置。");
+            return true;
+        }
+
+        if (row.ActionName == "重载单个配置")
+        {
+            var target = ExtractRetryTarget(row, "ReloadConfig:");
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                reason = "无法从原执行结果还原重载对象，不能自动重试。";
+                return false;
+            }
+
+            action = BuildReloadRetryAction(row, target, "即将重试重载假人配置：" + target + "。", "已重新请求重载假人配置：" + target);
+            return true;
+        }
+
+        if (row.ActionName == "恢复运行态")
+        {
+            action = new PendingRobotRetryAction
+            {
+                AuditId = row.Id,
+                RequestKind = "StateRestore",
+                Url = "/api/admin/runtime/robots/state-restore",
+                Payload = new GameServerAdminRobotStateRestoreRequestDto(),
+                ChallengeTarget = "GameSvr:Robots:StateRestore",
+                Summary = "即将重试记录 ID " + row.Id + " 的恢复最近运行态批次。",
+                Detail = BuildRetryChallengeDetail(row),
+                SuccessMessage = "已重新请求恢复最近运行态。"
+            };
+            return true;
+        }
+
+        if (row.ActionName == "保存运行态")
+        {
+            action = new PendingRobotRetryAction
+            {
+                AuditId = row.Id,
+                RequestKind = "StateSnapshot",
+                Url = "/api/admin/runtime/robots/state-snapshot",
+                Payload = new { },
+                ChallengeTarget = "GameSvr:Robots:StateSnapshot",
+                Summary = "即将重试记录 ID " + row.Id + " 的保存运行态批次。",
+                Detail = BuildRetryChallengeDetail(row),
+                SuccessMessage = "已重新请求保存假人运行态。"
+            };
+            return true;
+        }
+
+        return false;
+    }
+
+    private static PendingRobotRetryAction BuildKickRetryAction(
+        RobotOperationAuditRow row,
+        string target,
+        string summary,
+        string successMessage)
+    {
+        var normalizedTarget = NormalizeRetryTarget(target);
+        return new PendingRobotRetryAction
+        {
+            AuditId = row.Id,
+            RequestKind = "Kick",
+            Url = "/api/admin/runtime/robots/kick",
+            Payload = new GameServerAdminRobotKickRequestDto { Target = normalizedTarget },
+            ChallengeTarget = "GameSvr:Robots:Kick:" + normalizedTarget,
+            Summary = "即将重试记录 ID " + row.Id + "：" + summary,
+            Detail = BuildRetryChallengeDetail(row),
+            SuccessMessage = successMessage
+        };
+    }
+
+    private static PendingRobotRetryAction BuildReloadRetryAction(
+        RobotOperationAuditRow row,
+        string target,
+        string summary,
+        string successMessage)
+    {
+        var normalizedTarget = NormalizeRetryTarget(target);
+        return new PendingRobotRetryAction
+        {
+            AuditId = row.Id,
+            RequestKind = "ReloadConfig",
+            Url = "/api/admin/runtime/robots/reload-configs",
+            Payload = new GameServerAdminRobotConfigReloadRequestDto { Target = normalizedTarget },
+            ChallengeTarget = "GameSvr:Robots:ReloadConfig:" + normalizedTarget,
+            Summary = "即将重试记录 ID " + row.Id + "：" + summary,
+            Detail = BuildRetryChallengeDetail(row),
+            SuccessMessage = successMessage
+        };
+    }
+
+    private static string BuildRetryChallengeDetail(RobotOperationAuditRow row)
+    {
+        return "原动作：" + row.ActionName
+            + "；原对象：" + FormatValue(row.Target)
+            + "；原结果：" + row.ResultName
+            + "；原发生时间：" + row.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+            + "。重试会重新调用 GameSvr 假人控制接口，并产生新的后台执行结果。";
+    }
+
+    private static bool TryReadRetryStartCount(RobotOperationAuditRow row, out int count)
+    {
+        count = 0;
+        var target = ExtractRetryTarget(row, "Start:");
+        if (target.StartsWith("目标数量 ", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["目标数量 ".Length..];
+        }
+
+        if (!int.TryParse(target.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out count))
+        {
+            return false;
+        }
+
+        return count > 0;
+    }
+
+    private static string ExtractRetryTarget(RobotOperationAuditRow row, string actionPrefix)
+    {
+        var target = row.RawTarget.Trim();
+        const string rootPrefix = "GameSvr:Robots:";
+        if (target.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[rootPrefix.Length..];
+        }
+
+        if (target.StartsWith(actionPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[actionPrefix.Length..];
+        }
+
+        if (string.IsNullOrWhiteSpace(target) || string.Equals(target, row.RawTarget, StringComparison.OrdinalIgnoreCase))
+        {
+            target = row.Target;
+        }
+
+        return NormalizeRetryTarget(target);
+    }
+
+    private static string NormalizeRetryTarget(string value)
+    {
+        var normalized = (value ?? string.Empty).Trim();
+        return normalized switch
+        {
+            "全部假人" => "all",
+            "全部" => "all",
+            "*" => "all",
+            "待上线队列" => "queue",
+            "队列" => "queue",
+            _ => normalized
+        };
+    }
+
+    private static string ResolveRobotOperationResultFromBody(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return "成功";
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return ResolveRobotOperationResultFromJson(document.RootElement) ?? "成功";
+        }
+        catch (JsonException)
+        {
+            return "成功";
+        }
+    }
+
+    private static string BuildRobotControlNotice(string fallback, string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString() ?? fallback;
+            }
+
+            if (root.TryGetProperty("summary", out var summaryElement))
+            {
+                return summaryElement.GetString() ?? fallback;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return fallback;
+    }
+
+    private static string MergeBatchNote(string existing, string addition)
+    {
+        var prefix = string.IsNullOrWhiteSpace(existing) ? string.Empty : existing.Trim() + "\n";
+        var line = DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + addition.Trim();
+        return TrimText(prefix + line, 980);
+    }
+
+    private static bool IsRobotControlAudit(AdminAuditLogEntryDto item)
+    {
+        return item.Target.StartsWith("GameSvr:Robots:", StringComparison.OrdinalIgnoreCase)
+            || item.Action.StartsWith("ControlGameServerRobots", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static RobotOperationAuditRow BuildRobotOperationAuditRow(AdminAuditLogEntryDto item)
+    {
+        var rawDetail = item.Detail ?? string.Empty;
+        var rawException = item.Exception ?? string.Empty;
+        var rawDiff = item.Diff ?? string.Empty;
+        var actionName = ResolveRobotOperationAction(item);
+        return new RobotOperationAuditRow(
+            item.Id,
+            item.OccurredAtUtc,
+            actionName,
+            ResolveRobotOperationResult(item),
+            ResolveBatchKind(item),
+            BuildRobotOperationTarget(item),
+            item.Actor,
+            BuildRobotOperationSummary(item),
+            TryReadSnapshotInt(item.BeforeSnapshot, "ActiveCount"),
+            TryReadSnapshotInt(item.AfterSnapshot, "ActiveCount"),
+            TryReadSnapshotInt(item.BeforeSnapshot, "QueueCount"),
+            TryReadSnapshotInt(item.AfterSnapshot, "QueueCount"),
+            item.Action,
+            item.Target,
+            item.Result,
+            rawDetail,
+            rawException,
+            rawDiff,
+            BuildRobotOperationItemRows(item, actionName));
+    }
+
+    private static string ResolveRobotOperationAction(AdminAuditLogEntryDto item)
+    {
+        if (item.Action.Contains("Start", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains(":Start:", StringComparison.OrdinalIgnoreCase))
+        {
+            return "补足上线";
+        }
+
+        if (item.Action.Contains("SaveStateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateSnapshot", StringComparison.OrdinalIgnoreCase))
+        {
+            return "保存运行态";
+        }
+
+        if (item.Action.Contains("RestoreStateSnapshot", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("StateRestore", StringComparison.OrdinalIgnoreCase))
+        {
+            return "恢复运行态";
+        }
+
+        if (item.Action.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains("ReloadConfig", StringComparison.OrdinalIgnoreCase))
+        {
+            return item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase)
+                ? "重载全部配置"
+                : "重载单个配置";
+        }
+
+        if (item.Action.Contains("Kick", StringComparison.OrdinalIgnoreCase)
+            || item.Target.Contains(":Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (item.Target.EndsWith(":all", StringComparison.OrdinalIgnoreCase))
+            {
+                return "停止全部假人";
+            }
+
+            if (item.Target.EndsWith(":queue", StringComparison.OrdinalIgnoreCase))
+            {
+                return "清空待上线队列";
+            }
+
+            return "停止单个假人";
+        }
+
+        return "其他控制动作";
+    }
+
+    private static string ResolveRobotOperationResult(AdminAuditLogEntryDto item)
+    {
+        var detailResult = ResolveRobotOperationResultFromDetail(item.Detail);
+        if (!string.IsNullOrWhiteSpace(detailResult))
+        {
+            return detailResult;
+        }
+
+        var snapshotResult = ResolveRobotOperationResultFromSnapshot(item.AfterSnapshot);
+        if (!string.IsNullOrWhiteSpace(snapshotResult))
+        {
+            return snapshotResult;
+        }
+
+        var summary = string.Join(" | ", item.Result, item.Exception, item.Detail);
+        if (item.Result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || ContainsNonZeroSignal(summary, "Errors", "ErrorCount", "Failed", "FailedCount")
+            || summary.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "失败";
+        }
+
+        if (ContainsNonZeroSignal(
+                summary,
+                "Warnings",
+                "WarningCount",
+                "Skipped",
+                "SkippedCount",
+                "SkippedGhost",
+                "DuplicateCount",
+                "ExistingOnlineCount",
+                "MapInvalidCount",
+                "LimitSkippedCount",
+                "KeptPrevious")
+            || summary.Contains("警告", StringComparison.OrdinalIgnoreCase)
+            || summary.Contains("跳过", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "成功";
+    }
+
+    private static string? ResolveRobotOperationResultFromSnapshot(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return ResolveRobotOperationResultFromJson(document.RootElement);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? ResolveRobotOperationResultFromDetail(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return TryGetJsonProperty(document.RootElement, "Result", out var resultElement)
+                ? ResolveRobotOperationResultFromJson(resultElement)
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? ResolveRobotOperationResultFromJson(JsonElement root)
+    {
+        var success = TryGetJsonBoolean(root, "Success");
+        if (success == false
+            || HasNonEmptyJsonArray(root, "Errors")
+            || HasPositiveJsonNumber(root, "Failed", "FailedCount", "ErrorCount")
+            || HasOperationItemStatus(root, "失败"))
+        {
+            return "失败";
+        }
+
+        if (HasNonEmptyJsonArray(root, "Warnings")
+            || HasPositiveJsonNumber(
+                root,
+                "SkippedCount",
+                "SkippedGhost",
+                "DuplicateCount",
+                "ExistingOnlineCount",
+                "MapInvalidCount",
+                "LimitSkippedCount",
+                "KeptPrevious")
+            || HasOperationItemStatus(root, "警告"))
+        {
+            return "警告";
+        }
+
+        return success == true ? "成功" : null;
+    }
+
+    private static bool? TryGetJsonBoolean(JsonElement root, string propertyName)
+    {
+        if (TryGetJsonProperty(root, propertyName, out var value)
+            && value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return value.GetBoolean();
+        }
+
+        return null;
+    }
+
+    private static bool HasPositiveJsonNumber(JsonElement root, params string[] propertyNames)
+    {
+        foreach (var propertyName in propertyNames)
+        {
+            if (TryGetJsonProperty(root, propertyName, out var value)
+                && value.ValueKind == JsonValueKind.Number
+                && value.TryGetInt32(out var result)
+                && result > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasNonEmptyJsonArray(JsonElement root, params string[] propertyNames)
+    {
+        foreach (var propertyName in propertyNames)
+        {
+            if (TryGetJsonProperty(root, propertyName, out var value)
+                && value.ValueKind == JsonValueKind.Array
+                && value.GetArrayLength() > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryGetJsonProperty(JsonElement root, string propertyName, out JsonElement value)
+    {
+        foreach (var property in root.EnumerateObject())
+        {
+            if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+            {
+                value = property.Value;
+                return true;
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
+    private static string ResolveBatchKind(AdminAuditLogEntryDto item)
+    {
+        var action = ResolveRobotOperationAction(item);
+        return action.Contains("全部", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("清空", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("补足", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("恢复", StringComparison.OrdinalIgnoreCase)
+            || action.Contains("保存", StringComparison.OrdinalIgnoreCase)
+            ? "批量动作"
+            : "单对象动作";
+    }
+
+    private static string BuildRobotOperationTarget(AdminAuditLogEntryDto item)
+    {
+        var target = item.Target.Trim();
+        const string prefix = "GameSvr:Robots:";
+        if (target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            target = target[prefix.Length..];
+        }
+
+        if (target.StartsWith("Kick:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["Kick:".Length..];
+        }
+        else if (target.StartsWith("ReloadConfig:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = target["ReloadConfig:".Length..];
+        }
+        else if (target.StartsWith("Start:", StringComparison.OrdinalIgnoreCase))
+        {
+            target = "目标数量 " + target["Start:".Length..];
+        }
+
+        return target switch
+        {
+            "all" => "全部假人",
+            "queue" => "待上线队列",
+            "StateSnapshot" => "运行态快照",
+            "StateRestore" => "最近运行态",
+            "" => item.Target,
+            _ => target
+        };
+    }
+
+    private static string BuildRobotOperationSummary(AdminAuditLogEntryDto item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Exception))
+        {
+            return TrimText(item.Exception, 160);
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.Detail))
+        {
+            return TrimText(item.Detail, 160);
+        }
+
+        return string.IsNullOrWhiteSpace(item.Result) ? "已记录后台控制动作。" : item.Result;
+    }
+
+    private static IReadOnlyList<RobotOperationItemRow> BuildRobotOperationItemRows(AdminAuditLogEntryDto item, string actionName)
+    {
+        if (string.IsNullOrWhiteSpace(item.Detail))
+        {
+            return Array.Empty<RobotOperationItemRow>();
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(item.Detail);
+            if (!TryGetJsonProperty(document.RootElement, "Result", out var resultElement)
+                || !TryGetJsonProperty(resultElement, "Items", out var itemsElement)
+                || itemsElement.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<RobotOperationItemRow>();
+            }
+
+            var rows = new List<RobotOperationItemRow>();
+            foreach (var entry in itemsElement.EnumerateArray())
+            {
+                rows.Add(new RobotOperationItemRow(
+                    item.OccurredAtUtc,
+                    actionName,
+                    ReadJsonString(entry, "CharacterName"),
+                    ReadJsonString(entry, "Source"),
+                    ReadJsonString(entry, "Result"),
+                    ReadJsonString(entry, "Detail"),
+                    ReadJsonString(entry, "MapName"),
+                    ReadJsonString(entry, "ConfigFileName")));
+            }
+
+            return rows.ToArray();
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<RobotOperationItemRow>();
+        }
+    }
+
+    private static int? TryReadSnapshotInt(string? json, string propertyName)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.TryGetProperty(propertyName, out var value)
+                && value.ValueKind == JsonValueKind.Number
+                && value.TryGetInt32(out var result))
+            {
+                return result;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return null;
+    }
+
+    private static string BuildImpactSummary(RobotOperationAuditRow item)
+    {
+        var active = FormatBeforeAfter(item.ActiveBefore, item.ActiveAfter);
+        var queue = FormatBeforeAfter(item.QueueBefore, item.QueueAfter);
+        if (active == "-" && queue == "-")
+        {
+            return "-";
+        }
+
+        return "活动 " + active + " / 队列 " + queue;
+    }
+
+    private static string FormatBeforeAfter(int? before, int? after)
+    {
+        if (!before.HasValue && !after.HasValue)
+        {
+            return "-";
+        }
+
+        return (before?.ToString() ?? "?") + " -> " + (after?.ToString() ?? "?");
+    }
+
+    private static string ResultClass(string result)
+    {
+        return result switch
+        {
+            "成功" => "status status-ok",
+            "失败" => "status status-failed",
+            _ => "status status-warning"
+        };
+    }
+
+    private static string GetOperationItemStatus(string result)
+    {
+        if (result.Contains("Failed", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("NotFound", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Error", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("失败", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("错误", StringComparison.OrdinalIgnoreCase))
+        {
+            return "失败";
+        }
+
+        if (result.Contains("Skipped", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Ghost", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Warning", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("Kept", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("跳过", StringComparison.OrdinalIgnoreCase)
+            || result.Contains("警告", StringComparison.OrdinalIgnoreCase))
+        {
+            return "警告";
+        }
+
+        return "成功";
+    }
+
+    private static string FormatValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string ReadJsonString(JsonElement root, string propertyName)
+    {
+        return TryGetJsonProperty(root, propertyName, out var value)
+            ? value.ValueKind switch
+            {
+                JsonValueKind.String => value.GetString() ?? string.Empty,
+                JsonValueKind.Number => value.ToString(),
+                JsonValueKind.True => "true",
+                JsonValueKind.False => "false",
+                _ => string.Empty
+            }
+            : string.Empty;
+    }
+
+    private static bool HasOperationItemStatus(JsonElement root, string status)
+    {
+        if (!TryGetJsonProperty(root, "Items", out var itemsElement)
+            || itemsElement.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
+
+        foreach (var item in itemsElement.EnumerateArray())
+        {
+            var itemStatus = GetOperationItemStatus(ReadJsonString(item, "Result"));
+            if (string.Equals(itemStatus, status, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string FormatLongText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "-" : value.Trim();
+    }
+
+    private static string TrimText(string value, int maxLength)
+    {
+        var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
+        return normalized.Length <= maxLength ? normalized : normalized[..maxLength] + "...";
+    }
+
+    private static string? TryExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("message", out var messageElement))
+            {
+                return messageElement.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body;
+    }
+
+    private static bool ContainsNonZeroSignal(string text, params string[] labels)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        foreach (var label in labels)
+        {
+            var index = 0;
+            while ((index = text.IndexOf(label, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                var afterLabel = index + label.Length;
+                if (afterLabel < text.Length && IsIdentifierChar(text[afterLabel]))
+                {
+                    index = afterLabel;
+                    continue;
+                }
+
+                if (TryReadCounterAfterLabel(text, afterLabel, out var counter))
+                {
+                    if (counter > 0)
+                    {
+                        return true;
+                    }
+
+                    index = afterLabel;
+                    continue;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadCounterAfterLabel(string text, int startIndex, out int counter)
+    {
+        counter = 0;
+        var index = startIndex;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        if (index >= text.Length || (text[index] != '=' && text[index] != ':' && text[index] != '：'))
+        {
+            return false;
+        }
+
+        index++;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        var numberStart = index;
+        while (index < text.Length && char.IsDigit(text[index]))
+        {
+            index++;
+        }
+
+        return index > numberStart && int.TryParse(text[numberStart..index], out counter);
+    }
+
+    private static bool IsIdentifierChar(char value)
+    {
+        return char.IsLetterOrDigit(value) || value == '_';
+    }
+
+    private sealed class PendingRobotRetryAction
+    {
+        public long AuditId { get; init; }
+
+        public string RequestKind { get; init; } = string.Empty;
+
+        public string Url { get; init; } = string.Empty;
+
+        public object Payload { get; init; } = new();
+
+        public string ChallengeTarget { get; init; } = string.Empty;
+
+        public string Summary { get; init; } = string.Empty;
+
+        public string Detail { get; init; } = string.Empty;
+
+        public string SuccessMessage { get; init; } = string.Empty;
+    }
+
+    private sealed record RobotOperationAuditRow(
+        long Id,
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string ResultName,
+        string BatchKind,
+        string Target,
+        string Actor,
+        string Summary,
+        int? ActiveBefore,
+        int? ActiveAfter,
+        int? QueueBefore,
+        int? QueueAfter,
+        string RawAction,
+        string RawTarget,
+        string RawResult,
+        string RawDetail,
+        string RawException,
+        string RawDiff,
+        IReadOnlyList<RobotOperationItemRow> ItemResults);
+
+    private sealed record RobotOperationItemRow(
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string CharacterName,
+        string Source,
+        string Result,
+        string Detail,
+        string MapName,
+        string ConfigFileName);
+
+    private sealed record OperationSummaryRow(
+        string ActionName,
+        int Count,
+        int SuccessCount,
+        int WarningCount,
+        int FailedCount,
+        string RecentTarget,
+        DateTimeOffset LastOccurredAtUtc);
+
+    private sealed record OperationImpactRow(
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string Target,
+        string ActiveImpact,
+        string QueueImpact,
+        string Summary);
+
+    private sealed record OperationBatchFlowRow(
+        long AuditId,
+        DateTimeOffset OccurredAtUtc,
+        string ActionName,
+        string Target,
+        string ResultName,
+        string BatchKind,
+        string Status,
+        int Priority,
+        int TotalItemCount,
+        int SuccessItemCount,
+        int WarningItemCount,
+        int FailedItemCount,
+        string Summary,
+        DateTimeOffset? FollowUpAtUtc,
+        DateTimeOffset? UpdatedAtUtc,
+        string LastActor);
+
+    private readonly record struct OperationItemCounts(
+        int Total,
+        int Success,
+        int Warning,
+        int Failed);
+}

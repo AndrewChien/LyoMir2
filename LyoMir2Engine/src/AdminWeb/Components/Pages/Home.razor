@@ -1,0 +1,128 @@
+@page "/"
+@attribute [Authorize(Policy = AdminPermissionNames.PageAccess)]
+@inject IAdminFeatureCatalogService CatalogService
+@inject IAdminStartupCheckService StartupCheckService
+
+<PageTitle>后台总览</PageTitle>
+
+<div class="page-title">
+    <div>
+        <h1>后台总览</h1>
+        <div class="muted">@statusText</div>
+    </div>
+</div>
+
+@if (catalog is null || check is null)
+{
+    <div class="surface">
+        <div class="empty">正在加载</div>
+    </div>
+}
+else
+{
+    <div class="metric-grid">
+        <div class="metric">
+            <div class="metric-label">配置项</div>
+            <div class="metric-value">@catalog.Summary.ConfigurationOptionCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">数据文件</div>
+            <div class="metric-value">@catalog.Summary.DataFileCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">脚本</div>
+            <div class="metric-value">@catalog.Summary.ScriptFileCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">GM 命令</div>
+            <div class="metric-value">@catalog.Summary.CommandCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">数据库表</div>
+            <div class="metric-value">@catalog.Summary.DatabaseTableCount</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">自检警告</div>
+            <div class="metric-value">@check.Summary.WarningCount</div>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>启动自检</h2>
+            <span class="muted">@check.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>类别</th>
+                        <th>名称</th>
+                        <th>状态</th>
+                        <th>结果</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in check.Items.Take(12))
+                    {
+                        <tr>
+                            <td>@item.Category</td>
+                            <td>@item.Name</td>
+                            <td><span class="@StatusClass(item.Status)">@item.Status</span></td>
+                            <td>@item.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="surface">
+        <div class="surface-header">
+            <h2>清单摘要</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Build 目录</th>
+                        <th>数据文件</th>
+                        <th>数据库表</th>
+                        <th>GM 命令</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="code-cell">@catalog.BuildRoot</td>
+                        <td>@catalog.Summary.DataFileCount</td>
+                        <td>@catalog.Summary.DatabaseTableCount</td>
+                        <td>@catalog.Summary.CommandCount</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private AdminFeatureCatalogDto? catalog;
+    private AdminStartupCheckDto? check;
+    private string statusText = "读取中";
+
+    protected override async Task OnInitializedAsync()
+    {
+        catalog = await CatalogService.GenerateAsync();
+        check = await StartupCheckService.CheckAsync();
+        statusText = "清单生成于 " + catalog.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+    }
+
+    private static string StatusClass(string status)
+    {
+        return status switch
+        {
+            "通过" => "status status-ok",
+            "警告" => "status status-warning",
+            _ => "status status-failed"
+        };
+    }
+}

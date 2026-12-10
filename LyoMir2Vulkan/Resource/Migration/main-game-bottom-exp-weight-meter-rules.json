@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-06-01",
+  "sourceRoot": "G:\\DotnetGames\\LyoMir2\\00-OldClient禁止修改\\Source",
+  "encodingNote": "本文件按 UTF-8 保存；旧 Pascal 源码按系统默认 ANSI/GBK 读取后核对。",
+  "scope": "阶段迁移游戏主底栏经验条和包裹负重条：旧端 WMain[7] 资源、MaxExp/MaxWeight 双门槛、截宽公式、绘制坐标和缺图不画规则。",
+  "status": "main_game_bottom_exp_weight_meter_partial",
+  "todoStatus": {
+    "rootPlanItems": [
+      "完成主 HUD 底栏：头像、HP/MP/经验/负重、等级、地图名、时钟、英雄能量/荣耀、PK/安全区、状态图标、所有提示热区和遮挡顺序。"
+    ],
+    "checked": false,
+    "reason": "本轮只覆盖经验/包裹负重两个底栏条；主 HUD 头像、PK/安全区、其它状态图标、所有提示热区、透明命中和完整遮挡顺序仍未完整迁移。"
+  },
+  "legacyEvidence": [
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8909-8929",
+      "summary": "DBottomDirectPaint 仅在 g_Myself.m_Abil.MaxExp > 0 且 MaxWeight > 0 时取 g_WMainImages.Images[7] 绘制经验条和包裹重量条。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8912-8919",
+      "summary": "经验条使用 d.ClientRect；Exp > 0 时 r := MaxExp / Exp，rc.Right := Round(rc.Right / r)，绘制到 SCREENWIDTH-134、SCREENHEIGHT-73。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8921-8928",
+      "summary": "包裹负重条使用同一 WMain[7]；Weight > 0 时 r := MaxWeight / Weight，rc.Right := Round(rc.Right / r)，绘制到 SCREENWIDTH-134、SCREENHEIGHT-40。"
+    },
+    {
+      "source": "MirClient/FState.pas",
+      "lines": "8911-8929",
+      "summary": "旧端只有资源 d 不为空时绘制，没有额外纯色矩形 fallback。"
+    }
+  ],
+  "newImplementation": [
+    {
+      "file": "MirClient.Core/Systems/LegacyBottomMeterHudRules.cs",
+      "summary": "新增经验/包裹负重条的 WMain[7] 资源索引、双 max 门槛、截宽和坐标规则。"
+    },
+    {
+      "file": "MirClient/Main.cs",
+      "summary": "底栏经验/负重条改用 LegacyBottomMeterHudRules；缺少 WMain[7] 或门槛不满足时不再绘制白图 fallback。"
+    },
+    {
+      "file": "MirClient.Core.LegacyUi.Tests/Program.cs",
+      "summary": "新增 LegacyBottomMeterHudRules 行为测试，覆盖双门槛、截宽公式、坐标、零值不画和越界截宽钳制。"
+    }
+  ],
+  "coveredState": [
+    "经验条和包裹负重条统一使用 WMain[7]，不再使用新端纯色 fallback。",
+    "两个条都受 MaxExp>0 且 MaxWeight>0 的旧端双门槛控制。",
+    "截宽按旧 Round(width / (max / current)) 公式换算，并在新端夹到合法 source rect 宽度。",
+    "经验条绘制到 SCREENWIDTH-134、SCREENHEIGHT-73；包裹负重条绘制到 SCREENWIDTH-134、SCREENHEIGHT-40。"
+  ],
+  "notCompleted": [
+    "等级、经验、负重提示热区已有规则，但底栏完整控件树、透明命中和遮挡顺序仍未完整迁移。",
+    "穿戴负重、腕力、状态窗口内属性显示不属于本轮底栏条范围。",
+    "主 HUD 头像、PK/安全区、其它状态图标、完整遮挡顺序和所有提示热区仍未完整迁移。",
+    "根计划项未勾选。"
+  ]
+}

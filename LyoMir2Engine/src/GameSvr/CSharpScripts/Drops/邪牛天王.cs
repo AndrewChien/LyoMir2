@@ -1,0 +1,168 @@
+using GameSvr.Scripting;
+
+namespace LomScripts.Drops
+{
+    /// <summary>
+    /// 自动生成：对齐 Envir/Drops/邪牛天王.txt
+    /// Key：Drops/邪牛天王
+    /// </summary>
+    public sealed class Drops_邪牛天王_db9f4935 : IScriptModule
+    {
+        public void Register(ScriptRegistry registry)
+        {
+            var table = new DropTableDefinition("Drops/邪牛天王");
+
+            table.Drops.Add(DropEntryDefinition.GoldDrop(1, 18000u));
+            table.Drops.Add(DropEntryDefinition.Item(60, "金条"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "体力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "魔力恢复药(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "强效太阳水"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "体力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "体力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "体力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "体力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "魔力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(1, "魔力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "魔力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "魔力恢复药(特)"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "祝福油"));
+            table.Drops.Add(DropEntryDefinition.Item(2, "祝福油"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "道力药水"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "魔法药水"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "破坏药水"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "疾风药水"));
+            table.Drops.Add(DropEntryDefinition.Item(145, "裁决之杖"));
+            table.Drops.Add(DropEntryDefinition.Item(145, "骨玉权杖"));
+            table.Drops.Add(DropEntryDefinition.Item(145, "无极棍"));
+            table.Drops.Add(DropEntryDefinition.Item(145, "暗黑刀"));
+            table.Drops.Add(DropEntryDefinition.Item(625, "火灵神刀"));
+            table.Drops.Add(DropEntryDefinition.Item(625, "雷镰枪"));
+            table.Drops.Add(DropEntryDefinition.Item(625, "石竹扇"));
+            table.Drops.Add(DropEntryDefinition.Item(625, "冷月刀"));
+            table.Drops.Add(DropEntryDefinition.Item(2000, "屠龙"));
+            table.Drops.Add(DropEntryDefinition.Item(2000, "噬魂法杖"));
+            table.Drops.Add(DropEntryDefinition.Item(2000, "龙纹剑"));
+            table.Drops.Add(DropEntryDefinition.Item(2000, "修罗刀"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "独孤九剑"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "太极慧剑"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "映邪天神"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "暗真魔刀"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "晴岚石(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "青云石(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "绿魔石(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "赤燐石(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "木青石(大)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "鬼面甲胄(男)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "鬼面甲胄(女)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "火龙魔衣(男)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "火龙魔衣(女)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "玄天宝衣(男)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "玄天宝衣(女)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "修罗血衣(男)"));
+            table.Drops.Add(DropEntryDefinition.Item(25, "修罗血衣(女)"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "天衣无缝(男)"));
+            table.Drops.Add(DropEntryDefinition.Item(8000, "天衣无缝(女)"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "黑铁头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(80, "勇士头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(550, "英雄头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(550, "贤人帽"));
+            table.Drops.Add(DropEntryDefinition.Item(550, "通天冠"));
+            table.Drops.Add(DropEntryDefinition.Item(550, "修罗头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(10, "金铜头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(15, "钢铁头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(5, "道士头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(5, "骷髅头盔"));
+            table.Drops.Add(DropEntryDefinition.Item(20, "铁腰带"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "青铜腰带"));
+            table.Drops.Add(DropEntryDefinition.Item(80, "黄金腰带"));
+            table.Drops.Add(DropEntryDefinition.Item(160, "金刚腰带"));
+            table.Drops.Add(DropEntryDefinition.Item(70, "白虎避难靴"));
+            table.Drops.Add(DropEntryDefinition.Item(130, "赤鳞靴"));
+            table.Drops.Add(DropEntryDefinition.Item(15, "紫绸靴"));
+            table.Drops.Add(DropEntryDefinition.Item(20, "避魂靴"));
+            table.Drops.Add(DropEntryDefinition.Item(120, "狂风项链"));
+            table.Drops.Add(DropEntryDefinition.Item(120, "绿色项链"));
+            table.Drops.Add(DropEntryDefinition.Item(120, "恶魔铃铛"));
+            table.Drops.Add(DropEntryDefinition.Item(120, "灵魂项链"));
+            table.Drops.Add(DropEntryDefinition.Item(65, "幽灵项链"));
+            table.Drops.Add(DropEntryDefinition.Item(65, "生命项链"));
+            table.Drops.Add(DropEntryDefinition.Item(65, "天珠项链"));
+            table.Drops.Add(DropEntryDefinition.Item(15, "灯笼项链"));
+            table.Drops.Add(DropEntryDefinition.Item(15, "白色虎齿项链"));
+            table.Drops.Add(DropEntryDefinition.Item(55, "龙之戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(55, "红宝石戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(55, "铂金戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "力量戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "紫碧螺"));
+            table.Drops.Add(DropEntryDefinition.Item(150, "泰坦戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(30, "狂风戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(40000, "护身戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(40000, "麻痹戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(35000, "传送戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(5000, "治愈戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(5000, "超负载戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(50000, "复活戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(70000, "隐身戒指"));
+            table.Drops.Add(DropEntryDefinition.Item(125, "骑士手镯"));
+            table.Drops.Add(DropEntryDefinition.Item(125, "龙之手镯"));
+            table.Drops.Add(DropEntryDefinition.Item(125, "心灵手镯"));
+            table.Drops.Add(DropEntryDefinition.Item(85, "阎罗手套"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "思贝尔手镯"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "三眼手镯"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "精魂召唤术"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "分身术"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "空破闪"));
+            table.Drops.Add(DropEntryDefinition.Item(200, "吸气"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "护身气幕"));
+            table.Drops.Add(DropEntryDefinition.Item(500, "苏生术"));
+            table.Drops.Add(DropEntryDefinition.Item(60, "酷寒宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "强化宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(80, "勇猛宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(80, "魔性宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(80, "仙界宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(70, "守护宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(70, "制魔宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(50, "中毒宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(100, "集中宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(60, "回避宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(90, "觉醒宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(90, "忍耐宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(120, "疾风宝玉"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "酷寒神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "强化神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "勇猛神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "魔性神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(1000, "仙界神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "守护神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(700, "制魔神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(600, "中毒神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(1500, "集中神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(800, "回避神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(2000, "疾风神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(720, "觉醒神珠"));
+            table.Drops.Add(DropEntryDefinition.Item(720, "忍耐神珠"));
+
+            registry.Drops.Register(table);
+        }
+    }
+}
